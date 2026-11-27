@@ -15,6 +15,10 @@ import { SOUND_EVENT, playAlone, setSound, soundOn } from '../lib/sound.js';
  * Créé ici, dans la page, le lecteur a aussi les règles de la page pour la lecture automatique muette (une vidéo
  * arrivée par une navigation Turbo garde sinon celles d'un document à part, et reste noire sur iPhone).
  *
+ * Lecture automatique refusée par le navigateur, même muette (mode économie d'énergie sur iPhone et iPad, réglage de
+ * Safari) : un bouton de lecture apparaît sur l'affiche et lance la vidéo dans le fil d'un toucher, geste que le
+ * navigateur accepte toujours. Il disparaît dès que la vidéo joue.
+ *
  * Le choix du son vaut pour toutes les vidéos et musiques (voir lib/sound.js). Dans une publication
  * qui a une musique, la vidéo reste muette : la musique remplace son son, comme sur Instagram.
  */
@@ -43,7 +47,7 @@ document.addEventListener('turbo:before-cache', () => {
 });
 
 export default class extends Controller {
-    static targets = ['sound'];
+    static targets = ['sound', 'start'];
     static values = { src: String, type: String, label: String };
 
     connect() {
@@ -114,6 +118,7 @@ export default class extends Controller {
         if (this.typeValue) source.type = this.typeValue;
         video.append(source);
         video.addEventListener('play', this.onPlay);
+        video.addEventListener('playing', this.onPlaying);
         this.soundTarget.before(video);
         this.revealOnFirstFrame(video);
         return video;
@@ -141,7 +146,9 @@ export default class extends Controller {
         const video = this.video;
         if (!video) return;
         video.removeEventListener('play', this.onPlay);
+        video.removeEventListener('playing', this.onPlaying);
         this.element.classList.remove('ready');
+        this.startTarget.hidden = true;
         release(video);
         video.remove();
     }
@@ -152,13 +159,41 @@ export default class extends Controller {
         this.render();
         video.play().catch((error) => {
             // Lecture interrompue (vidéo retirée de la page, mise en pause) : surtout pas de nouvelle tentative.
-            if ('AbortError' === error?.name || !video.isConnected || !this.visible) return;
+            if (!this.stillWanted(video, error)) return;
+            // Déjà muette : le navigateur refuse toute lecture automatique.
+            if (video.muted) {
+                this.refused(video, error);
+                return;
+            }
             // Le navigateur refuse le son sans geste de l'utilisateur sur cette vidéo : lecture muette.
             video.muted = true;
             this.render();
-            video.play().catch(() => {});
+            video.play().catch((retry) => this.refused(video, retry));
         });
     }
+
+    // Toucher sur le bouton de lecture : geste de l'utilisateur, la lecture (avec le son choisi) est permise.
+    start(event) {
+        event.stopPropagation();
+        this.startTarget.hidden = true;
+        const video = this.video ?? this.create();
+        video.muted = this.silent || !soundOn();
+        this.render();
+        video.play().catch((error) => {
+            if ('AbortError' !== error?.name && video.isConnected) this.startTarget.hidden = false;
+        });
+    }
+
+    stillWanted(video, error) {
+        return 'AbortError' !== error?.name && video.isConnected && this.visible;
+    }
+
+    // Lecture refusée : bouton de lecture sur l'affiche.
+    refused(video, error) {
+        if (this.stillWanted(video, error)) this.startTarget.hidden = false;
+    }
+
+    onPlaying = () => { this.startTarget.hidden = true; };
 
     // Une seule publication à la fois : les vidéos et musiques des autres se mettent en pause.
     onPlay = (event) => playAlone(event.target);
