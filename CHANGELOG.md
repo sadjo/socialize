@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.60] - 2026-11-27
+
+Explanation when enabling notifications fails in Brave.
+
+### Fixed
+
+- Notifications: when enabling fails in Brave, the page explains how to turn on Google services for push
+  messaging (web, docs)
+
 ## [0.9.59] - 2026-11-27
 
 Play button also when the autoplay refusal is silent.
