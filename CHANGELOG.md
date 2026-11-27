@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.58] - 2026-11-27
+
+Security updates of Symfony 8.1.12.
+
+### Security
+
+- Symfony 8.1.12: fixes for the security advisories published on 2026-11-25 (deps)
+
 ## [0.9.57] - 2026-11-27
 
 Play button when video autoplay is refused.
