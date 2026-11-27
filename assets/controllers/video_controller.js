@@ -17,7 +17,9 @@ import { SOUND_EVENT, playAlone, setSound, soundOn } from '../lib/sound.js';
  *
  * Lecture automatique refusée par le navigateur, même muette (mode économie d'énergie sur iPhone et iPad, réglage de
  * Safari) : un bouton de lecture apparaît sur l'affiche et lance la vidéo dans le fil d'un toucher, geste que le
- * navigateur accepte toujours. Il disparaît dès que la vidéo joue.
+ * navigateur accepte toujours. Safari ne signale pas toujours ce refus (lecture qui reste en attente, sans erreur) :
+ * le bouton apparaît aussi quand la vidéo, bien visible, n'a pas avancé au bout de quelques secondes. Il disparaît dès
+ * que le temps de lecture avance.
  *
  * Le choix du son vaut pour toutes les vidéos et musiques (voir lib/sound.js). Dans une publication
  * qui a une musique, la vidéo reste muette : la musique remplace son son, comme sur Instagram.
@@ -28,6 +30,8 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const PREPARE = 0.25;
 const PLAY = 0.6;
 const reached = (ratio, threshold) => ratio >= threshold - 0.01;
+// Délai après lequel une vidéo visible qui n'avance pas reçoit le bouton de lecture.
+const STALLED = 3000;
 
 /*
  * Arrête une vidéo et libère son décodeur : remise à l'état initial, sans rien retélécharger.
@@ -118,7 +122,7 @@ export default class extends Controller {
         if (this.typeValue) source.type = this.typeValue;
         video.append(source);
         video.addEventListener('play', this.onPlay);
-        video.addEventListener('playing', this.onPlaying);
+        video.addEventListener('timeupdate', this.onProgress);
         this.soundTarget.before(video);
         this.revealOnFirstFrame(video);
         return video;
@@ -146,8 +150,9 @@ export default class extends Controller {
         const video = this.video;
         if (!video) return;
         video.removeEventListener('play', this.onPlay);
-        video.removeEventListener('playing', this.onPlaying);
+        video.removeEventListener('timeupdate', this.onProgress);
         this.element.classList.remove('ready');
+        clearTimeout(this.stall);
         this.startTarget.hidden = true;
         release(video);
         video.remove();
@@ -157,6 +162,7 @@ export default class extends Controller {
         const video = this.video ?? this.create();
         video.muted = this.silent || !soundOn();
         this.render();
+        this.watch(video);
         video.play().catch((error) => {
             // Lecture interrompue (vidéo retirée de la page, mise en pause) : surtout pas de nouvelle tentative.
             if (!this.stillWanted(video, error)) return;
@@ -179,6 +185,7 @@ export default class extends Controller {
         const video = this.video ?? this.create();
         video.muted = this.silent || !soundOn();
         this.render();
+        this.watch(video);
         video.play().catch((error) => {
             if ('AbortError' !== error?.name && video.isConnected) this.startTarget.hidden = false;
         });
@@ -193,7 +200,21 @@ export default class extends Controller {
         if (this.stillWanted(video, error)) this.startTarget.hidden = false;
     }
 
-    onPlaying = () => { this.startTarget.hidden = true; };
+    // Lecture demandée qui n'avance pas (refus silencieux) : bouton de lecture, si la vidéo est toujours bien visible.
+    watch(video) {
+        clearTimeout(this.stall);
+        const time = video.currentTime;
+        this.stall = setTimeout(() => {
+            if (video.isConnected && this.visible && (video.paused || video.currentTime === time)) this.startTarget.hidden = false;
+        }, STALLED);
+    }
+
+    // Le temps de lecture avance : la vidéo joue, plus de bouton.
+    onProgress = (event) => {
+        if (event.target.paused || 0 === event.target.currentTime) return;
+        clearTimeout(this.stall);
+        this.startTarget.hidden = true;
+    };
 
     // Une seule publication à la fois : les vidéos et musiques des autres se mettent en pause.
     onPlay = (event) => playAlone(event.target);

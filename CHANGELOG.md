@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.59] - 2026-11-27
+
+Play button also when the autoplay refusal is silent.
+
+### Fixed
+
+- Feed videos: the play button also appears when a visible video has not started after 3 seconds, since
+  Safari in Low Power Mode may leave playback pending without reporting an error (web)
+
 ## [0.9.58] - 2026-11-27
 
 Security updates of Symfony 8.1.12.
