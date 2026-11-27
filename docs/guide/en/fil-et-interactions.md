@@ -33,5 +33,5 @@ original instance, and for your own posts edits, archives or deletes it.
 
 ## Photos and videos
 
-Videos play muted when on screen; the sound button applies to all of them. Clicking a photo or a video opens the
+Videos play muted when on screen; the sound button applies to all of them. If the device blocks autoplay (Low Power Mode on iPhone and iPad), a ▶ button appears on the video: tap it to play. Clicking a photo or a video opens the
 full-screen viewer: arrows, keyboard or swipe to move between media.

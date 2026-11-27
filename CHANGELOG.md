@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.57] - 2026-11-27
+
+Play button when video autoplay is refused.
+
+### Fixed
+
+- Feed videos: when the browser refuses autoplay, even muted (Low Power Mode on iPhone and iPad), a play
+  button appears on the poster and starts the video in the feed with a tap (web)
+
 ## [0.9.55] - 2026-11-24
 
 No port published by SSH deployments.

@@ -29,6 +29,9 @@
                          {%- if not media.isRemote() %} data-video-type-value="video/mp4"{% endif %}
                          {%- if media.altText %} data-video-label-value="{{ media.altText }}"{% endif %}>
                         {% if poster %}<img class="poster" {{ loop.first ? 'src' : 'data-src' }}="{{ poster }}" alt="" loading="lazy" decoding="async" draggable="false">{% endif %}
+                        {# Lecture automatique refusée par le navigateur (mode économie d'énergie sur iPhone et iPad…) :
+                           video_controller montre ce bouton, qui lance la vidéo dans le fil d'un toucher. #}
+                        <button type="button" class="vplay" data-video-target="start" data-action="video#start" aria-label="Lire la vidéo" hidden>{{ ui.icon('play') }}</button>
                         <button type="button" class="snd" data-video-target="sound" data-action="video#toggleSound" aria-label="Activer le son" aria-pressed="false">
                             {{- ui.icon('mute', 'off') }}{{ ui.icon('volume', 'on') -}}
                         </button>

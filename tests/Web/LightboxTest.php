@@ -34,6 +34,7 @@ final class LightboxTest extends AppWebTestCase
         self::assertSelectorExists('.slide[data-lightbox-type="image"][data-lightbox-width="1200"][data-lightbox-height="800"][data-lightbox-alt="Plage au lever du soleil"][data-lightbox-src$=".webp"]');
         self::assertSelectorExists('.slide[data-lightbox-type="video"][data-lightbox-src$="-video.mp4"][data-lightbox-poster$=".webp"]');
         self::assertSelectorExists('.slide[data-lightbox-type="image"][data-lightbox-alt="Photo 3 sur 3"]');
+        self::assertSelectorExists('.player[data-controller="video"] button.vplay[data-video-target="start"][data-action="video#start"][aria-label="Lire la vidéo"][hidden]', 'Bouton de lecture prêt, caché tant que la lecture automatique n’est pas refusée.');
         self::assertSelectorNotExists('video[data-action*="video#open"]', 'La vidéo s’ouvre dans la même visionneuse que les photos.');
 
         // Carrousel : sur le premier média, pas de flèche vers l'arrière (le contrôleur gère ensuite les extrémités).
