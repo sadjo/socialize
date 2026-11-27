@@ -19,3 +19,6 @@ avoir [installé l'application](premiers-pas.md#installer-lapplication)). Chaque
 - demandes d'abonnement à valider.
 
 Le réglage vaut pour chaque appareil activé ; *Désactiver* l'arrête sur celui-ci.
+
+Dans Brave sur ordinateur, l'activation échoue tant que *Utiliser les services Google pour la messagerie push* est
+désactivé : activez-le dans `brave://settings/privacy`, redémarrez Brave, puis réessayez.
