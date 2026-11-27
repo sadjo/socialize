@@ -19,3 +19,6 @@ its rights, or to the profile of a Mastodon account signing in for the first tim
 - follow requests to approve.
 
 The choice applies to every enabled device; *Désactiver* stops them on this one.
+
+In Brave on a computer, enabling fails while *Use Google services for push messaging* is off: turn it on in
+`brave://settings/privacy`, restart Brave, then try again.

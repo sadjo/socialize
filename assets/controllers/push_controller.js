@@ -4,7 +4,8 @@ import { Controller } from '@hotwired/stimulus';
 /*
  * Notifications sur cet appareil (Web Push) : demande l'accord de la personne, abonne l'appareil (service worker
  * /sw.js) et l'enregistre sur le serveur ; ou le désabonne. Sur iPhone et iPad, les notifications ne sont possibles
- * que dans l'application ajoutée à l'écran d'accueil.
+ * que dans l'application ajoutée à l'écran d'accueil. Brave, sur ordinateur, n'abonne l'appareil qu'une fois activés
+ * les services Google de messagerie push (désactivés par défaut) : son échec reçoit une explication.
  */
 export default class extends Controller {
     static targets = ['status', 'enable', 'disable'];
@@ -40,7 +41,9 @@ export default class extends Controller {
             await this.send(this.subscribeUrlValue, subscription.toJSON());
             this.render(subscription);
         } catch {
-            this.show('L’activation a échoué. Réessayez.', false);
+            this.show(await this.brave()
+                ? 'L’activation a échoué : dans Brave, ouvrez brave://settings/privacy, activez « Utiliser les services Google pour la messagerie push », redémarrez Brave puis réessayez.'
+                : 'L’activation a échoué. Réessayez.', false);
         } finally {
             this.busy(false);
         }
@@ -80,6 +83,14 @@ export default class extends Controller {
     busy(on) {
         this.enableTarget.disabled = on;
         this.disableTarget.disabled = on;
+    }
+
+    async brave() {
+        try {
+            return await navigator.brave?.isBrave?.() === true;
+        } catch {
+            return false;
+        }
     }
 
     standalone() {
