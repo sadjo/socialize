@@ -95,17 +95,20 @@ final readonly class Notifications
     {
         $author = $post->getAccount();
         $now = $this->clock->now();
-        $added = false;
+        $added = [];
         foreach ($mentioned as $account) {
             if (!$this->managedHere($account) || $account->getId()->equals($author->getId()) || !$this->access->canView($post, $account)
                 || $this->notifications->findOneBy(['recipient' => $account, 'post' => $post, 'comment' => null, 'type' => NotificationType::Mention]) instanceof Notification) {
                 continue;
             }
             $this->em->persist(new Notification($account, $author, NotificationType::Mention, $post, null, $now));
-            $added = true;
+            $added[] = $account;
         }
-        if ($added) {
+        if ([] !== $added) {
             $this->em->flush();
+        }
+        foreach ($added as $account) {
+            $this->push->mentioned($account, $author, $post);
         }
     }
 
@@ -255,7 +258,7 @@ final readonly class Notifications
         $author = $comment->getAccount();
         $post = $comment->getPost();
         $now = $this->clock->now();
-        $added = false;
+        $added = [];
         foreach ($mentioned as $account) {
             if (!$this->managedHere($account) || $account->getId()->equals($author->getId()) || $account->getId()->equals($commented?->getId())
                 || !$this->access->canView($post, $account)
@@ -263,10 +266,13 @@ final readonly class Notifications
                 continue;
             }
             $this->em->persist(new Notification($account, $author, NotificationType::Mention, $post, $comment, $now));
-            $added = true;
+            $added[] = $account;
         }
-        if ($added) {
+        if ([] !== $added) {
             $this->em->flush();
+        }
+        foreach ($added as $account) {
+            $this->push->mentioned($account, $author, $post, $comment);
         }
     }
 

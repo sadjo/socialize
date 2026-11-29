@@ -16,6 +16,7 @@ its rights, or to the profile of a Mastodon account signing in for the first tim
 
 - new posts and new stories of the accounts you follow;
 - likes and comments on your posts;
+- mentions of your account, in a post or a comment;
 - follow requests to approve.
 
 The choice applies to every enabled device; *Désactiver* stops them on this one.

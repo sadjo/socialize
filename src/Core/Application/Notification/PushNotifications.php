@@ -25,7 +25,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 /**
  * Notifications sur les appareils (Web Push, application ajoutée à l'écran d'accueil) : nouvelles publications et
  * stories des comptes suivis (pour les abonnés de cette instance qui ont le droit de les voir), J'aime et
- * commentaires reçus, demandes d'abonnement à valider. Chacun choisit ce qu'il reçoit ; l'envoi se fait en tâche de fond.
+ * commentaires reçus, mentions, demandes d'abonnement à valider. Chacun choisit ce qu'il reçoit ; l'envoi se fait en tâche de fond.
  */
 final readonly class PushNotifications
 {
@@ -76,14 +76,14 @@ final readonly class PushNotifications
         return $this->preferences->forAccount($account) ?? new NotificationPreferences($account);
     }
 
-    public function choose(Account $account, bool $posts, bool $stories, bool $likes, bool $comments, bool $followRequests = true): void
+    public function choose(Account $account, bool $posts, bool $stories, bool $likes, bool $comments, bool $followRequests = true, bool $mentions = true): void
     {
         $preferences = $this->preferences->forAccount($account);
         if (!$preferences instanceof NotificationPreferences) {
             $preferences = new NotificationPreferences($account);
             $this->em->persist($preferences);
         }
-        $preferences->choose($posts, $stories, $likes, $comments, $followRequests);
+        $preferences->choose($posts, $stories, $likes, $comments, $followRequests, $mentions);
         $this->em->flush();
     }
 
@@ -96,6 +96,19 @@ final readonly class PushNotifications
     {
         $post = $comment->getPost();
         $this->push($recipient, PushKind::Comment, $comment->getAccount()->getDisplayName().' a commenté votre publication', $this->excerpt($comment->getContent()), '/p/'.$post->getPublicId().'#comment-'.$comment->getPublicId(), 'comment-'.$comment->getPublicId());
+    }
+
+    /**
+     * Mention dans la légende d'une publication, ou dans un commentaire ($comment).
+     */
+    public function mentioned(Account $recipient, Account $actor, Post $post, ?Comment $comment = null): void
+    {
+        if ($comment instanceof Comment) {
+            $this->push($recipient, PushKind::Mention, $actor->getDisplayName().' vous a mentionné dans un commentaire', $this->excerpt($comment->getContent()), '/p/'.$post->getPublicId().'#comment-'.$comment->getPublicId(), 'mention-comment-'.$comment->getPublicId());
+
+            return;
+        }
+        $this->push($recipient, PushKind::Mention, $actor->getDisplayName().' vous a mentionné', $this->excerpt($post->getCaption()), '/p/'.$post->getPublicId(), 'mention-'.$post->getPublicId());
     }
 
     public function followRequested(Account $recipient, Account $follower): void
