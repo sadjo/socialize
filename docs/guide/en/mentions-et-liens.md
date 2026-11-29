@@ -12,8 +12,8 @@ In captions, comments and the biography:
 
 ## Mentioning an account
 
-Suggestions appear as soon as you type `@`: accounts you follow, local accounts, then fediverse accounts. A second `@`
-switches to fediverse accounts only, and an unknown full address is looked up on its server. `Esc` closes the
+In a caption or a comment, suggestions appear as soon as you type `@`: accounts you follow, local accounts, then
+fediverse accounts. A second `@` switches to fediverse accounts only, and an unknown full address is looked up on its server. `Esc` closes the
 suggestions, `Ctrl+Space` reopens them. Mentioned accounts are notified, here and in the fediverse.
 
 ## Links

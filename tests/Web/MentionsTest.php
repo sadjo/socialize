@@ -97,6 +97,20 @@ final class MentionsTest extends AppWebTestCase
         self::assertSame([], $this->mentions('/mentions/suggestions?q=%3Cscript'));
     }
 
+    public function testTheCommentFieldSuggestsMentions(): void
+    {
+        $camille = $this->register('camille');
+        $post = $this->publish($camille->getAccount(), 'Sortie photo');
+
+        $this->login($camille);
+        foreach (['/p/'.$post->getPublicId(), '/local'] as $page) {
+            $crawler = $this->client->request('GET', $page);
+            $field = $crawler->filter('#post-'.$post->getPublicId().'-comment');
+            self::assertSame('mention', $field->attr('data-controller'), $page);
+            self::assertSame('/mentions/suggestions', $field->attr('data-mention-url-value'), $page);
+        }
+    }
+
     public function testTheSecondAtSignSwitchesToFediverseAccounts(): void
     {
         $camille = $this->register('camille');

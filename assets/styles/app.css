@@ -1182,6 +1182,7 @@ label.act{cursor:pointer}
 textarea.mention-input{position:relative;z-index:1;background:transparent!important;color:transparent;caret-color:var(--fg)}
 textarea.mention-input::placeholder{color:var(--faint)}
 textarea.mention-input::selection{color:transparent;background:var(--accent-soft)}
+.addc .mention-list{top:auto;bottom:100%;margin:0 0 4px;max-height:240px} /* Champ en bas de carte (qui rogne ce qui dépasse) : liste au-dessus */
 .mention-list li.hint{cursor:default;color:var(--muted)}
 /* État Instagram d'une story, dans la visionneuse (auteur seul) : pastille sur sa propre ligne, au-dessus des vues. */
 .sv-own .sv-info{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}

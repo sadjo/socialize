@@ -12,8 +12,8 @@ Dans les légendes, les commentaires et la biographie :
 
 ## Mentionner un compte
 
-Les suggestions apparaissent dès « @ » : comptes suivis, comptes d'ici, puis du fédivers. Un second « @ » bascule vers
-les comptes du fédivers seulement, et une adresse complète encore inconnue est cherchée sur son serveur. Échap ferme
+Dans une légende ou un commentaire, les suggestions apparaissent dès « @ » : comptes suivis, comptes d'ici, puis du
+fédivers. Un second « @ » bascule vers les comptes du fédivers seulement, et une adresse complète encore inconnue est cherchée sur son serveur. Échap ferme
 les suggestions, Ctrl+Espace les rouvre. Les comptes mentionnés sont prévenus, ici comme dans le fédivers.
 
 ## Les liens
