@@ -333,7 +333,7 @@ final readonly class InboxProcessor
         $this->em->persist($comment);
         $post->incrementComments();
         $this->em->flush();
-        $this->notifications->commented($comment);
+        $this->notifications->commented($comment, $this->mentionedLocals($note));
     }
 
     /**

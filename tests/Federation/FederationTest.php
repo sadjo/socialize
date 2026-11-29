@@ -994,6 +994,27 @@ final class FederationTest extends AppWebTestCase
         self::assertSelectorTextContains('.cmts', '@remote.test');
     }
 
+    public function testLocalAccountsMentionedInARemoteReplyAreNotified(): void
+    {
+        $camille = $this->register('camille')->getAccount();
+        $hugo = $this->register('hugo')->getAccount();
+        $post = $this->publish($camille, 'Étretat', Visibility::Public);
+        $url = 'http://localhost/p/'.$post->getPublicId();
+
+        $reply = $this->remoteNote('https://remote.test/notes/3', '<p><span class="h-card"><a href="http://localhost/@camille">@camille</a></span> Regarde ça <span class="h-card"><a href="http://localhost/@hugo">@hugo</a></span></p>', $url, withImage: false) + ['tag' => [
+            ['type' => 'Mention', 'href' => 'http://localhost/users/camille', 'name' => '@camille@localhost'],
+            ['type' => 'Mention', 'href' => 'http://localhost/users/hugo', 'name' => '@hugo@localhost'],
+        ]];
+        $this->inbox('/inbox', ['id' => 'https://remote.test/notes/3/activity', 'type' => 'Create', 'actor' => FakeFediverse::ALICE, 'object' => $reply]);
+
+        $repository = self::getContainer()->get(\App\Core\Infrastructure\Doctrine\NotificationRepository::class);
+        self::assertSame([\App\Core\Domain\Notification\NotificationType::Comment], array_map(static fn (\App\Core\Domain\Notification\Notification $n): \App\Core\Domain\Notification\NotificationType => $n->getType(), $repository->findBy(['recipient' => $camille])), 'L’autrice de la publication : le commentaire seulement.');
+        $mentions = $repository->findBy(['recipient' => $hugo]);
+        self::assertCount(1, $mentions);
+        self::assertSame(\App\Core\Domain\Notification\NotificationType::Mention, $mentions[0]->getType());
+        self::assertStringContainsString('Regarde ça', (string) $mentions[0]->getComment()?->getContent());
+    }
+
     /**
      * @return list<\App\Core\Domain\Notification\NotificationType>
      */
