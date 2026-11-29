@@ -16,6 +16,7 @@ avoir [installé l'application](premiers-pas.md#installer-lapplication)). Chaque
 
 - nouvelles publications et nouvelles stories des comptes suivis ;
 - « J'aime » et commentaires sur vos publications ;
+- mentions de votre compte, dans une publication ou un commentaire ;
 - demandes d'abonnement à valider.
 
 Le réglage vaut pour chaque appareil activé ; *Désactiver* l'arrête sur celui-ci.

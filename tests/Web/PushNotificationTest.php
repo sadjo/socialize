@@ -18,7 +18,7 @@ use App\Tests\Support\FakePushSender;
 
 /**
  * Notifications sur les appareils (Web Push) : abonnement d'un appareil, nouvelles publications et stories des
- * comptes suivis, J'aime et commentaires reçus ; choix de ce qu'on reçoit.
+ * comptes suivis, J'aime, commentaires et mentions reçus ; choix de ce qu'on reçoit.
  */
 final class PushNotificationTest extends AppWebTestCase
 {
@@ -122,6 +122,32 @@ final class PushNotificationTest extends AppWebTestCase
         $lea = $this->register('lea');
         self::getContainer()->get(SocialActions::class)->follow($this->account($lea), $this->account($camille));
         self::assertCount(1, $this->sent());
+    }
+
+    public function testMentionsInCaptionsAndCommentsAreNotified(): void
+    {
+        $camille = $this->register('camille');
+        $hugo = $this->register('hugo');
+        $this->login($hugo);
+        $crawler = $this->client->request('GET', '/notifications');
+        $this->device((string) $crawler->filter('[data-controller="push"]')->attr('data-push-token-value'), 'https://push.example/telephone-hugo');
+
+        $post = self::getContainer()->get(PostComposer::class)->publish($this->account($camille), 'Sortie photo avec @hugo', [['file' => $this->jpeg(), 'alt' => null]]);
+        self::assertSame(['title' => 'Camille vous a mentionné', 'body' => 'Sortie photo avec @hugo', 'url' => '/p/'.$post->getPublicId(), 'tag' => 'mention-'.$post->getPublicId()], $this->lastSent());
+
+        $comment = self::getContainer()->get(SocialActions::class)->comment($this->account($camille), $this->post($post), 'Tu viens @hugo ?');
+        self::assertSame(['title' => 'Camille vous a mentionné dans un commentaire', 'body' => 'Tu viens @hugo ?', 'url' => '/p/'.$post->getPublicId().'#comment-'.$comment->getPublicId(), 'tag' => 'mention-comment-'.$comment->getPublicId()], $this->lastSent());
+
+        // Hugo ne veut plus les mentions sur ses appareils (elles restent dans la page des notifications).
+        $crawler = $this->client->request('GET', '/notifications');
+        $form = $crawler->selectButton('Enregistrer')->form();
+        $mentions = $form['notification_preferences[mentions]'];
+        self::assertInstanceOf(\Symfony\Component\DomCrawler\Field\ChoiceFormField::class, $mentions);
+        $mentions->untick();
+        $this->client->submit($form);
+        $post = $this->post($post);
+        self::getContainer()->get(SocialActions::class)->comment($this->account($camille), $post, 'Alors @hugo ?');
+        self::assertCount(2, $this->sent());
     }
 
     /**

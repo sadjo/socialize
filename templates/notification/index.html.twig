@@ -65,6 +65,7 @@
                                 <span><b>{{ who.displayName }}</b>{% if not who.local %} <small>@{{ who.domain }}</small>{% endif %}
                                 {%- if n.type.value == 'signup' %} {% if who.local %}a créé son compte (@{{ who.acct }}). Accordez-lui ses droits dans l’administration.{% else %}s’est connecté pour la première fois avec son compte Mastodon (@{{ who.acct }}).{% endif %}
                                 {%- elseif n.type.value == 'follow_request' %} demande à s’abonner à votre compte.
+                                {%- elseif n.type.value == 'mention' and n.comment %} vous a mentionné dans un commentaire : « {{ n.comment.content|length > 120 ? n.comment.content|slice(0, 120) ~ '…' : n.comment.content }} »
                                 {%- elseif n.type.value == 'mention' %} vous a mentionné dans sa publication{% if n.post.caption %} : « {{ n.post.caption|length > 120 ? n.post.caption|slice(0, 120) ~ '…' : n.post.caption }} »{% else %}.{% endif %}
                                 {%- elseif n.type.value == 'like' %} a aimé votre publication.{% else %} a commenté votre publication{% if n.comment %} : « {{ n.comment.content|length > 120 ? n.comment.content|slice(0, 120) ~ '…' : n.comment.content }} »{% else %}.{% endif %}{% endif %}</span>
                                 <small><time datetime="{{ n.createdAt|date('c') }}">{{ n.createdAt|ago }}</time>{% if not n.read %} · <span class="notif-new">nouvelle</span>{% endif %}</small>

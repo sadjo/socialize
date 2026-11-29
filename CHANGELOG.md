@@ -7,6 +7,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.61] - 2026-11-29
+
+Mention suggestions and notifications in comments.
+
+### Added
+
+- Comments: account suggestions while typing a mention, as in captions (web, docs)
+- Notifications: local accounts mentioned in a comment, written here or received from the fediverse, are notified
+  and the notification opens the comment
+- Push notifications: new "Mentions" choice, for mentions in a caption or a comment (enabled by default)
+
+### Fixed
+
+- Notifications: a mention in a comment no longer prevents the notification of a later mention in the caption
+
 ## [0.9.60] - 2026-11-27
 
 Explanation when enabling notifications fails in Brave.

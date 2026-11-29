@@ -74,6 +74,54 @@ final class MentionsTest extends AppWebTestCase
         self::assertSelectorCount(1, '.notif');
     }
 
+    public function testAccountsMentionedInACommentAreNotified(): void
+    {
+        $camille = $this->register('camille');
+        $hugo = $this->register('hugo');
+        $lina = $this->register('lina');
+        $post = $this->publish($camille->getAccount(), 'Sortie photo');
+        $private = $this->publish($camille->getAccount(), 'Brouillon', Visibility::Private);
+        self::getContainer()->get(SocialActions::class)->comment($camille->getAccount(), $private, 'Note pour @lina');
+
+        $this->login($hugo);
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId());
+        $this->client->submit($crawler->filter('#post-'.$post->getPublicId().'-comment-form')->form(['content' => 'Superbe @lina, @camille et @hugo !']));
+
+        $this->login($lina);
+        $crawler = $this->client->request('GET', '/notifications');
+        self::assertSelectorCount(1, '.notif', 'Pas de notification pour une publication qu’on ne peut pas voir.');
+        self::assertSelectorTextContains('.notif.unread', 'vous a mentionné dans un commentaire : « Superbe @lina, @camille et @hugo ! »');
+        $this->client->submit($crawler->filter('.notif-open')->form());
+        self::assertResponseRedirects();
+        self::assertStringContainsString('/p/'.$post->getPublicId().'#comment-', (string) $this->client->getResponse()->headers->get('Location'), 'La notification mène au commentaire.');
+
+        $this->login($camille);
+        $this->client->request('GET', '/notifications');
+        self::assertSelectorCount(1, '.notif', 'L’autrice de la publication : la notification du commentaire seulement.');
+        self::assertSelectorTextContains('.notif', 'a commenté votre publication');
+
+        $this->login($hugo);
+        $this->client->request('GET', '/notifications');
+        self::assertSelectorNotExists('.notif', 'Pas de notification pour se mentionner soi-même.');
+    }
+
+    public function testACaptionMentionIsNotifiedEvenAfterACommentMention(): void
+    {
+        $camille = $this->register('camille');
+        $hugo = $this->register('hugo');
+        $post = $this->publish($camille->getAccount(), 'Sortie photo');
+        self::getContainer()->get(SocialActions::class)->comment($camille->getAccount(), $post, 'Tu viens @hugo ?');
+
+        $this->login($camille);
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $this->client->submit($crawler->selectButton('Enregistrer les modifications')->form(['edit_post[caption]' => 'Sortie photo avec @hugo']));
+
+        $this->login($hugo);
+        $this->client->request('GET', '/notifications');
+        self::assertSelectorCount(2, '.notif');
+        self::assertSelectorTextContains('.notifs', 'vous a mentionné dans sa publication');
+    }
+
     public function testSuggestionsWhileTyping(): void
     {
         $camille = $this->register('camille');
@@ -95,6 +143,20 @@ final class MentionsTest extends AppWebTestCase
         self::assertSame(['@huguette@pixelfed.test'], $this->mentions('/mentions/suggestions?q=hu@pix'));
         self::assertSame(['@hugo@localhost'], $this->mentions('/mentions/suggestions?q=hugo&full=1'), 'Adresse complète pour un envoi vers Mastodon.');
         self::assertSame([], $this->mentions('/mentions/suggestions?q=%3Cscript'));
+    }
+
+    public function testTheCommentFieldSuggestsMentions(): void
+    {
+        $camille = $this->register('camille');
+        $post = $this->publish($camille->getAccount(), 'Sortie photo');
+
+        $this->login($camille);
+        foreach (['/p/'.$post->getPublicId(), '/local'] as $page) {
+            $crawler = $this->client->request('GET', $page);
+            $field = $crawler->filter('#post-'.$post->getPublicId().'-comment');
+            self::assertSame('mention', $field->attr('data-controller'), $page);
+            self::assertSame('/mentions/suggestions', $field->attr('data-mention-url-value'), $page);
+        }
     }
 
     public function testTheSecondAtSignSwitchesToFediverseAccounts(): void

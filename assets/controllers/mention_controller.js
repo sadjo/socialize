@@ -9,10 +9,11 @@ const MIRRORED = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeig
 
 const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-/* Suggestions de mentions dans une légende : dès « @ », les comptes suivis puis d'autres comptes d'ici ; en tapant
+/* Suggestions de mentions dans une légende ou un commentaire : dès « @ », les comptes suivis puis d'autres comptes d'ici ; en tapant
    « @ca… », les comptes d'ici et ceux du fédivers déjà connus ; en tapant « ig:@ca… », le compte Instagram. Flèches pour choisir, Entrée ou Tab pour insérer, Échap
    pour fermer : la liste ne se rouvre alors, pour cette mention, qu'avec Ctrl+Espace. Le contrôleur est posé sur la
-   zone de texte elle-même ; une copie mise en forme, placée dessous, montre les mentions avec leur pictogramme. */
+   zone de texte elle-même ; sous une zone de plusieurs lignes, une copie mise en forme montre les mentions avec leur
+   pictogramme. */
 export default class extends Controller {
     static values = { url: String };
 
@@ -38,7 +39,9 @@ export default class extends Controller {
         this.element.addEventListener('keydown', this.onKey);
         this.element.addEventListener('blur', this.onBlur);
         this.list.addEventListener('mousedown', (event) => event.preventDefault());
-        this.mirror();
+        // Copie mise en forme seulement sous une zone de texte : un champ d'une ligne (commentaire) défile à
+        // l'horizontale, la copie ne suivrait pas.
+        if (this.element instanceof HTMLTextAreaElement) this.mirror();
     }
 
     disconnect() {

@@ -11,7 +11,7 @@ enum NotificationType: string
 {
     case Like = 'like';
     case Comment = 'comment';
-    /** Mention dans la légende d'une publication. */
+    /** Mention dans la légende d'une publication, ou dans un commentaire (la notification porte alors le commentaire). */
     case Mention = 'mention';
     /** Nouveau compte (inscription, ou première connexion avec Mastodon), pour les administrateurs. */
     case Signup = 'signup';

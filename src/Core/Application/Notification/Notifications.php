@@ -28,7 +28,7 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 /**
  * Notifications des comptes gérés ici (comptes locaux et comptes Mastodon qui s'y connectent) : « J'aime » et
  * commentaires reçus sur leurs publications, venus d'ici ou du fédivers (jamais pour ses propres actions) ; mentions
- * dans une légende ; demandes d'abonnement à valider ; nouveaux comptes, pour les administrateurs. Lues ou non lues,
+ * dans une légende ou un commentaire ; demandes d'abonnement à valider ; nouveaux comptes, pour les administrateurs. Lues ou non lues,
  * supprimées une à une ou toutes ensemble.
  */
 final readonly class Notifications
@@ -68,7 +68,13 @@ final readonly class Notifications
         }
     }
 
-    public function commented(Comment $comment): void
+    /**
+     * Commentaire reçu : l'auteur de la publication est prévenu, et les comptes d'ici qui y sont mentionnés aussi.
+     *
+     * @param list<Account>|null $mentioned comptes mentionnés (balises Mention d'une réponse du fédivers) ; null : lus
+     *                                      dans le texte, pour un commentaire écrit ici
+     */
+    public function commented(Comment $comment, ?array $mentioned = null): void
     {
         $recipient = $this->recipientFor($comment->getAccount(), $comment->getPost());
         if ($recipient instanceof Account) {
@@ -76,6 +82,7 @@ final readonly class Notifications
             $this->em->flush();
             $this->push->commented($recipient, $comment);
         }
+        $this->mentionedInComment($comment, $mentioned ?? $this->mentions->accounts($comment->getContent()), $recipient);
     }
 
     /**
@@ -88,17 +95,20 @@ final readonly class Notifications
     {
         $author = $post->getAccount();
         $now = $this->clock->now();
-        $added = false;
+        $added = [];
         foreach ($mentioned as $account) {
             if (!$this->managedHere($account) || $account->getId()->equals($author->getId()) || !$this->access->canView($post, $account)
-                || $this->notifications->findOneBy(['recipient' => $account, 'post' => $post, 'type' => NotificationType::Mention]) instanceof Notification) {
+                || $this->notifications->findOneBy(['recipient' => $account, 'post' => $post, 'comment' => null, 'type' => NotificationType::Mention]) instanceof Notification) {
                 continue;
             }
             $this->em->persist(new Notification($account, $author, NotificationType::Mention, $post, null, $now));
-            $added = true;
+            $added[] = $account;
         }
-        if ($added) {
+        if ([] !== $added) {
             $this->em->flush();
+        }
+        foreach ($added as $account) {
+            $this->push->mentioned($account, $author, $post);
         }
     }
 
@@ -235,6 +245,35 @@ final readonly class Notifications
             $this->em->remove($notification);
         }
         $this->em->flush();
+    }
+
+    /**
+     * Comptes d'ici mentionnés dans un commentaire : chacun est prévenu une fois, s'il peut voir la publication et n'est
+     * ni l'auteur du commentaire ni l'auteur de la publication déjà prévenu du commentaire ($commented).
+     *
+     * @param list<Account> $mentioned
+     */
+    private function mentionedInComment(Comment $comment, array $mentioned, ?Account $commented): void
+    {
+        $author = $comment->getAccount();
+        $post = $comment->getPost();
+        $now = $this->clock->now();
+        $added = [];
+        foreach ($mentioned as $account) {
+            if (!$this->managedHere($account) || $account->getId()->equals($author->getId()) || $account->getId()->equals($commented?->getId())
+                || !$this->access->canView($post, $account)
+                || $this->notifications->findOneBy(['recipient' => $account, 'comment' => $comment, 'type' => NotificationType::Mention]) instanceof Notification) {
+                continue;
+            }
+            $this->em->persist(new Notification($account, $author, NotificationType::Mention, $post, $comment, $now));
+            $added[] = $account;
+        }
+        if ([] !== $added) {
+            $this->em->flush();
+        }
+        foreach ($added as $account) {
+            $this->push->mentioned($account, $author, $post, $comment);
+        }
     }
 
     /**
