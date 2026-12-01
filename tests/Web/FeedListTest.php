@@ -52,11 +52,11 @@ final class FeedListTest extends AppWebTestCase
         $camille = $this->login($this->register('camille'));
         $this->publishMany($camille->getAccount(), 12);
 
-        $crawler = $this->client->request('GET', '/?fil=instance');
+        $crawler = $this->client->request('GET', '/');
         self::assertSelectorTextContains('.seg a.on[aria-selected="true"]', 'Instance');
         self::assertSelectorCount(10, '.feed > article.post', 'Ses propres publications sont dans l’onglet Instance.');
         $next = (string) $crawler->filter('#feed-more a')->attr('href');
-        self::assertStringStartsWith('/?fil=instance&apres=', $next, 'La page suivante reste dans l’onglet.');
+        self::assertStringStartsWith('/?apres=', $next, 'La page suivante reste dans l’onglet.');
         $this->client->request('GET', $next, server: self::STREAM);
         self::assertSelectorCount(2, 'turbo-stream[action="before"] article.post');
 
@@ -65,9 +65,15 @@ final class FeedListTest extends AppWebTestCase
         self::assertSelectorNotExists('.feed > article.post', 'Aucun compte du fédivers suivi.');
         self::assertSelectorTextContains('.empty', 'Aucune publication du fédivers');
 
-        $this->client->request('GET', '/?fil=inconnu');
-        self::assertSelectorTextContains('.seg a.on', 'Abonnements', 'Valeur inconnue : onglet Abonnements.');
+        $crawler = $this->client->request('GET', '/?fil=abonnements');
+        self::assertSelectorTextContains('.seg a.on', 'Abonnements');
         self::assertSelectorCount(10, '.feed > article.post');
+        self::assertStringStartsWith('/?fil=abonnements&apres=', (string) $crawler->filter('#feed-more a')->attr('href'));
+
+        $this->client->request('GET', '/?fil=inconnu');
+        self::assertSelectorTextContains('.seg a.on', 'Instance', 'Valeur inconnue : onglet Instance.');
+        $this->client->request('GET', '/?fil=instance');
+        self::assertSelectorTextContains('.seg a.on', 'Instance', 'Ancien lien de l’onglet Instance.');
     }
 
     /**

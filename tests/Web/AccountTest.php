@@ -84,8 +84,8 @@ final class AccountTest extends AppWebTestCase
         self::assertSelectorTextContains('nav.side a.nav.on', 'Publications', 'L’accueil s’appelle « Publications » dans le menu.');
         self::assertSelectorExists('nav.side a.nav.on use[href="#i-image"]');
         self::assertSelectorExists('.tabbar a.on[aria-label="Publications"]');
-        self::assertSelectorTextContains('.seg a.on[href="/"]', 'Abonnements', 'Onglets des comptes suivis sur Publications.');
-        self::assertSelectorTextContains('.seg a[href="/?fil=instance"]', 'Instance');
+        self::assertSelectorTextContains('.seg a.on[href="/"]', 'Instance', 'Onglets des comptes suivis sur Publications, Instance par défaut.');
+        self::assertSelectorTextContains('.seg a[href="/?fil=abonnements"]', 'Abonnements');
         self::assertSelectorTextContains('.seg a[href="/?fil=federe"]', 'Fédéré');
 
         $this->client->request('GET', '/local');

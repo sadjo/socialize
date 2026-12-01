@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.62] - 2026-12-01
+
+The Publications page opens on the Instance tab.
+
+### Changed
+
+- Publications: the Instance tab is shown by default; the Abonnements tab moves to `/?fil=abonnements` and the former
+  `/?fil=instance` links keep working (web, docs)
+
 ## [0.9.61] - 2026-11-29
 
 Mention suggestions and notifications in comments.
