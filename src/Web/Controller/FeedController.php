@@ -24,7 +24,7 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 final class FeedController extends AbstractController
 {
     private const int PAGE_SIZE = 10;
-    private const string TAB_INSTANCE = 'instance';
+    private const string TAB_FOLLOWING = 'abonnements';
     private const string TAB_FEDERATED = 'federe';
 
     public function __construct(
@@ -57,14 +57,15 @@ final class FeedController extends AbstractController
             ]);
         }
 
-        // Onglets Abonnements (tous les comptes suivis), Instance (ceux de l'instance) et Fédéré (ceux du fédivers).
+        // Onglets Abonnements (tous les comptes suivis), Instance (ceux de l'instance, onglet par défaut) et Fédéré
+        // (ceux du fédivers). Une valeur inconnue, ou l'ancien « ?fil=instance », mène à l'onglet Instance.
         $filter = $request->query->getString('fil');
         $local = match ($filter) {
-            self::TAB_INSTANCE => true,
+            self::TAB_FOLLOWING => null,
             self::TAB_FEDERATED => false,
-            default => null,
+            default => true,
         };
-        $routeParams = null === $local ? [] : ['fil' => $filter];
+        $routeParams = true === $local ? [] : ['fil' => $filter];
 
         return $this->renderFeed($request, 'home', $this->posts->homeTimeline($viewer, $this->cursor($request), self::PAGE_SIZE, $local), static fn (): array => [
             'suggestions' => $accounts->suggestionsFor($viewer),

@@ -734,7 +734,7 @@ final class FederationTest extends AppWebTestCase
         self::assertInstanceOf(Post::class, $post);
         self::assertSame('Voie lactée au Pic du Midi #astro', $post->getCaption());
 
-        $this->client->request('GET', '/');
+        $this->client->request('GET', '/?fil=abonnements');
         self::assertSelectorTextContains('article.post', 'Voie lactée');
         // Image copiée ici (CacheRemoteMedia) : servie depuis /m/, en plusieurs tailles, au lieu de l'original distant.
         $img = $this->client->getCrawler()->filter('article.post .media img[alt="Ciel étoilé"]');
@@ -777,7 +777,7 @@ final class FederationTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(202);
 
         self::assertFalse($this->remoteMediaOf('https://remote.test/notes/2')->hasLocalCopies());
-        $this->client->request('GET', '/');
+        $this->client->request('GET', '/?fil=federe');
         self::assertSelectorExists('article.post img[src="https://remote.test/media/absente.jpg"]:not([srcset])');
     }
 
