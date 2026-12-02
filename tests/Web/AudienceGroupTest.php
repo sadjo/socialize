@@ -104,10 +104,10 @@ final class AudienceGroupTest extends AppWebTestCase
         $this->client->request('GET', $page);
         self::assertResponseStatusCodeSame(404);
 
-        // Visiteur, fil local : rien.
+        // Visiteur, fil local : rien (le lien mène à la connexion).
         $this->client->request('GET', '/deconnexion');
         $this->client->request('GET', $page);
-        self::assertResponseStatusCodeSame(404);
+        self::assertResponseRedirects('/connexion');
         $this->client->request('GET', '/local');
         self::assertSelectorTextNotContains('main', 'Anniversaire de mamie');
 

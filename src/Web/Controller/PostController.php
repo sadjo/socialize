@@ -52,7 +52,17 @@ final class PostController extends AbstractController
     #[Route('/p/{id}/v{revision}', name: 'app_post_show_revision', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58, 'revision' => '[2-9]|[1-9]\d+'], methods: ['GET'])]
     public function show(string $id, Request $request, CommentRepository $comments, LikeRepository $likes, Serializer $serializer, int $revision = 1): Response
     {
-        $post = $this->visiblePost($id);
+        try {
+            $post = $this->visiblePost($id);
+        } catch (NotFoundHttpException $notFound) {
+            // Lien partagé ouvert sans être connecté : la connexion d'abord, puis retour à la publication
+            // (le pare-feu retient l'adresse). Une instance du fédivers reçoit toujours un 404.
+            if (!$this->getUser() instanceof \Symfony\Component\Security\Core\User\UserInterface && !ActivityJsonResponse::wanted($request)) {
+                throw $this->createAccessDeniedException('Connectez-vous pour voir cette publication.', $notFound);
+            }
+
+            throw $notFound;
+        }
 
         // Une instance du fédivers demande l'objet Note de la publication.
         if (ActivityJsonResponse::wanted($request)) {
