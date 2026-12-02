@@ -25,8 +25,11 @@ final class SocialTest extends AppWebTestCase
         self::assertResponseIsSuccessful();
         $this->client->request('GET', '/p/'.$unlisted->getPublicId());
         self::assertResponseIsSuccessful();
+        // Lien d'une publication non visible : la connexion, puis retour à la publication.
         $this->client->request('GET', '/p/'.$followers->getPublicId());
-        self::assertResponseStatusCodeSame(404);
+        self::assertResponseRedirects('/connexion');
+        $this->client->request('GET', '/p/'.$followers->getPublicId(), server: ['HTTP_ACCEPT' => 'application/activity+json']);
+        self::assertResponseStatusCodeSame(404, 'Le fédivers ne reçoit pas de redirection vers la connexion.');
         $this->client->request('GET', '/local');
         self::assertSelectorCount(1, 'article.post', 'Le fil local ne montre que les publications publiques.');
 
@@ -49,6 +52,21 @@ final class SocialTest extends AppWebTestCase
         $this->client->request('GET', '/@camille');
         self::assertSelectorTextContains('.stats', '4 publications');
         self::assertSelectorTextContains('.stats', '1 abonné');
+    }
+
+    public function testSharedLinkOpenedLoggedOutLeadsBackToThePostAfterLogin(): void
+    {
+        $camille = $this->register('camille');
+        $post = $this->publish($camille->getAccount(), 'Réservée à moi', Visibility::Private);
+
+        $this->client->request('GET', '/p/'.$post->getPublicId());
+        self::assertResponseRedirects('/connexion');
+        $crawler = $this->client->followRedirect();
+        $this->client->submit($crawler->selectButton('Se connecter')->form(['identifier' => 'camille', 'password' => 'mot-de-passe-solide']));
+
+        self::assertResponseRedirects('/p/'.$post->getPublicId());
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
     }
 
     public function testLikeWithTurboStreamAndDoubleTapNeverUnlikes(): void

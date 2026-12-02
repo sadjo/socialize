@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.63] - 2026-12-02
+
+Shared post links lead to the login page instead of an error.
+
+### Fixed
+
+- Posts: a link to a post the visitor cannot see while logged out (followers, groups, private) now leads to the login
+  page and back to the post, instead of a bare 404; the fediverse still gets a 404
+
 ## [0.9.62] - 2026-12-01
 
 The Publications page opens on the Instance tab.
