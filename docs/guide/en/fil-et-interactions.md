@@ -35,3 +35,8 @@ original instance, and for your own posts edits, archives or deletes it.
 
 Videos play muted when on screen; the sound button applies to all of them. If the device blocks autoplay (Low Power Mode on iPhone and iPad), a ▶ button appears on the video: tap it to play. Clicking a photo or a video opens the
 full-screen viewer: arrows, keyboard or swipe to move between media.
+
+To zoom, pinch a photo or a video with two fingers: in the feed, the media grows under your fingers and goes back to
+its place when you let go. In the viewer, the zoom stays: pinch, double-tap (or double-click) where you want to zoom
+in, or pinch the trackpad; then move the media around with a finger or the mouse. Double-tap again, or tap beside the
+media, to go back to normal size.

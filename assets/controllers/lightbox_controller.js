@@ -1,11 +1,14 @@
 import { Controller } from '@hotwired/stimulus';
 import { setSound, soundOn } from '../lib/sound.js';
 import { DOUBLE_TAP_DELAY } from '../lib/double_tap.js';
+import { ZoomPan } from '../lib/zoom_pan.js';
 
 /*
  * Visionneuse des médias d'une publication : un clic sur une photo ou une vidéo l'ouvre en plein écran, dans
  * ses proportions d'origine (sans recadrage), et l'on passe d'un média à l'autre (flèches, clavier, balayage).
  * Un clic simple attend un instant : un double tap ou double-clic (J'aime) n'ouvre pas la visionneuse.
+ * Dans la visionneuse, le média s'agrandit en pinçant ou d'un double tap (lib/zoom_pan.js) ; agrandi, il se déplace
+ * au doigt et le balayage ne change plus de média.
  */
 
 export default class extends Controller {
@@ -66,10 +69,12 @@ export default class extends Controller {
             if (e.key === 'ArrowLeft') { e.preventDefault(); this.go(-1); }
             if (e.key === 'ArrowRight') { e.preventDefault(); this.go(1); }
         });
+        this.zoom = new ZoomPan(dialog.querySelector('.lb-stage'));
+        // Balayage d'un seul doigt, média à sa taille normale (deux doigts : pincement).
         let startX = null;
-        dialog.addEventListener('touchstart', (e) => { startX = e.changedTouches[0].clientX; }, { passive: true });
+        dialog.addEventListener('touchstart', (e) => { startX = e.touches.length === 1 && !this.zoom.zoomed ? e.changedTouches[0].clientX : null; }, { passive: true });
         dialog.addEventListener('touchend', (e) => {
-            if (startX === null) return;
+            if (startX === null || this.zoom.zoomed) return;
             const delta = e.changedTouches[0].clientX - startX;
             startX = null;
             if (Math.abs(delta) > 50) this.go(delta < 0 ? 1 : -1);
@@ -78,6 +83,7 @@ export default class extends Controller {
             dialog.querySelectorAll('video').forEach((video) => video.pause());
             dialog.remove();
             this.dialog = null;
+            this.zoom = null;
             // Le carrousel de la publication reste sur le dernier média regardé.
             this.application.getControllerForElementAndIdentifier(this.element, 'carousel')?.go(this.index);
         });
@@ -124,6 +130,7 @@ export default class extends Controller {
         }
         element.className = 'lb-media';
         stage.replaceChildren(element);
+        this.zoom.attach(element);
 
         const count = this.itemTargets.length;
         this.dialog.setAttribute('aria-label', `${data.lightboxType === 'video' ? 'Vidéo' : 'Photo'} ${this.index + 1} sur ${count}`);
