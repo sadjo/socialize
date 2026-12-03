@@ -38,3 +38,8 @@ de la voir sur son instance d'origine, et pour vos publications de la modifier, 
 
 Les vidéos se lisent sans le son quand elles sont à l'écran ; le bouton du son vaut pour toutes. Si l'appareil bloque la lecture automatique (mode économie d'énergie sur iPhone et iPad), un bouton ▶ apparaît sur la vidéo : touchez-le pour la lancer. Un clic sur une photo
 ou une vidéo ouvre la visionneuse plein écran : flèches, clavier ou balayage pour passer d'un média à l'autre.
+
+Pour zoomer, pincez une photo ou une vidéo avec deux doigts : dans le fil, le média grossit sous vos doigts et reprend
+sa place quand vous les levez. Dans la visionneuse, le zoom reste : pincez, touchez deux fois (ou double-cliquez)
+l'endroit à agrandir, ou pincez le pavé tactile ; déplacez ensuite le média au doigt ou à la souris. Touchez de
+nouveau deux fois, ou touchez à côté du média, pour revenir à la taille normale.

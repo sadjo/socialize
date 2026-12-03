@@ -74,7 +74,8 @@ export default class extends Controller {
         });
     }
 
-    onTouchStart = (event) => { this.startX = event.changedTouches[0].clientX; };
+    // Un seul doigt : balayage ; deux doigts : pincement (pinch_controller), qui ne change pas de média.
+    onTouchStart = (event) => { this.startX = event.touches.length === 1 ? event.changedTouches[0].clientX : null; };
 
     onTouchEnd = (event) => {
         if (this.startX === null) return;

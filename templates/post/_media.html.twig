@@ -1,11 +1,11 @@
-{# Médias d'une publication : carrousel, visionneuse (clic), vidéo, musique, avertissement de contenu. Variables : post,
+{# Médias d'une publication : carrousel, visionneuse (clic), zoom par pincement, vidéo, musique, avertissement de contenu. Variables : post,
    media_width en option (largeur du cadre sur ordinateur, 500px par défaut : celle d'un fil).
    Toutes les publications ont le même cadre 4:5, que le média couvre entièrement (la visionneuse le montre en
    entier). Les points du carrousel sont sous le cadre. #}
 {% import '_macros.html.twig' as ui %}
 {% set count = post.media|length %}
 {% set music = post.music %}
-<div class="media" data-controller="carousel lightbox{{ post.sensitive ? ' reveal' }}{{ music ? ' music' }}" data-action="click->like#tap" data-carousel-count-value="{{ count }}"
+<div class="media" data-controller="carousel lightbox pinch{{ post.sensitive ? ' reveal' }}{{ music ? ' music' }}" data-action="click->like#tap" data-carousel-count-value="{{ count }}"
      {%- if music %} data-music data-music-start-value="{{ post.musicStart }}" data-music-excerpt-value="{{ constant('App\\Core\\Domain\\Music\\MusicChoice::EXCERPT') }}"{% endif %}>
     <div class="frame">
     <div class="track" data-carousel-target="track">

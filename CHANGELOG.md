@@ -7,6 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.64] - 2026-12-03
+
+Pinch to zoom on post photos and videos.
+
+### Added
+
+- Posts: pinch a photo or a video to zoom; in the feed the media grows under the fingers and goes back to its place on
+  release, in the viewer the zoom stays (pinch, double-tap or double-click, trackpad) and the media can be moved
+  around (web, docs)
+
 ## [0.9.63] - 2026-12-02
 
 Shared post links lead to the login page instead of an error.
