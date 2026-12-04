@@ -22,8 +22,8 @@ The steps are repeated below. Labels may vary slightly with the system and brows
 
 ## iPhone and iPad
 
-On iPhone and iPad, every browser installs the app through the iOS **Share** menu. Chrome and Brave need iOS 16.4 or
-later; with another browser (Firefox…), open the page in Safari.
+On iPhone and iPad, the app installs through the iOS **Share** menu, in Safari or Chrome (iOS 16.4 or later for
+Chrome). Brave, Firefox and other browsers don't offer *Add to Home Screen*: open the page in Safari.
 
 ### Safari on iPhone
 
@@ -36,17 +36,22 @@ later; with another browser (Firefox…), open the page in Safari.
 ### Chrome on iPhone
 
 1. Tap the **Share** button on the right of the address bar (or the **⋯** menu at the bottom, then **Share**).
-2. Tap **Add to Home Screen**.
+2. Tap **Add to Home Screen**. Missing? Tap **Edit Actions** at the very bottom to add it.
 3. Leave **Open as Web App** on if offered, then tap **Add**.
 4. Open Socialize from its icon on the home screen.
 
+This needs iOS 16.4 or later and an up-to-date Chrome. If *Add to Home Screen* still can't be found, install the app
+from Safari, as for [Brave on iPhone](#brave-on-iphone).
+
 ### Brave on iPhone
 
-1. Tap the **⋯** menu button at the bottom right.
-2. Tap **Share with…**.
-3. Tap **Add to Home Screen**.
-4. Tap **Add** at the top right.
-5. Open Socialize from its icon on the home screen.
+Brave on iPhone and iPad doesn't offer *Add to Home Screen* (iOS reserves it for browsers that support it, such as
+Safari and Chrome): install the app from Safari.
+
+1. Copy the Socialize address (the **Copier l'adresse** button of the instructions, or from the address bar).
+2. Open **Safari**, touch and hold the address bar, then tap **Paste and Go**.
+3. Follow the [Safari on iPhone](#safari-on-iphone) steps: **Share › Add to Home Screen › Add**.
+4. Open Socialize from its icon on the home screen.
 
 ## Android
 

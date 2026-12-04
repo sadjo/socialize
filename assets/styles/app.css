@@ -1255,6 +1255,7 @@ a.sv-ig{text-decoration:underline;text-underline-offset:2px}
 .install-step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:12px}
 .install-step figure{margin:0;display:flex;justify-content:center}
 .install-step p{font-size:.9rem;line-height:1.45}
+.install-step>.btn{align-self:flex-start}
 .install-n{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:var(--accent);color:var(--on-grad);font-size:.78rem;font-weight:700;vertical-align:1px}
 /* Illustrations (templates/install/screens) : téléphone schématique aux couleurs du thème. */
 .sc{width:100%;max-width:200px;height:auto;font-family:var(--font-text)}
@@ -1270,6 +1271,7 @@ a.sv-ig{text-decoration:underline;text-underline-offset:2px}
 .sc .ac,.sc .acb{fill:var(--accent);font-size:10px}
 .sc .acb{font-weight:700}
 .sc .tw{fill:#fff;font-size:10px;font-weight:700}
+.sc .dark{fill:oklch(0.25 0.01 285)}
 .sc .ic{fill:none;stroke:var(--fg);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .sc .d{fill:var(--fg)}
 .sc .a{fill:#4f5bd5}

@@ -67,6 +67,15 @@ final class InstallTest extends AppWebTestCase
             self::assertCount($guide->filter('li.install-step')->count(), $guide->filter('li.install-step svg.sc[role="img"][aria-label]'), $key.' : une illustration décrite par étape.');
         }
         self::assertSelectorExists('.install-guide[data-key="ios-safari"] svg[aria-label*="Partager"] .hl');
+        // Chrome sur iPhone : si « Sur l'écran d'accueil » manque, secours par Safari.
+        $chrome = $crawler->filter('.install-guide[data-key="ios-chrome"] .install-fallback');
+        self::assertCount(1, $chrome->filter('button[data-controller="copy"][data-copy-text-value="http://localhost/"]'));
+        self::assertCount(1, $chrome->filter('button[data-action="install#chooseBrowser"][data-install-browser-param="safari"]'));
+        // Brave sur iPhone n'installe pas l'application : copie de l'adresse, puis Safari.
+        $brave = $crawler->filter('.install-guide[data-key="ios-brave"]');
+        self::assertStringContainsString('Safari', $brave->filter('p.muted')->text());
+        self::assertCount(1, $brave->filter('button[data-controller="copy"][data-action="copy#copy"][data-copy-text-value="http://localhost/"]'));
+        self::assertStringNotContainsString('Partager…', $brave->text(), 'Plus de passage par le menu de Brave.');
 
         // Choix en deux temps, avec logos : le téléphone, puis le navigateur (Safari seulement sur iPhone et iPad).
         foreach (['ios', 'android'] as $platform) {

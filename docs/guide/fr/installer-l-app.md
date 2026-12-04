@@ -25,8 +25,9 @@ navigateur.
 
 ## iPhone et iPad
 
-Sur iPhone et iPad, tous les navigateurs installent l'application par le menu **Partager** d'iOS. Avec Chrome ou
-Brave, il faut iOS 16.4 ou plus récent ; avec un autre navigateur (Firefox…), ouvrez la page dans Safari.
+Sur iPhone et iPad, l'application s'installe par le menu **Partager** d'iOS, dans Safari ou Chrome (iOS 16.4 ou plus
+récent pour Chrome). Brave, Firefox et les autres navigateurs ne proposent pas *Sur l'écran d'accueil* : ouvrez la
+page dans Safari.
 
 ### Safari sur iPhone
 
@@ -40,17 +41,22 @@ Brave, il faut iOS 16.4 ou plus récent ; avec un autre navigateur (Firefox…),
 ### Chrome sur iPhone
 
 1. Touchez le bouton **Partager**, à droite de la barre d'adresse (ou le menu **⋯** en bas, puis **Partager**).
-2. Touchez **Sur l'écran d'accueil**.
+2. Touchez **Sur l'écran d'accueil**. Absent ? Touchez **Modifier les actions**, tout en bas, pour l'ajouter.
 3. Laissez **Ouvrir comme app web** activé s'il est proposé, puis touchez **Ajouter**.
 4. Ouvrez Socialize depuis son icône sur l'écran d'accueil.
 
+Il faut iOS 16.4 ou plus récent et un Chrome à jour. Si *Sur l'écran d'accueil* reste introuvable, installez
+l'application depuis Safari, comme pour [Brave sur iPhone](#brave-sur-iphone).
+
 ### Brave sur iPhone
 
-1. Touchez le bouton de menu **⋯**, en bas à droite.
-2. Touchez **Partager…**.
-3. Touchez **Sur l'écran d'accueil**.
-4. Touchez **Ajouter**, en haut à droite.
-5. Ouvrez Socialize depuis son icône sur l'écran d'accueil.
+Brave sur iPhone et iPad ne propose pas *Sur l'écran d'accueil* (iOS réserve cette action aux navigateurs qui l'ont
+prévue, comme Safari et Chrome) : l'installation se fait dans Safari.
+
+1. Copiez l'adresse de Socialize (bouton **Copier l'adresse** de la procédure, ou depuis la barre d'adresse).
+2. Ouvrez **Safari**, touchez longuement la barre d'adresse, puis **Coller et aller**.
+3. Suivez la procédure de [Safari sur iPhone](#safari-sur-iphone) : **Partager › Sur l'écran d'accueil › Ajouter**.
+4. Ouvrez Socialize depuis son icône sur l'écran d'accueil.
 
 ## Android
 
