@@ -13,9 +13,9 @@
         {screen: 'ios-add', alt: 'Écran « Sur l’écran d’accueil » : l’option « Ouvrir comme app web » est activée et le bouton « Ajouter » est entouré.', text: 'Laissez <b>Ouvrir comme app web</b> activé (iOS 26), puis touchez <b>Ajouter</b>, en haut à droite.'},
         {screen: 'home-ios', alt: 'Écran d’accueil de l’iPhone : l’icône Socialize est entourée.', text: 'Ouvrez Socialize depuis son icône : l’application s’ouvre en plein écran, sans barre du navigateur.'},
     ]},
-    {key: 'ios-chrome', platform: 'ios', browser: 'chrome', label: 'iPhone · Chrome', intro: 'Chrome sur iPhone et iPad (iOS 16.4 ou plus récent) passe par le menu Partager d’iOS.', steps: [
+    {key: 'ios-chrome', platform: 'ios', browser: 'chrome', label: 'iPhone · Chrome', fallback: true, intro: 'Chrome sur iPhone et iPad (iOS 16.4 ou plus récent, Chrome à jour) passe par le menu Partager d’iOS.', steps: [
         {screen: 'ios-chrome-bar', alt: 'Chrome sur iPhone : le bouton Partager, à droite de la barre d’adresse, est entouré.', text: 'Touchez le bouton <b>Partager</b>, à droite de la barre d’adresse (ou le menu <b>⋯</b> en bas, puis <b>Partager</b>).'},
-        {screen: 'ios-share-sheet', alt: 'Feuille de partage : la ligne « Sur l’écran d’accueil » est entourée.', text: 'Faites défiler la liste et touchez <b>Sur l’écran d’accueil</b>.'},
+        {screen: 'ios-share-sheet', alt: 'Feuille de partage : la ligne « Sur l’écran d’accueil » est entourée.', text: 'Faites défiler la liste et touchez <b>Sur l’écran d’accueil</b>. Absent ? Touchez <b>Modifier les actions</b>, tout en bas, pour l’ajouter ; sinon, passez par Safari (ci-dessous).'},
         {screen: 'ios-add', alt: 'Écran « Sur l’écran d’accueil » : le bouton « Ajouter » est entouré.', text: 'Laissez <b>Ouvrir comme app web</b> activé s’il est proposé, puis touchez <b>Ajouter</b>.'},
         {screen: 'home-ios', alt: 'Écran d’accueil de l’iPhone : l’icône Socialize est entourée.', text: 'Ouvrez Socialize depuis son icône sur l’écran d’accueil.'},
     ]},
@@ -93,6 +93,16 @@
                         </li>
                     {% endfor %}
                 </ol>
+                {% if guide.fallback ?? false %}
+                    {# Navigateur qui ne propose pas toujours « Sur l'écran d'accueil » (Chrome sur iPhone) : passage par Safari. #}
+                    <div class="note install-fallback">{{ ui.icon('flag', 'sm') }}<div class="stack">
+                        <span>« Sur l’écran d’accueil » n’apparaît pas, même après <b>Modifier les actions</b> ? Mettez Chrome et iOS à jour, ou installez l’application depuis <b>Safari</b> : copiez l’adresse, ouvrez Safari, touchez longuement la barre d’adresse, puis <b>Coller et aller</b>.</span>
+                        <div class="row wrap">
+                            <button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ url('app_home') }}" data-copy-toast-value="Adresse copiée : collez-la dans Safari." data-action="copy#copy">{{ ui.icon('copy', 'xs') }}Copier l’adresse</button>
+                            <button type="button" class="btn sm ghost" data-action="install#chooseBrowser" data-install-browser-param="safari">Voir la procédure Safari</button>
+                        </div>
+                    </div></div>
+                {% endif %}
             </section>
         {% endfor %}
     </section>

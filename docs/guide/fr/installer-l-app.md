@@ -41,9 +41,12 @@ page dans Safari.
 ### Chrome sur iPhone
 
 1. Touchez le bouton **Partager**, à droite de la barre d'adresse (ou le menu **⋯** en bas, puis **Partager**).
-2. Touchez **Sur l'écran d'accueil**.
+2. Touchez **Sur l'écran d'accueil**. Absent ? Touchez **Modifier les actions**, tout en bas, pour l'ajouter.
 3. Laissez **Ouvrir comme app web** activé s'il est proposé, puis touchez **Ajouter**.
 4. Ouvrez Socialize depuis son icône sur l'écran d'accueil.
+
+Il faut iOS 16.4 ou plus récent et un Chrome à jour. Si *Sur l'écran d'accueil* reste introuvable, installez
+l'application depuis Safari, comme pour [Brave sur iPhone](#brave-sur-iphone).
 
 ### Brave sur iPhone
 
