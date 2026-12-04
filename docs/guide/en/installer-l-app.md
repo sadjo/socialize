@@ -16,6 +16,8 @@ Once logged in, open the **Installer l'app** menu (the phone icon, below *Régla
 Without being logged in, tap **Installer l'app sur votre téléphone** below the *Connexion* card of the login screen:
 the same help opens full screen, with a **Retour à la connexion** button.
 
+In the installed app (opened from its icon), the menu and the card no longer appear.
+
 The steps are repeated below. Labels may vary slightly with the system and browser version.
 
 ## iPhone and iPad

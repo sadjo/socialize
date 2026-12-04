@@ -18,6 +18,8 @@ Connecté, ouvrez le menu **Installer l'app** (l'icône de téléphone, sous *R�
 Sans être connecté, touchez **Installer l'app sur votre téléphone**, sous la carte *Connexion* de l'écran de
 connexion : la même aide s'ouvre en plein écran, avec un bouton **Retour à la connexion**.
 
+Dans l'application installée (ouverte depuis son icône), le menu et la carte n'apparaissent plus.
+
 Les procédures sont reprises ci-dessous. Les libellés peuvent varier un peu selon la version du système et du
 navigateur.
 

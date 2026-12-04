@@ -20,7 +20,8 @@
             <a class="nav{{ (current_route ?? '') starts with 'app_settings' or (current_route ?? '') starts with 'app_import' ? ' on' }}" href="{{ path('app_settings') }}">{{ ui.icon('sliders') }}<span class="lbl">Réglages</span></a>
         {% endif %}
         {% if app.user.isAdmin() %}<a class="nav{{ (current_route ?? '') starts with 'admin_' ? ' on' }}" href="{{ path('admin_accounts') }}">{{ ui.icon('shield') }}<span class="lbl">Administration</span></a>{% endif %}
-        <a class="nav{{ current_route == 'app_install' ? ' on' }}" href="{{ path('app_install') }}"{% if current_route == 'app_install' %} aria-current="page"{% endif %}>{{ include('install/_phone_icon.html.twig') }}<span class="lbl">Installer l’app</span></a>
+        {# Installer l'app : masqué dans l'application déjà installée (app.css, .install-nav). #}
+        <a class="nav install-nav{{ current_route == 'app_install' ? ' on' }}" href="{{ path('app_install') }}"{% if current_route == 'app_install' %} aria-current="page"{% endif %}>{{ include('install/_phone_icon.html.twig') }}<span class="lbl">Installer l’app</span></a>
     {% else %}
         <div class="sep"></div>
         <a class="nav{{ current_route == 'app_login' ? ' on' }}" href="{{ login_url }}">{{ ui.icon('login') }}<span class="lbl">Connexion</span></a>

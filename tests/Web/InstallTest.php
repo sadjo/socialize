@@ -49,6 +49,7 @@ final class InstallTest extends AppWebTestCase
         $crawler = $this->client->request('GET', '/');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('a.nav[href="/installer"] svg.i-phone .i-phone-arrow', 'Icône animée : un téléphone.');
+        self::assertSelectorExists('a.nav.install-nav[href="/installer"]', 'Entrée masquée dans l’application installée (app.css).');
         self::assertSelectorNotExists('a.nav[href^="/admin"]', 'Le menu « Installer l’app » ne dépend pas de l’administration.');
 
         $crawler = $this->client->click($crawler->filter('a.nav[href="/installer"]')->first()->link());
