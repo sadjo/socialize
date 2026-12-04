@@ -1,0 +1,15 @@
+{% extends 'install/screens/_phone.svg.twig' %}
+{% block screen %}
+{% import 'install/_svg.html.twig' as s %}
+{# Menu de Brave sur iPhone : « Partager… ». #}
+{{ s.address(40) }}
+{{ s.page(66) }}
+{{ s.scrim() }}
+<rect class="u" x="14" y="176" width="192" height="210" rx="22"/>
+{{ s.row(24, 190, 172, 'Nouvel onglet') }}
+{{ s.row(24, 216, 172, 'Nouvel onglet privé') }}
+{{ s.row(24, 242, 172, 'Favoris') }}
+{{ s.row(24, 268, 172, 'Historique') }}
+{{ s.row(24, 294, 172, 'Partager…', true, 'share') }}
+{{ s.row(24, 320, 172, 'Paramètres') }}
+{% endblock %}

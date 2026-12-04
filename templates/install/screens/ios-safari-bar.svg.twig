@@ -1,0 +1,12 @@
+{% extends 'install/screens/_phone.svg.twig' %}
+{% block screen %}
+{% import 'install/_svg.html.twig' as s %}
+{# Safari sur iPhone : barre d'adresse et barre d'outils en bas ; bouton Partager. #}
+{{ s.page(40) }}
+{{ s.address(318) }}
+{{ s.arrows(362) }}
+{{ s.share(110, 362) }}
+<path class="ic" d="M139 356c3-2 6-2 7 0 1-2 4-2 7 0v12c-3-2-6-2-7 0-1-2-4-2-7 0z"/>
+{{ s.tabs(184, 362) }}
+{{ s.hl(96, 346, 28, 30) }}
+{% endblock %}

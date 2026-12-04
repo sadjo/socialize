@@ -37,11 +37,16 @@ leur recherche pour vous suivre.
 
 ## Installer l'application
 
-Socialize s'installe comme une application, sans passer par un magasin d'applications :
+Socialize s'installe comme une application, sans passer par un magasin d'applications. Le menu
+**Installer l'app** s'en charge : quand le navigateur le permet (Chrome ou Brave sur Android, Chrome, Edge ou Brave
+sur ordinateur), un bouton **Installer maintenant** lance l'installation ; sinon, la page montre pas à pas, en
+images, la procédure de votre téléphone et de votre navigateur (iPhone ou Android ; Safari, Chrome ou Brave). En
+résumé :
 
-- sur iPhone ou iPad, dans Safari : *Partager › Sur l'écran d'accueil* ;
-- sur Android, dans Chrome : *Installer l'application* (ou *Ajouter à l'écran d'accueil*) ;
-- sur ordinateur, Chrome et Edge proposent aussi de l'installer depuis la barre d'adresse.
+- sur iPhone ou iPad, dans Safari : *Partager › Sur l'écran d'accueil › Ajouter* (dans Chrome ou Brave, passez aussi
+  par *Partager*) ;
+- sur Android, dans Chrome ou Brave : menu *⋮ › Ajouter à l'écran d'accueil* (ou *Installer l'appli*) *› Installer* ;
+- sur ordinateur, Chrome, Edge et Brave proposent aussi de l'installer depuis la barre d'adresse.
 
 Elle s'ouvre alors en plein écran et peut envoyer des [notifications](notifications.md#sur-cet-appareil).
 

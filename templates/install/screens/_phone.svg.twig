@@ -1,0 +1,8 @@
+{# Cadre de téléphone des illustrations (étendu par chaque écran, bloc « screen »). Variable : label (description de
+   l'écran, lue par les lecteurs d'écran). #}
+<svg class="sc" viewBox="0 0 220 400" role="img" aria-label="{{ label }}" xmlns="http://www.w3.org/2000/svg">
+    <rect class="f" x="4" y="4" width="212" height="392" rx="30"/>
+    <rect class="s" x="14" y="14" width="192" height="372" rx="22"/>
+    <text class="m" x="32" y="31">9:41</text>
+    {% block screen %}{% endblock %}
+</svg>

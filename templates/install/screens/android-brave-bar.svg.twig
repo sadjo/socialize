@@ -1,0 +1,13 @@
+{% extends 'install/screens/_phone.svg.twig' %}
+{% block screen %}
+{% import 'install/_svg.html.twig' as s %}
+{# Brave sur Android : menu « ⋮ » dans la barre du bas, à droite. #}
+{{ s.address(40) }}
+{{ s.page(66) }}
+<path class="ic" d="M34 364l7-7 7 7M36 362v8h10v-8"/>
+<path class="ic" d="M70 355h10v14l-5-4-5 4z"/>
+<path class="ic" d="M110 355v14M103 362h14"/>
+{{ s.tabs(148, 362) }}
+{{ s.dots(184, 362) }}
+{{ s.hl(172, 346, 24, 30) }}
+{% endblock %}

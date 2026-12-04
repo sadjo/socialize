@@ -1,0 +1,11 @@
+{% extends 'install/screens/_phone.svg.twig' %}
+{% block screen %}
+{% import 'install/_svg.html.twig' as s %}
+{# Chrome sur Android : menu « ⋮ » en haut à droite. #}
+{{ s.address(40, 24, 140) }}
+<rect class="ic" x="171" y="45" width="12" height="12" rx="2"/>
+{{ s.dots(196, 51) }}
+{{ s.page(66) }}
+<rect class="b" x="80" y="374" width="60" height="4" rx="2"/>
+{{ s.hl(184, 36, 22, 30) }}
+{% endblock %}

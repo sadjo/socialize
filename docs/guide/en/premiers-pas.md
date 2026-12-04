@@ -37,11 +37,14 @@ to follow you.
 
 ## Installing the app
 
-Socialize installs like an app, without any app store:
+Socialize installs like an app, without any app store. The **Installer l'app** menu takes care of it: when the
+browser allows it (Chrome or Brave on Android; Chrome, Edge or Brave on a computer), an **Installer maintenant**
+button starts the installation; otherwise, the page shows the steps for your phone and browser (iPhone or Android;
+Safari, Chrome or Brave), with pictures. In short:
 
-- on iPhone or iPad, in Safari: *Share › Add to Home Screen*;
-- on Android, in Chrome: *Install app* (or *Add to Home screen*);
-- on a computer, Chrome and Edge also offer to install it from the address bar.
+- on iPhone or iPad, in Safari: *Share › Add to Home Screen › Add* (in Chrome or Brave, also go through *Share*);
+- on Android, in Chrome or Brave: *⋮* menu *› Add to Home screen* (or *Install app*) *› Install*;
+- on a computer, Chrome, Edge and Brave also offer to install it from the address bar.
 
 It then opens full screen and can send [notifications](notifications.md#on-this-device).
 
