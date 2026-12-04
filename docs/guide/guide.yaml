@@ -6,6 +6,9 @@ chapters:
   - slug: premiers-pas
     audience: all
     title: {fr: "Premiers pas", en: "Getting started"}
+  - slug: installer-l-app
+    audience: all
+    title: {fr: "Installer l'app sur son téléphone", en: "Installing the app on your phone"}
   - slug: compte-et-reglages
     audience: all
     title: {fr: "Compte et réglages", en: "Account and settings"}

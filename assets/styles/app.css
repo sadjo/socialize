@@ -1225,8 +1225,16 @@ a.sv-ig{text-decoration:underline;text-underline-offset:2px}
 @keyframes phone-app{0%,45%{transform:scale(0);opacity:0}58%{transform:scale(1.25);opacity:1}68%,88%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
 @keyframes phone-buzz{0%,60%,76%,100%{transform:rotate(0)}64%{transform:rotate(-7deg)}68%{transform:rotate(6deg)}72%{transform:rotate(-4deg)}}
 .note.ok .i{color:var(--ok)}
-.install-choice{display:flex;flex-wrap:wrap;gap:8px}
-.install-choice .chip{height:32px;padding:0 14px;font-size:.84rem;cursor:pointer}
+/* Choix de la procédure : le téléphone, puis le navigateur, chacun avec son logo. */
+.install-pick-step{display:flex;flex-direction:column;gap:10px}
+.install-pick-step h3,.install-guide-h{font-size:1rem;display:flex;align-items:center}
+.install-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.install-pick{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border-radius:var(--r-card);background:var(--surface);border:1.5px solid var(--line);font-weight:600;font-size:.9rem;cursor:pointer;transition:border-color .15s,background-color .15s}
+.install-pick:hover{border-color:var(--accent)}
+.install-pick.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.install-pick[hidden]{display:none}
+.install-logo{width:40px;height:40px}
+.install-logo .lg-apple{fill:var(--fg)}
 .install-guide{display:flex;flex-direction:column;gap:14px}
 .install-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
 .install-step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:12px}

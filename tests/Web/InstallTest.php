@@ -43,8 +43,27 @@ final class InstallTest extends AppWebTestCase
             self::assertCount(1, $guide, $key);
             self::assertGreaterThanOrEqual(4, $guide->filter('li.install-step')->count(), $key);
             self::assertCount($guide->filter('li.install-step')->count(), $guide->filter('li.install-step svg.sc[role="img"][aria-label]'), $key.' : une illustration décrite par étape.');
-            self::assertCount(1, $crawler->filter(\sprintf('button[data-action="install#choose"][data-install-key-param="%s"]', $key)), $key);
         }
         self::assertSelectorExists('.install-guide[data-key="ios-safari"] svg[aria-label*="Partager"] .hl');
+
+        // Choix en deux temps, avec logos : le téléphone, puis le navigateur (Safari seulement sur iPhone et iPad).
+        foreach (['ios', 'android'] as $platform) {
+            self::assertSelectorExists(\sprintf('button.install-pick[data-action="install#choosePlatform"][data-install-platform-param="%s"] svg.install-logo', $platform));
+        }
+        foreach (['safari' => 'ios', 'chrome' => 'ios android', 'brave' => 'ios android'] as $browser => $platforms) {
+            self::assertSelectorExists(\sprintf('button.install-pick[data-action="install#chooseBrowser"][data-install-browser-param="%s"][data-platforms="%s"] svg.install-logo', $browser, $platforms));
+        }
+        self::assertSelectorExists('h1 a.help-q[href="/aide/installer-l-app"]', 'Le « ? » mène au chapitre d’aide de l’installation.');
+    }
+
+    public function testTheHelpExplainsEachInstallProcedure(): void
+    {
+        $this->client->request('GET', '/aide/installer-l-app');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Installer l\'app sur son téléphone');
+        foreach (['Safari sur iPhone', 'Chrome sur iPhone', 'Brave sur iPhone', 'Chrome sur Android', 'Brave sur Android'] as $title) {
+            self::assertAnySelectorTextContains('h3', $title);
+        }
     }
 }

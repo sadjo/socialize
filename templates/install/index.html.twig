@@ -1,5 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
+{% import 'install/_logos.html.twig' as logos %}
 
 {% block title %}Installer l’app · Socialize{% endblock %}
 
@@ -11,7 +12,7 @@
 
 {% block content %}
 {% set guides = [
-    {key: 'ios-safari', platform: 'ios', browser: 'safari', label: 'iPhone · Safari', intro: 'Sur iPhone et iPad, l’installation passe par le menu Partager. Vous utilisez Brave ? Choisissez « iPhone · Brave » ci-dessus.', steps: [
+    {key: 'ios-safari', platform: 'ios', browser: 'safari', label: 'iPhone · Safari', intro: 'Sur iPhone et iPad, l’installation passe par le menu Partager. Vous utilisez Brave ? Choisissez Brave à l’étape 2 : sur iPhone, il ne se distingue pas de Safari.', steps: [
         {screen: 'ios-safari-bar', alt: 'Safari sur iPhone : le bouton Partager, au milieu de la barre du bas, est entouré.', text: 'Touchez le bouton <b>Partager</b> (un carré et une flèche vers le haut), dans la barre du bas. Sur iOS 26, touchez d’abord <b>⋯</b> à côté de l’adresse, puis <b>Partager</b> ; sur iPad, il est en haut à droite.'},
         {screen: 'ios-share-sheet', alt: 'Feuille de partage : la ligne « Sur l’écran d’accueil » est entourée.', text: 'Faites défiler la liste et touchez <b>Sur l’écran d’accueil</b>. Absent ? Touchez <b>Modifier les actions</b>, tout en bas, pour l’ajouter.'},
         {screen: 'ios-add', alt: 'Écran « Sur l’écran d’accueil » : l’option « Ouvrir comme app web » est activée et le bouton « Ajouter » est entouré.', text: 'Laissez <b>Ouvrir comme app web</b> activé (iOS 26), puis touchez <b>Ajouter</b>, en haut à droite.'},
@@ -46,7 +47,7 @@
 <div class="page-narrow install" data-controller="install">
     <div class="page-h">
         <div class="grow">
-            <h1>Installer l’app{{ ui.help('premiers-pas', 'installer-lapplication', 'l’installation') }}</h1>
+            <h1>Installer l’app{{ ui.help('installer-l-app', null, 'l’installation') }}</h1>
             <p>Socialize s’installe sur l’écran d’accueil de votre téléphone, sans magasin d’applications : elle s’ouvre en plein écran, comme une application, et peut vous envoyer des notifications.</p>
         </div>
     </div>
@@ -68,12 +69,26 @@
 
     <section class="stack">
         <h2>Procédure pas à pas</h2>
-        <div class="install-choice" role="group" aria-label="Appareil et navigateur">
-            {% for guide in guides %}
-                <button type="button" class="chip{{ loop.first ? ' on' }}" data-install-target="choice" data-action="install#choose" data-install-key-param="{{ guide.key }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">{{ guide.label }}</button>
-            {% endfor %}
-        </div>
         <p class="small" data-install-target="detected" hidden></p>
+        {# Choix en deux temps : le téléphone, puis le navigateur (Safari seulement sur iPhone et iPad). Sans JavaScript,
+           la procédure de Safari sur iPhone reste affichée. #}
+        <div class="install-pick-step">
+            <h3><span class="install-n num">1</span>Votre téléphone</h3>
+            <div class="install-picks" role="group" aria-label="Votre téléphone">
+                {% for platform in [{key: 'ios', label: 'iPhone ou iPad'}, {key: 'android', label: 'Android'}] %}
+                    <button type="button" class="install-pick{{ loop.first ? ' on' }}" data-install-target="platform" data-action="install#choosePlatform" data-install-platform-param="{{ platform.key }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">{{ logos.logo(platform.key) }}<span>{{ platform.label }}</span></button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="install-pick-step" data-install-target="browserStep">
+            <h3><span class="install-n num">2</span>Votre navigateur</h3>
+            <div class="install-picks" role="group" aria-label="Votre navigateur">
+                {% for browser in [{key: 'safari', label: 'Safari', platforms: 'ios'}, {key: 'chrome', label: 'Chrome', platforms: 'ios android'}, {key: 'brave', label: 'Brave', platforms: 'ios android'}] %}
+                    <button type="button" class="install-pick{{ loop.first ? ' on' }}" data-install-target="browser" data-action="install#chooseBrowser" data-install-browser-param="{{ browser.key }}" data-platforms="{{ browser.platforms }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">{{ logos.logo(browser.key) }}<span>{{ browser.label }}</span></button>
+                {% endfor %}
+            </div>
+        </div>
+        <h3 class="install-guide-h" data-install-target="guideTitle"><span class="install-n num">3</span>Suivez les étapes</h3>
 
         {% for guide in guides %}
             <section class="install-guide" id="installer-{{ guide.key }}" data-install-target="guide" data-key="{{ guide.key }}" data-install-platform="{{ guide.platform }}" data-install-browser="{{ guide.browser }}" aria-label="{{ guide.label }}"{% if not loop.first %} hidden{% endif %}>
