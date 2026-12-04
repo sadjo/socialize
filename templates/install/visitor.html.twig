@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{# Installer l'app pour un visiteur (lien de l'écran de connexion) : en plein écran, sans menu, avec un bouton de
+   retour à la connexion (l'accueil quand l'instance n'est pas ouverte au public, HOME_LOGIN_ONLY). #}
+{% block title %}Installer l’app · Socialize{% endblock %}
+
+{% block body %}
+{% set login = home_login_only ? path('app_home') : path('app_login') %}
+<main class="install-page">
+    <div class="page-narrow install" data-controller="install">
+        <div class="install-top">
+            <a class="btn sm" href="{{ login }}">{{ ui.icon('left', 'xs') }}Retour à la connexion</a>
+            <a class="logo" href="{{ login }}" aria-label="Socialize"><span class="logo-mark"></span></a>
+        </div>
+        <div class="page-h">
+            <div class="grow">
+                <h1>Installer l’app{{ ui.help('installer-l-app', null, 'l’installation') }}</h1>
+                <p>Socialize s’installe sur l’écran d’accueil de votre téléphone, sans magasin d’applications : elle s’ouvre en plein écran, comme une application, et peut vous envoyer des notifications.</p>
+            </div>
+        </div>
+
+        {{ include('install/_install.html.twig') }}
+
+        <a class="btn" href="{{ login }}">{{ ui.icon('left', 'xs') }}Retour à la connexion</a>
+    </div>
+</main>
+{% endblock %}

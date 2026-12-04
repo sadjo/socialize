@@ -7,33 +7,38 @@ namespace App\Tests\Web;
 use App\Tests\AppWebTestCase;
 
 /**
- * « Installer l'app » : entrée du menu pour tout compte connecté, bouton d'installation directe (montré par le
- * navigateur quand il le peut) et procédure illustrée pour chaque appareil et navigateur.
+ * « Installer l'app » : entrée du menu pour tout compte connecté, lien de l'écran de connexion vers la procédure en
+ * plein écran, bouton d'installation directe (montré par le navigateur quand il le peut) et procédure illustrée pour
+ * chaque appareil et navigateur.
  */
 final class InstallTest extends AppWebTestCase
 {
-    public function testVisitorIsSentToLogin(): void
-    {
-        $this->client->request('GET', '/installer');
-
-        self::assertResponseRedirects();
-        self::assertStringContainsString('/connexion', (string) $this->client->getResponse()->headers->get('Location'));
-    }
-
-    public function testTheLoginScreenOffersTheInstallProcedureBelowTheLoginCard(): void
+    public function testTheLoginScreenLinksToAFullPageProcedureWithAWayBack(): void
     {
         $crawler = $this->client->request('GET', '/connexion');
 
         self::assertResponseIsSuccessful();
-        $section = $crawler->filter('.auth > details.install-login[data-controller="install"][data-install-compact-value="true"]');
-        self::assertCount(1, $section, 'Procédure repliée, masquée dans l’application installée.');
-        self::assertCount(1, $crawler->filter('.auth > section.auth-card + details.install-login'), 'Sous la carte « Connexion ».');
-        self::assertStringContainsString('Installer l’app sur votre téléphone', $section->filter('summary')->text());
-        self::assertCount(1, $section->filter('summary svg.i-phone'));
-        self::assertCount(5, $section->filter('.install-guide[data-install-target="guide"]'));
-        self::assertCount(5, $section->filter('button.install-pick'));
-        self::assertCount(1, $section->filter('[data-install-target="direct"][hidden] button[data-action="install#install"]'));
-        self::assertCount(1, $section->filter('a[href="/aide/installer-l-app"]'));
+        self::assertCount(1, $crawler->filter('.auth > section.auth-card + a.install-login[href="/installer"]'), 'Sous la carte « Connexion ».');
+        $link = $crawler->filter('a.install-login');
+        self::assertStringContainsString('Installer l’app sur votre téléphone', $link->text());
+        self::assertCount(1, $link->filter('svg.i-phone'));
+
+        // Le clic ouvre la procédure en plein écran : sans menu, avec le retour à la connexion.
+        $crawler = $this->client->click($link->link());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Installer l’app');
+        self::assertSelectorExists('main.install-page [data-controller="install"]');
+        self::assertSelectorNotExists('a.nav', 'Pas de menu pour un visiteur.');
+        self::assertCount(5, $crawler->filter('.install-guide[data-install-target="guide"]'));
+        self::assertCount(5, $crawler->filter('button.install-pick'));
+        self::assertSelectorExists('[data-install-target="direct"][hidden] button[data-action="install#install"]');
+        self::assertSelectorExists('h1 a.help-q[href="/aide/installer-l-app"]');
+
+        $back = $crawler->filter('.install-top a.btn');
+        self::assertStringContainsString('Retour à la connexion', $back->text());
+        $this->client->click($back->link());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Connexion');
     }
 
     public function testAnyAccountFindsTheInstallPageInTheMenu(): void

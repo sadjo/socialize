@@ -1225,18 +1225,18 @@ a.sv-ig{text-decoration:underline;text-underline-offset:2px}
 @keyframes phone-app{0%,45%{transform:scale(0);opacity:0}58%{transform:scale(1.25);opacity:1}68%,88%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
 @keyframes phone-buzz{0%,60%,76%,100%{transform:rotate(0)}64%{transform:rotate(-7deg)}68%{transform:rotate(6deg)}72%{transform:rotate(-4deg)}}
 .note.ok .i{color:var(--ok)}
-/* Écran de connexion : l'installation, repliée sous la carte Connexion. */
-.install-login{gap:0}
-.install-login[hidden]{display:none}
-.install-login summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
-.install-login summary::-webkit-details-marker{display:none}
-.install-login summary small{color:var(--muted)}
-.install-login summary .grow{flex:1;min-width:0}
-.install-login summary>.i:last-child{color:var(--muted);transition:rotate .2s}
-.install-login[open] summary>.i:last-child{rotate:90deg}
-.install-login summary .i-phone{width:30px;height:30px;color:var(--accent)}
-.install-login-body{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
-.install-login-body h2{font-size:1.05rem}
+/* Écran de connexion : lien vers l'installation, sous la carte Connexion ; masqué dans l'application installée. */
+.install-login{flex-direction:row;align-items:center;gap:12px;color:inherit;transition:border-color .15s}
+.install-login:hover{border-color:var(--accent);text-decoration:none}
+.install-login small{color:var(--muted)}
+.install-login .grow{flex:1;min-width:0}
+.install-login>.i:last-child{color:var(--muted)}
+.install-login .i-phone{width:30px;height:30px;color:var(--accent)}
+@media (display-mode:standalone){.install-login{display:none}}
+/* Page d'installation d'un visiteur : plein écran, sans menu, retour à la connexion en haut. */
+.install-page{min-height:100dvh;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px))}
+.install-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.install-top .logo{padding:0}
 /* Choix de la procédure : le téléphone, puis le navigateur, chacun avec son logo. */
 .install-pick-step{display:flex;flex-direction:column;gap:10px}
 .install-pick-step h3,.install-guide-h{font-size:1rem;display:flex;align-items:center}

@@ -15,8 +15,8 @@ Connecté, ouvrez le menu **Installer l'app** (l'icône de téléphone, sous *R�
   pouvez aussi les choisir : d'abord le **téléphone** (iPhone ou iPad, Android), puis le **navigateur** (Safari,
   Chrome ou Brave).
 
-Sans être connecté, la même aide se trouve sur l'écran de connexion, sous la carte *Connexion* : touchez
-**Installer l'app sur votre téléphone** pour la déplier.
+Sans être connecté, touchez **Installer l'app sur votre téléphone**, sous la carte *Connexion* de l'écran de
+connexion : la même aide s'ouvre en plein écran, avec un bouton **Retour à la connexion**.
 
 Les procédures sont reprises ci-dessous. Les libellés peuvent varier un peu selon la version du système et du
 navigateur.
