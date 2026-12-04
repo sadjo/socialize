@@ -2,7 +2,7 @@
    Deux onglets quand la connexion Mastodon est ouverte : « Mastodon » (serveur et identifiant, le mot de passe se tape
    sur le serveur) et « socialize.example » (comptes de l'instance). Onglet ouvert : ?onglet=mastodon|socialize (retour
    après une erreur), sinon socialize.example après un échec du formulaire, sinon le dernier choisi (auth_tabs_controller),
-   sinon Mastodon. #}
+   sinon Mastodon. Sous la connexion : le lien vers l'installation de l'application. #}
 {% import '_macros.html.twig' as ui %}
 {% set mastodon = mastodon_login() %}
 {% set forced_tab = app.request.query.get('onglet') in ['mastodon', 'socialize'] ? app.request.query.get('onglet') : (error ? 'socialize' : null) %}
@@ -86,4 +86,12 @@
             </p>
         </div>
     </section>
+
+    {# Installation de l'application : la procédure s'ouvre en plein écran (/installer, bouton de retour à la connexion).
+       Masqué dans l'application déjà installée (app.css, display-mode standalone). #}
+    <a class="card install-login" href="{{ path('app_install') }}">
+        {{ include('install/_phone_icon.html.twig') }}
+        <span class="grow"><b>Installer l’app sur votre téléphone</b><br><small>Sans magasin d’applications, en quelques touchers.</small></span>
+        {{ ui.icon('right', 'sm') }}
+    </a>
 </div>

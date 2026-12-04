@@ -13,6 +13,9 @@ Once logged in, open the **Installer l'app** menu (the phone icon, below *Régla
 - otherwise, the page shows the steps, with pictures. It recognises your phone and browser; you can also pick them:
   first the **phone** (iPhone or iPad, Android), then the **browser** (Safari, Chrome or Brave).
 
+Without being logged in, tap **Installer l'app sur votre téléphone** below the *Connexion* card of the login screen:
+the same help opens full screen, with a **Retour à la connexion** button.
+
 The steps are repeated below. Labels may vary slightly with the system and browser version.
 
 ## iPhone and iPad
