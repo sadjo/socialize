@@ -7,6 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.66] - 2026-12-04
+
+The login screen leads to the app install instructions.
+
+### Added
+
+- Login: an "Installer l'app sur votre téléphone" card below the login card opens the install instructions full
+  screen, with a button back to the login screen; hidden in the installed app (web, docs)
+
+### Changed
+
+- Install: the `/installer` page is now public, shown without the menu to visitors (web)
+
 ## [0.9.65] - 2026-12-04
 
 Install the app on your phone from a new menu.
