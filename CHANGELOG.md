@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.67] - 2026-12-04
+
+No install prompts inside the installed app.
+
+### Changed
+
+- Install: the "Installer l'app" menu entry and the login screen card are hidden when the app is opened from the
+  home screen (web, docs)
+
 ## [0.9.66] - 2026-12-04
 
 The login screen leads to the app install instructions.
