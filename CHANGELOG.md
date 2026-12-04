@@ -7,6 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.68] - 2026-12-04
+
+Install instructions that work on iPhone with Brave and Chrome.
+
+### Fixed
+
+- Install: Brave on iPhone and iPad can't add the app to the home screen; its instructions now copy the address and
+  install from Safari (web, docs)
+- Install: Chrome on iPhone gets a Safari fallback when "Add to Home Screen" is missing from the share sheet (web, docs)
+
 ## [0.9.67] - 2026-12-04
 
 No install prompts inside the installed app.
