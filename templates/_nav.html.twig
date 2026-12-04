@@ -20,6 +20,9 @@
             <a class="nav{{ (current_route ?? '') starts with 'app_settings' or (current_route ?? '') starts with 'app_import' ? ' on' }}" href="{{ path('app_settings') }}">{{ ui.icon('sliders') }}<span class="lbl">Réglages</span></a>
         {% endif %}
         {% if app.user.isAdmin() %}<a class="nav{{ (current_route ?? '') starts with 'admin_' ? ' on' }}" href="{{ path('admin_accounts') }}">{{ ui.icon('shield') }}<span class="lbl">Administration</span></a>{% endif %}
+        <a class="nav{{ current_route == 'app_install' ? ' on' }}" href="{{ path('app_install') }}"{% if current_route == 'app_install' %} aria-current="page"{% endif %}>{#- Icône animée (téléphone qui reçoit l'application), dessinée ici et non dans le sprite : l'animation CSS
+            (app.css, .i-phone) n'atteint pas le contenu d'un <use>. -#}
+            <svg class="i i-phone" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 4.8h3"/><path class="i-phone-arrow" d="M12 7.5v5.5M9.8 10.8 12 13l2.2-2.2"/><rect class="i-phone-app" x="10.2" y="15.6" width="3.6" height="3.6" rx="1.1"/></svg><span class="lbl">Installer l’app</span></a>
     {% else %}
         <div class="sep"></div>
         <a class="nav{{ current_route == 'app_login' ? ' on' }}" href="{{ login_url }}">{{ ui.icon('login') }}<span class="lbl">Connexion</span></a>

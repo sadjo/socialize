@@ -1212,3 +1212,57 @@ a.sv-ig{text-decoration:underline;text-underline-offset:2px}
 .compose-extras{display:flex;flex-direction:column;gap:14px}
 .compose-text .compose-grid{grid-template-columns:minmax(0,1fr);max-width:680px}
 .compose-text textarea{font-size:1.02rem;line-height:1.55}
+
+/* ---------- Installer l'app (install_controller) ---------- */
+/* Icône du menu : la flèche descend dans le téléphone, l'application apparaît, le téléphone vibre un instant. */
+.i-phone .i-phone-app{fill:currentColor;stroke:none}
+@media (prefers-reduced-motion:no-preference){
+  .i-phone{animation:phone-buzz 3.2s ease-in-out infinite;transform-origin:50% 90%}
+  .i-phone .i-phone-arrow{animation:phone-arrow 3.2s ease-in-out infinite}
+  .i-phone .i-phone-app{animation:phone-app 3.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+}
+@keyframes phone-arrow{0%{transform:translateY(-3px);opacity:0}15%{opacity:1}45%{transform:translateY(1.5px);opacity:1}60%,100%{transform:translateY(1.5px);opacity:0}}
+@keyframes phone-app{0%,45%{transform:scale(0);opacity:0}58%{transform:scale(1.25);opacity:1}68%,88%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes phone-buzz{0%,60%,76%,100%{transform:rotate(0)}64%{transform:rotate(-7deg)}68%{transform:rotate(6deg)}72%{transform:rotate(-4deg)}}
+.note.ok .i{color:var(--ok)}
+/* Choix de la procédure : le téléphone, puis le navigateur, chacun avec son logo. */
+.install-pick-step{display:flex;flex-direction:column;gap:10px}
+.install-pick-step h3,.install-guide-h{font-size:1rem;display:flex;align-items:center}
+.install-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.install-pick{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border-radius:var(--r-card);background:var(--surface);border:1.5px solid var(--line);font-weight:600;font-size:.9rem;cursor:pointer;transition:border-color .15s,background-color .15s}
+.install-pick:hover{border-color:var(--accent)}
+.install-pick.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.install-pick[hidden]{display:none}
+.install-logo{width:40px;height:40px}
+.install-logo .lg-apple{fill:var(--fg)}
+.install-guide{display:flex;flex-direction:column;gap:14px}
+.install-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.install-step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:12px}
+.install-step figure{margin:0;display:flex;justify-content:center}
+.install-step p{font-size:.9rem;line-height:1.45}
+.install-n{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:var(--accent);color:var(--on-grad);font-size:.78rem;font-weight:700;vertical-align:1px}
+/* Illustrations (templates/install/screens) : téléphone schématique aux couleurs du thème. */
+.sc{width:100%;max-width:200px;height:auto;font-family:var(--font-text)}
+.sc .f{fill:var(--surface-2);stroke:var(--line);stroke-width:2}
+.sc .s{fill:var(--bg)}
+.sc .u{fill:var(--surface);stroke:var(--line)}
+.sc .b{fill:var(--line)}
+.sc .sh{fill:oklch(0 0 0 / .18)}
+.sc .scrim{fill:oklch(0 0 0 / .35)}
+.sc .t,.sc .tb{fill:var(--fg);font-size:10px}
+.sc .tb{font-weight:700}
+.sc .m{fill:var(--muted);font-size:9px}
+.sc .ac,.sc .acb{fill:var(--accent);font-size:10px}
+.sc .acb{font-weight:700}
+.sc .tw{fill:#fff;font-size:10px;font-weight:700}
+.sc .ic{fill:none;stroke:var(--fg);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sc .d{fill:var(--fg)}
+.sc .a{fill:#4f5bd5}
+.sc .aw{fill:none;stroke:#fff;stroke-width:2.4}
+.sc .on{fill:var(--accent)}
+.sc .knob{fill:#fff}
+.sc .hl{fill:none;stroke:var(--coral);stroke-width:2.5}
+.sc .tap{fill:var(--coral);opacity:.3}
+.sc .tap2{fill:var(--coral)}
+@media (prefers-reduced-motion:no-preference){.sc .tap{animation:sc-tap 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}}
+@keyframes sc-tap{0%{transform:scale(.6);opacity:.5}100%{transform:scale(1.4);opacity:0}}

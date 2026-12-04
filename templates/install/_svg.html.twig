@@ -1,0 +1,82 @@
+{# Éléments des illustrations de « Installer l'app » (écran de téléphone schématique, viewBox 220 × 400, écran de
+   x 14 à 206 et de y 14 à 386). Couleurs par classes CSS (.sc … dans app.css) : elles suivent le thème clair ou sombre. #}
+
+{# Page de Socialize affichée dans le navigateur, sous la barre d'adresse (top : haut du contenu). #}
+{% macro page(top = 70) -%}
+    <text class="t" x="26" y="{{ top + 12 }}">Socialize</text>
+    <rect class="b" x="14" y="{{ top + 22 }}" width="192" height="150"/>
+    <rect class="b" x="26" y="{{ top + 184 }}" width="120" height="6" rx="3"/>
+    <rect class="b" x="26" y="{{ top + 196 }}" width="86" height="6" rx="3"/>
+{%- endmacro %}
+
+{# Élément à toucher : cadre coloré, et point du doigt sur son coin (sans masquer le libellé). #}
+{% macro hl(x, y, w, h, rx = 8) -%}
+    <rect class="hl" x="{{ x }}" y="{{ y }}" width="{{ w }}" height="{{ h }}" rx="{{ rx }}"/>
+    <circle class="tap" cx="{{ x + w }}" cy="{{ y + h }}" r="9"/>
+    <circle class="tap2" cx="{{ x + w }}" cy="{{ y + h }}" r="3.5"/>
+{%- endmacro %}
+
+{# Barre d'adresse (pilule) : y haut, avec l'adresse au centre. #}
+{% macro address(y, x = 24, w = 172) -%}
+    <rect class="u" x="{{ x }}" y="{{ y }}" width="{{ w }}" height="22" rx="11"/>
+    <text class="m" x="{{ x + w / 2 }}" y="{{ y + 14.5 }}" text-anchor="middle">socialize.example</text>
+{%- endmacro %}
+
+{# Icône Partager d'Apple (carré ouvert et flèche vers le haut), centrée en cx, cy. #}
+{% macro share(cx, cy) -%}
+    <path class="ic" d="M{{ cx - 4 }} {{ cy - 3 }}h-3v11h14v-11h-3M{{ cx }} {{ cy + 3 }}v-11M{{ cx - 3.5 }} {{ cy - 4.5 }}l3.5-3.5 3.5 3.5"/>
+{%- endmacro %}
+
+{# Menu : trois points verticaux (⋮) ou horizontaux (⋯). #}
+{% macro dots(cx, cy, vertical = true) -%}
+    {%- for i in -1..1 -%}
+        <circle class="d" cx="{{ vertical ? cx : cx + i * 5 }}" cy="{{ vertical ? cy + i * 5 : cy }}" r="1.7"/>
+    {%- endfor -%}
+{%- endmacro %}
+
+{# Flèches précédent / suivant d'une barre d'outils. #}
+{% macro arrows(cy, x1 = 34, x2 = 68) -%}
+    <path class="ic" d="M{{ x1 + 3 }} {{ cy - 6 }}l-6 6 6 6M{{ x2 - 3 }} {{ cy - 6 }}l6 6-6 6"/>
+{%- endmacro %}
+
+{# Icône « onglets » (deux carrés). #}
+{% macro tabs(cx, cy) -%}
+    <rect class="ic" x="{{ cx - 7 }}" y="{{ cy - 5 }}" width="11" height="11" rx="2"/><path class="ic" d="M{{ cx - 3 }} {{ cy - 8 }}h8a2 2 0 0 1 2 2v8"/>
+{%- endmacro %}
+
+{# Ligne d'un menu ou d'une feuille de partage. #}
+{% macro row(x, y, w, label, highlight = false, icon = null) -%}
+    {%- import _self as me -%}
+    <text class="{{ highlight ? 'tb' : 't' }}" x="{{ x + 10 }}" y="{{ y + 15 }}">{{ label }}</text>
+    {%- if icon == 'add' %}<rect class="ic" x="{{ x + w - 22 }}" y="{{ y + 5 }}" width="13" height="13" rx="3"/><path class="ic" d="M{{ x + w - 15.5 }} {{ y + 8 }}v7M{{ x + w - 19 }} {{ y + 11.5 }}h7"/>{% endif %}
+    {%- if icon == 'share' %}{{ me.share(x + w - 15, y + 12) }}{% endif %}
+    {%- if highlight %}{{ me.hl(x + 2, y + 1, w - 4, 22, 7) }}{% endif %}
+{%- endmacro %}
+
+{# Icône de Socialize (cercle blanc sur fond de couleur). #}
+{% macro app(x, y, size = 36) -%}
+    <rect class="a" x="{{ x }}" y="{{ y }}" width="{{ size }}" height="{{ size }}" rx="{{ size / 4 }}"/>
+    <circle class="aw" cx="{{ x + size * 0.47 }}" cy="{{ y + size * 0.53 }}" r="{{ size * 0.19 }}"/>
+{%- endmacro %}
+
+{# Voile sombre derrière une feuille ou une fenêtre. #}
+{% macro scrim() -%}
+    <rect class="scrim" x="14" y="14" width="192" height="372" rx="22"/>
+{%- endmacro %}
+
+{# Écran d'accueil : grille d'applications, celle de Socialize mise en évidence. round : icônes rondes (Android). #}
+{% macro home(round = false) -%}
+    {%- import _self as me -%}
+    {%- for r in 0..3 -%}{%- for c in 0..3 -%}
+        {%- set x = 30 + c * 44 -%}{%- set y = 56 + r * 58 -%}
+        {%- if r == 2 and c == 1 -%}
+            {{ me.app(x, y, 32) }}<text class="m" x="{{ x + 16 }}" y="{{ y + 44 }}" text-anchor="middle">Socialize</text>
+            {{ me.hl(x - 5, y - 5, 42, 54, 10) }}
+        {%- elseif round -%}
+            <circle class="b" cx="{{ x + 16 }}" cy="{{ y + 16 }}" r="16"/>
+        {%- else -%}
+            <rect class="b" x="{{ x }}" y="{{ y }}" width="32" height="32" rx="8"/>
+        {%- endif -%}
+    {%- endfor -%}{%- endfor -%}
+    <rect class="u" x="24" y="{{ round ? 330 : 318 }}" width="172" height="{{ round ? 26 : 50 }}" rx="{{ round ? 13 : 18 }}"/>
+{%- endmacro %}

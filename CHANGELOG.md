@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.65] - 2026-12-04
+
+Install the app on your phone from a new menu.
+
+### Added
+
+- Install: new "Installer l'app" menu (animated phone icon) for every logged-in account; a direct install button when
+  the browser supports it, otherwise step-by-step illustrated instructions, picked by phone (iPhone or iPad, Android)
+  then browser (Safari, Chrome, Brave), with the detected device preselected (web)
+- Help: new "Installing the app on your phone" chapter with every procedure (docs)
+
 ## [0.9.64] - 2026-12-03
 
 Pinch to zoom on post photos and videos.

@@ -1,0 +1,18 @@
+{% extends 'install/screens/_phone.svg.twig' %}
+{% block screen %}
+{% import 'install/_svg.html.twig' as s %}
+{# Fenêtre d'installation d'Android : « Installer ». #}
+{{ s.address(40, 24, 140) }}
+{{ s.page(66) }}
+{{ s.scrim() }}
+<rect class="u" x="26" y="140" width="168" height="134" rx="16"/>
+<text class="tb" x="40" y="166">Installer l’application</text>
+{{ s.app(40, 180, 30) }}
+<text class="t" x="80" y="193">Socialize</text>
+<text class="m" x="80" y="206">socialize.example</text>
+<text class="ac" x="118" y="254" text-anchor="end">Annuler</text>
+<rect class="on" x="128" y="238" width="58" height="24" rx="12"/>
+<text class="tw" x="157" y="254" text-anchor="middle">Installer</text>
+{{ s.hl(125, 235, 64, 30, 14) }}
+<rect class="b" x="80" y="374" width="60" height="4" rx="2"/>
+{% endblock %}

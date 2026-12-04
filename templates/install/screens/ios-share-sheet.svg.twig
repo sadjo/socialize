@@ -1,0 +1,17 @@
+{% extends 'install/screens/_phone.svg.twig' %}
+{% block screen %}
+{% import 'install/_svg.html.twig' as s %}
+{# Feuille de partage d'iOS : « Sur l'écran d'accueil ». #}
+{{ s.page(40) }}
+{{ s.scrim() }}
+<rect class="u" x="14" y="160" width="192" height="226" rx="22"/>
+{{ s.app(26, 172, 28) }}
+<text class="t" x="62" y="184">Socialize</text>
+<text class="m" x="62" y="196">socialize.example</text>
+{% for x in [40, 82, 124, 166] %}<circle class="b" cx="{{ x }}" cy="222" r="12"/>{% endfor %}
+<rect class="s" x="24" y="244" width="172" height="100" rx="10"/>
+{{ s.row(24, 246, 172, 'Copier') }}
+{{ s.row(24, 270, 172, 'Ajouter aux favoris') }}
+{{ s.row(24, 294, 172, 'Ajouter à la liste de lecture') }}
+{{ s.row(24, 318, 172, 'Sur l’écran d’accueil', true, 'add') }}
+{% endblock %}

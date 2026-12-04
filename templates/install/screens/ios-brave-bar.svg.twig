@@ -1,0 +1,12 @@
+{% extends 'install/screens/_phone.svg.twig' %}
+{% block screen %}
+{% import 'install/_svg.html.twig' as s %}
+{# Brave sur iPhone : bouton de menu « ⋯ » en bas à droite. #}
+{{ s.address(40) }}
+{{ s.page(66) }}
+{{ s.arrows(362) }}
+<path class="ic" d="M110 355v14M103 362h14"/>
+{{ s.tabs(148, 362) }}
+{{ s.dots(184, 362, false) }}
+{{ s.hl(170, 348, 28, 28) }}
+{% endblock %}
