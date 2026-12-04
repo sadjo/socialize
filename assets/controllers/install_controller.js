@@ -7,6 +7,7 @@ import { INSTALL_EVENT, canPrompt, detect, isInstalled, prompt, registerServiceW
  * le navigateur (Safari, Chrome, Brave ; Safari seulement sur iPhone et iPad). L'appareil et le navigateur détectés
  * sont choisis d'office. Navigateur sans procédure (Firefox, Samsung Internet…) : un conseil, et le navigateur
  * conseillé ; ordinateur : un conseil, et rien de choisi tant que l'on n'a pas indiqué son téléphone.
+ * Mode compact (écran de connexion) : tout le bloc disparaît dans l'application déjà installée.
  */
 const NAMES = { safari: 'Safari', chrome: 'Chrome', brave: 'Brave', other: 'un autre navigateur' };
 const PLATFORMS = { ios: 'iPhone ou iPad', android: 'Android' };
@@ -14,6 +15,7 @@ const PLATFORMS = { ios: 'iPhone ou iPad', android: 'Android' };
 const DEFAULT_BROWSER = { ios: 'safari', android: 'chrome' };
 
 export default class extends Controller {
+    static values = { compact: Boolean };
     static targets = ['installed', 'direct', 'done', 'dismissed', 'advice', 'platform', 'browser', 'browserStep', 'guideTitle', 'guide', 'detected'];
 
     connect() {
@@ -47,6 +49,7 @@ export default class extends Controller {
 
     render() {
         const installed = isInstalled();
+        if (this.compactValue) this.element.hidden = installed;
         this.installedTarget.hidden = !installed || !this.doneTarget.hidden;
         this.directTarget.hidden = installed || !canPrompt();
     }

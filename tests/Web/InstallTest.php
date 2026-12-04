@@ -20,6 +20,22 @@ final class InstallTest extends AppWebTestCase
         self::assertStringContainsString('/connexion', (string) $this->client->getResponse()->headers->get('Location'));
     }
 
+    public function testTheLoginScreenOffersTheInstallProcedureBelowTheLoginCard(): void
+    {
+        $crawler = $this->client->request('GET', '/connexion');
+
+        self::assertResponseIsSuccessful();
+        $section = $crawler->filter('.auth > details.install-login[data-controller="install"][data-install-compact-value="true"]');
+        self::assertCount(1, $section, 'Procédure repliée, masquée dans l’application installée.');
+        self::assertCount(1, $crawler->filter('.auth > section.auth-card + details.install-login'), 'Sous la carte « Connexion ».');
+        self::assertStringContainsString('Installer l’app sur votre téléphone', $section->filter('summary')->text());
+        self::assertCount(1, $section->filter('summary svg.i-phone'));
+        self::assertCount(5, $section->filter('.install-guide[data-install-target="guide"]'));
+        self::assertCount(5, $section->filter('button.install-pick'));
+        self::assertCount(1, $section->filter('[data-install-target="direct"][hidden] button[data-action="install#install"]'));
+        self::assertCount(1, $section->filter('a[href="/aide/installer-l-app"]'));
+    }
+
     public function testAnyAccountFindsTheInstallPageInTheMenu(): void
     {
         $this->register('admin'); // Le premier compte de l'instance en est l'administrateur.

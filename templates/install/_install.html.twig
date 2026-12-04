@@ -1,0 +1,93 @@
+{#
+   Installation de l'application : bouton d'installation directe quand le navigateur sait la lancer (Chrome, Edge, Brave
+   sur Android ou ordinateur), sinon la procédure pas à pas, choisie par téléphone puis navigateur (install_controller).
+   Illustrations : templates/install/screens (SVG schématiques, aux couleurs du thème).
+   Partagé par la page « Installer l'app » et l'écran de connexion. À inclure dans un élément data-controller="install".
+#}
+{% import '_macros.html.twig' as ui %}
+{% import 'install/_logos.html.twig' as logos %}
+{% set guides = [
+    {key: 'ios-safari', platform: 'ios', browser: 'safari', label: 'iPhone · Safari', intro: 'Sur iPhone et iPad, l’installation passe par le menu Partager. Vous utilisez Brave ? Choisissez Brave à l’étape 2 : sur iPhone, il ne se distingue pas de Safari.', steps: [
+        {screen: 'ios-safari-bar', alt: 'Safari sur iPhone : le bouton Partager, au milieu de la barre du bas, est entouré.', text: 'Touchez le bouton <b>Partager</b> (un carré et une flèche vers le haut), dans la barre du bas. Sur iOS 26, touchez d’abord <b>⋯</b> à côté de l’adresse, puis <b>Partager</b> ; sur iPad, il est en haut à droite.'},
+        {screen: 'ios-share-sheet', alt: 'Feuille de partage : la ligne « Sur l’écran d’accueil » est entourée.', text: 'Faites défiler la liste et touchez <b>Sur l’écran d’accueil</b>. Absent ? Touchez <b>Modifier les actions</b>, tout en bas, pour l’ajouter.'},
+        {screen: 'ios-add', alt: 'Écran « Sur l’écran d’accueil » : l’option « Ouvrir comme app web » est activée et le bouton « Ajouter » est entouré.', text: 'Laissez <b>Ouvrir comme app web</b> activé (iOS 26), puis touchez <b>Ajouter</b>, en haut à droite.'},
+        {screen: 'home-ios', alt: 'Écran d’accueil de l’iPhone : l’icône Socialize est entourée.', text: 'Ouvrez Socialize depuis son icône : l’application s’ouvre en plein écran, sans barre du navigateur.'},
+    ]},
+    {key: 'ios-chrome', platform: 'ios', browser: 'chrome', label: 'iPhone · Chrome', intro: 'Chrome sur iPhone et iPad (iOS 16.4 ou plus récent) passe par le menu Partager d’iOS.', steps: [
+        {screen: 'ios-chrome-bar', alt: 'Chrome sur iPhone : le bouton Partager, à droite de la barre d’adresse, est entouré.', text: 'Touchez le bouton <b>Partager</b>, à droite de la barre d’adresse (ou le menu <b>⋯</b> en bas, puis <b>Partager</b>).'},
+        {screen: 'ios-share-sheet', alt: 'Feuille de partage : la ligne « Sur l’écran d’accueil » est entourée.', text: 'Faites défiler la liste et touchez <b>Sur l’écran d’accueil</b>.'},
+        {screen: 'ios-add', alt: 'Écran « Sur l’écran d’accueil » : le bouton « Ajouter » est entouré.', text: 'Laissez <b>Ouvrir comme app web</b> activé s’il est proposé, puis touchez <b>Ajouter</b>.'},
+        {screen: 'home-ios', alt: 'Écran d’accueil de l’iPhone : l’icône Socialize est entourée.', text: 'Ouvrez Socialize depuis son icône sur l’écran d’accueil.'},
+    ]},
+    {key: 'ios-brave', platform: 'ios', browser: 'brave', label: 'iPhone · Brave', intro: 'Brave sur iPhone et iPad (iOS 16.4 ou plus récent) passe par son menu, puis par le menu Partager d’iOS.', steps: [
+        {screen: 'ios-brave-bar', alt: 'Brave sur iPhone : le bouton de menu « ⋯ », en bas à droite, est entouré.', text: 'Touchez le bouton de menu <b>⋯</b>, en bas à droite.'},
+        {screen: 'ios-brave-menu', alt: 'Menu de Brave : la ligne « Partager… » est entourée.', text: 'Touchez <b>Partager…</b>.'},
+        {screen: 'ios-share-sheet', alt: 'Feuille de partage : la ligne « Sur l’écran d’accueil » est entourée.', text: 'Faites défiler la liste et touchez <b>Sur l’écran d’accueil</b>.'},
+        {screen: 'ios-add', alt: 'Écran « Sur l’écran d’accueil » : le bouton « Ajouter » est entouré.', text: 'Touchez <b>Ajouter</b>, en haut à droite.'},
+        {screen: 'home-ios', alt: 'Écran d’accueil de l’iPhone : l’icône Socialize est entourée.', text: 'Ouvrez Socialize depuis son icône sur l’écran d’accueil.'},
+    ]},
+    {key: 'android-chrome', platform: 'android', browser: 'chrome', label: 'Android · Chrome', intro: 'Si le bouton « Installer maintenant » n’apparaît pas plus haut, passez par le menu de Chrome.', steps: [
+        {screen: 'android-chrome-bar', alt: 'Chrome sur Android : le menu « ⋮ », en haut à droite, est entouré.', text: 'Touchez le menu <b>⋮</b>, en haut à droite.'},
+        {screen: 'android-chrome-menu', alt: 'Menu de Chrome : la ligne « Ajouter à l’écran d’accueil » est entourée.', text: 'Touchez <b>Ajouter à l’écran d’accueil</b> (ou <b>Installer l’appli</b>, selon la version).'},
+        {screen: 'android-install', alt: 'Fenêtre « Installer l’application » : le bouton « Installer » est entouré.', text: 'Confirmez avec <b>Installer</b> (si Chrome propose « Créer un raccourci », choisissez plutôt <b>Installer</b>).'},
+        {screen: 'home-android', alt: 'Écran d’accueil d’Android : l’icône Socialize est entourée.', text: 'Ouvrez Socialize depuis son icône, sur l’écran d’accueil ou dans la liste des applications.'},
+    ]},
+    {key: 'android-brave', platform: 'android', browser: 'brave', label: 'Android · Brave', intro: 'Si le bouton « Installer maintenant » n’apparaît pas plus haut, passez par le menu de Brave.', steps: [
+        {screen: 'android-brave-bar', alt: 'Brave sur Android : le menu « ⋮ », en bas à droite, est entouré.', text: 'Touchez le menu <b>⋮</b>, en bas à droite (en haut à droite si votre barre d’adresse est en haut).'},
+        {screen: 'android-brave-menu', alt: 'Menu de Brave : la ligne « Ajouter à l’écran d’accueil » est entourée.', text: 'Touchez <b>Ajouter à l’écran d’accueil</b> (ou <b>Installer l’appli</b>).'},
+        {screen: 'android-install', alt: 'Fenêtre « Installer l’application » : le bouton « Installer » est entouré.', text: 'Confirmez avec <b>Installer</b>.'},
+        {screen: 'home-android', alt: 'Écran d’accueil d’Android : l’icône Socialize est entourée.', text: 'Ouvrez Socialize depuis son icône, sur l’écran d’accueil ou dans la liste des applications.'},
+    ]},
+] %}
+    <p class="note ok" data-install-target="installed" hidden>{{ ui.icon('check', 'sm') }}<span>Vous utilisez déjà l’application installée. La procédure ci-dessous sert à l’installer sur un autre appareil.</span></p>
+
+    <section class="card install-direct" data-install-target="direct" hidden>
+        <div class="row wrap">
+            <span class="grow"><b>{{ ui.icon('download', 'sm') }} Votre navigateur peut installer Socialize</b><br><small>Un toucher suffit : confirmez ensuite dans la fenêtre du navigateur.</small></span>
+            <button type="button" class="btn pri" data-action="install#install">Installer maintenant</button>
+        </div>
+    </section>
+    <p class="note ok" data-install-target="done" hidden>{{ ui.icon('check', 'sm') }}<span>Socialize est installée : retrouvez son icône sur l’écran d’accueil ou dans la liste des applications.</span></p>
+    <p class="note" data-install-target="dismissed" hidden>{{ ui.icon('flag', 'sm') }}<span>Installation annulée. Vous pouvez recommencer depuis le menu du navigateur, en suivant la procédure ci-dessous.</span></p>
+
+    <p class="note" data-install-target="advice" data-for="ios-other" hidden>{{ ui.icon('flag', 'sm') }}<span>Ce navigateur ne permet pas d’installer l’application sur iPhone ou iPad : ouvrez cette page dans <b>Safari</b> (ou Chrome, Brave), puis suivez la procédure.</span></p>
+    <p class="note" data-install-target="advice" data-for="android-other" hidden>{{ ui.icon('flag', 'sm') }}<span>Pour installer l’application, ouvrez de préférence cette page dans <b>Chrome</b> ou <b>Brave</b>. Samsung Internet, Firefox et Edge proposent aussi, dans leur menu, d’ajouter la page à l’écran d’accueil.</span></p>
+    <p class="note" data-install-target="advice" data-for="other" hidden>{{ ui.icon('flag', 'sm') }}<span>Sur ordinateur, Chrome, Edge et Brave installent l’application depuis l’icône d’installation de la barre d’adresse (ou leur menu › <b>Installer</b>). Pour votre téléphone, ouvrez cette page sur celui-ci, ou suivez la procédure ci-dessous.</span></p>
+
+    <section class="stack">
+        <h2>Procédure pas à pas</h2>
+        <p class="small" data-install-target="detected" hidden></p>
+        {# Choix en deux temps : le téléphone, puis le navigateur (Safari seulement sur iPhone et iPad). Sans JavaScript,
+           la procédure de Safari sur iPhone reste affichée. #}
+        <div class="install-pick-step">
+            <h3><span class="install-n num">1</span>Votre téléphone</h3>
+            <div class="install-picks" role="group" aria-label="Votre téléphone">
+                {% for platform in [{key: 'ios', label: 'iPhone ou iPad'}, {key: 'android', label: 'Android'}] %}
+                    <button type="button" class="install-pick{{ loop.first ? ' on' }}" data-install-target="platform" data-action="install#choosePlatform" data-install-platform-param="{{ platform.key }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">{{ logos.logo(platform.key) }}<span>{{ platform.label }}</span></button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="install-pick-step" data-install-target="browserStep">
+            <h3><span class="install-n num">2</span>Votre navigateur</h3>
+            <div class="install-picks" role="group" aria-label="Votre navigateur">
+                {% for browser in [{key: 'safari', label: 'Safari', platforms: 'ios'}, {key: 'chrome', label: 'Chrome', platforms: 'ios android'}, {key: 'brave', label: 'Brave', platforms: 'ios android'}] %}
+                    <button type="button" class="install-pick{{ loop.first ? ' on' }}" data-install-target="browser" data-action="install#chooseBrowser" data-install-browser-param="{{ browser.key }}" data-platforms="{{ browser.platforms }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">{{ logos.logo(browser.key) }}<span>{{ browser.label }}</span></button>
+                {% endfor %}
+            </div>
+        </div>
+        <h3 class="install-guide-h" data-install-target="guideTitle"><span class="install-n num">3</span>Suivez les étapes</h3>
+
+        {% for guide in guides %}
+            <section class="install-guide" id="installer-{{ guide.key }}" data-install-target="guide" data-key="{{ guide.key }}" data-install-platform="{{ guide.platform }}" data-install-browser="{{ guide.browser }}" aria-label="{{ guide.label }}"{% if not loop.first %} hidden{% endif %}>
+                <p class="muted">{{ guide.intro }}</p>
+                <ol class="install-steps">
+                    {% for step in guide.steps %}
+                        <li class="install-step">
+                            <figure>{% include 'install/screens/' ~ step.screen ~ '.svg.twig' with {label: step.alt} only %}</figure>
+                            <p><span class="install-n num">{{ loop.index }}</span>{{ step.text|raw }}</p>
+                        </li>
+                    {% endfor %}
+                </ol>
+            </section>
+        {% endfor %}
+    </section>
