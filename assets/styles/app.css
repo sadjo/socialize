@@ -1232,7 +1232,10 @@ a.sv-ig{text-decoration:underline;text-underline-offset:2px}
 .install-login .grow{flex:1;min-width:0}
 .install-login>.i:last-child{color:var(--muted)}
 .install-login .i-phone{width:30px;height:30px;color:var(--accent)}
-@media (display-mode:standalone){.install-login{display:none}}
+/* Application déjà installée (ouverte depuis l'écran d'accueil) : ni carte de la connexion, ni entrée du menu.
+   Classe « standalone » (lib/install.js) pour les navigateurs qui ne reconnaissent pas display-mode (iPhone ancien). */
+@media (display-mode:standalone){.install-login,.nav.install-nav{display:none}}
+.standalone .install-login,.standalone .nav.install-nav{display:none}
 /* Page d'installation d'un visiteur : plein écran, sans menu, retour à la connexion en haut. */
 .install-page{min-height:100dvh;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px))}
 .install-top{display:flex;align-items:center;justify-content:space-between;gap:12px}

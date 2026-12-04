@@ -31,6 +31,9 @@ export function isStandalone() {
     return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 }
 
+// Classe « standalone » sur la page : l'entrée « Installer l'app » et la carte de la connexion sont masquées (app.css).
+if (isStandalone()) document.documentElement.classList.add('standalone');
+
 export function isInstalled() {
     return installed || isStandalone();
 }
