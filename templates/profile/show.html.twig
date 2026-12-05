@@ -62,6 +62,9 @@
                     {% else %}
                         <a class="btn sm pri" href="{{ login_url ?? path('app_login') }}">Suivre</a>
                     {% endif %}
+                    {% if is_owner and account.local and tab_counts.photos > 0 %}
+                        <a class="btn sm" href="{{ path('app_slideshow', {username: account.username}) }}">{{ ui.icon('play', 'xs') }}Diaporama</a>
+                    {% endif %}
                     <button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ handle(account, local_domain) }}" data-copy-toast-value="Adresse copiée !" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}Copier l’adresse</button>
                 </div>
                 {{ block('stats') }}

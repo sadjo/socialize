@@ -163,6 +163,25 @@ final class PostRepository extends ServiceEntityRepository
     }
 
     /**
+     * Publications avec photos ou vidéos d'un compte, pour son diaporama (toutes visibilités : il est réservé à son
+     * auteur), de la plus récente à la plus ancienne. Ni archivées, ni en attente de conversion.
+     *
+     * @return list<Post>
+     */
+    public function forSlideshow(Account $account, int $limit): array
+    {
+        $qb = $this->base()
+            ->where('p.account = :account')
+            ->andWhere('p.archivedAt IS NULL')
+            ->andWhere('p.pending = false')
+            ->setParameter('account', $account->getId(), UuidType::NAME);
+        $this->withMedia($qb, true);
+
+        /* @var list<Post> */
+        return $qb->setMaxResults($limit)->getQuery()->getResult();
+    }
+
+    /**
      * Avec photos ou vidéos (true), sans (false : publications texte) ou toutes (null). Sous-requête EXISTS, portable.
      */
     private function withMedia(QueryBuilder $qb, ?bool $withMedia): void

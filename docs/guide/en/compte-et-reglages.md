@@ -8,6 +8,9 @@ Everything is set in *Réglages* (settings), tab by tab.
 the browser (drag, zoom) and can be repositioned later without uploading them again. The biography accepts mentions
 and links.
 
+On your profile, the **Diaporama** button plays your photos and videos full screen, to show on a TV: see
+[Slideshow](diaporama.md).
+
 ## Privacy
 
 Two checkboxes in *Réglages › Profil*:

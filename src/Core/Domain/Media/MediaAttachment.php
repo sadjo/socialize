@@ -41,6 +41,13 @@ class MediaAttachment
     #[ORM\Column(nullable: true)]
     private ?float $duration = null;
 
+    /**
+     * Vidéo : son propre son (true), ou aucun (false). La copie publique reçoit une piste muette quand l'original
+     * n'a pas de son, d'où ce repère pris avant la conversion. Null : inconnu (vidéo distante, ou plus ancienne).
+     */
+    #[ORM\Column(nullable: true)]
+    private ?bool $hasAudio = null;
+
     /** Conversion d'une vidéo : pourcentage fait (null : pas encore commencée). */
     #[ORM\Column(type: Types::SMALLINT, nullable: true)]
     private ?int $progress = null;
@@ -254,6 +261,16 @@ class MediaAttachment
     public function getDuration(): ?float
     {
         return $this->duration;
+    }
+
+    public function hasAudio(): ?bool
+    {
+        return $this->hasAudio;
+    }
+
+    public function recordAudio(bool $hasAudio): void
+    {
+        $this->hasAudio = $hasAudio;
     }
 
     public function getBlurhash(): ?string

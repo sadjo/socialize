@@ -1,0 +1,286 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Web;
+
+use App\Core\Domain\Media\MediaAttachment;
+use App\Core\Domain\Post\Post;
+use App\Core\Domain\Post\Visibility;
+use App\Integration\Openverse\Application\MusicLibrary;
+use App\Media\Application\PostComposer;
+use App\Media\Application\ProcessVideo;
+use App\Media\Application\ProcessVideoHandler;
+use App\Tests\AppWebTestCase;
+use App\Tests\Integration\FakeOpenverse;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DomCrawler\Crawler;
+
+/**
+ * Diaporama de son profil : écran de réglage réservé à l'autrice ou l'auteur, puis lecteur alimenté par les seules
+ * publications cochées, dans la période et du type choisis, avec légendes et musiques.
+ */
+final class SlideshowTest extends AppWebTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        FakeOpenverse::reset();
+    }
+
+    public function testTheSlideshowIsReservedToTheProfileOwner(): void
+    {
+        $camille = $this->register('camille');
+        $this->publish($camille->getAccount(), 'Plage', [$this->jpeg()]);
+
+        $this->client->request('GET', '/@camille/diaporama');
+        self::assertResponseRedirects('/connexion', message: 'Un visiteur est invité à se connecter.');
+
+        $this->login($this->register('leo'));
+        $this->client->request('GET', '/@camille/diaporama');
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', '/@camille');
+        self::assertSelectorNotExists('a[href="/@camille/diaporama"]', 'Pas de bouton sur le profil d’un autre compte.');
+
+        $this->login($camille);
+        $this->client->request('GET', '/@camille');
+        self::assertSelectorExists('a[href="/@camille/diaporama"]');
+        $this->client->request('GET', '/@camille/diaporama');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('a.help-q[href="/aide/diaporama"]');
+    }
+
+    public function testTheSetupListsEveryPostWithMediaChecked(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $account = $camille->getAccount();
+        $beach = $this->publish($account, 'Plage', [$this->jpeg()]);
+        $archived = $this->publish($account, 'Ancienne', [$this->jpeg()]);
+        $archived->archive(new \DateTimeImmutable());
+        self::getContainer()->get(PostComposer::class)->publish($account, 'Juste du texte', []);
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+
+        $crawler = $this->client->request('GET', '/@camille/diaporama');
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $crawler->filter('[data-slideshow-setup-target="post"]'), 'Ni publication archivée, ni publication texte.');
+        self::assertSelectorExists(\sprintf('input[type="checkbox"][value="%s"][checked]', $beach->getPublicId()));
+        self::assertSelectorExists('form[data-turbo="false"] input[type="hidden"][data-slideshow-setup-target="selection"]');
+        self::assertSelectorExists('form .music-picker[data-controller="music-picker"]');
+    }
+
+    public function testThePlayerShowsOnlyTheChosenMediaInOrderWithCaptions(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $account = $camille->getAccount();
+        $first = $this->publish($account, "**Plage** au matin\n#été", [$this->jpeg(), $this->jpeg(600, 800)], alt: 'Sable et vagues', date: '2026-06-01 10:00');
+        $second = $this->publish($account, 'Montagne', [$this->jpeg()], date: '2026-07-01 10:00');
+        $skipped = $this->publish($account, 'Pas celle-ci', [$this->jpeg()], date: '2026-07-02 10:00');
+        $outside = $this->publish($account, 'Trop ancienne', [$this->jpeg()], date: '2025-01-01 10:00');
+        $other = $this->publish($this->register('leo')->getAccount(), 'Chez Léo', [$this->jpeg()]);
+
+        $data = $this->play([$first, $second, $outside, $other], ['from' => '2026-01-01', 'photoDuration' => '8']);
+        $slides = $data['slides'];
+        self::assertCount(3, $slides, 'Les deux photos de la première publication, puis la seconde ; ni la décochée, ni celle hors période, ni celle d’un autre compte.');
+        self::assertSame([$first->getPublicId(), $first->getPublicId(), $second->getPublicId()], array_column($slides, 'post'), 'Du plus ancien au plus récent.');
+        self::assertNotContains($skipped->getPublicId(), array_column($slides, 'post'));
+        self::assertSame('image', $slides[0]['type']);
+        self::assertEqualsWithDelta(8, $slides[0]['duration'], 0.001);
+        self::assertStringEndsWith('.webp', $this->text($slides[0]['src']));
+        self::assertSame("Plage au matin\n#été", $slides[0]['caption'], 'Légende en texte brut.');
+        self::assertSame('Sable et vagues', $slides[0]['alt']);
+        self::assertStringStartsWith('2026-06-01', $this->text($slides[0]['date']));
+        self::assertFalse($data['loop']);
+        self::assertFalse($data['fill'], 'Photo entière par défaut.');
+        self::assertNull($data['music']);
+        self::assertSame('/@camille', $data['closeUrl']);
+        self::assertEqualsWithDelta(1.2, $data['crossfade'], 0.001);
+        self::assertEqualsWithDelta(2, $data['edgeFade'], 0.001);
+
+        $newest = $this->play([$first, $second], ['order' => 'newest', 'allMedia' => false, 'captions' => false, 'loop' => '1', 'framing' => 'fill']);
+        self::assertTrue($newest['fill'], 'Écran rempli au choix.');
+        self::assertSame([$second->getPublicId(), $first->getPublicId()], array_column($newest['slides'], 'post'), 'Le premier média seulement de chaque publication.');
+        self::assertNull($newest['slides'][0]['caption']);
+        self::assertNull($newest['slides'][0]['alt']);
+        self::assertTrue($newest['loop']);
+    }
+
+    public function testTheVisibilityFilterKeepsOnlyTheChosenAudiences(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $account = $camille->getAccount();
+        $public = $this->publish($account, 'Pour tous', [$this->jpeg()]);
+        $followers = $this->publish($account, 'Pour les abonnés', [$this->jpeg()]);
+        $followers->edit('Pour les abonnés', Visibility::Followers, null, null, new \DateTimeImmutable());
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+
+        $crawler = $this->client->request('GET', '/@camille/diaporama');
+        self::assertCount(\count(Visibility::cases()), $crawler->filter('input[type="checkbox"][name="slideshow[visibility][]"][checked]'), 'Toutes les visibilités cochées par défaut.');
+        self::assertSelectorExists(\sprintf('[data-visibility="followers"] input[value="%s"]', $followers->getPublicId()));
+
+        $all = $this->play([$public, $followers]);
+        self::assertCount(2, $all['slides']);
+
+        $onlyPublic = $this->play([$public, $followers], ['visibility' => ['public']]);
+        self::assertSame([$public->getPublicId()], array_column($onlyPublic['slides'], 'post'), 'La publication réservée aux abonnés est écartée.');
+    }
+
+    public function testVideosKnowWhetherTheyHaveTheirOwnSound(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $post = $this->publish($camille->getAccount(), 'Vidéos', [$this->mp4('son.mp4'), $this->mp4('muette.mp4', sound: false), $this->jpeg()]);
+        foreach ($post->getMedia() as $media) {
+            if ($media->isVideo()) {
+                self::getContainer()->get(ProcessVideoHandler::class)(new ProcessVideo($media->getId()->toRfc4122()));
+            }
+        }
+        $media = $this->reload($post)->getMedia();
+        self::assertTrue($media->get(0)?->hasAudio(), 'Son de l’original relevé avant la conversion.');
+        self::assertFalse($media->get(1)?->hasAudio(), 'La piste muette ajoutée à la conversion ne compte pas.');
+
+        // Vidéos publiées avant le relevé du son : il est relevé à la préparation du diaporama, et gardé.
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->getConnection()->executeStatement('UPDATE media_attachments SET has_audio = NULL');
+        $em->clear();
+        $videos = $this->play([$post], ['media' => 'videos']);
+        self::assertFalse($this->reload($post)->getMedia()->get(1)?->hasAudio(), 'Relevé gardé en base.');
+        self::assertSame(['video', 'video'], array_column($videos['slides'], 'type'));
+        self::assertSame([true, false], array_column($videos['slides'], 'sound'));
+        self::assertStringEndsWith('-video.mp4', $this->text($videos['slides'][0]['src']));
+        self::assertStringEndsWith('.webp', $this->text($videos['slides'][0]['poster']));
+
+        self::assertSame(['image'], array_column($this->play([$post], ['media' => 'photos'])['slides'], 'type'));
+    }
+
+    public function testDetectingTheSoundOfVideosPublishedBefore(): void
+    {
+        $camille = $this->register('camille');
+        $post = $this->publish($camille->getAccount(), 'Vidéo', [$this->mp4('muette.mp4', sound: false)]);
+        $video = $post->getMedia()->get(0);
+        self::assertInstanceOf(MediaAttachment::class, $video);
+        self::getContainer()->get(ProcessVideoHandler::class)(new ProcessVideo($video->getId()->toRfc4122()));
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->getConnection()->executeStatement('UPDATE media_attachments SET has_audio = NULL');
+        $em->clear();
+
+        $tester = $this->command('app:media:detect-audio');
+        $tester->assertCommandIsSuccessful();
+        self::assertStringContainsString('1 vidéo vérifiée', $tester->getDisplay());
+        self::assertFalse($this->reload($post)->getMedia()->get(0)?->hasAudio());
+
+        $again = $this->command('app:media:detect-audio');
+        $again->assertCommandIsSuccessful();
+        self::assertStringContainsString('0 vidéo vérifiée', $again->getDisplay(), 'Relancée, elle ne refait rien.');
+    }
+
+    public function testBackgroundAndPostMusicArePlayed(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $account = $camille->getAccount();
+        $music = self::getContainer()->get(MusicLibrary::class);
+        $withMusic = self::getContainer()->get(PostComposer::class)->publish($account, 'Avec musique', [['file' => $this->jpeg(), 'alt' => null]], music: $music->choice(FakeOpenverse::ROCK, 0));
+        $plain = $this->publish($account, 'Sans musique', [$this->jpeg()]);
+
+        $data = $this->play([$withMusic, $plain], ['music' => ['track' => FakeOpenverse::PIANO, 'start' => '5']]);
+        self::assertIsArray($data['music'], 'Musique de fond copiée sur l’instance.');
+        self::assertStringStartsWith('/m/', $this->text($data['music']['src']));
+        self::assertSame(5, $data['music']['start']);
+        self::assertStringContainsString('Piano du matin', $this->text($data['music']['credit']));
+        self::assertIsArray($data['slides'][0]['music'], 'Musique propre à la publication.');
+        self::assertStringContainsString('Route 66', $this->text($data['slides'][0]['music']['credit']));
+        self::assertNull($data['slides'][1]['music']);
+
+        $without = $this->play([$withMusic], ['postMusic' => false]);
+        self::assertNull($without['slides'][0]['music']);
+    }
+
+    public function testNothingToShowKeepsTheSetupWithAnError(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $this->publish($camille->getAccount(), 'Plage', [$this->jpeg()]);
+
+        $crawler = $this->submit([]);
+        self::assertResponseIsUnprocessable();
+        self::assertSelectorTextContains('.form-errors', 'Aucune photo ni vidéo ne correspond à ces réglages');
+        self::assertCount(0, $crawler->filter('[data-controller="slideshow"]'));
+    }
+
+    /**
+     * @param list<\Symfony\Component\HttpFoundation\File\UploadedFile> $files
+     */
+    private function publish(\App\Core\Domain\Account\Account $account, string $caption, array $files, ?string $alt = null, ?string $date = null): Post
+    {
+        $post = self::getContainer()->get(PostComposer::class)->publish($account, $caption, array_map(static fn (\Symfony\Component\HttpFoundation\File\UploadedFile $file): array => ['file' => $file, 'alt' => $alt], $files));
+        if (null !== $date) {
+            $post->redate(new \DateTimeImmutable($date));
+            self::getContainer()->get(EntityManagerInterface::class)->flush();
+        }
+
+        return $post;
+    }
+
+    private function reload(Post $post): Post
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $fresh = $em->find(Post::class, $post->getId());
+        self::assertInstanceOf(Post::class, $fresh);
+
+        return $fresh;
+    }
+
+    /**
+     * @param list<Post>           $posts
+     * @param array<string, mixed> $settings
+     *
+     * @return array{slides: list<array<string, mixed>>, music: ?array<string, mixed>, loop: bool, fill: bool, closeUrl: string, crossfade: float, edgeFade: float}
+     */
+    private function play(array $posts, array $settings = []): array
+    {
+        $crawler = $this->submit($posts, $settings);
+        self::assertResponseIsSuccessful();
+        $player = $crawler->filter('[data-controller="slideshow"]');
+        self::assertCount(1, $player);
+
+        /** @var array{slides: list<array<string, mixed>>, music: ?array<string, mixed>, loop: bool, fill: bool, closeUrl: string, crossfade: float, edgeFade: float} $data */
+        $data = json_decode((string) $player->attr('data-slideshow-data-value'), true, flags: \JSON_THROW_ON_ERROR);
+
+        return $data;
+    }
+
+    /**
+     * @param list<Post>           $posts
+     * @param array<string, mixed> $settings
+     */
+    private function submit(array $posts, array $settings = []): Crawler
+    {
+        $crawler = $this->client->request('GET', '/@camille/diaporama');
+        /** @var array{slideshow: array<string, mixed>} $values */
+        $values = $crawler->selectButton('Lancer le diaporama')->form()->getPhpValues();
+        $values['slideshow']['posts'] = implode(',', array_map(static fn (Post $post): string => $post->getPublicId(), $posts));
+        foreach ($settings as $name => $value) {
+            if (false === $value) {
+                unset($values['slideshow'][$name]);
+            } else {
+                $values['slideshow'][$name] = $value;
+            }
+        }
+
+        return $this->client->request('POST', '/@camille/diaporama', $values);
+    }
+
+    private function text(mixed $value): string
+    {
+        self::assertIsString($value);
+
+        return $value;
+    }
+
+    private function command(string $name): \Symfony\Component\Console\Tester\CommandTester
+    {
+        $application = new \Symfony\Bundle\FrameworkBundle\Console\Application(self::$kernel ?? self::bootKernel());
+        $tester = new \Symfony\Component\Console\Tester\CommandTester($application->find($name));
+        $tester->execute([]);
+
+        return $tester;
+    }
+}

@@ -1,0 +1,858 @@
+/* stimulusFetch: 'lazy' */
+import { Controller } from '@hotwired/stimulus';
+
+/*
+ * Lecteur du diaporama, pensé pour être projeté (HDMI, recopie AirPlay ou Cast).
+ *
+ * Image : chaque diapositive est un calque. La suivante est préparée cachée (photo décodée, vidéo chargée), puis
+ * apparaît en fondu enchaîné pendant que la précédente s'efface, sans jamais s'arrêter : la vidéo sortante continue
+ * de jouer, la photo sortante garde son mouvement Ken Burns. Un voile noir fait le fondu d'entrée et de sortie.
+ *
+ * Son : musique de fond, musique propre à une publication et son des vidéos passent chacun par un gain Web Audio,
+ * réglé en rampes synchronisées avec les fondus de l'image (sur iPhone, le volume d'un lecteur ne se règle pas).
+ * Priorité : son de la vidéo, puis musique de la publication, puis musique de fond.
+ *
+ * iOS limite le nombre de lecteurs vidéo et n'autorise le son que sur un lecteur « débloqué » par un toucher :
+ * deux lecteurs vidéo et deux lecteurs audio sont créés au toucher « Lancer », puis réutilisés.
+ */
+const IDLE_DELAY = 3000;
+const LOAD_TIMEOUT = 8000;
+/* Vidéo : attente maximale avant de l'afficher sur son affiche (iOS ne charge une vidéo qu'une fois lancée). */
+const VIDEO_READY_TIMEOUT = 2500;
+/* Vidéo qui n'avance plus : relancée après STALL_RETRY, abandonnée (diapositive suivante) après STALL_SKIP. */
+const STALL_RETRY = 2500;
+const STALL_SKIP = 10000;
+const SWIPE = 50;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function random(min, max) {
+    return min + Math.random() * (max - min);
+}
+
+/* Départ et arrivée du mouvement Ken Burns : léger zoom, avant ou arrière, et glissement dans une direction au hasard. */
+function kenBurns() {
+    const zoomIn = Math.random() < 0.6;
+    const small = random(1.0, 1.04);
+    const large = random(1.12, 1.2);
+    const angle = random(0, Math.PI * 2);
+    const shift = random(2, 4);
+    const dx = Math.cos(angle) * shift;
+    const dy = Math.sin(angle) * shift;
+    const from = `scale(${(zoomIn ? small : large).toFixed(3)}) translate(${(-dx / 2).toFixed(2)}%, ${(-dy / 2).toFixed(2)}%)`;
+    const to = `scale(${(zoomIn ? large : small).toFixed(3)}) translate(${(dx / 2).toFixed(2)}%, ${(dy / 2).toFixed(2)}%)`;
+    return { from, to };
+}
+
+/*
+ * Mélangeur : un gain Web Audio par lecteur, avec des rampes de volume. Sans Web Audio, le volume du lecteur est
+ * réglé directement (ignoré sur iPhone, où le son est alors coupé ou rendu d'un coup).
+ */
+class Mixer {
+    constructor() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        try { this.ctx = AudioContext ? new AudioContext() : null; } catch { this.ctx = null; }
+        this.channels = new Map();
+    }
+
+    resume() { this.ctx?.resume?.().catch(() => {}); }
+
+    channel(element) {
+        let channel = this.channels.get(element);
+        if (channel) return channel;
+        channel = { gain: null, timer: null, target: 0 };
+        if (this.ctx) {
+            try {
+                const source = this.ctx.createMediaElementSource(element);
+                channel.gain = this.ctx.createGain();
+                channel.gain.gain.value = 0;
+                source.connect(channel.gain).connect(this.ctx.destination);
+            } catch {
+                channel.gain = null;
+            }
+        }
+        if (!channel.gain) element.volume = 0;
+        this.channels.set(element, channel);
+        return channel;
+    }
+
+    /* Amène le lecteur au volume voulu en `seconds` ; à zéro, il est mis en pause à la fin de la rampe si demandé. */
+    ramp(element, target, seconds, { pauseAtZero = false } = {}) {
+        const channel = this.channel(element);
+        channel.target = target;
+        clearTimeout(channel.timer);
+        if (channel.gain) {
+            const gain = channel.gain.gain;
+            const now = this.ctx.currentTime;
+            gain.cancelScheduledValues(now);
+            gain.setValueAtTime(gain.value, now);
+            gain.linearRampToValueAtTime(target, now + Math.max(0.01, seconds));
+        } else {
+            const start = element.volume;
+            const began = performance.now();
+            // Sur iPhone, le volume ne bouge pas : le lecteur est coupé à la fin de la rampe, ou rétabli tout de suite.
+            if (target > 0) element.muted = false;
+            const step = () => {
+                if (channel.target !== target) return;
+                const t = Math.min(1, (performance.now() - began) / (seconds * 1000 || 1));
+                element.volume = Math.max(0, Math.min(1, start + (target - start) * t));
+                if (t < 1) requestAnimationFrame(step);
+                else if (target === 0) element.muted = true;
+            };
+            step();
+        }
+        if (target === 0 && pauseAtZero) {
+            channel.timer = setTimeout(() => { if (channel.target === 0) element.pause(); }, seconds * 1000 + 60);
+        }
+    }
+
+    /* Coupe tout de suite (changement de source d'un lecteur réutilisé). */
+    silence(element) {
+        const channel = this.channel(element);
+        channel.target = 0;
+        clearTimeout(channel.timer);
+        if (channel.gain) {
+            const now = this.ctx.currentTime;
+            channel.gain.gain.cancelScheduledValues(now);
+            channel.gain.gain.setValueAtTime(0, now);
+        } else {
+            element.volume = 0;
+            element.muted = true;
+        }
+    }
+}
+
+export default class extends Controller {
+    static targets = ['stage', 'caption', 'text', 'alt', 'meta', 'black', 'controls', 'progress', 'pause', 'mute', 'fullscreen', 'count', 'credit', 'start', 'go', 'end', 'fullscreenHelp', 'iosHint', 'fill'];
+    static values = { data: Object };
+
+    connect() {
+        this.slides = this.dataValue.slides || [];
+        this.crossfade = this.dataValue.crossfade ?? 1.2;
+        this.edgeFade = this.dataValue.edgeFade ?? 2;
+        this.index = -1;
+        this.token = 0;
+        this.paused = false;
+        this.muted = false;
+        this.playing = false;
+        this.prepared = new Map();
+        this.current = null;
+        this.element.style.setProperty('--ss-crossfade', `${this.crossfade}s`);
+        this.element.style.setProperty('--ss-edge', `${this.edgeFade}s`);
+        // Cadrage : photo entière sur fond flou, ou écran rempli (recadré).
+        this.setFill(!!this.dataValue.fill);
+        // Plein écran du navigateur, ou app installée (déjà sans barres) : sinon (iPhone), le bouton explique comment faire.
+        this.canFullscreen = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+        this.standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        this.fullscreenTarget.hidden = this.standalone && !this.canFullscreen;
+        this.iosHintTarget.hidden = this.canFullscreen || this.standalone;
+        this.goTarget.disabled = this.slides.length === 0;
+        this.goTarget.focus();
+    }
+
+    disconnect() {
+        this.stopAll();
+        this.releaseWakeLock();
+        this.mixer?.ctx?.close?.().catch(() => {});
+    }
+
+    /* ---------- Lancement, fin ---------- */
+
+    /* Toucher « Lancer » : plein écran, écran allumé, lecteurs débloqués, puis fondu depuis le noir. */
+    start() {
+        if (this.slides.length === 0) return;
+        this.requestFullscreen();
+        this.requestWakeLock();
+        this.unlock();
+        this.startTarget.hidden = true;
+        this.begin(0);
+    }
+
+    replay() {
+        this.endTarget.hidden = true;
+        this.requestFullscreen();
+        this.requestWakeLock();
+        this.unlock();
+        this.begin(0);
+    }
+
+    settings() {
+        window.history.back();
+    }
+
+    begin(index) {
+        this.playing = true;
+        this.failures = 0;
+        this.paused = false;
+        this.element.classList.add('playing');
+        this.updateButtons();
+        this.wake();
+        this.show(index, { first: true });
+    }
+
+    /* Fondu vers le noir, son compris, puis écran de fin (ou départ vers le profil). */
+    finish({ leave = false } = {}) {
+        if (!this.playing) {
+            if (leave) this.leave();
+            return;
+        }
+        this.playing = false;
+        ++this.token;
+        cancelAnimationFrame(this.raf);
+        this.element.classList.remove('playing');
+        this.blackTarget.style.transitionDuration = `${this.edgeFade}s`;
+        this.blackTarget.classList.add('on');
+        this.fadeAllAudio(this.edgeFade);
+        clearTimeout(this.finishTimer);
+        this.finishTimer = setTimeout(() => {
+            // Quoi qu'il arrive en arrêtant les lecteurs, l'écran de fin (ou le profil) suit : jamais d'écran noir seul.
+            try {
+                this.stopAll();
+            } catch (error) {
+                console.error(error);
+            }
+            if (leave) return this.leave();
+            this.showEnd();
+        }, this.edgeFade * 1000);
+    }
+
+    showEnd() {
+        this.captionTarget.hidden = true;
+        this.startTarget.hidden = true;
+        this.endTarget.hidden = false;
+        this.exitFullscreen();
+    }
+
+    /* Retour au profil, à la place du lecteur dans l'historique : « Précédent » ne ramène pas un lecteur arrêté. */
+    leave() {
+        this.endTarget.hidden = false;
+        window.location.replace(this.dataValue.closeUrl);
+    }
+
+    /* Page rendue par le cache du navigateur (retour arrière) : le lecteur repart de l'écran de lancement. */
+    pageShown(event) {
+        if (!event.persisted) return;
+        clearTimeout(this.finishTimer);
+        try { this.stopAll(); } catch { /* lecteurs déjà libérés */ }
+        this.playing = false;
+        this.element.classList.remove('playing', 'paused', 'idle');
+        this.blackTarget.classList.add('on');
+        this.captionTarget.hidden = true;
+        this.endTarget.hidden = true;
+        this.fullscreenHelpTarget.hidden = true;
+        this.startTarget.hidden = false;
+    }
+
+    quit() { this.finish({ leave: true }); }
+
+    /* ---------- Diapositives ---------- */
+
+    show(index, { first = false } = {}) {
+        const token = ++this.token;
+        cancelAnimationFrame(this.raf);
+        this.index = index;
+        const slide = this.slides[index];
+        const entry = this.prepare(index);
+        this.renderCount();
+
+        entry.ready.then((ok) => {
+            if (token !== this.token) return;
+            if (!ok) {
+                // Média illisible (vidéo distante en erreur, délai dépassé) : on passe au suivant ; si plus rien ne
+                // se lit (même en boucle), le diaporama s'arrête.
+                this.discard(index);
+                if (++this.failures >= this.slides.length) return this.finish();
+                return this.advance(1);
+            }
+            this.reveal(entry, slide, first);
+        });
+    }
+
+    /* Le calque prêt apparaît en fondu (ou depuis le noir au début) ; le précédent s'efface, puis est retiré. */
+    reveal(entry, slide, first) {
+        const previous = this.current;
+        this.failures = 0;
+        this.prepared.delete(this.index);
+        this.current = entry;
+        // Au début, seul le voile noir s'efface : la première diapositive est déjà en place dessous.
+        entry.layer.style.transitionDuration = first ? '0s' : `${this.crossfade}s`;
+
+        if (first) {
+            this.stage().forEach((layer) => { if (layer !== entry.layer) layer.remove(); });
+            this.blackTarget.style.transitionDuration = `${this.edgeFade}s`;
+            requestAnimationFrame(() => this.blackTarget.classList.remove('on'));
+        }
+        entry.layer.getBoundingClientRect();
+        entry.layer.classList.add('on');
+        entry.layer.classList.toggle('kb', slide.type === 'image' && !reducedMotion.matches);
+        this.stall = null;
+        if (entry.video) {
+            entry.video.currentTime = 0;
+            this.playVideo(entry);
+        }
+        if (previous && previous !== entry) {
+            // Fondu enchaîné aussi en quittant la première diapositive (apparue sans transition, sous le voile noir).
+            previous.layer.style.transitionDuration = `${this.crossfade}s`;
+            previous.layer.classList.remove('on');
+            const fade = this.crossfade * 1000;
+            setTimeout(() => this.retire(previous), fade + 50);
+        }
+
+        this.renderCaption(slide);
+        this.mixFor(slide, first ? this.edgeFade : this.crossfade);
+        this.elapsed = 0;
+        this.started = performance.now();
+        this.tick();
+        // La suivante se prépare une fois le fondu fini : la vidéo sortante garde son lecteur jusque-là.
+        clearTimeout(this.prepareTimer);
+        this.prepareTimer = setTimeout(() => this.preloadAhead(), (first ? this.edgeFade : this.crossfade) * 1000 + 100);
+    }
+
+    tick = () => {
+        const slide = this.slides[this.index];
+        const video = this.current?.video;
+        if (!this.paused) {
+            this.elapsed = video ? video.currentTime : this.elapsed + (performance.now() - this.started) / 1000;
+        }
+        this.started = performance.now();
+        const total = video && Number.isFinite(video.duration) && video.duration > 0 ? video.duration : slide.duration;
+        // Une vidéo s'efface avant sa fin, pour que le fondu se fasse sur des images qui bougent encore.
+        const end = video ? Math.max(0.5, total - (total > this.crossfade * 2 ? this.crossfade : 0)) : total;
+        const progress = Math.min(1, this.elapsed / end);
+        this.progressTarget.style.width = `${((this.index + progress) / this.slides.length) * 100}%`;
+        if (!this.paused && (progress >= 1 || (video && video.ended))) return this.advance(1);
+        if (video && this.watchVideo(video, performance.now())) return this.advance(1);
+        this.raf = requestAnimationFrame(this.tick);
+    };
+
+    advance(step) {
+        const next = this.index + step;
+        if (next >= this.slides.length) {
+            if (this.dataValue.loop) return this.show(0);
+            return this.finish();
+        }
+        if (next < 0) return this.show(0);
+        this.show(next);
+    }
+
+    next() {
+        if (!this.playing) return;
+        this.wake();
+        this.advance(1);
+    }
+
+    prev() {
+        if (!this.playing) return;
+        this.wake();
+        this.advance(-1);
+    }
+
+    /* ---------- Préparation et préchargement ---------- */
+
+    /* Calque d'une diapositive, ajouté caché à la scène ; `ready` est résolu (true) quand il peut s'afficher sans attente. */
+    prepare(index) {
+        const existing = this.prepared.get(index);
+        if (existing) return existing;
+        const slide = this.slides[index];
+        const layer = document.createElement('div');
+        layer.className = 'ss-layer';
+        const entry = { index, layer, video: null, ready: null };
+
+        if (slide.type === 'video') {
+            const video = this.takeVideo();
+            entry.video = video;
+            // Avec Web Audio, le son passe par le gain (le lecteur ne doit pas être muet) ; sinon, coupé par défaut.
+            video.muted = !this.mixer.channel(video).gain;
+            if (slide.poster) layer.append(this.backdrop(slide.poster));
+            video.className = 'ss-media';
+            video.poster = slide.poster || '';
+            video.src = slide.src;
+            video.preload = 'auto';
+            layer.append(video);
+            entry.ready = new Promise((resolve) => {
+                const done = (ok) => {
+                    clearTimeout(timer);
+                    ['loadeddata', 'canplay'].forEach((type) => video.removeEventListener(type, onReady));
+                    video.removeEventListener('error', onError);
+                    resolve(ok);
+                };
+                const onReady = () => done(true);
+                const onError = () => done(false);
+                // Pas prête à temps : elle s'affiche sur son affiche et se charge en jouant (seule une erreur la fait sauter).
+                const timer = setTimeout(() => done(!video.error), VIDEO_READY_TIMEOUT);
+                video.addEventListener('loadeddata', onReady);
+                video.addEventListener('canplay', onReady);
+                video.addEventListener('error', onError);
+            });
+            video.load();
+            this.warmUp(entry);
+        } else {
+            const img = new Image();
+            img.className = 'ss-media';
+            img.alt = '';
+            img.decoding = 'async';
+            img.src = slide.src;
+            const motion = kenBurns();
+            img.style.setProperty('--kb-from', motion.from);
+            img.style.setProperty('--kb-to', motion.to);
+            img.style.setProperty('--kb-duration', `${slide.duration + this.crossfade * 2}s`);
+            layer.append(this.backdrop(slide.src), img);
+            entry.ready = Promise.race([
+                img.decode().then(() => true, () => img.complete && img.naturalWidth > 0),
+                new Promise((resolve) => { setTimeout(() => resolve(img.complete && img.naturalWidth > 0), LOAD_TIMEOUT); }),
+            ]);
+        }
+        this.stageTarget.append(layer);
+        this.prepared.set(index, entry);
+        return entry;
+    }
+
+    /* Fond flou fait de la même image : une photo en portrait sur un téléviseur en paysage n'a pas de bandes noires. */
+    backdrop(src) {
+        const img = new Image();
+        img.className = 'ss-backdrop';
+        img.alt = '';
+        img.decoding = 'async';
+        img.src = src;
+        return img;
+    }
+
+    /*
+     * Prépare les suivantes : la prochaine diapositive (vidéo comprise), et une photo de plus. Au plus une vidéo
+     * d'avance : iOS limite le nombre de lecteurs.
+     */
+    preloadAhead() {
+        if (!this.playing) return;
+        const count = this.slides.length;
+        const following = [1, 2].map((step) => this.index + step).filter((i) => i < count || this.dataValue.loop).map((i) => i % count);
+        following.forEach((i, position) => {
+            if (i === this.index || this.prepared.has(i)) return;
+            if (this.slides[i].type === 'video' && position > 0) return;
+            this.prepare(i);
+        });
+        // Les calques préparés qui ne sont plus à venir (retour en arrière) sont abandonnés.
+        [...this.prepared.keys()].forEach((i) => { if (!following.includes(i)) this.discard(i); });
+    }
+
+    discard(index) {
+        const entry = this.prepared.get(index);
+        if (!entry) return;
+        this.prepared.delete(index);
+        this.retire(entry);
+    }
+
+    retire(entry) {
+        if (entry === this.current) return;
+        if (entry.video) this.releaseVideo(entry.video);
+        entry.layer.remove();
+    }
+
+    stage() { return [...this.stageTarget.children]; }
+
+    /* ---------- Lecteurs ---------- */
+
+    makeMedia(tag) {
+        const element = document.createElement(tag);
+        element.playsInline = true;
+        element.setAttribute('playsinline', '');
+        // Recopie d'écran : la vidéo reste dans la page (légendes comprises), au lieu de partir seule vers le téléviseur.
+        element.disableRemotePlayback = true;
+        element.setAttribute('x-webkit-airplay', 'deny');
+        element.preload = 'auto';
+        return element;
+    }
+
+    /* Au toucher : contexte audio démarré et lecteurs débloqués (iOS n'autorise le son que sur ceux-là). */
+    unlock() {
+        if (!this.mixer) {
+            this.mixer = new Mixer();
+            this.videos = [this.makeMedia('video'), this.makeMedia('video')];
+            this.background = this.dataValue.music ? this.makeMedia('audio') : null;
+            this.postAudio = this.slides.some((slide) => slide.music) ? this.makeMedia('audio') : null;
+            if (this.background) {
+                this.background.loop = true;
+                this.background.src = this.dataValue.music.src;
+                const start = this.dataValue.music.start || 0;
+                this.background.addEventListener('loadedmetadata', () => { this.background.currentTime = start; }, { once: true });
+            }
+            if (this.postAudio) this.postAudio.loop = true;
+        }
+        this.mixer.resume();
+        [...this.videos, this.background, this.postAudio].filter(Boolean).forEach((element) => {
+            this.mixer.channel(element);
+            if (element.paused && element.src) {
+                element.play().then(() => { if (this.mixer.channel(element).target === 0) element.pause(); }).catch(() => {});
+            } else if (!element.src) {
+                element.load();
+            }
+        });
+    }
+
+    takeVideo() {
+        const busy = new Set([this.current?.video, ...[...this.prepared.values()].map((entry) => entry.video)].filter(Boolean));
+        const free = this.videos.find((video) => !busy.has(video));
+        if (free) return free;
+        // Les deux lecteurs sont pris : celui d'une diapositive préparée mais pas affichée est récupéré.
+        const [index] = [...this.prepared.entries()].find(([, entry]) => entry.video) || [];
+        if (index !== undefined) this.discard(index);
+        return this.videos.find((video) => video !== this.current?.video) || this.videos[0];
+    }
+
+    releaseVideo(video) {
+        if (video === this.current?.video) return;
+        this.mixer.silence(video);
+        video.pause();
+        video.removeAttribute('src');
+        video.removeAttribute('poster');
+        video.load();
+        video.remove();
+    }
+
+    /*
+     * iOS ignore le préchargement : une vidéo n'y charge ses images qu'une fois lancée. Elle est donc lancée muette
+     * un instant, puis remise au début en pause, pour démarrer sans attente quand vient son tour.
+     */
+    warmUp(entry) {
+        const video = entry.video;
+        setTimeout(() => {
+            if (video.readyState >= 2 || entry === this.current || video.src === '') return;
+            const muted = video.muted;
+            video.muted = true;
+            video.play().then(() => {
+                // Devenue la diapositive affichée entre-temps : elle continue, avec son son.
+                video.muted = muted;
+                if (entry === this.current) return;
+                video.pause();
+                video.currentTime = 0;
+            }).catch(() => { video.muted = muted; });
+        }, 300);
+    }
+
+    /*
+     * Vidéo affichée qui n'avance plus (mise en pause par le système, chargement bloqué) : relancée, muette au besoin,
+     * puis abandonnée au profit de la diapositive suivante si elle reste bloquée.
+     */
+    watchVideo(video, now) {
+        if (this.paused || video.ended) {
+            this.stall = null;
+            return false;
+        }
+        if (!this.stall || this.stall.time !== video.currentTime) {
+            this.stall = { time: video.currentTime, since: now, retried: false };
+            return false;
+        }
+        const stuck = now - this.stall.since;
+        if (stuck > STALL_SKIP) {
+            this.stall = null;
+            return true;
+        }
+        if (stuck > STALL_RETRY && !this.stall.retried) {
+            this.stall.retried = true;
+            this.playVideo(this.current);
+        }
+        return false;
+    }
+
+    playVideo(entry) {
+        const video = entry.video;
+        if (this.paused) return;
+        video.play().catch(() => {
+            // Lecture avec son refusée : la vidéo est lue muette plutôt que pas du tout.
+            video.muted = true;
+            video.play().catch(() => {});
+        });
+    }
+
+    /* ---------- Son ---------- */
+
+    /* Volume de chaque source pour la diapositive : son de la vidéo, sinon musique de la publication, sinon fond. */
+    mixFor(slide, seconds) {
+        if (!this.mixer) return;
+        const video = this.current?.video;
+        const videoSound = slide.type === 'video' && slide.sound;
+        const postMusic = !videoSound && slide.music ? slide.music : null;
+        const on = this.muted ? 0 : 1;
+
+        this.videos.forEach((element) => {
+            if (element === video) this.mixer.ramp(element, videoSound ? on : 0, seconds);
+            else this.mixer.ramp(element, 0, seconds);
+        });
+
+        if (this.postAudio) {
+            if (postMusic) {
+                if (this.postSource !== postMusic.src) {
+                    this.mixer.silence(this.postAudio);
+                    this.postSource = postMusic.src;
+                    this.postAudio.src = postMusic.src;
+                    const start = postMusic.start || 0;
+                    this.postAudio.addEventListener('loadedmetadata', () => { this.postAudio.currentTime = start; }, { once: true });
+                }
+                if (!this.muted && !this.paused) this.postAudio.play().catch(() => {});
+                this.mixer.ramp(this.postAudio, on, seconds);
+            } else {
+                this.mixer.ramp(this.postAudio, 0, seconds, { pauseAtZero: true });
+                // Une autre publication pourra reprendre sa musique depuis le début de son extrait.
+                if (this.postSource && !slide.music) this.postSource = null;
+            }
+        }
+
+        if (this.background) {
+            const wanted = !videoSound && !postMusic && !this.muted;
+            if (wanted && !this.paused) this.background.play().catch(() => {});
+            this.mixer.ramp(this.background, wanted ? 1 : 0, seconds, { pauseAtZero: true });
+        }
+
+        const credit = postMusic?.credit || (this.background && !videoSound ? this.dataValue.music.credit : '');
+        this.creditTarget.textContent = credit ? `♪ ${credit}` : '';
+    }
+
+    fadeAllAudio(seconds) {
+        if (!this.mixer) return;
+        [...this.videos, this.background, this.postAudio].filter(Boolean).forEach((element) => this.mixer.ramp(element, 0, seconds, { pauseAtZero: true }));
+    }
+
+    toggleMute() {
+        this.muted = !this.muted;
+        this.wake();
+        if (this.playing && this.index >= 0) this.mixFor(this.slides[this.index], 0.6);
+        this.updateButtons();
+    }
+
+    /* ---------- Pause ---------- */
+
+    togglePause() {
+        if (!this.playing) return;
+        this.wake();
+        this.paused ? this.resume() : this.pause();
+    }
+
+    pause() {
+        this.paused = true;
+        this.element.classList.add('paused');
+        this.current?.video?.pause();
+        this.background?.pause();
+        this.postAudio?.pause();
+        this.updateButtons();
+    }
+
+    resume() {
+        if (document.hidden) return;
+        this.paused = false;
+        this.element.classList.remove('paused');
+        this.started = performance.now();
+        if (this.current?.video) this.playVideo(this.current);
+        if (this.index >= 0) this.mixFor(this.slides[this.index], 0.4);
+        this.updateButtons();
+    }
+
+    visibility() {
+        if (document.hidden) {
+            if (this.playing && !this.paused) {
+                this.pausedByVisibility = true;
+                this.pause();
+            }
+        } else {
+            if (this.playing) this.requestWakeLock();
+            if (this.pausedByVisibility) {
+                this.pausedByVisibility = false;
+                this.resume();
+            }
+        }
+    }
+
+    /* ---------- Légendes et compteur ---------- */
+
+    renderCaption(slide) {
+        const text = slide.caption || '';
+        const alt = slide.alt && slide.alt !== slide.caption ? slide.alt : '';
+        const meta = [this.formatDate(slide.date), slide.location].filter(Boolean).join(' · ');
+        const key = `${text}\u0000${alt}\u0000${meta}`;
+        if (key === this.captionKey) return;
+        this.captionKey = key;
+        const caption = this.captionTarget;
+        const update = () => {
+            this.textTarget.textContent = text;
+            this.textTarget.hidden = !text;
+            this.altTarget.textContent = alt;
+            this.altTarget.hidden = !alt;
+            this.metaTarget.textContent = meta;
+            this.metaTarget.hidden = !meta;
+            caption.hidden = !(text || alt || meta);
+            requestAnimationFrame(() => caption.classList.remove('out'));
+        };
+        if (caption.hidden) {
+            caption.classList.add('out');
+            update();
+        } else {
+            caption.classList.add('out');
+            clearTimeout(this.captionTimer);
+            this.captionTimer = setTimeout(update, (this.crossfade * 1000) / 2);
+        }
+    }
+
+    formatDate(iso) {
+        if (!iso) return '';
+        try {
+            return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+        } catch {
+            return '';
+        }
+    }
+
+    renderCount() {
+        this.countTarget.textContent = `${this.index + 1} / ${this.slides.length}`;
+    }
+
+    updateButtons() {
+        this.pauseTarget.querySelector('use').setAttribute('href', this.paused ? '#i-play' : '#i-pause');
+        this.pauseTarget.setAttribute('aria-label', this.paused ? 'Reprendre' : 'Mettre en pause');
+        this.muteTarget.querySelector('use').setAttribute('href', this.muted ? '#i-mute' : '#i-volume');
+        this.muteTarget.setAttribute('aria-label', this.muted ? 'Activer le son' : 'Couper le son');
+    }
+
+    /* ---------- Commandes : affichage, clavier, gestes ---------- */
+
+    /* Commandes et curseur visibles au mouvement ou au toucher, masqués après quelques secondes. */
+    wake() {
+        this.element.classList.remove('idle');
+        clearTimeout(this.idleTimer);
+        if (this.playing) this.idleTimer = setTimeout(() => this.element.classList.add('idle'), IDLE_DELAY);
+    }
+
+    pointerDown(event) {
+        this.swipeStart = event.target.closest('button, a, details, .ss-sheet') ? null : { x: event.clientX, y: event.clientY };
+    }
+
+    pointerUp(event) {
+        const start = this.swipeStart;
+        this.swipeStart = null;
+        if (!start || !this.playing) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy)) {
+            dx < 0 ? this.next() : this.prev();
+            return;
+        }
+        // Simple toucher : les commandes apparaissent, ou disparaissent si elles étaient là.
+        if (this.element.classList.contains('idle')) this.wake();
+        else {
+            clearTimeout(this.idleTimer);
+            this.element.classList.add('idle');
+        }
+    }
+
+    key(event) {
+        if (event.target.closest?.('input, textarea, select')) return;
+        if (!this.playing) {
+            if (event.key === 'Enter' && !this.startTarget.hidden) this.start();
+            return;
+        }
+        if (event.key === 'ArrowRight') this.next();
+        else if (event.key === 'ArrowLeft') this.prev();
+        else if (event.key === ' ') { event.preventDefault(); this.togglePause(); }
+        else if (event.key === 'Escape' && !document.fullscreenElement) this.quit();
+        else if (event.key === 'f' || event.key === 'F') this.toggleFullscreen();
+        else if (event.key === 'm' || event.key === 'M') this.toggleMute();
+        else if (event.key === 'r' || event.key === 'R') this.toggleFill();
+        else return;
+        this.wake();
+    }
+
+    /* ---------- Cadrage ---------- */
+
+    /* Photo entière (sur fond flou) ou écran rempli (recadré), à tout moment pendant la lecture. */
+    toggleFill() {
+        this.setFill(!this.element.classList.contains('fill'));
+        this.wake();
+    }
+
+    setFill(fill) {
+        this.element.classList.toggle('fill', fill);
+        this.fillTarget.querySelector('use').setAttribute('href', fill ? '#i-fit' : '#i-fill');
+        this.fillTarget.setAttribute('aria-label', fill ? 'Afficher les photos entières' : 'Remplir l’écran');
+        this.fillTarget.title = this.fillTarget.getAttribute('aria-label');
+    }
+
+    /* ---------- Plein écran et écran allumé ---------- */
+
+    requestFullscreen() {
+        const element = this.element;
+        const request = element.requestFullscreen || element.webkitRequestFullscreen;
+        if (!request || document.fullscreenElement) return;
+        try {
+            const result = request.call(element, { navigationUI: 'hide' });
+            result?.then?.(() => window.screen.orientation?.lock?.('landscape').catch(() => {}), () => {});
+        } catch { /* plein écran refusé : la page occupe déjà tout l'écran */ }
+    }
+
+    exitFullscreen() {
+        if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+        else if (document.webkitFullscreenElement) document.webkitExitFullscreen?.();
+    }
+
+    toggleFullscreen() {
+        if (!this.canFullscreen) return this.openFullscreenHelp();
+        if (document.fullscreenElement || document.webkitFullscreenElement) this.exitFullscreen();
+        else this.requestFullscreen();
+    }
+
+    fullscreenChanged() {
+        const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        this.element.classList.toggle('fullscreen', on);
+        this.fullscreenTarget.querySelector('use').setAttribute('href', on ? '#i-shrink' : '#i-expand');
+        this.fullscreenTarget.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran');
+    }
+
+    /* iPhone : explication (app installée), diaporama en pause le temps de la lire. */
+    openFullscreenHelp() {
+        this.helpPaused = this.playing && !this.paused;
+        if (this.helpPaused) this.pause();
+        this.fullscreenHelpTarget.hidden = false;
+    }
+
+    closeFullscreenHelp() {
+        this.fullscreenHelpTarget.hidden = true;
+        if (this.helpPaused) this.resume();
+        this.helpPaused = false;
+        this.wake();
+    }
+
+    async requestWakeLock() {
+        if (!('wakeLock' in navigator) || this.wakeLock) return;
+        try {
+            this.wakeLock = await navigator.wakeLock.request('screen');
+            this.wakeLock.addEventListener('release', () => { this.wakeLock = null; });
+        } catch {
+            this.wakeLock = null;
+        }
+    }
+
+    releaseWakeLock() {
+        this.wakeLock?.release?.().catch(() => {});
+        this.wakeLock = null;
+    }
+
+    /* ---------- Arrêt ---------- */
+
+    stopAll() {
+        cancelAnimationFrame(this.raf);
+        clearTimeout(this.prepareTimer);
+        clearTimeout(this.idleTimer);
+        [...this.prepared.keys()].forEach((index) => this.discard(index));
+        if (this.current) {
+            const current = this.current;
+            this.current = null;
+            this.retire(current);
+        }
+        this.stageTarget.replaceChildren();
+        this.background?.pause();
+        this.postAudio?.pause();
+        this.postSource = null;
+        // Remise au début de l'extrait pour « Revoir » (refusée par certains navigateurs si le morceau n'est pas chargé).
+        try {
+            if (this.background && this.dataValue.music) this.background.currentTime = this.dataValue.music.start || 0;
+        } catch { /* repris au prochain chargement */ }
+        this.captionKey = null;
+        this.index = -1;
+        this.releaseWakeLock();
+    }
+}
