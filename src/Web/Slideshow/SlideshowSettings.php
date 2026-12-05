@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Web\Slideshow;
+
+use App\Core\Domain\Post\Visibility;
+
+/**
+ * Réglages d'un diaporama, lus dans le formulaire de l'écran de réglage.
+ */
+final readonly class SlideshowSettings
+{
+    public const string MEDIA_ALL = 'all';
+    public const string MEDIA_PHOTOS = 'photos';
+    public const string MEDIA_VIDEOS = 'videos';
+
+    public const string ORDER_OLDEST = 'oldest';
+    public const string ORDER_NEWEST = 'newest';
+    public const string ORDER_RANDOM = 'random';
+
+    public const string FRAMING_FIT = 'fit';
+    public const string FRAMING_FILL = 'fill';
+
+    public const int MIN_PHOTO_DURATION = 3;
+    public const int MAX_PHOTO_DURATION = 20;
+    public const int DEFAULT_PHOTO_DURATION = 6;
+
+    /**
+     * @param list<string>      $posts        identifiants publics des publications choisies
+     * @param list<string>|null $visibilities visibilités retenues (valeurs de Visibility) ; null : toutes
+     */
+    public function __construct(
+        public array $posts,
+        public ?\DateTimeImmutable $from = null,
+        public ?\DateTimeImmutable $to = null,
+        public string $media = self::MEDIA_ALL,
+        public string $order = self::ORDER_OLDEST,
+        public int $photoDuration = self::DEFAULT_PHOTO_DURATION,
+        public bool $allMedia = true,
+        public bool $captions = true,
+        public bool $postMusic = true,
+        public bool $loop = false,
+        public string $framing = self::FRAMING_FIT,
+        public ?array $visibilities = null,
+    ) {
+    }
+
+    /**
+     * @param array{posts: ?string, from: ?\DateTimeImmutable, to: ?\DateTimeImmutable, media: string, order: string, photoDuration: int, allMedia: bool, captions: bool, postMusic: bool, loop: bool, framing: string, visibility: list<string>} $data
+     */
+    public static function fromForm(array $data): self
+    {
+        $posts = array_values(array_unique(array_filter(array_map(trim(...), explode(',', (string) $data['posts'])), static fn (string $id): bool => '' !== $id)));
+
+        return new self(
+            posts: $posts,
+            from: $data['from'],
+            to: $data['to'],
+            media: $data['media'],
+            order: $data['order'],
+            photoDuration: max(self::MIN_PHOTO_DURATION, min(self::MAX_PHOTO_DURATION, $data['photoDuration'])),
+            allMedia: $data['allMedia'],
+            captions: $data['captions'],
+            postMusic: $data['postMusic'],
+            loop: $data['loop'],
+            framing: $data['framing'],
+            visibilities: $data['visibility'],
+        );
+    }
+
+    /**
+     * La publication a une des visibilités retenues (publique, abonnés, groupes…).
+     */
+    public function hasVisibility(Visibility $visibility): bool
+    {
+        return null === $this->visibilities || \in_array($visibility->value, $this->visibilities, true);
+    }
+
+    /**
+     * La date de publication est dans la période choisie (bornes comprises, au jour près).
+     */
+    public function inPeriod(\DateTimeImmutable $publishedAt): bool
+    {
+        $day = $publishedAt->format('Y-m-d');
+
+        return (!$this->from instanceof \DateTimeImmutable || $day >= $this->from->format('Y-m-d'))
+            && (!$this->to instanceof \DateTimeImmutable || $day <= $this->to->format('Y-m-d'));
+    }
+}

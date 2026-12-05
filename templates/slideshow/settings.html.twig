@@ -1,0 +1,106 @@
+{% extends 'layout.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}Diaporama · Socialize{% endblock %}
+
+{% block content %}
+{# Réglages du diaporama : filtres, musique, puis publications cochées (toutes par défaut). Le formulaire part sans Turbo :
+   le lecteur est une page entière, ouverte par le toucher « Lancer », qui permet le plein écran et le son. #}
+<div class="page slideshow-setup" data-controller="slideshow-setup">
+    <div class="page-h">
+        <div class="grow">
+            <h1>Diaporama{{ ui.help('diaporama', null, 'le diaporama') }}</h1>
+            <p>Vos photos et vidéos en plein écran, avec fondus enchaînés et légendes. Branchez votre téléphone sur un téléviseur (HDMI) ou recopiez son écran (AirPlay, Cast) pour le projeter.</p>
+        </div>
+        <a class="btn" href="{{ path('app_profile', {username: account.username}) }}">Retour au profil</a>
+    </div>
+
+    {{ form_start(form, {attr: {class: 'form', 'data-turbo': 'false', 'data-action': 'submit->slideshow-setup#submit'}}) }}
+        {{ form_errors(form) }}
+        <div class="compose-grid">
+            <section class="card">
+                <h2>Réglages</h2>
+                <div class="slideshow-dates">
+                    {{ form_row(form.from) }}
+                    {{ form_row(form.to) }}
+                </div>
+                <p class="small slideshow-hint">Période facultative : laissez vide pour prendre toutes les dates.</p>
+                <fieldset class="field">
+                    <legend class="lab">{{ form.visibility.vars.label }}</legend>
+                    <div class="row wrap">
+                        {% for choice in form.visibility %}
+                            <label class="chip-check" title="{{ enum('App\\Core\\Domain\\Post\\Visibility').from(choice.vars.value).description }}">{{ form_widget(choice) }}<span>{{ choice.vars.label }}</span></label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                <fieldset class="field">
+                    <legend class="lab">{{ form.media.vars.label }}</legend>
+                    <div class="choices slideshow-media">
+                        {% for choice in form.media %}
+                            {{ form_widget(choice) }}<label for="{{ choice.vars.id }}">{{ choice.vars.label }}</label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                <fieldset class="field">
+                    <legend class="lab">{{ form.framing.vars.label }}</legend>
+                    <div class="choices">
+                        {% for choice in form.framing %}
+                            {{ form_widget(choice) }}<label for="{{ choice.vars.id }}">{{ choice.vars.label }}<small>{{ choice.vars.value == 'fill' ? 'Recadrée pour couvrir tout l’écran' : 'Sans recadrage, sur fond flou' }}</small></label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                {{ form_row(form.order) }}
+                {{ form_row(form.photoDuration) }}
+                {% for option in [form.allMedia, form.captions, form.postMusic, form.loop] %}
+                    <label class="chk">{{ form_widget(option) }}<span>{{ option.vars.label }}</span></label>
+                {% endfor %}
+            </section>
+            <section class="card">
+                <h2>Musique de fond</h2>
+                <p class="small">Jouée en fondu pendant les photos et les vidéos sans son. Elle s’efface pendant une vidéo qui a son propre son, et pendant une publication qui a sa propre musique.</p>
+                {{ include('compose/_music.html.twig', {field: form.music}) }}
+                {{ form_widget(form.posts) }}
+                <p class="slideshow-count" data-slideshow-setup-target="summary" aria-live="polite"></p>
+                <button class="btn pri" data-slideshow-setup-target="submit">{{ ui.icon('play', 'sm') }}Lancer le diaporama</button>
+            </section>
+        </div>
+    {{ form_end(form) }}
+
+    <section class="card">
+        <div class="card-h">
+            <h2 class="grow">Publications</h2>
+            <button type="button" class="btn sm" data-action="slideshow-setup#checkAll">Tout cocher</button>
+            <button type="button" class="btn sm" data-action="slideshow-setup#uncheckAll">Tout décocher</button>
+            <p>Décochez celles à laisser de côté. Seules les publications de la période, des visibilités et du type choisis sont montrées.</p>
+        </div>
+        {% if posts is empty %}
+            <p class="small">Aucune publication avec photo ou vidéo pour le moment.</p>
+        {% else %}
+            <div class="grid3 slideshow-grid">
+                {% for post in posts %}
+                    {% set cover = post.cover %}
+                    {% set ready = post.media|filter(m => m.ready) %}
+                    {% set videos = ready|filter(m => m.video)|length %}
+                    <label class="gt slideshow-pick" data-slideshow-setup-target="post"
+                           data-date="{{ post.publishedAt|date('Y-m-d') }}" data-visibility="{{ post.visibility.value }}" data-photos="{{ ready|length - videos }}" data-videos="{{ videos }}"
+                           data-first-video="{{ ready is not empty and ready|first.video ? 1 : 0 }}"
+                           data-duration="{{ ready|filter(m => m.video)|reduce((sum, m) => sum + (m.duration ?? 15), 0)|round }}"
+                           data-first-duration="{{ ready is not empty and ready|first.video ? (ready|first.duration ?? 15)|round : 0 }}">
+                        {% set thumb = cover and cover.ready ? media_url(cover, 'thumb') : null %}
+                        {% if thumb %}
+                            {% set srcset = media_srcset(cover, 'thumb') %}
+                            <img src="{{ thumb }}"{% if srcset %} srcset="{{ srcset }}" sizes="(max-width: 767px) 34vw, 310px"{% endif %} alt="" loading="lazy" decoding="async">
+                        {% else %}
+                            <span class="processing skel">{{ ui.icon('reel') }}</span>
+                        {% endif %}
+                        {% if post.media|length > 1 %}<span class="gi">{{ ui.icon('stack', 'sm') }}</span>{% elseif post.hasVideo %}<span class="gi">{{ ui.icon('reel', 'sm') }}</span>{% endif %}
+                        <span class="story-pick"><input type="checkbox" value="{{ post.publicId }}" checked data-slideshow-setup-target="box" data-action="slideshow-setup#estimate"></span>
+                        <span class="slideshow-date">{{ post.publishedAt|format_date('medium', locale: 'fr') }}</span>
+                        <span class="sr-only">{{ post.caption ? post.caption|slice(0, 80) : 'Publication du ' ~ post.publishedAt|format_date('long', locale: 'fr') }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+# Diaporama
+
+Le diaporama passe vos photos et vos vidéos en plein écran, en fondus enchaînés, avec leurs légendes et une musique.
+Il est fait pour être projeté sur un téléviseur depuis votre téléphone. Il n'est proposé que sur votre propre profil.
+
+## Régler le diaporama
+
+Sur votre profil, touchez **Diaporama**. L'écran de réglage propose :
+
+- **Du / Au** : la période des publications retenues (facultative) ;
+- **Visibilité** : les publications publiques, non répertoriées, réservées aux abonnés, à des groupes ou privées ;
+  décochez celles à écarter (par exemple, ne garder que les publiques avant de projeter devant du monde) ;
+- **Médias** : photos et vidéos, photos seules ou vidéos seules ;
+- **Cadrage** : *Photo entière* (sans recadrage, sur un fond flou fait de la même image) ou *Remplir l'écran*
+  (photos et vidéos recadrées pour couvrir tout l'écran, sans bandes) ;
+- **Ordre** : du plus ancien au plus récent, l'inverse, ou au hasard ;
+- **Durée d'une photo**, de 3 à 20 secondes ;
+- **Tous les médias de chaque publication**, ou seulement le premier ;
+- **Légendes et descriptions** : la légende de la publication, la description de la photo, la date et le lieu ;
+- **Musique ajoutée aux publications** : jouée pendant leurs photos ;
+- **En boucle** : le diaporama recommence à la fin.
+
+Sous les réglages, toutes vos publications avec photo ou vidéo sont cochées : décochez celles à laisser de côté
+(*Tout cocher* et *Tout décocher* agissent sur celles de la période, des visibilités et du type choisis). Le nombre de médias retenus
+et la durée approximative s'affichent au-dessus du bouton **Lancer le diaporama**.
+
+## Musique de fond
+
+Choisissez une musique libre comme pour une publication (recherche, écoute, favoris). Elle démarre en fondu et joue
+pendant les photos et les vidéos sans son, sans s'interrompre. Pendant une vidéo qui a son propre son, elle s'efface en fondu puis revient
+ensuite ; pendant les photos d'une publication qui a sa propre musique, celle-ci prend le relais, en fondu elle aussi.
+Le bouton de son coupe ou rétablit le tout.
+
+## Pendant le diaporama
+
+Touchez **Lancer** : le diaporama s'ouvre par un fondu depuis le noir, et se termine par un fondu vers le noir. Les
+photos bougent lentement (effet Ken Burns) ; si votre appareil demande de réduire les animations, elles restent
+fixes. La diapositive suivante est chargée à l'avance, vidéos comprises, pour que rien ne s'arrête.
+
+- **Commandes** : touchez l'écran (ou bougez la souris) pour les afficher ; elles disparaissent après quelques
+  secondes. Précédente, pause, suivante, cadrage (photo entière ou écran rempli, à changer à tout moment), son,
+  plein écran et quitter.
+- **Gestes** : balayez vers la gauche ou la droite pour passer d'une diapositive à l'autre.
+- **Clavier** : flèches, espace (pause), M (son), R (cadrage), F (plein écran), Échap (quitter).
+
+L'écran du téléphone reste allumé pendant le diaporama. À la fin, choisissez *Revoir*, *Modifier les réglages* ou
+*Quitter*.
+
+## Projeter sur un téléviseur
+
+Le diaporama s'affiche sur le téléviseur par recopie de l'écran du téléphone :
+
+- **iPhone et iPad** : ouvrez le centre de contrôle, touchez *Recopie de l'écran* et choisissez l'Apple TV ou le
+  téléviseur compatible AirPlay ; ou branchez un adaptateur HDMI. Tournez le téléphone en paysage. Safari ne permet
+  pas le plein écran sur iPhone : lancez le diaporama depuis [l'app installée](installer-l-app.md) pour que ses barres
+  disparaissent.
+- **Android** : dans les réglages rapides, touchez *Caster l'écran* (ou *Smart View* selon les modèles) ; ou branchez un
+  câble USB-C vers HDMI.
+- **Ordinateur** : branchez le téléviseur en HDMI, puis passez en plein écran (bouton ou touche F).

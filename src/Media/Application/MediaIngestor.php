@@ -114,6 +114,8 @@ final readonly class MediaIngestor
 
             $output = $dir.'/video.mp4';
             $posterFile = $dir.'/poster.jpg';
+            // Son de l'original, relevé avant la conversion (qui ajoute une piste muette aux vidéos sans son).
+            $media->recordAudio($this->videos->hasAudio($input));
             $this->videos->transcode($input, $output, $onProgress);
             $info = $this->videos->probe($output);
             $this->videos->poster($output, $posterFile, $info['duration']);
@@ -173,6 +175,28 @@ final readonly class MediaIngestor
         $media->addDerivatives($derivatives);
 
         return \count($derivatives);
+    }
+
+    /**
+     * Relève si une vidéo déjà convertie a son propre son, d'après son original (la copie publique a toujours une piste
+     * audio, muette au besoin). Renvoie false si rien n'est à faire : vidéo distante, pas prête ou déjà renseignée.
+     */
+    public function detectAudio(MediaAttachment $media): bool
+    {
+        if (!$media->isVideo() || $media->isRemote() || !$media->isReady() || null !== $media->hasAudio()) {
+            return false;
+        }
+        $dir = sys_get_temp_dir().'/socialize-audio-'.$media->getId()->toBase58();
+        $this->filesystem->mkdir($dir);
+        try {
+            $input = $dir.'/input';
+            $this->filesystem->dumpFile($input, $this->originalsStorage->readStream($media->getOriginalPath()));
+            $media->recordAudio($this->videos->hasAudio($input));
+        } finally {
+            $this->filesystem->remove($dir);
+        }
+
+        return true;
     }
 
     /**

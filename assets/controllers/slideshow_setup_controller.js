@@ -1,0 +1,98 @@
+/* stimulusFetch: 'lazy' */
+import { Controller } from '@hotwired/stimulus';
+
+/*
+ * Écran de réglage du diaporama : la grille ne montre que les publications de la période et du type choisis,
+ * « Tout cocher » et « Tout décocher » agissent sur celles-là, et le résumé donne le nombre de médias retenus
+ * avec la durée estimée. À l'envoi, les publications cochées et visibles partent dans le champ caché.
+ */
+export default class extends Controller {
+    static targets = ['post', 'box', 'from', 'to', 'media', 'visibility', 'duration', 'allMedia', 'selection', 'summary', 'submit'];
+
+    connect() {
+        this.filter();
+    }
+
+    get mediaChoice() {
+        return this.mediaTargets.find((input) => input.checked)?.value || 'all';
+    }
+
+    /* Montre les publications de la période et des visibilités choisies, qui ont au moins un média du type choisi. */
+    filter() {
+        const from = this.hasFromTarget ? this.fromTarget.value : '';
+        const to = this.hasToTarget ? this.toTarget.value : '';
+        const media = this.mediaChoice;
+        const visibilities = new Set(this.visibilityTargets.filter((input) => input.checked).map((input) => input.value));
+        this.postTargets.forEach((post) => {
+            const { date } = post.dataset;
+            const photos = Number(post.dataset.photos);
+            const videos = Number(post.dataset.videos);
+            const inPeriod = (!from || date >= from) && (!to || date <= to);
+            const hasType = media === 'photos' ? photos > 0 : media === 'videos' ? videos > 0 : photos + videos > 0;
+            const visible = this.visibilityTargets.length === 0 || visibilities.has(post.dataset.visibility);
+            post.hidden = !(inPeriod && hasType && visible);
+        });
+        this.estimate();
+    }
+
+    checkAll() { this.setAll(true); }
+
+    uncheckAll() { this.setAll(false); }
+
+    setAll(checked) {
+        this.postTargets.forEach((post) => {
+            if (!post.hidden) post.querySelector('input[type=checkbox]').checked = checked;
+        });
+        this.estimate();
+    }
+
+    chosen() {
+        return this.postTargets.filter((post) => !post.hidden && post.querySelector('input[type=checkbox]').checked);
+    }
+
+    /* Nombre de photos et de vidéos retenues, et durée approximative (fondus compris dans la durée d'affichage). */
+    estimate() {
+        const media = this.mediaChoice;
+        const all = !this.hasAllMediaTarget || this.allMediaTarget.checked;
+        const perPhoto = Number(this.hasDurationTarget ? this.durationTarget.value : 6) || 6;
+        let photos = 0;
+        let videos = 0;
+        let seconds = 0;
+        this.chosen().forEach((post) => {
+            let p = Number(post.dataset.photos);
+            let v = Number(post.dataset.videos);
+            let videoSeconds = Number(post.dataset.duration);
+            if (!all) {
+                // Premier média seulement, parmi ceux du type choisi (comme le fait le serveur).
+                if (media === 'photos') {
+                    p = Math.min(p, 1);
+                } else if (media === 'videos') {
+                    videoSeconds = v > 0 ? videoSeconds / v : 0;
+                    v = Math.min(v, 1);
+                } else {
+                    const firstVideo = post.dataset.firstVideo === '1';
+                    p = firstVideo ? 0 : 1;
+                    v = firstVideo ? 1 : 0;
+                    videoSeconds = Number(post.dataset.firstDuration);
+                }
+            }
+            if (media !== 'videos') { photos += p; seconds += p * perPhoto; }
+            if (media !== 'photos') { videos += v; seconds += videoSeconds; }
+        });
+        const count = photos + videos;
+        if (this.hasSummaryTarget) {
+            const parts = [];
+            if (photos) parts.push(`${photos} photo${photos > 1 ? 's' : ''}`);
+            if (videos) parts.push(`${videos} vidéo${videos > 1 ? 's' : ''}`);
+            const minutes = Math.max(1, Math.round(seconds / 60));
+            this.summaryTarget.textContent = count === 0
+                ? 'Aucun média retenu : cochez au moins une publication.'
+                : `${parts.join(' et ')} · environ ${minutes} min`;
+        }
+        if (this.hasSubmitTarget) this.submitTarget.disabled = count === 0;
+    }
+
+    submit() {
+        this.selectionTarget.value = this.chosen().map((post) => post.querySelector('input[type=checkbox]').value).join(',');
+    }
+}

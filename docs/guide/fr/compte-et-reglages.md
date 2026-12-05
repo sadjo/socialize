@@ -8,6 +8,9 @@ Tout se règle dans *Réglages*, onglet par onglet.
 se recadrent dans le navigateur (glisser, zoomer) et se repositionnent plus tard sans les renvoyer. La biographie
 accepte les mentions et les liens.
 
+Sur votre profil, le bouton **Diaporama** passe vos photos et vidéos en plein écran, à projeter sur un téléviseur :
+voir [Diaporama](diaporama.md).
+
 ## Confidentialité
 
 Deux cases, dans *Réglages › Profil* :

@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ data.title }} · Socialize{% endblock %}
+
+{% block body %}
+{# Lecteur du diaporama. Les diapositives sont des calques superposés : la suivante se prépare cachée, puis apparaît
+   en fondu enchaîné. Le voile noir sert au fondu d'entrée et de sortie. Tout le son passe par Web Audio, pour des
+   fondus qui marchent aussi sur iPhone (où le volume d'un lecteur ne se règle pas). #}
+<div class="slideshow" data-controller="slideshow" data-slideshow-data-value="{{ data|json_encode|e('html_attr') }}"
+     data-action="keydown@window->slideshow#key pointermove->slideshow#wake pointerdown->slideshow#pointerDown pointerup->slideshow#pointerUp visibilitychange@document->slideshow#visibility fullscreenchange@document->slideshow#fullscreenChanged webkitfullscreenchange@document->slideshow#fullscreenChanged pageshow@window->slideshow#pageShown"
+     role="region" aria-roledescription="diaporama" aria-label="{{ data.title }}">
+    <div class="ss-stage" data-slideshow-target="stage" aria-hidden="true"></div>
+
+    <div class="ss-caption" data-slideshow-target="caption" hidden>
+        <p class="ss-text" data-slideshow-target="text"></p>
+        <p class="ss-alt" data-slideshow-target="alt"></p>
+        <p class="ss-meta" data-slideshow-target="meta"></p>
+    </div>
+
+    <div class="ss-black on" data-slideshow-target="black"></div>
+
+    <div class="ss-controls" data-slideshow-target="controls">
+        <div class="ss-progress"><span data-slideshow-target="progress"></span></div>
+        <div class="ss-bar">
+            <button type="button" class="ss-btn" data-action="slideshow#prev" aria-label="Précédente">{{ ui.icon('left') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#togglePause" data-slideshow-target="pause" aria-label="Mettre en pause">{{ ui.icon('pause') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#next" aria-label="Suivante">{{ ui.icon('right') }}</button>
+            <span class="grow"></span>
+            <button type="button" class="ss-btn" data-action="slideshow#toggleFill" data-slideshow-target="fill" aria-label="Remplir l’écran">{{ ui.icon('fill') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#toggleMute" data-slideshow-target="mute" aria-label="Couper le son">{{ ui.icon('volume') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#toggleFullscreen" data-slideshow-target="fullscreen" aria-label="Plein écran">{{ ui.icon('expand') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#quit" aria-label="Quitter le diaporama">{{ ui.icon('x') }}</button>
+        </div>
+        <p class="ss-sub"><span class="ss-count num" data-slideshow-target="count"></span><span class="ss-credit" data-slideshow-target="credit"></span></p>
+    </div>
+
+    {# iPhone : pas de plein écran dans le navigateur (Safari, Brave, Chrome…) ; seule l'app installée cache ses barres. #}
+    <div class="ss-sheet" data-slideshow-target="fullscreenHelp" hidden>
+        <h2>Plein écran sur iPhone</h2>
+        <p>Sur iPhone, les navigateurs ne permettent pas à un site de passer en plein écran. Ouvrez le diaporama depuis <b>l’app installée</b> sur l’écran d’accueil : ses barres disparaissent.</p>
+        <p class="small">En attendant, tournez le téléphone en paysage : la page occupe tout l’espace disponible.</p>
+        <div class="row wrap">
+            <a class="btn pri" href="{{ path('app_install') }}" target="_blank" rel="noopener">Installer l’app</a>
+            <button type="button" class="btn" data-action="slideshow#closeFullscreenHelp">Continuer</button>
+        </div>
+    </div>
+
+    {# Écran de lancement : le toucher « Lancer » permet le plein écran, l'écran toujours allumé et le son. #}
+    <div class="ss-panel" data-slideshow-target="start">
+        <h1>{{ data.title }}</h1>
+        <p class="ss-summary">{{ data.slides|length }} diapositive{{ data.slides|length > 1 ? 's' }}{% if data.music %} · {{ ui.icon('music', 'xs') }} {{ data.music.credit }}{% endif %}</p>
+        <button type="button" class="btn pri ss-go" data-action="slideshow#start" data-slideshow-target="go">{{ ui.icon('play') }}Lancer</button>
+        <p class="small ss-ios" data-slideshow-target="iosHint" hidden>Sur iPhone, le plein écran passe par l’app installée sur l’écran d’accueil : <a class="lnk" href="{{ path('app_install') }}" target="_blank" rel="noopener">installer l’app</a>.</p>
+        <details class="ss-tips">
+            <summary>Projeter sur un téléviseur</summary>
+            <ul>
+                <li><b>iPhone, iPad :</b> ouvrez le centre de contrôle, touchez « Recopie de l’écran » et choisissez l’Apple TV ou le téléviseur AirPlay ; ou branchez un adaptateur HDMI. Tournez le téléphone en paysage. Depuis l’app installée sur l’écran d’accueil, les barres de Safari disparaissent.</li>
+                <li><b>Android :</b> dans les réglages rapides, touchez « Caster l’écran » (ou « Smart View ») ; ou branchez un câble USB-C vers HDMI.</li>
+                <li><b>Ordinateur :</b> branchez le téléviseur en HDMI, puis touchez le bouton plein écran (ou la touche F).</li>
+            </ul>
+            <p class="small">L’écran reste allumé pendant le diaporama. Touchez l’écran pour afficher les commandes ; balayez pour passer d’une diapositive à l’autre.</p>
+        </details>
+        <a class="btn ghost" href="{{ data.closeUrl }}">Retour au profil</a>
+    </div>
+
+    <div class="ss-panel" data-slideshow-target="end" hidden>
+        <h1>Fin du diaporama</h1>
+        <button type="button" class="btn pri ss-go" data-action="slideshow#replay">{{ ui.icon('play') }}Revoir</button>
+        <button type="button" class="btn" data-action="slideshow#settings">{{ ui.icon('sliders', 'xs') }}Modifier les réglages</button>
+        <a class="btn ghost" href="{{ data.closeUrl }}">Quitter</a>
+    </div>
+    <noscript><p class="ss-panel">Le diaporama a besoin de JavaScript.</p></noscript>
+</div>
+{% endblock %}

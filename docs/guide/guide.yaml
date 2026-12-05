@@ -18,6 +18,9 @@ chapters:
   - slug: stories
     audience: all
     title: {fr: "Stories", en: "Stories"}
+  - slug: diaporama
+    audience: all
+    title: {fr: "Diaporama", en: "Slideshow"}
   - slug: groupes
     audience: all
     title: {fr: "Groupes d'abonnés", en: "Audience groups"}
