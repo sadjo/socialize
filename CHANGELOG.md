@@ -7,6 +7,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.69] - 2026-12-05
+
+A slideshow of your own posts, made to be shown on a TV.
+
+### Added
+
+- Slideshow: full-screen slideshow of your posts from your profile, with crossfades between photos and videos, a fade
+  from and to black, a Ken Burns effect on photos and preloading of the next slide, videos included (web, docs)
+- Slideshow: settings for the period, post visibility, media type, framing (whole photo or fill the screen), order, photo duration and
+  captions, then a grid to check the posts to include (web, docs)
+- Slideshow: background music picked from free music, faded out during videos with their own sound and replaced by a
+  post's own music during its photos; fades also work on iPhone through Web Audio (web, docs)
+- Slideshow: made for screen mirroring (HDMI, AirPlay, Cast): full screen where available, screen kept awake, videos
+  kept in the page instead of being sent alone to the TV (web, docs)
+- Media: whether a video has its own sound is recorded during conversion; for videos published before, the slideshow
+  detects it once, and `app:media:detect-audio` fills it in for all of them (web)
 ## [0.9.68] - 2026-12-04
 
 Install instructions that work on iPhone with Brave and Chrome.
