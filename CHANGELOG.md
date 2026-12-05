@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.70] - 2026-12-05
+
+### Security
+
+- web-token/jwt-library 4.3.1, used for Web Push: fixes for the security advisories published on 2026-11-29; Symfony
+  HttpClient 8.1.13 (deps)
+
 ## [0.9.69] - 2026-12-05
 
 A slideshow of your own posts, made to be shown on a TV.
