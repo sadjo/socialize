@@ -192,6 +192,11 @@ final class SlideshowTest extends AppWebTestCase
         $job = $jobs[0];
         self::assertSame($token, $job->token);
         self::assertSame(['image', 'image', 'video'], array_column($job->slides, 'type'));
+        // Cadrage et légendes repris des réglages (photo entière, légendes : par défaut).
+        self::assertFalse($job->fill);
+        self::assertSame(['Photos', 'Photos', 'Vidéo'], array_column($job->slides, 'caption'));
+        $clipDate = (string) new \IntlDateFormatter('fr_FR', \IntlDateFormatter::LONG, \IntlDateFormatter::NONE)->format($this->reload($clip)->getPublishedAt());
+        self::assertSame(['1 juin 2026', '1 juin 2026', $clipDate], array_column($job->slides, 'meta'));
 
         $videos = self::getContainer()->get(SlideshowVideos::class);
         $manifest = $videos->manifest($token);
@@ -213,6 +218,10 @@ final class SlideshowTest extends AppWebTestCase
         self::assertStringContainsString('#EXT-X-PLAYLIST-TYPE:EVENT', $playlist);
         self::assertStringContainsString('#EXT-X-ENDLIST', $playlist, 'Liste close une fois la vidéo finie.');
         self::assertNotEmpty(glob($videos->directory($token).'/seg*.ts'));
+        // Légendes incrustées : une par publication (les deux photos à la suite gardent la même), date en plus petit.
+        $captions = (string) file_get_contents($videos->directory($token).'/'.FfmpegSlideshowRenderer::CAPTIONS);
+        self::assertSame(2, substr_count($captions, 'Dialogue:'));
+        self::assertStringContainsString('Dialogue: 0,0:00:02.00,0:00:06.60,Caption,,0,0,0,,{\\fad(400,400)}Photos\\N{\\fs32\\alpha&H30&}1 juin 2026', $captions);
 
         // Fabrication par lots (ici une diapositive par lot) : même durée, les lots se suivent sans trou.
         $chunked = sys_get_temp_dir().'/'.uniqid('slideshow-', true);
@@ -225,8 +234,17 @@ final class SlideshowTest extends AppWebTestCase
         new Filesystem()->remove($chunked);
 
         // Une nouvelle vidéo remplace la précédente ; un autre compte ne voit pas la page.
-        $this->submit([$photos], ['photoDuration' => '3'], '/@camille/diaporama/video');
+        $this->submit([$photos], ['photoDuration' => '3', 'framing' => 'fill', 'captions' => false], '/@camille/diaporama/video');
         self::assertFalse($videos->exists($token), 'Une seule vidéo à la fois par compte.');
+        /** @var InMemoryTransport $queue */
+        $queue = self::getContainer()->get('messenger.transport.media');
+        $sent = $queue->getSent();
+        self::assertNotEmpty($sent);
+        $last = array_last($sent)->getMessage();
+        self::assertInstanceOf(RenderSlideshowVideo::class, $last);
+        self::assertTrue($last->fill, 'Écran rempli.');
+        self::assertSame([null, null], array_column($last->slides, 'caption'), 'Sans légendes.');
+        self::assertNull(self::getContainer()->get(FfmpegSlideshowRenderer::class)->captions($last, \App\Media\Application\Slideshow\SlideshowTimeline::of($last->slides, $last->crossfade)));
         $newest = basename((string) $this->client->getResponse()->headers->get('Location'));
         $this->login($this->register('leo'));
         $this->client->request('GET', '/@camille/diaporama/video/'.$newest);

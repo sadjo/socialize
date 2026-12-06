@@ -26,7 +26,7 @@ final readonly class SlideshowTimeline
     }
 
     /**
-     * @param list<array{type: 'image'|'video', path: string, duration: float}> $slides
+     * @param list<array{type: 'image'|'video', path: string, duration: float, caption?: ?string, meta?: ?string}> $slides
      */
     public static function of(array $slides, float $crossfade): self
     {

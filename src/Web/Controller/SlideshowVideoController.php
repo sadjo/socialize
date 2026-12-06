@@ -109,10 +109,11 @@ final class SlideshowVideoController extends AbstractController
      *
      * @param list<array<string, mixed>> $slides
      *
-     * @return list<array{type: 'image'|'video', path: string, duration: float}>
+     * @return list<array{type: 'image'|'video', path: string, duration: float, caption: ?string, meta: ?string}>
      */
     private function localSlides(array $slides): array
     {
+        $dates = new \IntlDateFormatter('fr_FR', \IntlDateFormatter::LONG, \IntlDateFormatter::NONE);
         $local = [];
         foreach ($slides as $slide) {
             $src = $slide['src'] ?? null;
@@ -123,9 +124,28 @@ final class SlideshowVideoController extends AbstractController
                 'type' => 'video' === ($slide['type'] ?? null) ? 'video' : 'image',
                 'path' => substr($src, \strlen(MediaUrls::PREFIX)),
                 'duration' => is_numeric($slide['duration'] ?? null) ? (float) $slide['duration'] : 6.0,
+                // Légende comme dans le lecteur : texte de la publication, puis date et lieu.
+                'caption' => \is_string($slide['caption'] ?? null) && '' !== $slide['caption'] ? $slide['caption'] : null,
+                'meta' => $this->meta($slide, $dates),
             ];
         }
 
         return $local;
+    }
+
+    /**
+     * @param array<string, mixed> $slide
+     */
+    private function meta(array $slide, \IntlDateFormatter $dates): ?string
+    {
+        $parts = [];
+        if (\is_string($slide['date'] ?? null) && false !== ($date = \DateTimeImmutable::createFromFormat(\DateTimeInterface::ATOM, $slide['date']))) {
+            $parts[] = (string) $dates->format($date);
+        }
+        if (\is_string($slide['location'] ?? null) && '' !== trim($slide['location'])) {
+            $parts[] = trim($slide['location']);
+        }
+
+        return [] === $parts ? null : implode(' · ', $parts);
     }
 }

@@ -45,8 +45,8 @@ final readonly class SlideshowVideos
      * Prépare le dossier et lance la fabrication. La vidéo précédente du même compte est supprimée (une seule à la
      * fois : sa fabrication s'arrête).
      *
-     * @param list<array{type: 'image'|'video', path: string, duration: float}> $slides
-     * @param array{path: string, start: int}|null                              $music
+     * @param list<array{type: 'image'|'video', path: string, duration: float, caption?: ?string, meta?: ?string}> $slides
+     * @param array{path: string, start: int}|null                                                                 $music
      */
     public function start(string $owner, array $slides, bool $fill, float $crossfade, float $edgeFade, ?array $music): string
     {
