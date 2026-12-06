@@ -1119,6 +1119,9 @@ label.act{cursor:pointer}
   .prof-h:has(.prof-names) .prof-acts{grid-row:3;grid-column:3;align-self:center}
   .prof-h:has(.prof-names) .bio{grid-row:4}
   .prof-h:has(.prof-names) .prof-note{grid-row:5}
+  /* Profil public (visiteur) : photo, anneau compris, de la hauteur des textes à sa droite (noms, compteurs, identifiant). */
+  .prof-h:has(.prof-public) .ring{grid-row:1/span 3;align-self:start}
+  .prof-h:has(.prof-public) .ring :is(.av,.avatar-img){width:119px!important;height:119px!important;font-size:2.2rem!important}
 }
 }
 .powered{text-align:center;color:var(--muted);font-size:.8rem;padding:32px 16px 24px}
