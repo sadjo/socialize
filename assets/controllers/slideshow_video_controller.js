@@ -14,14 +14,39 @@ const PLAYABLE_AFTER = 10;
 const SAFETY = 4;
 
 export default class extends Controller {
-    static targets = ['video', 'status', 'made', 'played', 'count', 'toggle', 'control', 'airplay', 'wireless'];
+    static targets = ['video', 'status', 'made', 'played', 'count', 'toggle', 'control', 'nav', 'airplay', 'wireless'];
     static values = { playlist: String, manifest: String };
 
     connect() {
         this.manifest = null;
         this.hlsSupported = this.videoTarget.canPlayType('application/vnd.apple.mpegurl') !== '';
         this.airplayTarget.hidden = !window.WebKitPlaybackTargetAvailabilityEvent;
+        this.mediaSession();
         this.poll();
+    }
+
+    /*
+     * Centre de contrôle et écran verrouillé : en plein écran sur l'adaptateur HDMI, la page n'est plus visible ; les
+     * boutons piste suivante/précédente du système passent d'une diapositive à l'autre.
+     */
+    mediaSession() {
+        const session = navigator.mediaSession;
+        if (!session?.setActionHandler) return;
+        const handlers = {
+            play: () => this.videoTarget.play().catch(() => {}),
+            pause: () => this.videoTarget.pause(),
+            nexttrack: () => this.next(),
+            previoustrack: () => this.prev(),
+        };
+        Object.entries(handlers).forEach(([action, handler]) => {
+            try { session.setActionHandler(action, handler); } catch { /* action inconnue de ce navigateur */ }
+        });
+        if (window.MediaMetadata) session.metadata = new MediaMetadata({ title: document.title.split(' · ')[0] });
+    }
+
+    /* AirPlay : le récepteur lit la vidéo lui-même et ne suit pas toujours les sauts ; lecture et pause seulement. */
+    wireless() {
+        return !!this.videoTarget.webkitCurrentPlaybackTargetIsWireless;
     }
 
     disconnect() {
@@ -81,7 +106,10 @@ export default class extends Controller {
         const playing = !video.paused && !video.ended;
         this.toggleTarget.querySelector('use').setAttribute('href', playing ? '#i-pause' : '#i-play');
         this.toggleTarget.setAttribute('aria-label', playing ? 'Mettre en pause' : 'Lire');
-        this.wirelessTarget.hidden = !video.webkitCurrentPlaybackTargetIsWireless;
+        const wireless = this.wireless();
+        this.wirelessTarget.hidden = !wireless;
+        this.navTargets.forEach((button) => { button.hidden = wireless; });
+        this.countTarget.hidden = wireless;
     }
 
     availability(event) {
@@ -104,6 +132,7 @@ export default class extends Controller {
     }
 
     next() {
+        if (this.wireless()) return;
         const chapters = this.manifest?.chapters || [];
         const target = chapters[this.index() + 1];
         if (target === undefined) return;
@@ -112,6 +141,7 @@ export default class extends Controller {
     }
 
     prev() {
+        if (this.wireless()) return;
         const chapters = this.manifest?.chapters || [];
         const index = this.index();
         // Plus de 2 s dans la diapositive : retour à son début ; sinon, la précédente.

@@ -1375,13 +1375,5 @@ video.ss-media{transform:none;background:transparent}
 /* Cadrage « Remplir l'écran » : photos et vidéos recadrées pour couvrir tout l'écran, sans fond flou. */
 .slideshow.fill .ss-media{object-fit:cover}
 .slideshow.fill .ss-backdrop{display:none}
-/* Télécommande du diaporama joué par un téléviseur (prototype) ; le téléviseur a ses propres styles (tv_*.html.twig). */
-.tv-steps-phone{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
-.tv-url{overflow-wrap:anywhere}
-.tv-code-form{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
-.tv-code-form .tv-field{flex:1;min-width:10em}
-.tv-code-form .inp{font-size:1.4rem;letter-spacing:.12em}
-.tv-remote{display:flex;align-items:center;justify-content:center;gap:24px;padding:8px 0}
-.tv-remote .ss-btn{width:64px;height:64px;color:var(--fg);background:var(--surface-2)}
-.tv-remote .ss-btn.tv-main{width:84px;height:84px}
-.tv-count{text-align:center;font-size:1.2rem;font-weight:600;margin:0;font-variant-numeric:tabular-nums}
+.sv-help{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.sv-bar-buttons .ss-btn[hidden],.sv-count[hidden]{display:none}

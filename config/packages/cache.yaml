@@ -30,10 +30,6 @@ framework:
             # cache en mémoire serait vidé entre deux requêtes (PasswordResetTest le vide avant chaque test).
             login.cache:
                 adapter: cache.app
-            # Diaporama sur un téléviseur : écrans en attente de code, télécommandes, commandes et état (quelques heures).
-            slideshow_tv.cache:
-                adapter: cache.app
-                default_lifetime: 21600
 
 when@test:
     framework:
