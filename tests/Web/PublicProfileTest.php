@@ -28,11 +28,13 @@ final class PublicProfileTest extends AppWebTestCase
         $info = $crawler->filter('.prof-public');
         self::assertSame('Camille', $info->filter('h1')->text());
         self::assertSame('camille', $info->filter('.uname')->text());
-        self::assertSame('http://localhost/@camille', $info->filter('button[data-controller="copy"]')->attr('data-copy-text-value'));
         self::assertStringContainsString('@camille@', $info->filter('.handle')->text());
-        // Dans cet ordre : nom d'affichage, nom d'utilisateur, bouton, adresse dans le fédivers.
-        $order = $info->filter('h1, .uname, button[data-controller="copy"], .handle')->each(static fn ($n): string => $n->nodeName().'.'.$n->attr('class'));
-        self::assertSame(['h1.', 'p.uname', 'button.btn sm', 'span.handle'], $order);
+        // Dans cet ordre : nom d'affichage, nom d'utilisateur, identifiant avec sa copie dans le champ ; copie de
+        // l'adresse à la place des boutons d'un compte connecté.
+        $order = $info->filter('h1, .uname, .handle')->each(static fn ($n): string => $n->nodeName().'.'.$n->attr('class'));
+        self::assertSame(['h1.', 'p.uname', 'span.handle'], $order);
+        self::assertStringStartsWith('@camille@', (string) $info->filter('.handle > button.handle-copy')->attr('data-copy-text-value'));
+        self::assertSame('http://localhost/@camille', $crawler->filter('.prof-more .stats + .prof-acts button[data-controller="copy"]')->attr('data-copy-text-value'));
 
         self::assertSelectorTextSame('footer.powered', 'Propulsé par socialize · Aide · Version dev');
         self::assertSelectorExists('footer.powered a[href="https://sadjo.github.io/socialize/"]');
