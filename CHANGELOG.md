@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.73] - 2026-12-06
+
+### Fixed
+
+- Slideshow: no more stuttering video and music on iPhone. Videos are no longer routed through Web Audio (on iOS,
+  this makes them stutter, along with every other sound of the audio context); on iPhone, a video's sound now
+  switches in the middle of the crossfade, and only the music keeps its fades through Web Audio (slideshow)
+
 ## [0.9.72] - 2026-12-06
 
 ### Changed
