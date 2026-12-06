@@ -464,9 +464,24 @@
         }, 200);
     };
 
+    /* Taille de la fenêtre réelle, au cas où le navigateur se trompe sur celle de l'écran. */
+    function fit(root) {
+        var resize = function () {
+            var width = window.innerWidth || document.documentElement.clientWidth;
+            var height = window.innerHeight || document.documentElement.clientHeight;
+            if (width > 0 && height > 0) {
+                root.style.width = width + 'px';
+                root.style.height = height + 'px';
+            }
+        };
+        window.addEventListener('resize', resize);
+        resize();
+    }
+
     function boot() {
         var root = $('tv');
         if (!root) return;
+        fit(root);
         if (root.getAttribute('data-mode') === 'pair') pair(root);
         else new Player(root); // eslint-disable-line no-new
     }

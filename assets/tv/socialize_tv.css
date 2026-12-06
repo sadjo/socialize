@@ -1,6 +1,7 @@
 /* Diaporama sur un téléviseur (prototype) : navigateurs anciens (Chrome 49) ; ni grid, ni inset, ni variables CSS. */
-html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.tv-full { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
+/* Pas de balise viewport : certains téléviseurs annoncent une largeur d'appareil plus petite que leur écran. */
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; color: #fff; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.tv-full { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 
 /* Écran d'attente */
 .tv-pair { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; padding: 5vh 6vw; text-align: center; box-sizing: border-box; }
