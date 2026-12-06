@@ -29,7 +29,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Écran Diaporamas : onglets « Mes diaporamas » (enregistrés depuis Créer › Diaporama) et « Partagés avec moi » ;
- * partage d'un diaporama avec des comptes d'ici ou du fédivers, et suppression.
+ * partage d'un diaporama avec des comptes d'ici ou du fédivers, suppression, et retrait d'un diaporama partagé avec moi.
  */
 #[IsGranted('ROLE_USER')]
 final class SlideshowLibraryController extends AbstractController
@@ -126,6 +126,27 @@ final class SlideshowLibraryController extends AbstractController
         $this->addFlash('success', \sprintf('Diaporama « %s » supprimé.', $title));
 
         return $this->redirectToRoute('app_slideshows', status: Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * Diaporama partagé avec moi, retiré de ma liste : le partage prend fin, comme si son autrice ou son auteur l'avait
+     * retiré (sa notification disparaît).
+     */
+    #[Route('/diaporamas/{id}/retirer', name: 'app_slideshow_leave', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
+    public function leave(string $id, Request $request): RedirectResponse
+    {
+        $account = $this->currentAccount->require();
+        $slideshow = $this->repository->findByPublicId($id);
+        $share = $slideshow instanceof Slideshow ? $this->shares->findFor($slideshow, $account) : null;
+        if (!$share instanceof SlideshowShare) {
+            throw $this->createNotFoundException('Ce diaporama ne vous est pas partagé.');
+        }
+        $this->checkToken('slideshow-leave-'.$id, $request);
+        $title = $slideshow->getTitle();
+        $this->slideshows->unshare($share);
+        $this->addFlash('success', \sprintf('Diaporama « %s » retiré de votre liste.', $title));
+
+        return $this->redirectToRoute('app_slideshows', ['onglet' => self::TAB_SHARED], Response::HTTP_SEE_OTHER);
     }
 
     /**

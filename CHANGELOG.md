@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.80] - 2026-12-06
+
+### Added
+
+- Slideshows: in *My slideshows*, a *Delete* button on each slideshow, with a confirmation, instead of only at the
+  bottom of its settings screen (slideshow)
+- Slideshows: in *Shared with me*, *Remove from my list*, with a confirmation, ends the share for the recipient
+  (slideshow)
+
 ## [0.9.79] - 2026-12-06
 
 ### Changed
