@@ -210,6 +210,8 @@ final class SlideshowTest extends AppWebTestCase
         self::assertCount(2, $this->client->getCrawler()->filter('[data-slideshow-video-target~="nav"]'));
         self::assertSelectorTextContains('.sv-help', 'Adaptateur HDMI');
         self::assertSelectorExists('video[playsinline][x-webkit-airplay="allow"]');
+        // Carrousel : une miniature par diapositive.
+        self::assertCount(3, $this->client->getCrawler()->filter('.sv-thumb img[src^="/m/"]'));
 
         self::getContainer()->get(RenderSlideshowVideoHandler::class)($job);
         $manifest = $videos->manifest($token);
@@ -218,6 +220,20 @@ final class SlideshowTest extends AppWebTestCase
         self::assertStringContainsString('#EXT-X-PLAYLIST-TYPE:EVENT', $playlist);
         self::assertStringContainsString('#EXT-X-ENDLIST', $playlist, 'Liste close une fois la vidéo finie.');
         self::assertNotEmpty(glob($videos->directory($token).'/seg*.ts'));
+        // AirPlay : liste qui commence au segment où commence la 2e diapositive (3 s → segment de 2 à 4 s).
+        $this->client->request('GET', '/diaporama-video/'.$token.'/1.m3u8');
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'application/vnd.apple.mpegurl');
+        self::assertResponseHeaderSame('X-Playlist-Offset', '2');
+        $from = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString("#EXT-X-MEDIA-SEQUENCE:1\n#EXTINF:2.000000,\n/m/slideshows/".$token.'/seg00001.ts', $from);
+        self::assertStringNotContainsString('seg00000.ts', $from);
+        self::assertStringEndsWith("#EXT-X-ENDLIST\n", $from);
+        $this->client->request('GET', '/diaporama-video/'.$token.'/9.m3u8');
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', '/diaporama-video/'.str_repeat('0', 32).'/0.m3u8');
+        self::assertResponseStatusCodeSame(404);
+
         // Légendes incrustées : une par publication (les deux photos à la suite gardent la même), date en plus petit.
         $captions = (string) file_get_contents($videos->directory($token).'/'.FfmpegSlideshowRenderer::CAPTIONS);
         self::assertSame(2, substr_count($captions, 'Dialogue:'));

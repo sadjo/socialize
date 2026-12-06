@@ -10,7 +10,7 @@ use App\Media\Application\Slideshow\SlideshowTimeline;
 use Symfony\Component\Process\Process;
 
 /**
- * Fabrique la vidéo d'un diaporama, écrite en HLS au fil de l'eau (segments de 4 s, liste « event » qui grandit) :
+ * Fabrique la vidéo d'un diaporama, écrite en HLS au fil de l'eau (segments de 2 s, une image clé chacun, liste « event » qui grandit) :
  * la lecture commence avant la fin de la fabrication.
  *
  * Chaque diapositive devient un extrait 1920×1080 à 25 i/s : photo entière sur son propre fond flou (ou écran
@@ -162,7 +162,7 @@ final class FfmpegSlideshowRenderer
             // Une image clé toutes les 2 s : des segments réguliers, et des sauts précis entre diapositives.
             '-g', (string) (self::FPS * 2), '-keyint_min', (string) (self::FPS * 2), '-sc_threshold', '0',
             '-c:a', 'aac', '-b:a', '160k',
-            '-f', 'hls', '-hls_time', '4', '-hls_playlist_type', 'event', '-hls_segment_type', 'mpegts',
+            '-f', 'hls', '-hls_time', '2', '-hls_playlist_type', 'event', '-hls_segment_type', 'mpegts',
             '-hls_flags', 'independent_segments+temp_file',
             '-hls_segment_filename', $directory.'/seg%05d.ts',
             $directory.'/'.$playlist,

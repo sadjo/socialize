@@ -13,8 +13,8 @@ namespace App\Media\Application\Slideshow;
 final readonly class RenderSlideshowVideo
 {
     /**
-     * @param list<array{type: 'image'|'video', path: string, duration: float, caption?: ?string, meta?: ?string}> $slides
-     * @param array{path: string, start: int}|null                                                                 $music
+     * @param list<array{type: 'image'|'video', path: string, duration: float, caption?: ?string, meta?: ?string, thumb?: ?string}> $slides
+     * @param array{path: string, start: int}|null                                                                                  $music
      */
     public function __construct(
         public string $token,

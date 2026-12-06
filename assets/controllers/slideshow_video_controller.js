@@ -3,26 +3,56 @@ import { Controller } from '@hotwired/stimulus';
 
 /*
  * Télécommande du diaporama en vidéo (prototype). La vidéo, fabriquée par le serveur, est diffusée en HLS pendant sa
- * fabrication : son état (avancement, chapitres) est lu dans manifest.json toutes les quelques secondes. Envoyée en
- * AirPlay (vidéo) ou en plein écran sur un adaptateur HDMI, elle occupe tout le téléviseur ; les boutons sautent
- * d'une diapositive à l'autre, dans la partie déjà fabriquée.
+ * fabrication : son état (avancement, chapitres, miniatures) est lu dans manifest.json toutes les quelques secondes.
+ *
+ * - HDMI : le téléphone lit la vidéo ; suivante, précédente et le carrousel y sautent directement.
+ * - AirPlay : le récepteur lit la vidéo lui-même, ne suit pas les sauts et ne dit pas toujours où il en est. Lecture
+ *   et pause seulement ; une miniature du carrousel lui envoie une nouvelle liste de lecture qui commence à cette
+ *   diapositive. La diapositive en cours est alors estimée d'après le temps de lecture.
  */
 const POLL = 2000;
-/* Secondes fabriquées avant de proposer la lecture (deux segments HLS et un peu d'avance). */
+/* Secondes fabriquées avant de proposer la lecture (quelques segments HLS et un peu d'avance). */
 const PLAYABLE_AFTER = 10;
 /* Marge gardée avant la fin de la partie fabriquée, pour ne pas sauter dans un segment pas encore écrit. */
 const SAFETY = 4;
+/* Après un geste dans le carrousel, il ne suit plus la lecture pendant ce délai (ms). */
+const CAROUSEL_HOLD = 5000;
+const MODE_KEY = 'slideshow-video-mode';
 
 export default class extends Controller {
-    static targets = ['video', 'status', 'made', 'played', 'count', 'toggle', 'control', 'nav', 'airplay', 'wireless'];
-    static values = { playlist: String, manifest: String };
+    static targets = ['video', 'status', 'made', 'played', 'count', 'toggle', 'control', 'nav', 'airplay', 'wireless', 'carousel', 'thumb', 'mode'];
+    static values = { playlist: String, manifest: String, from: String };
 
     connect() {
         this.manifest = null;
+        this.base = 0;
+        this.current = -1;
+        this.clock = { position: 0, at: performance.now(), running: false };
+        this.lastTime = { value: 0, at: 0 };
+        this.heldUntil = 0;
         this.hlsSupported = this.videoTarget.canPlayType('application/vnd.apple.mpegurl') !== '';
         this.airplayTarget.hidden = !window.WebKitPlaybackTargetAvailabilityEvent;
+        this.mode = localStorage.getItem(MODE_KEY) === 'airplay' ? 'airplay' : 'hdmi';
         this.mediaSession();
         this.poll();
+        this.ticker = setInterval(() => this.render(), 1000);
+    }
+
+    disconnect() {
+        clearTimeout(this.pollTimer);
+        clearInterval(this.ticker);
+    }
+
+    /* ---------- Mode : HDMI (le téléphone lit) ou AirPlay (le récepteur lit) ---------- */
+
+    airplayMode() {
+        return this.mode === 'airplay' || !!this.videoTarget.webkitCurrentPlaybackTargetIsWireless;
+    }
+
+    chooseMode({ params: { mode } }) {
+        this.mode = mode === 'airplay' ? 'airplay' : 'hdmi';
+        localStorage.setItem(MODE_KEY, this.mode);
+        this.render();
     }
 
     /*
@@ -44,14 +74,7 @@ export default class extends Controller {
         if (window.MediaMetadata) session.metadata = new MediaMetadata({ title: document.title.split(' · ')[0] });
     }
 
-    /* AirPlay : le récepteur lit la vidéo lui-même et ne suit pas toujours les sauts ; lecture et pause seulement. */
-    wireless() {
-        return !!this.videoTarget.webkitCurrentPlaybackTargetIsWireless;
-    }
-
-    disconnect() {
-        clearTimeout(this.pollTimer);
-    }
+    /* ---------- Fabrication ---------- */
 
     async poll() {
         try {
@@ -76,17 +99,13 @@ export default class extends Controller {
             if (!this.hlsSupported) {
                 this.say('Ce navigateur ne lit pas ce format de vidéo : ouvrez cette page sur iPhone, iPad ou Mac (Safari).');
             } else {
-                // Liste encore ouverte : Safari la prend pour un direct et part de la fin déjà fabriquée ; retour au début.
-                this.videoTarget.addEventListener('loadedmetadata', () => {
-                    if (this.videoTarget.currentTime > 1) this.videoTarget.currentTime = 0;
-                }, { once: true });
-                this.videoTarget.src = this.playlistValue;
+                this.source(this.playlistValue, 0);
                 this.controlTargets.forEach((button) => { button.disabled = false; });
             }
         }
         if (this.hlsSupported || !playable) {
             this.say(m.status === 'ready'
-                ? `Vidéo prête · ${this.clock(m.duration)}`
+                ? `Vidéo prête · ${this.clockText(m.duration)}`
                 : playable
                     ? `Fabrication en cours (${m.progress} %) · vous pouvez lancer la lecture`
                     : `Fabrication de la vidéo… ${m.progress} %`);
@@ -94,27 +113,94 @@ export default class extends Controller {
         this.render();
     }
 
-    /* Barre (partie fabriquée, partie lue), compteur de diapositives, bouton lecture/pause, lecture sur le téléviseur. */
+    /* Nouvelle source (vidéo entière, ou liste qui commence à une diapositive, `base` secondes après le début). */
+    source(url, base) {
+        const video = this.videoTarget;
+        this.base = base;
+        this.lastTime = { value: 0, at: 0 };
+        this.clock = { position: base, at: performance.now(), running: false };
+        // Liste encore ouverte : Safari la prend pour un direct et part de la fin déjà fabriquée ; retour au début.
+        video.addEventListener('loadedmetadata', () => {
+            if (video.currentTime > 1) video.currentTime = 0;
+        }, { once: true });
+        video.src = url;
+    }
+
+    /* ---------- Position de lecture ---------- */
+
+    /* Lecture lancée ou arrêtée (événements de la vidéo) : l'horloge d'estimation suit. */
+    playback() {
+        const position = this.position();
+        this.clock = { position, at: performance.now(), running: !this.videoTarget.paused && !this.videoTarget.ended };
+        this.render();
+    }
+
+    /*
+     * Instant de la vidéo entière en cours de lecture : le temps de la vidéo s'il avance (HDMI, et AirPlay quand le
+     * récepteur le renvoie) ; sinon, estimé depuis le dernier lancement.
+     */
+    position() {
+        const video = this.videoTarget;
+        const now = performance.now();
+        if (video.currentTime !== this.lastTime.value) this.lastTime = { value: video.currentTime, at: now };
+        if (this.lastTime.value > 0.2 && now - this.lastTime.at < 3000) return this.base + video.currentTime;
+        return this.clock.position + (this.clock.running ? (now - this.clock.at) / 1000 : 0);
+    }
+
+    /* Diapositive affichée : dernier chapitre commencé. */
+    index(position = this.position()) {
+        const chapters = this.manifest?.chapters || [];
+        let index = 0;
+        chapters.forEach((start, i) => { if (start <= position + 0.05) index = i; });
+        return index;
+    }
+
+    /* ---------- Affichage ---------- */
+
     render() {
         const m = this.manifest;
         const video = this.videoTarget;
+        const airplay = this.airplayMode();
+        const position = this.position();
         if (m?.duration) {
             this.madeTarget.style.width = `${Math.min(100, (m.rendered / m.duration) * 100)}%`;
-            this.playedTarget.style.width = `${Math.min(100, (video.currentTime / m.duration) * 100)}%`;
-            this.countTarget.textContent = `${this.index() + 1} / ${m.chapters.length}`;
+            this.playedTarget.style.width = `${Math.min(100, (position / m.duration) * 100)}%`;
+            this.countTarget.textContent = `${this.index(position) + 1} / ${m.chapters.length}`;
+            this.renderCarousel(this.index(position));
         }
         const playing = !video.paused && !video.ended;
         this.toggleTarget.querySelector('use').setAttribute('href', playing ? '#i-pause' : '#i-play');
         this.toggleTarget.setAttribute('aria-label', playing ? 'Mettre en pause' : 'Lire');
-        const wireless = this.wireless();
-        this.wirelessTarget.hidden = !wireless;
-        this.navTargets.forEach((button) => { button.hidden = wireless; });
-        this.countTarget.hidden = wireless;
+        this.wirelessTarget.hidden = !video.webkitCurrentPlaybackTargetIsWireless;
+        this.navTargets.forEach((button) => { button.hidden = airplay; });
+        this.modeTargets.forEach((button) => { button.setAttribute('aria-pressed', String(button.dataset.slideshowVideoModeParam === (airplay ? 'airplay' : 'hdmi'))); });
+    }
+
+    /* Miniature en cours mise en avant et amenée au centre (sauf juste après un geste dans le carrousel). */
+    renderCarousel(index) {
+        const reachable = this.reachable();
+        const chapters = this.manifest.chapters;
+        this.thumbTargets.forEach((thumb, i) => {
+            thumb.classList.toggle('on', i === index);
+            thumb.classList.toggle('later', chapters[i] > reachable);
+            if (i === index) thumb.setAttribute('aria-current', 'true');
+            else thumb.removeAttribute('aria-current');
+        });
+        if (index !== this.current && performance.now() > this.heldUntil) {
+            this.thumbTargets[index]?.scrollIntoView({ behavior: this.current < 0 ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+        }
+        this.current = index;
+    }
+
+    holdCarousel() {
+        this.heldUntil = performance.now() + CAROUSEL_HOLD;
     }
 
     availability(event) {
         this.airplayTarget.hidden = event.availability !== 'available';
     }
+
+    /* ---------- Commandes ---------- */
 
     toggle() {
         const video = this.videoTarget;
@@ -122,31 +208,51 @@ export default class extends Controller {
         else video.pause();
     }
 
-    /* Diapositive affichée : dernier chapitre commencé. */
-    index() {
-        const chapters = this.manifest?.chapters || [];
-        const t = this.videoTarget.currentTime + 0.05;
-        let index = 0;
-        chapters.forEach((start, i) => { if (start <= t) index = i; });
-        return index;
-    }
-
     next() {
-        if (this.wireless()) return;
-        const chapters = this.manifest?.chapters || [];
-        const target = chapters[this.index() + 1];
-        if (target === undefined) return;
-        if (target > this.reachable()) return this.flash('La suite n’est pas encore fabriquée.');
-        this.seek(target);
+        if (this.airplayMode()) return;
+        this.jump(this.index() + 1);
     }
 
     prev() {
-        if (this.wireless()) return;
+        if (this.airplayMode()) return;
         const chapters = this.manifest?.chapters || [];
         const index = this.index();
         // Plus de 2 s dans la diapositive : retour à son début ; sinon, la précédente.
-        const target = this.videoTarget.currentTime - chapters[index] > 2 ? chapters[index] : chapters[Math.max(0, index - 1)];
-        this.seek(target ?? 0);
+        this.jump(this.position() - chapters[index] > 2 ? index : Math.max(0, index - 1));
+    }
+
+    pick({ params: { index } }) {
+        this.heldUntil = 0;
+        this.jump(index);
+    }
+
+    /* Saut à une diapositive : dans la vidéo (HDMI), ou nouvelle liste qui commence à elle (AirPlay). */
+    async jump(index) {
+        const chapters = this.manifest?.chapters || [];
+        const target = chapters[index];
+        if (target === undefined || !this.videoTarget.src) return;
+        if (target > this.reachable()) return this.flash('Cette partie n’est pas encore fabriquée.');
+        // Juste après le début du fondu : la nouvelle diapositive apparaît aussitôt.
+        const at = target + 0.6;
+
+        if (!this.airplayMode() && at >= this.base) {
+            this.videoTarget.currentTime = at - this.base;
+            this.clock = { position: at, at: performance.now(), running: !this.videoTarget.paused };
+            return this.render();
+        }
+        const url = this.fromValue.replace(/\/0\.m3u8$/, `/${index}.m3u8`);
+        try {
+            const response = await fetch(url, { cache: 'no-store' });
+            if (!response.ok) return this.flash('Cette partie n’est pas encore fabriquée.');
+            const offset = parseFloat(response.headers.get('X-Playlist-Offset') || '0');
+            this.source(url, index === 0 ? 0 : offset);
+            this.videoTarget.play().catch(() => {});
+            this.clock = { position: this.base, at: performance.now(), running: true };
+            this.flash(`Lecture à partir de la diapositive ${index + 1}…`);
+            this.render();
+        } catch {
+            this.flash('Pas de réseau : réessayez.');
+        }
     }
 
     /* Dernier instant où sauter sans attendre : fin de la partie fabriquée, moins une marge. */
@@ -154,12 +260,6 @@ export default class extends Controller {
         const m = this.manifest;
         if (!m) return 0;
         return m.status === 'ready' ? m.duration : Math.max(0, m.rendered - SAFETY);
-    }
-
-    seek(seconds) {
-        // Juste après le début du fondu : la nouvelle diapositive apparaît aussitôt.
-        this.videoTarget.currentTime = Math.max(0, seconds + 0.6);
-        this.render();
     }
 
     airplay() {
@@ -184,7 +284,7 @@ export default class extends Controller {
         this.flashTimer = setTimeout(() => { if (this.statusTarget.textContent === text) this.say(previous); }, 2500);
     }
 
-    clock(seconds) {
+    clockText(seconds) {
         const s = Math.round(seconds);
         return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
     }

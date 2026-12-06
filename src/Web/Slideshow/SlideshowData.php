@@ -121,6 +121,7 @@ final readonly class SlideshowData
                 'type' => 'video',
                 'src' => $src,
                 'poster' => $this->urls->derivative($media, MediaAttachment::DERIVATIVE_POSTER),
+                'thumb' => $this->urls->derivative($media, MediaAttachment::DERIVATIVE_THUMB) ?? $this->urls->derivative($media, MediaAttachment::DERIVATIVE_POSTER),
                 'width' => $media->getWidth(),
                 'height' => $media->getHeight(),
                 'duration' => $media->getDuration() ?: self::VIDEO_FALLBACK,
@@ -133,6 +134,7 @@ final readonly class SlideshowData
         return null === $src ? null : [
             'type' => 'image',
             'src' => $src,
+            'thumb' => $this->urls->derivative($media, MediaAttachment::DERIVATIVE_THUMB) ?? $src,
             'width' => $media->getWidth(),
             'height' => $media->getHeight(),
             'duration' => (float) $settings->photoDuration,

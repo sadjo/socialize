@@ -78,10 +78,33 @@ final class SlideshowVideoController extends AbstractController
         }
         $base = MediaUrls::PREFIX.SlideshowVideos::DIRECTORY.'/'.$token.'/';
 
+        $manifest = (array) $videos->manifest($token);
+
         return $this->render('slideshow/video.html.twig', [
             'account' => $account,
+            'thumbs' => \is_array($manifest['thumbs'] ?? null) ? $manifest['thumbs'] : [],
+            'from' => $this->generateUrl('app_slideshow_video_from', ['token' => $token, 'index' => 0]),
             'playlist' => $base.SlideshowVideos::PLAYLIST,
             'manifest' => $base.SlideshowVideos::MANIFEST,
+        ]);
+    }
+
+    /**
+     * Liste de lecture qui commence à une diapositive, pour un récepteur AirPlay (sans cookie : le jeton, long et
+     * aléatoire, fait office d'accès, comme pour la vidéo elle-même).
+     */
+    #[Route('/diaporama-video/{token}/{index}.m3u8', name: 'app_slideshow_video_from', requirements: ['token' => '[0-9a-f]{32}', 'index' => '\d{1,4}'], methods: ['GET'])]
+    public function from(string $token, int $index, SlideshowVideos $videos): Response
+    {
+        $from = $videos->playlistFrom($token, $index, MediaUrls::PREFIX.SlideshowVideos::DIRECTORY.'/'.$token.'/');
+        if (null === $from) {
+            throw new NotFoundHttpException('Cette partie de la vidéo n’est pas encore fabriquée.');
+        }
+
+        return new Response($from['playlist'], headers: [
+            'Content-Type' => 'application/vnd.apple.mpegurl',
+            'Cache-Control' => 'no-cache',
+            'X-Playlist-Offset' => (string) $from['offset'],
         ]);
     }
 
@@ -109,7 +132,7 @@ final class SlideshowVideoController extends AbstractController
      *
      * @param list<array<string, mixed>> $slides
      *
-     * @return list<array{type: 'image'|'video', path: string, duration: float, caption: ?string, meta: ?string}>
+     * @return list<array{type: 'image'|'video', path: string, duration: float, caption: ?string, meta: ?string, thumb: ?string}>
      */
     private function localSlides(array $slides): array
     {
@@ -127,6 +150,7 @@ final class SlideshowVideoController extends AbstractController
                 // Légende comme dans le lecteur : texte de la publication, puis date et lieu.
                 'caption' => \is_string($slide['caption'] ?? null) && '' !== $slide['caption'] ? $slide['caption'] : null,
                 'meta' => $this->meta($slide, $dates),
+                'thumb' => \is_string($slide['thumb'] ?? null) ? $slide['thumb'] : null,
             ];
         }
 

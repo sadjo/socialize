@@ -45,8 +45,8 @@ final readonly class SlideshowVideos
      * Prépare le dossier et lance la fabrication. La vidéo précédente du même compte est supprimée (une seule à la
      * fois : sa fabrication s'arrête).
      *
-     * @param list<array{type: 'image'|'video', path: string, duration: float, caption?: ?string, meta?: ?string}> $slides
-     * @param array{path: string, start: int}|null                                                                 $music
+     * @param list<array{type: 'image'|'video', path: string, duration: float, caption?: ?string, meta?: ?string, thumb?: ?string}> $slides
+     * @param array{path: string, start: int}|null                                                                                  $music
      */
     public function start(string $owner, array $slides, bool $fill, float $crossfade, float $edgeFade, ?array $music): string
     {
@@ -67,6 +67,8 @@ final readonly class SlideshowVideos
             'rendered' => 0,
             'duration' => $timeline->total,
             'chapters' => $timeline->chapters,
+            // Miniatures du carrousel de la télécommande, une par diapositive.
+            'thumbs' => array_map(static fn (array $slide): ?string => $slide['thumb'] ?? null, $slides),
             'expiresAt' => $this->clock->now()->getTimestamp() + self::LIFETIME,
             'error' => null,
         ]);
@@ -119,6 +121,65 @@ final readonly class SlideshowVideos
         $this->write($token, [...$manifest, ...$changes]);
 
         return true;
+    }
+
+    /**
+     * Liste de lecture qui commence à la diapositive `index` (au début du segment où elle commence) : pour un
+     * récepteur AirPlay qui ne suit pas les sauts, la page lui envoie cette liste à la place de la vidéo entière.
+     * Elle suit la vidéo entière (qui grandit pendant la fabrication) ; segments désignés par leur adresse publique.
+     * Null si la vidéo n'existe pas ou si cette diapositive n'est pas encore fabriquée.
+     *
+     * @return array{playlist: string, offset: float}|null
+     */
+    public function playlistFrom(string $token, int $index, string $baseUrl): ?array
+    {
+        $chapters = $this->exists($token) ? ($this->manifest($token)['chapters'] ?? null) : null;
+        $source = $this->directory($token).'/'.self::PLAYLIST;
+        if (!\is_array($chapters) || !is_numeric($chapters[$index] ?? null) || !is_file($source)) {
+            return null;
+        }
+        $target = (float) $chapters[$index];
+
+        $header = [];
+        $segments = [];
+        $ended = false;
+        $time = 0.0;
+        $duration = null;
+        foreach (preg_split('/\R/', (string) file_get_contents($source)) ?: [] as $line) {
+            if (str_starts_with($line, '#EXTINF:')) {
+                $duration = (float) substr($line, 8);
+            } elseif (null !== $duration && '' !== $line && !str_starts_with($line, '#')) {
+                $segments[] = ['start' => $time, 'duration' => $duration, 'uri' => $line];
+                $time += $duration;
+                $duration = null;
+            } elseif ('#EXT-X-ENDLIST' === $line) {
+                $ended = true;
+            } elseif (str_starts_with($line, '#') && !str_starts_with($line, '#EXT-X-MEDIA-SEQUENCE')) {
+                $header[] = $line;
+            }
+        }
+
+        // Premier segment gardé : celui où commence la diapositive.
+        $first = null;
+        foreach ($segments as $i => $segment) {
+            if ($segment['start'] <= $target + 0.001) {
+                $first = $i;
+            }
+        }
+        if (null === $first || $segments[$first]['start'] + $segments[$first]['duration'] < $target) {
+            return null;
+        }
+
+        $lines = [...$header, '#EXT-X-MEDIA-SEQUENCE:'.$first];
+        foreach (\array_slice($segments, $first) as $segment) {
+            $lines[] = \sprintf('#EXTINF:%.6f,', $segment['duration']);
+            $lines[] = $baseUrl.$segment['uri'];
+        }
+        if ($ended) {
+            $lines[] = '#EXT-X-ENDLIST';
+        }
+
+        return ['playlist' => implode("\n", $lines)."\n", 'offset' => $segments[$first]['start']];
     }
 
     /**
