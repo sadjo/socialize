@@ -70,8 +70,8 @@ The *Diaporamas* screen has two tabs, each shown only when it has content:
 ## Sharing a slideshow
 
 In *Diaporamas › Mes diaporamas*, tap **Partager** (share), then enter the account: `@name` for an account on this
-instance, `@name@server` for a fediverse account (Mastodon, Pixelfed…). Your followers and the accounts you follow are
-suggested as you type.
+instance, `@name@server` for a fediverse account (Mastodon, Pixelfed…). From the “@” on, accounts are
+suggested as for a [mention](mentions-et-liens.md): those you follow, then those matching what you type.
 
 Sharing grants access: the person sees **all** the photos and videos of the slideshow, even those restricted to your
 followers, to a group or private.

@@ -13,9 +13,10 @@ const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
    « @ca… », les comptes d'ici et ceux du fédivers déjà connus ; en tapant « ig:@ca… », le compte Instagram. Flèches pour choisir, Entrée ou Tab pour insérer, Échap
    pour fermer : la liste ne se rouvre alors, pour cette mention, qu'avec Ctrl+Espace. Le contrôleur est posé sur la
    zone de texte elle-même ; sous une zone de plusieurs lignes, une copie mise en forme montre les mentions avec leur
-   pictogramme. */
+   pictogramme. Sans Instagram (instagram : false, partage d'un diaporama), seuls les comptes d'ici et du fédivers sont
+   proposés. */
 export default class extends Controller {
-    static values = { url: String };
+    static values = { url: String, instagram: { type: Boolean, default: true } };
 
     connect() {
         this.items = [];
@@ -72,7 +73,7 @@ export default class extends Controller {
     lookup(force = false) {
         clearTimeout(this.timer);
         const token = this.token();
-        if (!token || (token.instagram && token.name === '')) {
+        if (!token || (token.instagram && (token.name === '' || !this.instagramValue))) {
             this.close();
             return;
         }
@@ -114,7 +115,7 @@ export default class extends Controller {
         if (!token.fediverse) {
             return [
                 { insert: `@${token.name}@`, name: `@${token.name}@…`, handle: 'Compte Mastodon : tapez ensuite l’instance', network: 'fedi' },
-                { mention: `ig:@${token.name}`, name: `@${token.name}`, handle: 'Compte Instagram', network: 'ig' },
+                ...(this.instagramValue ? [{ mention: `ig:@${token.name}`, name: `@${token.name}`, handle: 'Compte Instagram', network: 'ig' }] : []),
             ];
         }
         const address = `@${token.name}@${token.domain}`.toLowerCase();

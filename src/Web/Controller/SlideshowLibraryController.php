@@ -10,7 +10,6 @@ use App\Core\Domain\PublicId;
 use App\Core\Domain\Slideshow\Slideshow;
 use App\Core\Domain\Slideshow\SlideshowShare;
 use App\Core\Infrastructure\Doctrine\AccountRepository;
-use App\Core\Infrastructure\Doctrine\FollowRepository;
 use App\Core\Infrastructure\Doctrine\SlideshowRepository;
 use App\Core\Infrastructure\Doctrine\SlideshowShareRepository;
 use App\Federation\Application\RemoteAccounts;
@@ -71,7 +70,7 @@ final class SlideshowLibraryController extends AbstractController
     }
 
     #[Route('/diaporamas/{id}/partage', name: 'app_slideshow_share', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET', 'POST'])]
-    public function share(string $id, Request $request, AccountRepository $accounts, FollowRepository $follows, RemoteAccounts $remote, #[Autowire(param: 'app.local_domain')] string $localDomain): Response
+    public function share(string $id, Request $request, AccountRepository $accounts, RemoteAccounts $remote, #[Autowire(param: 'app.local_domain')] string $localDomain): Response
     {
         $account = $this->currentAccount->require();
         $slideshow = $this->owned($account, $id);
@@ -93,18 +92,10 @@ final class SlideshowLibraryController extends AbstractController
             }
         }
 
-        // Suggestions : abonnés et abonnements, d'ici et du fédivers.
-        $suggestions = [];
-        foreach ([...$follows->followingPage($account, null, 200)->accounts, ...$follows->followersOf($account, 200)] as $candidate) {
-            $suggestions[$candidate->getId()->toRfc4122()] = $candidate;
-        }
-
         return $this->render('slideshow/share.html.twig', [
             'slideshow' => $slideshow,
             'form' => $form,
             'shares' => $this->shares->of($slideshow),
-            'suggestions' => array_values($suggestions),
-            'localDomain' => $localDomain,
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 

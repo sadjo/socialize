@@ -17,11 +17,6 @@
         {{ form_start(form, {attr: {class: 'form'}}) }}
             {{ form_errors(form) }}
             {{ form_row(form.account) }}
-            <datalist id="slideshow-share-suggestions">
-                {% for account in suggestions %}
-                    <option value="@{{ account.username }}@{{ account.domain ?? localDomain }}">{{ account.displayName }}</option>
-                {% endfor %}
-            </datalist>
             <button class="btn pri">{{ ui.icon('send', 'xs') }}Partager</button>
         {{ form_end(form) }}
     </section>

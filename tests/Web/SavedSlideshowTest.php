@@ -101,6 +101,8 @@ final class SavedSlideshowTest extends AppWebTestCase
         $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/partage');
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('toutes', $crawler->filter('.card')->first()->text(), 'Prévient que tout le diaporama sera visible.');
+        self::assertSelectorExists('input#slideshow_share_account[data-controller="mention"][data-mention-url-value="/mentions/suggestions"][data-mention-instagram-value="false"]', 'Suggestions de comptes comme pour les mentions, sans Instagram.');
+        self::assertSelectorNotExists('datalist');
         $this->client->submit($crawler->selectButton('Partager')->form(['slideshow_share[account]' => '@personne']));
         self::assertResponseIsUnprocessable();
         self::assertSelectorTextContains('.field-errors', 'Le compte @personne n’existe pas sur cette instance.');

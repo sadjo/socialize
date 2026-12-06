@@ -71,8 +71,9 @@ L'écran *Diaporamas* a deux onglets, chacun affiché seulement s'il a du conten
 ## Partager un diaporama
 
 Dans *Diaporamas › Mes diaporamas*, touchez **Partager**, puis indiquez le compte : `@nom` pour un compte de cette
-instance, `@nom@serveur` pour un compte du fédivers (Mastodon, Pixelfed…). Vos abonnés et abonnements sont proposés
-pendant la saisie.
+instance, `@nom@serveur` pour un compte du fédivers (Mastodon, Pixelfed…). Dès le « @ », des comptes
+sont proposés comme pour une [mention](mentions-et-liens.md) : ceux que vous suivez, puis ceux qui correspondent à la
+saisie.
 
 Partager vaut autorisation : la personne voit **toutes** les photos et vidéos du diaporama, même celles réservées à vos
 abonnés, à un groupe ou privées.
