@@ -1375,3 +1375,20 @@ video.ss-media{transform:none;background:transparent}
 /* Cadrage « Remplir l'écran » : photos et vidéos recadrées pour couvrir tout l'écran, sans fond flou. */
 .slideshow.fill .ss-media{object-fit:cover}
 .slideshow.fill .ss-backdrop{display:none}
+/* Diaporama sur un téléviseur (prototype) : écran d'attente du téléviseur (/tv), télécommande sur le téléphone. */
+.tv-pair{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;padding:5vh 6vw;background:#000;color:#fff;text-align:center}
+.tv-pair h1{font-size:4vh;margin:0}
+.tv-brand{font-size:2.4vh;opacity:.6;letter-spacing:.08em;text-transform:uppercase;margin:0}
+.tv-code{font-size:16vh;font-weight:700;letter-spacing:.06em;margin:0;font-variant-numeric:tabular-nums}
+.tv-steps{font-size:2.8vh;line-height:1.5;max-width:70ch;text-align:left;margin:0;opacity:.85}
+.tv-wait{font-size:2.4vh;opacity:.6;margin:0}
+.ss-tv-hint{font-size:1.1rem;opacity:.85;max-width:40ch;text-align:center}
+.tv-steps-phone{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.tv-url{overflow-wrap:anywhere}
+.tv-code-form{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.tv-code-form .tv-field{flex:1;min-width:10em}
+.tv-code-form .inp{font-size:1.4rem;letter-spacing:.12em}
+.tv-remote{display:flex;align-items:center;justify-content:center;gap:24px;padding:8px 0}
+.tv-remote .ss-btn{width:64px;height:64px;color:var(--fg);background:var(--surface-2)}
+.tv-remote .ss-btn.tv-main{width:84px;height:84px}
+.tv-count{text-align:center;font-size:1.2rem;font-weight:600;margin:0;font-variant-numeric:tabular-nums}

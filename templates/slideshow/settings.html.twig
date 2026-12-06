@@ -65,6 +65,9 @@
                 {# Prototype : vidéo fabriquée par le serveur, envoyée au téléviseur en AirPlay (vidéo) ou en HDMI. #}
                 <button class="btn" formaction="{{ path('app_slideshow_video_start', {username: account.username}) }}" data-slideshow-setup-target="submit">{{ ui.icon('reel', 'sm') }}Vidéo pour le téléviseur (AirPlay, HDMI)</button>
                 <p class="small slideshow-hint">Vidéo plein écran fabriquée par le serveur : envoyez-la en AirPlay (sans recopier l’écran) ou en HDMI, et pilotez-la depuis le téléphone. Sans légendes ni son des vidéos.</p>
+                {# Prototype : diaporama joué par le navigateur du téléviseur (page /tv), piloté depuis le téléphone. #}
+                <button class="btn" formaction="{{ path('app_slideshow_tv_start', {username: account.username}) }}" data-slideshow-setup-target="submit">{{ ui.icon('expand', 'sm') }}Afficher sur un téléviseur (navigateur)</button>
+                <p class="small slideshow-hint">Téléviseur avec un navigateur : ouvrez <b>{{ url('app_tv') }}</b> sur le téléviseur, puis saisissez sur le téléphone le code affiché. Le diaporama complet (légendes, son) s’y joue en plein écran ; le téléphone sert de télécommande.</p>
             </section>
         </div>
     {{ form_end(form) }}

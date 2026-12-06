@@ -7,8 +7,9 @@
 {# Lecteur du diaporama. Les diapositives sont des calques superposés : la suivante se prépare cachée, puis apparaît
    en fondu enchaîné. Le voile noir sert au fondu d'entrée et de sortie. Sur iPhone, où le volume d'un lecteur ne se
    règle pas, les musiques passent par Web Audio pour leurs fondus ; les vidéos jamais (elles y saccadent). #}
-<div class="slideshow" data-controller="slideshow" data-slideshow-data-value="{{ data|json_encode|e('html_attr') }}"
-     data-action="keydown@window->slideshow#key pointermove->slideshow#wake pointerdown->slideshow#pointerDown pointerup->slideshow#pointerUp pointercancel->slideshow#pointerCancel resize@window->slideshow#relayout orientationchange@window->slideshow#relayoutvisibilitychange@document->slideshow#visibility fullscreenchange@document->slideshow#fullscreenChanged webkitfullscreenchange@document->slideshow#fullscreenChanged pageshow@window->slideshow#pageShown"
+{# Sur un téléviseur (tv) : le lecteur reçoit aussi les commandes du téléphone (slideshow-tv). #}
+<div class="slideshow" data-controller="slideshow{{ tv is defined ? ' slideshow-tv' }}" data-slideshow-data-value="{{ data|json_encode|e('html_attr') }}"{% if tv is defined %} data-slideshow-tv-commands-value="{{ tv.commands }}" data-slideshow-tv-state-value="{{ tv.state }}" data-slideshow-tv-home-value="{{ path('app_tv') }}"{% endif %}
+     data-action="keydown@window->slideshow#key pointermove->slideshow#wake pointerdown->slideshow#pointerDown pointerup->slideshow#pointerUp pointercancel->slideshow#pointerCancel resize@window->slideshow#relayout orientationchange@window->slideshow#relayout visibilitychange@document->slideshow#visibility fullscreenchange@document->slideshow#fullscreenChanged webkitfullscreenchange@document->slideshow#fullscreenChanged pageshow@window->slideshow#pageShown"
      role="region" aria-roledescription="diaporama" aria-label="{{ data.title }}">
     <div class="ss-stage" data-slideshow-target="stage" aria-hidden="true"></div>
 
@@ -51,7 +52,11 @@
         <h1>{{ data.title }}</h1>
         <p class="ss-summary">{{ data.slides|length }} diapositive{{ data.slides|length > 1 ? 's' }}{% if data.music %} · {{ ui.icon('music', 'xs') }} {{ data.music.credit }}{% endif %}</p>
         <button type="button" class="btn pri ss-go" data-action="slideshow#start" data-slideshow-target="go">{{ ui.icon('play') }}Lancer</button>
+        {% if tv is defined %}
+        <p class="ss-tv-hint">Appuyez sur OK de la télécommande du téléviseur, ou touchez « Lancer » sur le téléphone.</p>
+        {% endif %}
         <p class="small ss-ios" data-slideshow-target="iosHint" hidden>Sur iPhone, le plein écran passe par l’app installée sur l’écran d’accueil : <a class="lnk" href="{{ path('app_install') }}" target="_blank" rel="noopener">installer l’app</a>.</p>
+        {% if tv is not defined %}
         <details class="ss-tips">
             <summary>Projeter sur un téléviseur</summary>
             <ul>
@@ -62,6 +67,7 @@
             <p class="small">L’écran reste allumé pendant le diaporama. Touchez l’écran pour afficher les commandes ; balayez pour passer d’une diapositive à l’autre.</p>
         </details>
         <a class="btn ghost" href="{{ data.closeUrl }}">Retour au profil</a>
+        {% endif %}
     </div>
 
     <div class="ss-panel" data-slideshow-target="end" hidden>

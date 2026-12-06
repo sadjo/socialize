@@ -51,6 +51,10 @@ export default class extends Controller {
             if (!this.hlsSupported) {
                 this.say('Ce navigateur ne lit pas ce format de vidéo : ouvrez cette page sur iPhone, iPad ou Mac (Safari).');
             } else {
+                // Liste encore ouverte : Safari la prend pour un direct et part de la fin déjà fabriquée ; retour au début.
+                this.videoTarget.addEventListener('loadedmetadata', () => {
+                    if (this.videoTarget.currentTime > 1) this.videoTarget.currentTime = 0;
+                }, { once: true });
                 this.videoTarget.src = this.playlistValue;
                 this.controlTargets.forEach((button) => { button.disabled = false; });
             }

@@ -1,0 +1,64 @@
+{% extends 'layout.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}Télécommande du diaporama · Socialize{% endblock %}
+
+{% block content %}
+{# Prototype : le diaporama est joué par le navigateur du téléviseur (page /tv) ; cette page le pilote. #}
+<div class="page slideshow-tv">
+    <div class="page-h">
+        <div class="grow">
+            <h1>{{ title }}</h1>
+            <p>{{ total }} diapositive{{ total > 1 ? 's' }} · joué par le navigateur du téléviseur, piloté depuis ce téléphone.</p>
+        </div>
+        <a class="btn" href="{{ path('app_slideshow', {username: account.username}) }}">Réglages</a>
+    </div>
+
+    {% set pairForm %}
+        <form class="tv-code-form" method="post" action="{{ path('app_slideshow_tv_pair', {username: account.username, id: id}) }}" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('slideshow-tv') }}">
+            <label class="field tv-field">
+                <span>Code affiché par le téléviseur</span>
+                <input class="inp num" name="code" inputmode="numeric" autocomplete="off" pattern="[0-9 ]*" maxlength="7" placeholder="123 456" required>
+            </label>
+            <button class="btn pri">{{ ui.icon('link', 'sm') }}Relier</button>
+        </form>
+    {% endset %}
+
+    {% if not paired %}
+        <section class="card">
+            <h2>Relier le téléviseur</h2>
+            <ol class="tv-steps-phone">
+                <li>Sur le téléviseur, ouvrez le navigateur à l’adresse <b class="tv-url">{{ url('app_tv') }}</b>.</li>
+                <li>Un code à 6 chiffres s’affiche : saisissez-le ci-dessous.</li>
+            </ol>
+            {{ pairForm }}
+        </section>
+    {% else %}
+        <section class="card" data-controller="slideshow-remote"
+                 data-slideshow-remote-command-value="{{ path('app_slideshow_tv_command', {username: account.username, id: id}) }}"
+                 data-slideshow-remote-state-value="{{ path('app_slideshow_tv_state', {username: account.username, id: id}) }}"
+                 data-slideshow-remote-csrf-value="{{ csrf_token('slideshow-tv') }}"
+                 data-slideshow-remote-total-value="{{ total }}">
+            <p class="sv-status" data-slideshow-remote-target="status" aria-live="polite">En attente du téléviseur…</p>
+            <div class="sv-bar" aria-hidden="true"><span class="sv-played" data-slideshow-remote-target="progress"></span></div>
+            <div class="tv-remote">
+                <button type="button" class="ss-btn" data-action="slideshow-remote#send" data-slideshow-remote-action-param="prev" aria-label="Diapositive précédente">{{ ui.icon('left') }}</button>
+                <button type="button" class="ss-btn tv-main" data-action="slideshow-remote#send" data-slideshow-remote-action-param="toggle" data-slideshow-remote-target="toggle" aria-label="Lancer">{{ ui.icon('play') }}</button>
+                <button type="button" class="ss-btn" data-action="slideshow-remote#send" data-slideshow-remote-action-param="next" aria-label="Diapositive suivante">{{ ui.icon('right') }}</button>
+            </div>
+            <p class="tv-count num" data-slideshow-remote-target="count">– / {{ total }}</p>
+            <div class="row wrap">
+                <button type="button" class="btn sm" data-action="slideshow-remote#send" data-slideshow-remote-action-param="mute" data-slideshow-remote-target="mute">{{ ui.icon('volume', 'sm') }}Couper le son</button>
+                <button type="button" class="btn sm" data-action="slideshow-remote#send" data-slideshow-remote-action-param="stop">{{ ui.icon('x', 'sm') }}Arrêter</button>
+            </div>
+            <p class="small">La première fois, appuyez sur OK de la télécommande du téléviseur : certains navigateurs n’autorisent le son qu’après une touche sur le téléviseur.</p>
+        </section>
+        <details class="card">
+            <summary>Changer de téléviseur</summary>
+            <p class="small">Ouvrez {{ url('app_tv') }} sur l’autre téléviseur, puis saisissez son code.</p>
+            {{ pairForm }}
+        </details>
+    {% endif %}
+</div>
+{% endblock %}

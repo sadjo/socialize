@@ -235,6 +235,109 @@ final class SlideshowTest extends AppWebTestCase
         self::assertFalse($videos->exists($newest));
     }
 
+    public function testTheSlideshowIsPlayedByATvBrowserAndControlledFromThePhone(): void
+    {
+        // Le téléviseur, sans compte, affiche un code.
+        $screen = $this->openScreen();
+        self::assertSame(['status' => 'waiting'], $this->json('GET', $screen['status']));
+
+        $camille = $this->login($this->register('camille'));
+        $photos = $this->publish($camille->getAccount(), 'Photos', [$this->jpeg(), $this->jpeg(600, 800)], date: '2026-06-01 10:00');
+        $this->submit([$photos], [], '/@camille/diaporama/televiseur');
+        self::assertResponseStatusCodeSame(303);
+        $remote = (string) $this->client->getResponse()->headers->get('Location');
+        self::assertMatchesRegularExpression('#^/@camille/diaporama/televiseur/[0-9a-f]{32}$#', $remote);
+
+        // Mauvais code, puis le bon (espaces tolérés) : le téléphone devient la télécommande.
+        $crawler = $this->client->request('GET', $remote);
+        self::assertSelectorTextContains('.tv-steps-phone', '/tv');
+        $this->client->submit($crawler->selectButton('Relier')->form(['code' => '000000' === $screen['code'] ? '111111' : '000000']));
+        self::assertResponseRedirects($remote);
+        $crawler = $this->client->followRedirect();
+        self::assertSelectorTextContains('.flash.error', 'Ce code ne correspond à aucun téléviseur');
+        $this->client->submit($crawler->selectButton('Relier')->form(['code' => substr($screen['code'], 0, 3).' '.substr($screen['code'], 3)]));
+        $crawler = $this->client->followRedirect();
+        $control = $crawler->filter('[data-controller="slideshow-remote"]');
+        self::assertCount(1, $control);
+        self::assertSame(['status' => 'paired'], $this->json('GET', $screen['status']));
+
+        // Le téléviseur joue le diaporama complet ; le quitter ramène à l'écran d'attente.
+        $crawler = $this->client->request('GET', $screen['play']);
+        $player = $crawler->filter('[data-controller="slideshow slideshow-tv"]');
+        self::assertCount(1, $player);
+        /** @var array{slides: list<mixed>, closeUrl: string} $data */
+        $data = json_decode((string) $player->attr('data-slideshow-data-value'), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertCount(2, $data['slides']);
+        self::assertSame('/tv', $data['closeUrl']);
+        $commands = (string) $player->attr('data-slideshow-tv-commands-value');
+
+        // Commandes du téléphone, lues par le téléviseur ; état du téléviseur, lu par le téléphone.
+        $command = (string) $control->attr('data-slideshow-remote-command-value');
+        $csrf = (string) $control->attr('data-slideshow-remote-csrf-value');
+        $this->client->request('POST', $command, ['action' => 'start', '_token' => $csrf]);
+        self::assertResponseStatusCodeSame(204);
+        $this->client->request('POST', $command, ['action' => 'next', '_token' => $csrf]);
+        $this->client->request('POST', $command, ['action' => 'effacer', '_token' => $csrf]);
+        self::assertResponseStatusCodeSame(400);
+        $this->client->request('POST', $command, ['action' => 'next', '_token' => 'faux']);
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame(['commands' => [['seq' => 1, 'action' => 'start'], ['seq' => 2, 'action' => 'next']]], $this->json('GET', $commands.'?apres=0'));
+        self::assertSame(['commands' => []], $this->json('GET', $commands.'?apres=2'));
+
+        $this->client->request('POST', (string) $player->attr('data-slideshow-tv-state-value'), server: ['CONTENT_TYPE' => 'application/json'], content: json_encode(['index' => 1, 'total' => 2, 'started' => true, 'playing' => true, 'paused' => false, 'ended' => false, 'muted' => false, 'seq' => 2], \JSON_THROW_ON_ERROR));
+        self::assertResponseStatusCodeSame(204);
+        $state = $this->json('GET', (string) $control->attr('data-slideshow-remote-state-value'));
+        self::assertTrue($state['paired']);
+        self::assertIsArray($state['state']);
+        self::assertSame(1, $state['state']['index']);
+        self::assertTrue($state['state']['started']);
+
+        // Relié à un autre téléviseur : le premier n'a plus accès au diaporama.
+        $other = $this->openScreen();
+        $crawler = $this->client->request('GET', $remote);
+        $this->client->submit($crawler->selectButton('Relier')->form(['code' => $other['code']]));
+        $this->client->request('GET', $commands.'?apres=0');
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', $screen['play']);
+        self::assertResponseRedirects('/tv');
+        self::assertSame(['status' => 'paired'], $this->json('GET', $other['status']));
+
+        // La télécommande est réservée à son autrice.
+        $this->login($this->register('leo'));
+        $this->client->request('GET', $remote);
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    /**
+     * Écran d'attente d'un téléviseur : code affiché, adresses d'attente et du lecteur.
+     *
+     * @return array{code: string, status: string, play: string}
+     */
+    private function openScreen(): array
+    {
+        $crawler = $this->client->request('GET', '/tv');
+        self::assertResponseIsSuccessful();
+        $pair = $crawler->filter('[data-controller="tv-pair"]');
+        $code = str_replace(' ', '', $crawler->filter('.tv-code')->text());
+        self::assertMatchesRegularExpression('/^\d{6}$/', $code);
+
+        return ['code' => $code, 'status' => (string) $pair->attr('data-tv-pair-status-value'), 'play' => (string) $pair->attr('data-tv-pair-play-value')];
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    private function json(string $method, string $url): array
+    {
+        $this->client->request($method, $url);
+        self::assertResponseIsSuccessful();
+
+        $json = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($json);
+
+        return $json;
+    }
+
     public function testVideosKnowWhetherTheyHaveTheirOwnSound(): void
     {
         $camille = $this->login($this->register('camille'));
