@@ -63,8 +63,8 @@ ou si quelqu'un vous en a partagé un.
 L'écran *Diaporamas* a deux onglets, chacun affiché seulement s'il a du contenu :
 
 - **Mes diaporamas** : vos diaporamas enregistrés. *Lire* les lance tels quels ; *Modifier* rouvre leur écran de
-  réglage (touchez de nouveau *Enregistrer le diaporama* pour garder les changements, ou *Supprimer* en bas de l'écran) ;
-  *Partager* choisit qui peut les regarder.
+  réglage (touchez de nouveau *Enregistrer le diaporama* pour garder les changements) ; *Partager* choisit qui peut
+  les regarder ; *Supprimer*, après confirmation, efface le diaporama (aussi en bas de son écran de réglage).
 - **Partagés avec moi** : les diaporamas que d'autres comptes vous ont partagés, avec le nom de la personne. *Lire* les
   lance ; leurs réglages ne se modifient pas.
 

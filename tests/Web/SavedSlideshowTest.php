@@ -83,6 +83,33 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertSame([], self::getContainer()->get(SlideshowRepository::class)->findAll());
     }
 
+    public function testASlideshowIsDeletedFromTheList(): void
+    {
+        $camille = $this->register('camille');
+        $leo = $this->register('leo');
+        $photo = $this->publish($camille->getAccount(), 'Plage');
+        $summer = $this->saved($camille, [$photo], 'Été');
+        $this->saved($camille, [$photo], 'Hiver');
+
+        // Le diaporama d'un autre compte ne se supprime pas.
+        $this->login($leo);
+        $this->client->request('POST', '/diaporamas/'.$summer->getPublicId().'/supprimer');
+        self::assertResponseStatusCodeSame(404);
+
+        $this->login($camille);
+        $crawler = $this->client->request('GET', '/diaporamas');
+        self::assertCount(2, $crawler->filter('.slideshow-list li form[data-turbo-confirm] button.danger'), 'Un bouton Supprimer, avec confirmation, par diaporama.');
+        $form = $crawler->filter(\sprintf('.slideshow-list form[action="/diaporamas/%s/supprimer"]', $summer->getPublicId()));
+        self::assertStringContainsString('« Été »', (string) $form->attr('data-turbo-confirm'));
+        $this->client->submit($form->selectButton('Supprimer')->form());
+        self::assertResponseRedirects('/diaporamas');
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('Diaporama « Été » supprimé.', $crawler->text());
+        self::assertCount(1, $crawler->filter('.slideshow-list li'));
+        self::assertStringContainsString('Hiver', $crawler->filter('.slideshow-list li')->text());
+        self::assertSame(['Hiver'], array_map(static fn (Slideshow $s): string => $s->getTitle(), self::getContainer()->get(SlideshowRepository::class)->findAll()));
+    }
+
     public function testASlideshowSharedWithALocalAccount(): void
     {
         $camille = $this->register('camille');
