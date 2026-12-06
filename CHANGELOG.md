@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.77] - 2026-12-06
+
 ### Added
 
 - Slideshow: a thumbnails button, to the right of “next”, shows every photo and video of the slideshow; the slideshow
