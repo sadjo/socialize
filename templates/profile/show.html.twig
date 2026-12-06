@@ -45,9 +45,9 @@
             <div class="prof-acts">
                 {% if is_owner and is_granted('ROLE_MASTODON') %}
                     {# Compte Mastodon : son profil se modifie sur son serveur. #}
-                    {% if account.profileUrl %}<a class="btn sm" href="{{ account.profileUrl }}" target="_blank" rel="noopener"><span>Modifier sur {{ account.domain }}</span></a>{% endif %}
+                    {% if account.profileUrl %}<a class="btn sm" href="{{ account.profileUrl }}" target="_blank" rel="noopener" title="Modifier le profil sur {{ account.domain }}">{{ ui.icon('user', 'xs') }}<span>Profil</span></a>{% endif %}
                 {% elseif is_owner %}
-                    <a class="btn sm" href="{{ path('app_settings') }}"><span>Modifier le profil</span></a>
+                    <a class="btn sm" href="{{ path('app_settings') }}" title="Modifier le profil">{{ ui.icon('user', 'xs') }}<span>Profil</span></a>
                 {% elseif follow_pending %}
                     <form method="post" action="{{ path('app_profile_unfollow', {username: account.acct}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('follow-' ~ account.acct) }}">
@@ -64,7 +64,7 @@
                         <button class="btn sm pri"><span>Suivre</span></button>
                     </form>
                 {% endif %}
-                <button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ profile_url }}" data-copy-toast-value="Adresse copiée !" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}<span>Copier l’adresse</span></button>
+                <button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ profile_url }}" data-copy-toast-value="Adresse copiée !" data-action="copy#copy" title="Copier l’adresse (URL) du profil">{{ ui.icon('link', 'xs') }}<span>URL</span></button>
                 {% if is_owner and account.local and tab_counts.photos > 0 %}
                     <a class="btn sm" href="{{ path('app_slideshow', {username: account.username}) }}">{{ ui.icon('play', 'xs') }}<span>Diaporama</span></a>
                 {% endif %}

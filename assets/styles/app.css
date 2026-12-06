@@ -1092,6 +1092,8 @@ label.act{cursor:pointer}
 .prof-handle .btn{flex:none;padding:0 9px}
 .prof-main>.bio{grid-area:bio}
 .prof-note{grid-area:note;margin:0}
+/* Stories à la une rapprochées de l'en-tête. */
+.prof-h+.hls{margin-top:-14px}
 @media (max-width:767px){
   .prof-main{grid-template-areas:"av id" "acts acts" "handle handle" "bio bio" "note note";gap:14px 18px}
   .prof-main>.ring{align-self:center}
@@ -1101,11 +1103,11 @@ label.act{cursor:pointer}
   .prof-id .stats{gap:6px 16px;font-size:.8rem;color:var(--muted)}
   .prof-id .stats>a,.prof-id .stats>span:not(.stats-src){display:flex;flex-direction:column;align-items:flex-start}
   .prof-id .stats b{color:var(--fg)}
-  /* Boutons sur une seule ligne, à parts égales, sur toute la largeur : sans icône, libellé coupé par « … » au besoin. */
+  /* Boutons sur une seule ligne, à parts égales, sur toute la largeur ; libellé coupé par « … » au besoin. */
   .prof-acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
   .prof-acts form{min-width:0}
-  .prof-acts .btn{width:100%;min-width:0;padding:0 6px;font-size:.78rem}
-  .prof-acts .btn .i{display:none}
+  .prof-acts .btn{width:100%;min-width:0;padding:0 6px;gap:6px}
+  .prof-acts .btn .i{flex:none}
   .prof-acts .btn>span{overflow:hidden;text-overflow:ellipsis}
   .prof-handle .handle{flex:1 1 auto}
 }
