@@ -5,6 +5,7 @@ import { Controller } from '@hotwired/stimulus';
  * Télécommande du diaporama en vidéo (prototype). La vidéo, fabriquée par le serveur, est diffusée en HLS pendant sa
  * fabrication : son état (avancement, chapitres, miniatures) est lu dans manifest.json toutes les quelques secondes.
  *
+ * Un écran par mode, sur la même vidéo (on passe de l'un à l'autre en reprenant à la diapositive en cours) :
  * - HDMI : le téléphone lit la vidéo ; suivante, précédente et le carrousel y sautent directement.
  * - AirPlay : le récepteur lit la vidéo lui-même, ne suit pas les sauts et ne dit pas toujours où il en est. Lecture
  *   et pause seulement ; une miniature du carrousel lui envoie une nouvelle liste de lecture qui commence à cette
@@ -17,11 +18,10 @@ const PLAYABLE_AFTER = 10;
 const SAFETY = 4;
 /* Après un geste dans le carrousel, il ne suit plus la lecture pendant ce délai (ms). */
 const CAROUSEL_HOLD = 5000;
-const MODE_KEY = 'slideshow-video-mode';
 
 export default class extends Controller {
-    static targets = ['video', 'status', 'made', 'played', 'count', 'toggle', 'control', 'nav', 'airplay', 'wireless', 'carousel', 'thumb', 'mode'];
-    static values = { playlist: String, manifest: String, from: String };
+    static targets = ['video', 'status', 'made', 'played', 'count', 'toggle', 'control', 'airplay', 'wireless', 'carousel', 'thumb'];
+    static values = { mode: String, start: Number, playlist: String, manifest: String, from: String };
 
     connect() {
         this.manifest = null;
@@ -31,8 +31,7 @@ export default class extends Controller {
         this.lastTime = { value: 0, at: 0 };
         this.heldUntil = 0;
         this.hlsSupported = this.videoTarget.canPlayType('application/vnd.apple.mpegurl') !== '';
-        this.airplayTarget.hidden = !window.WebKitPlaybackTargetAvailabilityEvent;
-        this.mode = localStorage.getItem(MODE_KEY) === 'airplay' ? 'airplay' : 'hdmi';
+        if (this.hasAirplayTarget) this.airplayTarget.hidden = !window.WebKitPlaybackTargetAvailabilityEvent;
         this.mediaSession();
         this.poll();
         this.ticker = setInterval(() => this.render(), 1000);
@@ -44,16 +43,19 @@ export default class extends Controller {
         clearInterval(this.ticker);
     }
 
-    /* ---------- Mode : HDMI (le téléphone lit) ou AirPlay (le récepteur lit) ---------- */
+    /* ---------- Mode : HDMI (le téléphone lit) ou AirPlay (le récepteur lit), un écran chacun ---------- */
 
     airplayMode() {
-        return this.mode === 'airplay' || !!this.videoTarget.webkitCurrentPlaybackTargetIsWireless;
+        return this.modeValue === 'airplay';
     }
 
-    chooseMode({ params: { mode } }) {
-        this.mode = mode === 'airplay' ? 'airplay' : 'hdmi';
-        localStorage.setItem(MODE_KEY, this.mode);
-        this.render();
+    /* Passage à l'autre mode : même vidéo, reprise à la diapositive en cours. */
+    switchMode(event) {
+        if (!this.manifest || !this.videoTarget.src) return;
+        event.preventDefault();
+        const url = new URL(event.currentTarget.href, window.location.href);
+        url.searchParams.set('a', String(this.index()));
+        window.location.assign(url.toString());
     }
 
     /*
@@ -66,8 +68,8 @@ export default class extends Controller {
         const handlers = {
             play: () => this.videoTarget.play().catch(() => {}),
             pause: () => this.videoTarget.pause(),
-            nexttrack: () => this.next(),
-            previoustrack: () => this.prev(),
+            // Suivante et précédente : en HDMI seulement (en AirPlay, lecture et pause seulement).
+            ...(this.airplayMode() ? {} : { nexttrack: () => this.next(), previoustrack: () => this.prev() }),
         };
         Object.entries(handlers).forEach(([action, handler]) => {
             try { session.setActionHandler(action, handler); } catch { /* action inconnue de ce navigateur */ }
@@ -100,7 +102,7 @@ export default class extends Controller {
             if (!this.hlsSupported) {
                 this.say('Ce navigateur ne lit pas ce format de vidéo : ouvrez cette page sur iPhone, iPad ou Mac (Safari).');
             } else {
-                this.source(this.playlistValue, 0);
+                this.begin();
                 this.controlTargets.forEach((button) => { button.disabled = false; });
             }
         }
@@ -114,17 +116,43 @@ export default class extends Controller {
         this.render();
     }
 
-    /* Nouvelle source (vidéo entière, ou liste qui commence à une diapositive, `base` secondes après le début). */
-    source(url, base) {
+    /*
+     * Première source : la vidéo entière, ou (en venant de l'autre mode) la reprise à une diapositive, si elle est
+     * déjà fabriquée.
+     */
+    async begin() {
+        const index = this.startValue;
+        const target = this.manifest.chapters?.[index];
+        if (index > 0 && target !== undefined && target <= this.reachable()) {
+            if (!this.airplayMode()) return this.source(this.playlistValue, 0, target + 0.6);
+            const from = await this.fromPlaylist(index);
+            if (from) return this.source(from.url, from.offset);
+        }
+        this.source(this.playlistValue, 0);
+    }
+
+    /*
+     * Nouvelle source (vidéo entière, ou liste qui commence à une diapositive, `base` secondes après le début), lue à
+     * partir de `at` secondes de cette source.
+     */
+    source(url, base, at = 0) {
         const video = this.videoTarget;
         this.base = base;
         this.lastTime = { value: 0, at: 0 };
-        this.clock = { position: base, at: performance.now(), running: false };
-        // Liste encore ouverte : Safari la prend pour un direct et part de la fin déjà fabriquée ; retour au début.
+        this.clock = { position: base + at, at: performance.now(), running: false };
+        // Liste encore ouverte : Safari la prend pour un direct et part de la fin déjà fabriquée ; retour au début voulu.
         video.addEventListener('loadedmetadata', () => {
-            if (video.currentTime > 1) video.currentTime = 0;
+            if (Math.abs(video.currentTime - at) > 1) video.currentTime = at;
         }, { once: true });
         video.src = url;
+    }
+
+    /* Liste qui commence à une diapositive (pour AirPlay) : adresse et début, dans la vidéo entière ; null si pas prête. */
+    async fromPlaylist(index) {
+        const url = this.fromValue.replace(/\/0\.m3u8$/, `/${index}.m3u8`);
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) return null;
+        return { url, offset: index === 0 ? 0 : parseFloat(response.headers.get('X-Playlist-Offset') || '0') };
     }
 
     /* ---------- Position de lecture ---------- */
@@ -176,7 +204,6 @@ export default class extends Controller {
     render() {
         const m = this.manifest;
         const video = this.videoTarget;
-        const airplay = this.airplayMode();
         const position = this.position();
         if (m?.duration) {
             this.madeTarget.style.width = `${Math.min(100, (m.rendered / m.duration) * 100)}%`;
@@ -187,9 +214,7 @@ export default class extends Controller {
         const playing = !video.paused && !video.ended;
         this.toggleTarget.querySelector('use').setAttribute('href', playing ? '#i-pause' : '#i-play');
         this.toggleTarget.setAttribute('aria-label', playing ? 'Mettre en pause' : 'Lire');
-        this.wirelessTarget.hidden = !video.webkitCurrentPlaybackTargetIsWireless;
-        this.navTargets.forEach((button) => { button.hidden = airplay; });
-        this.modeTargets.forEach((button) => { button.setAttribute('aria-pressed', String(button.dataset.slideshowVideoModeParam === (airplay ? 'airplay' : 'hdmi'))); });
+        if (this.hasWirelessTarget) this.wirelessTarget.hidden = !video.webkitCurrentPlaybackTargetIsWireless;
     }
 
     /* Miniature en cours mise en avant et amenée au centre (sauf juste après un geste dans le carrousel). */
@@ -213,7 +238,7 @@ export default class extends Controller {
     }
 
     availability(event) {
-        this.airplayTarget.hidden = event.availability !== 'available';
+        if (this.hasAirplayTarget) this.airplayTarget.hidden = event.availability !== 'available';
     }
 
     /* ---------- Commandes ---------- */
@@ -225,12 +250,10 @@ export default class extends Controller {
     }
 
     next() {
-        if (this.airplayMode()) return;
         this.jump(this.index() + 1);
     }
 
     prev() {
-        if (this.airplayMode()) return;
         const chapters = this.manifest?.chapters || [];
         const index = this.index();
         // Plus de 2 s dans la diapositive : retour à son début ; sinon, la précédente.
@@ -256,12 +279,10 @@ export default class extends Controller {
             this.clock = { position: at, at: performance.now(), running: !this.videoTarget.paused };
             return this.render();
         }
-        const url = this.fromValue.replace(/\/0\.m3u8$/, `/${index}.m3u8`);
         try {
-            const response = await fetch(url, { cache: 'no-store' });
-            if (!response.ok) return this.flash('Cette partie n’est pas encore fabriquée.');
-            const offset = parseFloat(response.headers.get('X-Playlist-Offset') || '0');
-            this.source(url, index === 0 ? 0 : offset);
+            const from = await this.fromPlaylist(index);
+            if (!from) return this.flash('Cette partie n’est pas encore fabriquée.');
+            this.source(from.url, from.offset);
             this.videoTarget.play().catch(() => {});
             // Le téléviseur recharge la liste : l'horloge part quand il reprend (« playing »), au plus tard dans 3 s.
             clearTimeout(this.startTimer);
@@ -282,7 +303,8 @@ export default class extends Controller {
     }
 
     airplay() {
-        this.videoTarget.webkitShowPlaybackTargetPicker?.();
+        if (this.videoTarget.webkitShowPlaybackTargetPicker) this.videoTarget.webkitShowPlaybackTargetPicker();
+        else this.flash('AirPlay n’est disponible que dans Safari, sur iPhone, iPad ou Mac.');
     }
 
     /* Adaptateur HDMI : en plein écran, iOS affiche la vidéo seule sur le téléviseur. */

@@ -31,6 +31,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class SlideshowVideoController extends AbstractController
 {
     private const string USERNAME = '[A-Za-z0-9_](?:[A-Za-z0-9_.\-]{0,98}[A-Za-z0-9_])?';
+    private const string TOKEN = '[0-9a-f]{32}';
 
     #[Route('/@{username}/diaporama/video', name: 'app_slideshow_video_start', requirements: ['username' => self::USERNAME], methods: ['POST'])]
     public function start(string $username, Request $request, CurrentAccount $currentAccount, AccountRepository $accounts, PostRepository $posts, AudienceGroupRepository $groups, SlideshowData $data, MusicLibrary $music, SlideshowVideos $videos, EntityManagerInterface $em): RedirectResponse
@@ -69,19 +70,36 @@ final class SlideshowVideoController extends AbstractController
         return $this->redirectToRoute('app_slideshow_video', ['username' => $account->getUsername(), 'token' => $token], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/@{username}/diaporama/video/{token}', name: 'app_slideshow_video', requirements: ['username' => self::USERNAME, 'token' => '[0-9a-f]{32}'], methods: ['GET'])]
+    /** Écran de choix : AirPlay ou adaptateur HDMI (la même vidéo sert aux deux). */
+    #[Route('/@{username}/diaporama/video/{token}', name: 'app_slideshow_video', requirements: ['username' => self::USERNAME, 'token' => self::TOKEN], methods: ['GET'])]
     public function show(string $username, string $token, CurrentAccount $currentAccount, AccountRepository $accounts, SlideshowVideos $videos): Response
     {
         $account = $this->owner($username, $currentAccount, $accounts);
-        if (!$videos->exists($token) || $account->getId()->toRfc4122() !== ($videos->manifest($token)['owner'] ?? null)) {
-            throw new NotFoundHttpException('Cette vidéo n’existe plus.');
-        }
-        $base = MediaUrls::PREFIX.SlideshowVideos::DIRECTORY.'/'.$token.'/';
-
-        $manifest = (array) $videos->manifest($token);
+        $manifest = $this->video($account, $token, $videos);
 
         return $this->render('slideshow/video.html.twig', [
             'account' => $account,
+            'token' => $token,
+            'count' => \is_array($manifest['chapters'] ?? null) ? \count($manifest['chapters']) : 0,
+        ]);
+    }
+
+    /**
+     * Télécommande d'un mode : AirPlay (lecture et pause, reprise à une diapositive) ou HDMI (sauts dans la vidéo).
+     * `a` : diapositive où reprendre, en venant de l'autre mode.
+     */
+    #[Route('/@{username}/diaporama/video/{token}/{mode}', name: 'app_slideshow_video_mode', requirements: ['username' => self::USERNAME, 'token' => self::TOKEN, 'mode' => 'airplay|hdmi'], methods: ['GET'])]
+    public function mode(string $username, string $token, string $mode, Request $request, CurrentAccount $currentAccount, AccountRepository $accounts, SlideshowVideos $videos): Response
+    {
+        $account = $this->owner($username, $currentAccount, $accounts);
+        $manifest = $this->video($account, $token, $videos);
+        $base = MediaUrls::PREFIX.SlideshowVideos::DIRECTORY.'/'.$token.'/';
+
+        return $this->render('slideshow/video_'.$mode.'.html.twig', [
+            'account' => $account,
+            'token' => $token,
+            'mode' => $mode,
+            'start' => max(0, $request->query->getInt('a')),
             'thumbs' => \is_array($manifest['thumbs'] ?? null) ? $manifest['thumbs'] : [],
             'from' => $this->generateUrl('app_slideshow_video_from', ['token' => $token, 'index' => 0]),
             'playlist' => $base.SlideshowVideos::PLAYLIST,
@@ -93,7 +111,7 @@ final class SlideshowVideoController extends AbstractController
      * Liste de lecture qui commence à une diapositive, pour un récepteur AirPlay (sans cookie : le jeton, long et
      * aléatoire, fait office d'accès, comme pour la vidéo elle-même).
      */
-    #[Route('/diaporama-video/{token}/{index}.m3u8', name: 'app_slideshow_video_from', requirements: ['token' => '[0-9a-f]{32}', 'index' => '\d{1,4}'], methods: ['GET'])]
+    #[Route('/diaporama-video/{token}/{index}.m3u8', name: 'app_slideshow_video_from', requirements: ['token' => self::TOKEN, 'index' => '\d{1,4}'], methods: ['GET'])]
     public function from(string $token, int $index, SlideshowVideos $videos): Response
     {
         $from = $videos->playlistFrom($token, $index, MediaUrls::PREFIX.SlideshowVideos::DIRECTORY.'/'.$token.'/');
@@ -106,6 +124,21 @@ final class SlideshowVideoController extends AbstractController
             'Cache-Control' => 'no-cache',
             'X-Playlist-Offset' => (string) $from['offset'],
         ]);
+    }
+
+    /**
+     * État de la vidéo, réservée à son autrice ou son auteur.
+     *
+     * @return array<string, mixed>
+     */
+    private function video(Account $account, string $token, SlideshowVideos $videos): array
+    {
+        $manifest = $videos->exists($token) ? $videos->manifest($token) : null;
+        if (null === $manifest || $account->getId()->toRfc4122() !== ($manifest['owner'] ?? null)) {
+            throw new NotFoundHttpException('Cette vidéo n’existe plus : relancez-la depuis les réglages du diaporama.');
+        }
+
+        return $manifest;
     }
 
     private function owner(string $username, CurrentAccount $currentAccount, AccountRepository $accounts): Account

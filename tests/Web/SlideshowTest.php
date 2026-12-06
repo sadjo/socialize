@@ -203,15 +203,30 @@ final class SlideshowTest extends AppWebTestCase
         self::assertSame('pending', $manifest['status'] ?? null);
         self::assertEquals([0, 3, 6], $manifest['chapters'] ?? null, 'Chaque diapositive commence où la précédente entame son fondu.');
 
-        $this->client->request('GET', $page);
+        // Écran de choix, puis un écran par mode, sur la même vidéo.
+        $crawler = $this->client->request('GET', $page);
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists(\sprintf('[data-slideshow-video-playlist-value="/m/slideshows/%s/index.m3u8"]', $token));
-        // AirPlay : lecture et pause ; HDMI : suivante et précédente (aussi depuis le centre de contrôle).
-        self::assertCount(2, $this->client->getCrawler()->filter('[data-slideshow-video-target~="nav"]'));
-        self::assertSelectorTextContains('.sv-help', 'Adaptateur HDMI');
+        self::assertSame([$page.'/airplay', $page.'/hdmi'], $crawler->filter('a.sv-choice')->each(static fn (Crawler $a): string => (string) $a->attr('href')));
+
+        // AirPlay : lecture et pause seulement, choix du téléviseur, carrousel (une miniature par diapositive).
+        $crawler = $this->client->request('GET', $page.'/airplay');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists(\sprintf('[data-slideshow-video-mode-value="airplay"][data-slideshow-video-playlist-value="/m/slideshows/%s/index.m3u8"]', $token));
         self::assertSelectorExists('video[playsinline][x-webkit-airplay="allow"]');
-        // Carrousel : une miniature par diapositive.
-        self::assertCount(3, $this->client->getCrawler()->filter('.sv-thumb img[src^="/m/"]'));
+        self::assertSelectorExists('[data-action="slideshow-video#airplay"]');
+        self::assertCount(0, $crawler->filter('[data-action~="slideshow-video#next"], [data-action~="slideshow-video#prev"]'));
+        self::assertCount(3, $crawler->filter('.sv-thumb img[src^="/m/"]'));
+        self::assertSame($page.'/hdmi', $crawler->filter('a[data-action="slideshow-video#switchMode"]')->attr('href'));
+
+        // HDMI : suivante, précédente, plein écran ; reprise à la diapositive d'où l'on vient (`a`).
+        $crawler = $this->client->request('GET', $page.'/hdmi?a=2');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-slideshow-video-mode-value="hdmi"][data-slideshow-video-start-value="2"]');
+        self::assertCount(2, $crawler->filter('[data-action~="slideshow-video#next"], [data-action~="slideshow-video#prev"]'));
+        self::assertSelectorExists('[data-action="slideshow-video#fullscreen"]');
+        self::assertCount(3, $crawler->filter('.sv-thumb'));
+        $this->client->request('GET', $page.'/chromecast');
+        self::assertResponseStatusCodeSame(404);
 
         self::getContainer()->get(RenderSlideshowVideoHandler::class)($job);
         $manifest = $videos->manifest($token);

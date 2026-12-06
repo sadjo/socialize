@@ -4,55 +4,29 @@
 {% block title %}Diaporama pour le téléviseur · Socialize{% endblock %}
 
 {% block content %}
-{# Prototype : vidéo du diaporama fabriquée par le serveur et diffusée pendant sa fabrication (HLS). Envoyée au
-   téléviseur en AirPlay (vidéo, pas recopie de l'écran) ou en HDMI (plein écran), elle occupe tout l'écran ; cette
-   page sert de télécommande. #}
-<div class="page slideshow-video" data-controller="slideshow-video"
-     data-slideshow-video-playlist-value="{{ playlist }}" data-slideshow-video-manifest-value="{{ manifest }}" data-slideshow-video-from-value="{{ from }}">
+{# Prototype : la vidéo du diaporama se fabrique déjà (une seule pour les deux modes) ; on choisit comment l'envoyer
+   au téléviseur. Chaque mode a son écran ; on passe de l'un à l'autre sans refaire la vidéo. #}
+<div class="page slideshow-video">
     <div class="page-h">
         <div class="grow">
             <h1>Diaporama pour le téléviseur</h1>
-            <p>La vidéo se fabrique pendant que vous la regardez. Envoyez-la au téléviseur avec le bouton AirPlay (pas la recopie de l’écran), ou branchez l’adaptateur HDMI et passez-la en plein écran.</p>
+            <p>La vidéo de vos {{ count }} photos et vidéos se fabrique pendant que vous choisissez. Comment le téléviseur est-il relié ?</p>
         </div>
         <a class="btn" href="{{ path('app_slideshow', {username: account.username}) }}">Réglages</a>
     </div>
 
-    <section class="card">
-        <p class="sv-status" data-slideshow-video-target="status" aria-live="polite">Préparation de la vidéo…</p>
-        <div class="sv-bar" aria-hidden="true"><span class="sv-made" data-slideshow-video-target="made"></span><span class="sv-played" data-slideshow-video-target="played"></span></div>
-
-        <video class="sv-video" data-slideshow-video-target="video" playsinline controls preload="auto" x-webkit-airplay="allow"
-               data-action="timeupdate->slideshow-video#render play->slideshow-video#playback playing->slideshow-video#playback pause->slideshow-video#playback ended->slideshow-video#playback waiting->slideshow-video#playback webkitcurrentplaybacktargetiswirelesschanged->slideshow-video#render webkitplaybacktargetavailabilitychanged->slideshow-video#availability"></video>
-        <p class="sv-tv" data-slideshow-video-target="wireless" hidden>{{ ui.icon('expand', 'sm') }} Lecture sur le téléviseur (AirPlay)</p>
-
-        <div class="sv-mode" role="group" aria-label="Branchement du téléviseur">
-            <button type="button" class="btn sm" data-action="slideshow-video#chooseMode" data-slideshow-video-mode-param="airplay" data-slideshow-video-target="mode" aria-pressed="false">AirPlay</button>
-            <button type="button" class="btn sm" data-action="slideshow-video#chooseMode" data-slideshow-video-mode-param="hdmi" data-slideshow-video-target="mode" aria-pressed="true">HDMI</button>
-        </div>
-
-        <div class="sv-bar-buttons">
-            <button type="button" class="ss-btn" data-action="slideshow-video#prev" aria-label="Diapositive précédente" data-slideshow-video-target="control nav" disabled>{{ ui.icon('left') }}</button>
-            <button type="button" class="ss-btn" data-action="slideshow-video#toggle" aria-label="Lire" data-slideshow-video-target="toggle control" disabled>{{ ui.icon('play') }}</button>
-            <button type="button" class="ss-btn" data-action="slideshow-video#next" aria-label="Diapositive suivante" data-slideshow-video-target="control nav" disabled>{{ ui.icon('right') }}</button>
-            <span class="sv-count num" data-slideshow-video-target="count"></span>
-            <span class="grow"></span>
-            <button type="button" class="btn sm" data-action="slideshow-video#airplay" data-slideshow-video-target="airplay" hidden>AirPlay</button>
-            <button type="button" class="btn sm" data-action="slideshow-video#fullscreen" data-slideshow-video-target="control" disabled>{{ ui.icon('expand', 'sm') }}Plein écran (HDMI)</button>
-        </div>
-        {# Carrousel des diapositives : la miniature en cours suit la lecture ; toucher une miniature y emmène la vidéo. #}
-        <div class="sv-carousel" data-slideshow-video-target="carousel" data-action="touchstart->slideshow-video#holdCarousel wheel->slideshow-video#holdCarousel" role="list" aria-label="Diapositives">
-            {% for thumb in thumbs %}
-                <button type="button" class="sv-thumb" role="listitem" data-slideshow-video-target="thumb" data-action="slideshow-video#pick" data-slideshow-video-index-param="{{ loop.index0 }}" aria-label="Aller à la diapositive {{ loop.index }}">
-                    {% if thumb %}<img src="{{ thumb }}" alt="" loading="lazy" decoding="async">{% endif %}<span class="num">{{ loop.index }}</span>
-                </button>
-            {% endfor %}
-        </div>
-
-        <ul class="small sv-help">
-            <li><b>AirPlay :</b> le téléviseur lit la vidéo lui-même ; le téléphone la met en pause ou la relance. Touchez une miniature pour reprendre la vidéo à cette photo ou vidéo (le téléviseur la recharge, quelques secondes) ; la miniature en cours est estimée d’après le temps de lecture.</li>
-            <li><b>Adaptateur HDMI :</b> le téléphone lit la vidéo ; suivante, précédente et les miniatures passent d’une photo ou vidéo à l’autre, dans la partie déjà fabriquée. En plein écran, utilisez les boutons piste suivante/précédente du centre de contrôle ou de l’écran verrouillé.</li>
-        </ul>
-        <p class="small">La vidéo est supprimée au bout de quelques heures.</p>
-    </section>
+    <div class="sv-choices">
+        <a class="card sv-choice" href="{{ path('app_slideshow_video_mode', {username: account.username, token: token, mode: 'airplay'}) }}">
+            <h2>{{ ui.icon('globe') }} AirPlay</h2>
+            <p>Sans fil : Apple TV, téléviseur compatible AirPlay ou application de réception (AirCast…).</p>
+            <p class="small">Le téléviseur lit la vidéo lui-même. Le téléphone la met en pause et la reprend à la photo de votre choix.</p>
+        </a>
+        <a class="card sv-choice" href="{{ path('app_slideshow_video_mode', {username: account.username, token: token, mode: 'hdmi'}) }}">
+            <h2>{{ ui.icon('expand') }} Adaptateur HDMI</h2>
+            <p>Avec un câble : adaptateur Lightning ou USB-C vers HDMI.</p>
+            <p class="small">Le téléphone lit la vidéo et l’affiche en plein écran sur le téléviseur ; suivante, précédente et le carrousel passent d’une photo à l’autre.</p>
+        </a>
+    </div>
+    <p class="small">La vidéo est supprimée au bout de quelques heures.</p>
 </div>
 {% endblock %}
