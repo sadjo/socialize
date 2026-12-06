@@ -21,7 +21,7 @@ use Symfony\Component\Process\Process;
  * diapositives, l'un après l'autre (un ffmpeg par lot, qui reprend la fin de la diapositive précédente pour le fondu),
  * et passent par un tube nommé, en images brutes, vers un seul encodeur qui écrit la vidéo et la musique d'un tenant.
  */
-final class FfmpegSlideshowRenderer
+final readonly class FfmpegSlideshowRenderer
 {
     public const int WIDTH = 1920;
     public const int HEIGHT = 1080;
@@ -33,12 +33,22 @@ final class FfmpegSlideshowRenderer
     public const float KEN_BURNS_SCALE = 2.0;
     private const int TIMEOUT = 4 * 3600;
     private const string PIPE = 'frames.yuv';
-    /** Légendes incrustées par l'encodeur (sous-titres ASS, dessinés par libass). */
-    public const string CAPTIONS = 'captions.ass';
+    /** Images des légendes, une par légende affichée (`caption-001.png`…), incrustées dans les lots. */
+    public const string CAPTION_FILE = 'caption-%03d.png';
     /** Longueur maximale d'une légende à l'écran, en caractères. */
     private const int CAPTION_MAX = 280;
+    /** Légende en bas à gauche, sur les deux tiers de la largeur. */
+    private const int CAPTION_LEFT = 96;
+    private const int CAPTION_BOTTOM = 72;
+    private const int CAPTION_WIDTH = 1224;
+    /** Apparition et effacement d'une légende, en secondes. */
+    private const float CAPTION_FADE = 0.4;
     /** Priorité basse : la fabrication cède le processeur au site et aux autres tâches. */
     private const array NICE = ['nice', '-n', '10'];
+
+    public function __construct(private SlideshowCaptionPainter $painter)
+    {
+    }
 
     /**
      * @param callable(string): string $resolve    chemin local d'un média, à partir de son chemin relatif
@@ -55,12 +65,14 @@ final class FfmpegSlideshowRenderer
             throw new MediaProcessingException('La vidéo du diaporama n’a pas pu être préparée.');
         }
 
-        $captions = $this->captions($job, $timeline);
-        if (null !== $captions) {
-            file_put_contents($directory.'/'.self::CAPTIONS, $captions);
+        $captions = [];
+        foreach ($this->captions($job, $timeline) as $k => $caption) {
+            $file = $directory.'/'.\sprintf(self::CAPTION_FILE, $k + 1);
+            $this->painter->paint($caption['caption'], $caption['meta'], self::CAPTION_WIDTH, $file);
+            $captions[] = [...$caption, 'file' => $file];
         }
 
-        $encoder = new Process($this->encoderCommand($job, $timeline, $resolve, $pipe, $directory, $playlist, null !== $captions));
+        $encoder = new Process($this->encoderCommand($job, $timeline, $resolve, $pipe, $directory, $playlist));
         $encoder->setTimeout(self::TIMEOUT);
         $encoder->start();
         // Écrivain gardé ouvert (lecture-écriture : n'attend pas l'encodeur) : le tube ne se ferme pas entre deux lots.
@@ -70,7 +82,7 @@ final class FfmpegSlideshowRenderer
 
         try {
             foreach ($this->chunks(\count($job->slides), $chunk) as [$first, $last]) {
-                $process = new Process($this->chunkCommand($job, $timeline, $resolve, $first, $last, $pipe));
+                $process = new Process($this->chunkCommand($job, $timeline, $resolve, $first, $last, $pipe, $captions));
                 $process->setTimeout(self::TIMEOUT);
                 $process->start();
                 while ($process->isRunning()) {
@@ -135,7 +147,7 @@ final class FfmpegSlideshowRenderer
      *
      * @return list<string>
      */
-    public function encoderCommand(RenderSlideshowVideo $job, SlideshowTimeline $timeline, callable $resolve, string $pipe, string $directory, string $playlist, bool $captions = false): array
+    public function encoderCommand(RenderSlideshowVideo $job, SlideshowTimeline $timeline, callable $resolve, string $pipe, string $directory, string $playlist): array
     {
         $total = $timeline->total;
         $edge = $this->edge($job, $total);
@@ -149,13 +161,10 @@ final class FfmpegSlideshowRenderer
             $command = [...$command, '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000'];
         }
 
-        // Légendes : dessinées sur les images brutes, après les fondus (le texte apparaît et s'efface de lui-même).
-        $video = $captions ? \sprintf('[0:v]subtitles=filename=%s[v];', $this->filterPath($directory.'/'.self::CAPTIONS)) : '';
-
         return [
             ...$command,
-            '-filter_complex', $video.\sprintf('[1:a]atrim=0:%1$s,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,afade=t=in:st=0:d=%2$s,afade=t=out:st=%3$s:d=%2$s[a]', $this->seconds($total), $this->seconds($edge), $this->seconds($total - $edge)),
-            '-map', $captions ? '[v]' : '0:v', '-map', '[a]',
+            '-filter_complex', \sprintf('[1:a]atrim=0:%1$s,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,afade=t=in:st=0:d=%2$s,afade=t=out:st=%3$s:d=%2$s[a]', $this->seconds($total), $this->seconds($edge), $this->seconds($total - $edge)),
+            '-map', '0:v', '-map', '[a]',
             '-t', $this->seconds($total),
             // superfast : 30 % de calcul en moins que veryfast, à qualité égale ou meilleure (débit plus élevé, plafonné).
             '-c:v', 'libx264', '-preset', 'superfast', '-crf', '21', '-maxrate', '8000k', '-bufsize', '16000k', '-pix_fmt', 'yuv420p',
@@ -172,13 +181,14 @@ final class FfmpegSlideshowRenderer
     /**
      * Images d'un lot, de `first` à `last` : de l'entrée en fondu de la première diapositive jusqu'au début du fondu
      * vers la suivante (la fin de la dernière diapositive pour le dernier lot). La fin de la diapositive précédente
-     * est reprise pour le fondu d'entrée.
+     * est reprise pour le fondu d'entrée. Les légendes visibles pendant le lot y sont incrustées.
      *
-     * @param callable(string): string $resolve
+     * @param callable(string): string                                                             $resolve
+     * @param list<array{start: float, end: float, caption: ?string, meta: ?string, file: string}> $captions
      *
      * @return list<string>
      */
-    public function chunkCommand(RenderSlideshowVideo $job, SlideshowTimeline $timeline, callable $resolve, int $first, int $last, string $pipe): array
+    public function chunkCommand(RenderSlideshowVideo $job, SlideshowTimeline $timeline, callable $resolve, int $first, int $last, string $pipe, array $captions = []): array
     {
         $count = \count($job->slides);
         $c = $job->crossfade;
@@ -218,12 +228,34 @@ final class FfmpegSlideshowRenderer
         $to = $last + 1 < $count ? (int) round($timeline->chapters[$last + 1] * self::FPS) : (int) round($timeline->total * self::FPS);
         $frames = max(1, $to - $from);
         $edge = $this->edge($job, $timeline->total);
-        $chain = \sprintf('%strim=end_frame=%d,setpts=PTS-STARTPTS', $label, $frames);
+        $filters[] = \sprintf('%strim=end_frame=%d,setpts=PTS-STARTPTS[base]', $label, $frames);
+        $label = '[base]';
+
+        // Légendes du lot : image fixe, fondue à son apparition et à son effacement (instants comptés depuis le lot),
+        // incrustée seulement pendant qu'elle est visible.
+        $length = $frames / self::FPS;
+        $f = self::CAPTION_FADE;
+        foreach ($captions as $k => $caption) {
+            $in = $caption['start'] - $start;
+            $out = $caption['end'] - $start;
+            if ($out <= 0 || $in >= $length) {
+                continue;
+            }
+            $command = [...$command, '-loop', '1', '-framerate', (string) self::FPS, '-t', $this->seconds($length), '-i', $caption['file']];
+            $fades = ($in > 0 ? \sprintf(',fade=t=in:st=%s:d=%s:alpha=1', $this->seconds($in), $this->seconds($f)) : '')
+                .($out < $length + $f ? \sprintf(',fade=t=out:st=%s:d=%s:alpha=1', $this->seconds(max(0.0, $out - $f)), $this->seconds($f)) : '');
+            $filters[] = \sprintf('[%d:v]format=rgba%s[t%d]', $input, $fades, $k);
+            $filters[] = \sprintf("%s[t%d]overlay=x=%d:y=H-h-%d:eof_action=pass:enable='between(t,%s,%s)'[o%d]", $label, $k, self::CAPTION_LEFT - SlideshowCaptionPainter::PADDING, self::CAPTION_BOTTOM - SlideshowCaptionPainter::PADDING, $this->seconds(max(0.0, $in)), $this->seconds($out), $k);
+            $label = \sprintf('[o%d]', $k);
+            ++$input;
+        }
+
+        $chain = $label.'null';
         if (0 === $first) {
             $chain .= \sprintf(',fade=t=in:st=0:d=%s', $this->seconds($edge));
         }
         if ($last === $count - 1) {
-            $chain .= \sprintf(',fade=t=out:st=%s:d=%s', $this->seconds($frames / self::FPS - $edge), $this->seconds($edge));
+            $chain .= \sprintf(',fade=t=out:st=%s:d=%s', $this->seconds($length - $edge), $this->seconds($edge));
         }
         // Lot plus court que prévu (vidéo plus courte qu'annoncé) : complété, pour garder le minutage des chapitres.
         // Images renumérotées et toutes écrites (fps_mode passthrough) : après les fondus, des horodatages arrondis se
@@ -288,89 +320,50 @@ final class FfmpegSlideshowRenderer
     }
 
     /**
-     * Légendes des diapositives en sous-titres ASS (null s'il n'y en a aucune) : texte de la publication, puis date
-     * et lieu en plus petit, en bas à gauche, comme dans le lecteur. Chaque légende apparaît au milieu du fondu
-     * d'entrée de sa diapositive et s'efface au milieu du suivant ; plusieurs diapositives d'une même publication à
-     * la suite gardent la légende affichée, sans clignoter.
+     * Légendes à afficher (aucune si les diapositives n'en ont pas) : texte de la publication, puis date et lieu en
+     * plus petit, en bas à gauche, comme dans le lecteur. Chaque légende apparaît au milieu du fondu d'entrée de sa
+     * diapositive et s'efface au milieu du suivant ; plusieurs diapositives d'une même publication à la suite gardent
+     * la légende affichée, sans clignoter.
+     *
+     * @return list<array{start: float, end: float, caption: ?string, meta: ?string}>
      */
-    public function captions(RenderSlideshowVideo $job, SlideshowTimeline $timeline): ?string
+    public function captions(RenderSlideshowVideo $job, SlideshowTimeline $timeline): array
     {
         $count = \count($job->slides);
         $c = $job->crossfade;
         $edge = $this->edge($job, $timeline->total);
         $events = [];
         foreach ($job->slides as $i => $slide) {
-            $text = $this->captionText($slide['caption'] ?? null, $slide['meta'] ?? null);
-            if (null === $text) {
+            $caption = $this->captionText($slide['caption'] ?? null);
+            $meta = $this->captionText($slide['meta'] ?? null);
+            if (null === $caption && null === $meta) {
                 continue;
             }
             $start = 0 === $i ? $edge : $timeline->chapters[$i] + $c / 2;
             $end = $i + 1 < $count ? $timeline->chapters[$i + 1] + $c / 2 : $timeline->total - $edge;
+            if ($end <= $start) {
+                continue; // Diapositive finale plus courte que le fondu au noir : pas le temps d'afficher sa légende.
+            }
             $last = array_key_last($events);
-            if (null !== $last && $events[$last]['text'] === $text && abs($events[$last]['end'] - $start) < 0.01) {
+            if (null !== $last && [$events[$last]['caption'], $events[$last]['meta']] === [$caption, $meta] && abs($events[$last]['end'] - $start) < 0.01) {
                 $events[$last]['end'] = $end;
             } else {
-                $events[] = ['start' => $start, 'end' => $end, 'text' => $text];
+                $events[] = ['start' => $start, 'end' => $end, 'caption' => $caption, 'meta' => $meta];
             }
         }
-        if ([] === $events) {
+
+        return $events;
+    }
+
+    /** Texte d'une légende : sans espaces autour, raccourci au besoin ; null s'il est vide. */
+    private function captionText(?string $text): ?string
+    {
+        $text = null === $text ? '' : trim((string) preg_replace('/\R{2,}/u', "\n", $text));
+        if ('' === $text) {
             return null;
         }
 
-        $lines = [
-            '[Script Info]', 'ScriptType: v4.00+', 'PlayResX: '.self::WIDTH, 'PlayResY: '.self::HEIGHT, 'WrapStyle: 0', 'ScaledBorderAndShadow: yes', '',
-            '[V4+ Styles]',
-            'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-            // Blanc, contour et ombre marqués (lisible sur une photo claire) ; en bas à gauche, sur les deux tiers de la largeur.
-            'Style: Caption,DejaVu Sans,46,&H00FFFFFF,&H00FFFFFF,&H30000000,&H70000000,0,0,0,0,100,100,0,0,1,2.6,3,1,96,600,72,1', '',
-            '[Events]',
-            'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
-        ];
-        foreach ($events as $event) {
-            $lines[] = \sprintf('Dialogue: 0,%s,%s,Caption,,0,0,0,,{\\fad(400,400)}%s', $this->assTime($event['start']), $this->assTime($event['end']), $event['text']);
-        }
-
-        return implode("\n", $lines)."\n";
-    }
-
-    private function captionText(?string $caption, ?string $meta): ?string
-    {
-        $parts = [];
-        $caption = null === $caption ? '' : trim($caption);
-        if ('' !== $caption) {
-            if (mb_strlen($caption) > self::CAPTION_MAX) {
-                $caption = rtrim(mb_substr($caption, 0, self::CAPTION_MAX - 1)).'…';
-            }
-            $parts[] = $this->assText($caption);
-        }
-        $meta = null === $meta ? '' : trim($meta);
-        if ('' !== $meta) {
-            $parts[] = '{\\fs32\\alpha&H30&}'.$this->assText($meta);
-        }
-
-        return [] === $parts ? null : implode('\\N', $parts);
-    }
-
-    /** Texte brut en texte ASS : accolades (blocs de commandes) et barres obliques neutralisées, sauts de ligne. */
-    private function assText(string $text): string
-    {
-        $text = strtr($text, ['{' => '(', '}' => ')', '\\' => '∖']);
-        $text = (string) preg_replace('/\R{2,}/u', "\n", $text);
-
-        return str_replace(["\r", "\n"], ['', '\\N'], $text);
-    }
-
-    private function assTime(float $seconds): string
-    {
-        $cs = (int) round(max(0.0, $seconds) * 100);
-
-        return \sprintf('%d:%02d:%02d.%02d', intdiv($cs, 360000), intdiv($cs, 6000) % 60, intdiv($cs, 100) % 60, $cs % 100);
-    }
-
-    /** Chemin dans un graphe de filtres : entre apostrophes (une apostrophe du chemin est sortie des guillemets). */
-    private function filterPath(string $path): string
-    {
-        return "'".str_replace("'", "'\\''", $path)."'";
+        return mb_strlen($text) > self::CAPTION_MAX ? rtrim(mb_substr($text, 0, self::CAPTION_MAX - 1)).'…' : $text;
     }
 
     /**

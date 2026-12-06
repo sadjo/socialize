@@ -255,9 +255,14 @@ final class SlideshowTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(404);
 
         // Légendes incrustées : une par publication (les deux photos à la suite gardent la même), date en plus petit.
-        $captions = (string) file_get_contents($videos->directory($token).'/'.FfmpegSlideshowRenderer::CAPTIONS);
-        self::assertSame(2, substr_count($captions, 'Dialogue:'));
-        self::assertStringContainsString('Dialogue: 0,0:00:02.00,0:00:06.60,Caption,,0,0,0,,{\\fad(400,400)}Photos\\N{\\fs32\\alpha&H30&}1 juin 2026', $captions);
+        // Dessinées en images (emojis en couleur compris), incrustées dans les lots.
+        $captions = self::getContainer()->get(FfmpegSlideshowRenderer::class)->captions($job, \App\Media\Application\Slideshow\SlideshowTimeline::of($job->slides, $job->crossfade));
+        // La vidéo finale, plus courte que le fondu au noir, n'a pas le temps d'afficher la sienne.
+        self::assertCount(1, $captions);
+        self::assertSame(['start' => 2.0, 'end' => 6.6, 'caption' => 'Photos', 'meta' => '1 juin 2026'], array_map(static fn (mixed $v): mixed => \is_float($v) ? round($v, 2) : $v, $captions[0]));
+        $image = getimagesize($videos->directory($token).'/'.\sprintf(FfmpegSlideshowRenderer::CAPTION_FILE, 1));
+        self::assertIsArray($image);
+        self::assertSame('image/png', $image['mime']);
 
         // Fabrication par lots (ici une diapositive par lot) : même durée, les lots se suivent sans trou.
         $chunked = sys_get_temp_dir().'/'.uniqid('slideshow-', true);
@@ -280,7 +285,7 @@ final class SlideshowTest extends AppWebTestCase
         self::assertInstanceOf(RenderSlideshowVideo::class, $last);
         self::assertTrue($last->fill, 'Écran rempli.');
         self::assertSame([null, null], array_column($last->slides, 'caption'), 'Sans légendes.');
-        self::assertNull(self::getContainer()->get(FfmpegSlideshowRenderer::class)->captions($last, \App\Media\Application\Slideshow\SlideshowTimeline::of($last->slides, $last->crossfade)));
+        self::assertSame([], self::getContainer()->get(FfmpegSlideshowRenderer::class)->captions($last, \App\Media\Application\Slideshow\SlideshowTimeline::of($last->slides, $last->crossfade)));
         $newest = basename((string) $this->client->getResponse()->headers->get('Location'));
         $this->login($this->register('leo'));
         $this->client->request('GET', '/@camille/diaporama/video/'.$newest);
