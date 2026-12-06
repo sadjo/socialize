@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.72] - 2026-12-06
+
+### Changed
+
+- Slideshow: the visibility filter lists each of your groups ("Groupe : Amis"…) instead of a single "Groups" box; a
+  post shared with several groups is kept if one of them is checked (slideshow)
+
 ## [0.9.71] - 2026-12-06
 
 ### Fixed
