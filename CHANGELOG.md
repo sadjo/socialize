@@ -7,6 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.71] - 2026-12-06
+
+### Fixed
+
+- Slideshow: smoother crossfades when the media is served over the network. During a video, the next video only
+  starts downloading once the current one is fully loaded (or 8 s before its end); a video already at its start is
+  no longer seeked when it appears; a video waits until it can play, not just until its first frame; photos and
+  blurred backdrops are decoded ahead of time; outside iOS, the prepared video is no longer played in the background
+  (slideshow)
+
 ## [0.9.70] - 2026-12-05
 
 ### Security
