@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.74] - 2026-12-06
+
+### Fixed
+
+- Slideshow: the controls (next, previous, close…) work again after rotating an iPhone. The player page no longer
+  scrolls, and after each rotation the page is brought back to the top and the player laid out again, so that the
+  touch areas of the controls match their position on screen (slideshow)
+
 ## [0.9.73] - 2026-12-06
 
 ### Fixed
