@@ -7,7 +7,7 @@
 {# Mode HDMI : le téléphone lit la vidéo et l'affiche en plein écran sur le téléviseur ; lecture et pause par les
    commandes de la vidéo, sauts par le carrousel (et les boutons piste du centre de contrôle en plein écran). #}
 <div class="page slideshow-video" data-controller="slideshow-video" data-action="pagehide@window->slideshow-video#stopPlayback"
-     data-slideshow-video-mode-value="hdmi" data-slideshow-video-start-value="{{ start }}"
+     data-slideshow-video-mode-value="hdmi" data-slideshow-video-start-value="{{ start }}" data-slideshow-video-resume-value="{{ app.request.query.has('a') ? 'true' : 'false' }}"
      data-slideshow-video-playlist-value="{{ playlist }}" data-slideshow-video-manifest-value="{{ manifest }}" data-slideshow-video-from-value="{{ from }}">
     <div class="page-h">
         <div class="grow">
@@ -22,9 +22,15 @@
             <li>Branchez l’adaptateur HDMI au téléphone et au téléviseur.</li>
             <li>Touchez « Plein écran » : la vidéo occupe tout le téléviseur.</li>
         </ol>
-        {# Jamais envoyée en AirPlay (iOS garde sinon le dernier téléviseur AirPlay choisi) : l'adaptateur HDMI l'affiche. #}
-        <video class="sv-video" data-slideshow-video-target="video" playsinline controls preload="auto" x-webkit-airplay="deny" disableremoteplayback
-               data-action="timeupdate->slideshow-video#render play->slideshow-video#playback playing->slideshow-video#playback pause->slideshow-video#playback ended->slideshow-video#playback"></video>
+        {# AirPlay n'est pas refusé : si iOS a gardé la sortie vers un récepteur AirPlay, une vidéo qui le refuse ne se lit
+           plus du tout. La page le signale et propose de revenir à l'iPhone. #}
+        <p class="sv-warn" data-slideshow-video-target="stillWireless" hidden>
+            La vidéo part encore vers le téléviseur AirPlay.
+            <button type="button" class="btn" data-action="slideshow-video#airplay">{{ ui.icon('globe', 'sm') }}Revenir à l’iPhone</button>
+            <span class="small">Choisissez « iPhone » dans la liste (ou coupez AirPlay depuis le centre de contrôle).</span>
+        </p>
+        <video class="sv-video" data-slideshow-video-target="video" playsinline controls preload="auto"
+               data-action="timeupdate->slideshow-video#render play->slideshow-video#playback playing->slideshow-video#playback pause->slideshow-video#playback ended->slideshow-video#playback webkitcurrentplaybacktargetiswirelesschanged->slideshow-video#wirelessChanged"></video>
         {# Commandes de lecture : celles de la vidéo (en plein écran, elles occupent l'écran du téléphone). #}
         <div class="sv-main">
             <span class="sv-count num" data-slideshow-video-target="count"></span>

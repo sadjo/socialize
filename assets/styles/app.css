@@ -1362,6 +1362,8 @@ video.ss-media{transform:none;background:transparent}
 .sv-video{width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--r-ctl)}
 .sv-tv{display:flex;align-items:center;gap:6px;font-weight:600}
 .sv-tv[hidden]{display:none}
+.sv-warn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#e8a33d 18%,transparent);font-weight:600}
+.sv-warn[hidden]{display:none}
 .sv-count{font-variant-numeric:tabular-nums}
 /* Le lecteur reste sombre quel que soit le thème choisi : boutons, textes et fenêtres sur fond noir. */
 .slideshow{color-scheme:dark;--surface:oklch(0.2 0.022 285);--surface-2:oklch(0.27 0.026 285);--line:oklch(1 0 0 / .2);--fg:#fff;--muted:oklch(1 0 0 / .72);--faint:oklch(1 0 0 / .55)}

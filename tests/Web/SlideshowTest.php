@@ -223,7 +223,10 @@ final class SlideshowTest extends AppWebTestCase
         $crawler = $this->client->request('GET', $page.'/hdmi?a=2');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('[data-slideshow-video-mode-value="hdmi"][data-slideshow-video-start-value="2"]');
-        self::assertSelectorExists('video[controls][x-webkit-airplay="deny"][disableremoteplayback]');
+        self::assertSelectorExists('video[controls]');
+        self::assertSelectorNotExists('video[x-webkit-airplay="deny"]');
+        self::assertSelectorExists('[data-slideshow-video-target="stillWireless"][hidden]');
+        self::assertSelectorExists('[data-slideshow-video-resume-value="true"]');
         self::assertCount(0, $crawler->filter('[data-action~="slideshow-video#next"], [data-action~="slideshow-video#prev"], [data-action~="slideshow-video#toggle"]'));
         self::assertSelectorExists('[data-action="slideshow-video#fullscreen"]');
         self::assertCount(3, $crawler->filter('.sv-thumb'));

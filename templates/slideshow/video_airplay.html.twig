@@ -23,7 +23,7 @@
             <li>Lancez la lecture : la vidéo s’affiche sur tout le téléviseur.</li>
         </ol>
         <video class="sv-video sv-video-small" data-slideshow-video-target="video" playsinline preload="auto" x-webkit-airplay="allow"
-               data-action="play->slideshow-video#playback playing->slideshow-video#playback pause->slideshow-video#playback ended->slideshow-video#playback waiting->slideshow-video#playback webkitcurrentplaybacktargetiswirelesschanged->slideshow-video#render webkitplaybacktargetavailabilitychanged->slideshow-video#availability"></video>
+               data-action="play->slideshow-video#playback playing->slideshow-video#playback pause->slideshow-video#playback ended->slideshow-video#playback waiting->slideshow-video#playback webkitcurrentplaybacktargetiswirelesschanged->slideshow-video#wirelessChanged webkitplaybacktargetavailabilitychanged->slideshow-video#availability"></video>
         <div class="sv-main">
             <button type="button" class="btn pri" data-action="slideshow-video#airplay" data-slideshow-video-target="airplay">{{ ui.icon('globe', 'sm') }}Choisir le téléviseur</button>
             <button type="button" class="ss-btn sv-big" data-action="slideshow-video#toggle" aria-label="Lire" data-slideshow-video-target="toggle control" disabled>{{ ui.icon('play') }}</button>

@@ -20,8 +20,8 @@ const SAFETY = 4;
 const CAROUSEL_HOLD = 5000;
 
 export default class extends Controller {
-    static targets = ['video', 'status', 'made', 'played', 'count', 'toggle', 'control', 'airplay', 'wireless', 'carousel', 'thumb'];
-    static values = { mode: String, start: Number, playlist: String, manifest: String, from: String };
+    static targets = ['video', 'status', 'made', 'played', 'count', 'toggle', 'control', 'airplay', 'wireless', 'stillWireless', 'carousel', 'thumb'];
+    static values = { mode: String, start: Number, resume: Boolean, playlist: String, manifest: String, from: String };
 
     connect() {
         this.manifest = null;
@@ -62,14 +62,37 @@ export default class extends Controller {
         return this.modeValue === 'airplay';
     }
 
-    /* Passage à l'autre mode : même vidéo, reprise à la diapositive en cours. */
+    /*
+     * Passage à l'autre mode : même vidéo, reprise à la diapositive en cours. Si la vidéo part encore vers un récepteur
+     * AirPlay, il faut d'abord le quitter : une page ne peut pas couper AirPlay elle-même (le récepteur continue sinon
+     * de lire, et iOS garde la sortie AirPlay pour la vidéo suivante). Le sélecteur s'ouvre ; le passage se fait dès
+     * que « iPhone » y est choisi.
+     */
     switchMode(event) {
         if (!this.manifest || !this.videoTarget.src) return;
         event.preventDefault();
         const url = new URL(event.currentTarget.href, window.location.href);
         url.searchParams.set('a', String(this.index()));
+        this.pendingSwitch = url.toString();
+        if (this.videoTarget.webkitCurrentPlaybackTargetIsWireless && this.videoTarget.webkitShowPlaybackTargetPicker) {
+            this.say('Pour arrêter AirPlay, choisissez « iPhone » dans la liste.');
+            this.videoTarget.webkitShowPlaybackTargetPicker();
+            return;
+        }
+        this.leave();
+    }
+
+    leave() {
+        const url = this.pendingSwitch;
+        this.pendingSwitch = null;
         this.stopPlayback();
-        window.location.assign(url.toString());
+        window.location.assign(url);
+    }
+
+    /* Sortie AirPlay choisie ou quittée : passage de mode en attente, avertissement de l'écran HDMI. */
+    wirelessChanged() {
+        if (this.pendingSwitch && !this.videoTarget.webkitCurrentPlaybackTargetIsWireless) return this.leave();
+        this.render();
     }
 
     /*
@@ -137,6 +160,8 @@ export default class extends Controller {
     async begin() {
         const index = this.startValue;
         const target = this.manifest.chapters?.[index];
+        // En HDMI après un passage depuis AirPlay, la lecture reprend d'elle-même.
+        if (!this.airplayMode() && this.resumeValue) this.autoplay();
         if (index > 0 && target !== undefined && target <= this.reachable()) {
             if (!this.airplayMode()) return this.source(this.playlistValue, 0, target + 0.6);
             const from = await this.fromPlaylist(index);
@@ -154,11 +179,23 @@ export default class extends Controller {
         this.base = base;
         this.lastTime = { value: 0, at: 0 };
         this.clock = { position: base + at, at: performance.now(), running: false };
-        // Liste encore ouverte : Safari la prend pour un direct et part de la fin déjà fabriquée ; retour au début voulu.
-        video.addEventListener('loadedmetadata', () => {
-            if (Math.abs(video.currentTime - at) > 1) video.currentTime = at;
-        }, { once: true });
+        // Liste encore ouverte : Safari la prend pour un direct et part de la fin déjà fabriquée ; retour au début voulu
+        // (à nouveau quand la lecture est possible, si le premier saut a été ignoré).
+        const seek = () => { if (Math.abs(video.currentTime - at) > 1) video.currentTime = at; };
+        video.addEventListener('loadedmetadata', seek, { once: true });
+        video.addEventListener('canplay', seek, { once: true });
         video.src = url;
+    }
+
+    /*
+     * HDMI : lecture lancée dès que possible. Safari peut la refuser (page ouverte sans geste, par exemple en venant de
+     * l'écran AirPlay) : la commande de lecture de la vidéo suffit alors.
+     */
+    autoplay() {
+        const video = this.videoTarget;
+        video.addEventListener('canplay', () => {
+            video.play().catch(() => this.say('Touchez ▶ sur la vidéo pour lancer la lecture.'));
+        }, { once: true });
     }
 
     /* Liste qui commence à une diapositive (pour AirPlay) : adresse et début, dans la vidéo entière ; null si pas prête. */
@@ -230,7 +267,9 @@ export default class extends Controller {
             this.toggleTarget.querySelector('use').setAttribute('href', playing ? '#i-pause' : '#i-play');
             this.toggleTarget.setAttribute('aria-label', playing ? 'Mettre en pause' : 'Lire');
         }
-        if (this.hasWirelessTarget) this.wirelessTarget.hidden = !video.webkitCurrentPlaybackTargetIsWireless;
+        const wireless = !!video.webkitCurrentPlaybackTargetIsWireless;
+        if (this.hasWirelessTarget) this.wirelessTarget.hidden = !wireless;
+        if (this.hasStillWirelessTarget) this.stillWirelessTarget.hidden = !wireless;
     }
 
     /* Miniature en cours mise en avant et amenée au centre (sauf juste après un geste dans le carrousel). */
