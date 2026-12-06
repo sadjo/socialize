@@ -519,7 +519,7 @@ tr:last-child td{border-bottom:0}
 @media (max-width:767px){
   .prof-h{grid-template-columns:auto minmax(0,1fr);gap:14px 18px;padding:4px 0 0}
   .prof-h .ring .av{width:86px!important;height:86px!important;font-size:1.8rem!important}
-  .bio,.prof-acts{grid-column:1/-1}
+  .bio{grid-column:1/-1}
   .stats{gap:18px}
   .ptabs{gap:20px}
   /* Onglets des réglages et de l'administration : texte seul, resserrés ; fondu sur les bords s'ils défilent. */
@@ -1076,21 +1076,31 @@ label.act{cursor:pointer}
 .notif-acts{display:flex;flex:none}
 .empty-notifs{display:grid;justify-items:center;gap:8px;text-align:center;color:var(--muted);margin-top:16px}
 
-/* Profil public (visiteur) : nom d'affichage, nom d'utilisateur, adresse ; pied de page « Propulsé par ». */
-.prof-public{gap:10px;align-self:center}
+/* Boutons du profil (connecté), sous les compteurs : à parts égales sur toute la largeur sur mobile. */
+.prof-acts{display:flex;flex-wrap:wrap;gap:8px}
+.prof-acts form{display:flex}
+.prof-note{margin:0}
+@media (max-width:767px){
+  .prof-acts>*{flex:1 1 0;min-width:0}
+  .prof-acts .btn{width:100%;min-width:0;padding:0 8px}
+  .prof-acts .btn>span{overflow:hidden;text-overflow:ellipsis}
+}
+
+/* En-tête du profil : nom d'affichage, nom d'utilisateur, copie, identifiant ; pied de page « Propulsé par » (visiteur). */
+.prof-names{gap:10px;align-self:center}
 .prof-more{grid-column:2;display:flex;flex-direction:column;gap:12px;min-width:0}
 @media (max-width:767px){
   .prof-more{grid-column:1/-1}
   /* Compteurs centrés sous la photo et les noms. */
   .prof-more .stats{justify-content:center}
   /* Photo dans les deux premiers cinquièmes de la largeur, noms et adresse dans les trois autres. */
-  .prof-h:has(.prof-public){grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
-  .prof-h:has(.prof-public) .ring{width:100%;box-sizing:border-box}
-  .prof-h:has(.prof-public) .ring .av,.prof-h:has(.prof-public) .ring .avatar-img{width:100%!important;height:auto!important;aspect-ratio:1;font-size:clamp(1.6rem,11vw,3rem)!important}
+  .prof-h:has(.prof-names){grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+  .prof-h:has(.prof-names) .ring{width:100%;box-sizing:border-box}
+  .prof-h:has(.prof-names) .ring .av,.prof-h:has(.prof-names) .ring .avatar-img{width:100%!important;height:auto!important;aspect-ratio:1;font-size:clamp(1.6rem,11vw,3rem)!important}
 }
-.prof-public .names h1{line-height:1.2;overflow-wrap:anywhere}
-.prof-public .uname{color:var(--muted);margin:2px 0 0;overflow-wrap:anywhere}
-.prof-public .handle{align-self:flex-start}
+.prof-names .names h1{line-height:1.2;overflow-wrap:anywhere}
+.prof-names .uname{color:var(--muted);margin:2px 0 0;overflow-wrap:anywhere}
+.prof-names .handle{align-self:flex-start}
 .powered{text-align:center;color:var(--muted);font-size:.8rem;padding:32px 16px 24px}
 .powered a{color:inherit;text-decoration:underline}
 .push-card{margin-top:16px;gap:10px}
