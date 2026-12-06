@@ -15,4 +15,5 @@ enum PushKind: string
     case Comment = 'comment';
     case Mention = 'mention';
     case FollowRequest = 'follow_request';
+    case SlideshowShared = 'slideshow_shared';
 }

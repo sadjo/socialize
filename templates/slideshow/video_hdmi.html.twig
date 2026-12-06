@@ -13,7 +13,7 @@
         <div class="grow">
             <h1>{{ ui.icon('expand') }} Diaporama en HDMI</h1>
         </div>
-        <a class="btn" href="{{ path('app_slideshow_video_mode', {username: account.username, token: token, mode: 'airplay'}) }}" data-action="slideshow-video#switchMode">{{ ui.icon('globe', 'sm') }}Passer en AirPlay</a>
+        <a class="btn" href="{{ path('app_slideshow_video_mode', {token: token, mode: 'airplay'}) }}" data-action="slideshow-video#switchMode">{{ ui.icon('globe', 'sm') }}Passer en AirPlay</a>
     </div>
 
     <section class="card">

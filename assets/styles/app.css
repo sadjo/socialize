@@ -1176,6 +1176,7 @@ label.act{cursor:pointer}
 .notif-kind.signup{background:oklch(0.62 0.15 160)}
 .notif-kind.mention{background:oklch(0.6 0.16 245)}
 .notif-kind.follow_request{background:oklch(0.62 0.15 300)}
+.notif-kind.slideshow_shared{background:oklch(0.65 0.16 60)}
 
 /* Mentions : compte Instagram, et suggestions pendant la saisie d'une légende. */
 .tag.ig{text-decoration-style:dotted}
@@ -1371,6 +1372,11 @@ video.ss-media{transform:none;background:transparent}
 .ss-sheet[hidden]{display:none}
 .ss-sheet p{line-height:1.45}
 .slideshow-hint{margin-top:-6px;color:var(--muted)}
+/* Enregistrement du diaporama : titre et bouton, séparés des boutons de lecture. */
+.slideshow-save{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.slideshow-save .field{margin:0}
+.slideshow-list li{gap:10px}
+.slideshow-share-account .mention-list{top:100%}
 /* Diaporama en vidéo pour le téléviseur (templates/slideshow/video.html.twig) : télécommande. */
 .slideshow-video .card{display:flex;flex-direction:column;gap:12px}
 .sv-status{font-weight:600}

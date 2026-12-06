@@ -7,6 +7,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.78] - 2026-12-06
+
+### Added
+
+- Slideshows: a *Slideshows* screen in the main menu, below *Create*, with two tabs, *My slideshows* and *Shared with
+  me*; the menu entry and each tab only show once they have content. A slideshow is made from *Create › Slideshow*
+  (same settings screen as before) and saved under a title with all its settings, to play it again as is, edit it or
+  delete it (slideshow)
+- Slideshows: sharing with accounts of this instance or of the fediverse. Sharing grants access to every photo and
+  video of the slideshow, whatever their visibility. A local account gets a notification (in the app, and on its
+  devices unless turned off in *Notifications › On this device*) and finds the slideshow in *Shared with me*; a
+  fediverse account gets a private message with a link of its own that opens the slideshow without signing in,
+  deleted when the share is removed. Accounts are suggested while typing, as for mentions (slideshow)
+
+### Changed
+
+- Slideshow: no longer opened from the profile button but from *Create › Slideshow*; the old address redirects there.
+  The TV video moves under `/diaporamas/video` (slideshow)
+
 ## [0.9.77] - 2026-12-06
 
 ### Added

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Web\Form;
 
 use App\Core\Domain\Post\Visibility;
+use App\Core\Domain\Slideshow\Slideshow;
 use App\Core\Domain\Social\AudienceGroup;
 use App\Web\Slideshow\SlideshowSettings;
 use Symfony\Component\Form\AbstractType;
@@ -13,6 +14,8 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
@@ -21,7 +24,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Réglages d'un diaporama : période, type de média, ordre, durée des photos, légendes, musique, et publications
- * cochées dans la grille (identifiants publics, séparés par des virgules, remplis par slideshow-setup).
+ * cochées dans la grille (identifiants publics, séparés par des virgules, remplis par slideshow-setup). Le titre ne
+ * sert qu'à l'enregistrement (bouton « Enregistrer »), pour le retrouver dans Diaporamas et le partager.
  *
  * @extends AbstractType<array<string, mixed>>
  */
@@ -37,6 +41,16 @@ final class SlideshowType extends AbstractType
         $audiences = $this->audiences($groups);
 
         $builder
+            ->add('title', TextType::class, [
+                'label' => 'Titre',
+                'required' => false,
+                'attr' => ['maxlength' => Slideshow::MAX_TITLE_LENGTH, 'placeholder' => 'Vacances d’été'],
+                'constraints' => [new Assert\Length(max: Slideshow::MAX_TITLE_LENGTH)],
+            ])
+            ->add('save', SubmitType::class, [
+                'label' => 'Enregistrer le diaporama',
+                'attr' => ['class' => 'btn', 'data-slideshow-setup-target' => 'submit'],
+            ])
             ->add('posts', HiddenType::class, [
                 'required' => false,
                 'attr' => ['data-slideshow-setup-target' => 'selection'],

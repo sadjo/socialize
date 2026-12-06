@@ -72,6 +72,86 @@ final readonly class SlideshowSettings
     }
 
     /**
+     * Données du formulaire prêtes à être enregistrées avec un diaporama (JSON) : dates au format AAAA-MM-JJ, sans
+     * le titre (gardé à part).
+     *
+     * @param array<string, mixed> $values données du formulaire SlideshowType
+     *
+     * @return array<string, mixed>
+     */
+    public static function toStored(array $values): array
+    {
+        unset($values['title']);
+        foreach (['from', 'to'] as $date) {
+            $values[$date] = ($values[$date] ?? null) instanceof \DateTimeInterface ? $values[$date]->format('Y-m-d') : null;
+        }
+
+        return $values;
+    }
+
+    /**
+     * Données du formulaire SlideshowType d'un diaporama enregistré (l'inverse de toStored()).
+     *
+     * @param array<string, mixed> $stored
+     *
+     * @return array<string, mixed>
+     */
+    public static function fromStored(array $stored, string $title): array
+    {
+        foreach (['from', 'to'] as $date) {
+            $day = $stored[$date] ?? null;
+            $stored[$date] = \is_string($day) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) ? new \DateTimeImmutable($day) : null;
+        }
+
+        return ['title' => $title] + $stored;
+    }
+
+    /**
+     * Réglages d'un diaporama enregistré, pour le lecteur.
+     *
+     * @param array<string, mixed> $stored
+     */
+    public static function fromSaved(array $stored): self
+    {
+        $string = static fn (string $key, string $default): string => \is_string($stored[$key] ?? null) ? $stored[$key] : $default;
+        $bool = static fn (string $key, bool $default): bool => \is_bool($stored[$key] ?? null) ? $stored[$key] : $default;
+        $data = self::fromStored($stored, '');
+        $visibility = $stored['visibility'] ?? null;
+
+        return new self(
+            posts: self::postIds($stored['posts'] ?? null),
+            from: $data['from'] instanceof \DateTimeImmutable ? $data['from'] : null,
+            to: $data['to'] instanceof \DateTimeImmutable ? $data['to'] : null,
+            media: $string('media', self::MEDIA_ALL),
+            order: $string('order', self::ORDER_OLDEST),
+            photoDuration: max(self::MIN_PHOTO_DURATION, min(self::MAX_PHOTO_DURATION, \is_int($stored['photoDuration'] ?? null) ? $stored['photoDuration'] : self::DEFAULT_PHOTO_DURATION)),
+            allMedia: $bool('allMedia', true),
+            captions: $bool('captions', true),
+            postMusic: $bool('postMusic', true),
+            loop: $bool('loop', false),
+            framing: $string('framing', self::FRAMING_FIT),
+            visibilities: \is_array($visibility) ? array_values(array_filter($visibility, \is_string(...))) : null,
+        );
+    }
+
+    /**
+     * Musique de fond d'un diaporama enregistré : identifiant Openverse et départ, en secondes.
+     *
+     * @param array<string, mixed> $stored
+     *
+     * @return array{track: ?string, start: int}
+     */
+    public static function savedMusic(array $stored): array
+    {
+        $music = \is_array($stored['music'] ?? null) ? $stored['music'] : [];
+
+        return [
+            'track' => \is_string($music['track'] ?? null) && '' !== $music['track'] ? $music['track'] : null,
+            'start' => is_numeric($music['start'] ?? null) ? (int) $music['start'] : 0,
+        ];
+    }
+
+    /**
      * Identifiants publics des publications cochées, lus dans le champ caché (séparés par des virgules).
      *
      * @return list<string>

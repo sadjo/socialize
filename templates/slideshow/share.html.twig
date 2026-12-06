@@ -1,0 +1,46 @@
+{% extends 'layout.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}Partager « {{ slideshow.title }} » · Diaporamas · Socialize{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+    <div class="page-h">
+        <div class="grow"><h1>Partager « {{ slideshow.title }} »{{ ui.help('diaporama', 'partager-un-diaporama', 'le partage des diaporamas') }}</h1>
+            <p>Partagé avec {{ shares|length }} compte{{ shares|length > 1 ? 's' }}</p></div>
+        <a class="btn" href="{{ path('app_slideshows') }}">Retour aux diaporamas</a>
+    </div>
+
+    <section class="card">
+        <h2>Ajouter un compte</h2>
+        <p class="small">Les personnes avec qui vous le partagez voient <b>toutes</b> les photos et vidéos du diaporama, même celles réservées à vos abonnés, à un groupe ou privées. Un compte de cette instance le retrouve dans <b>Diaporamas › Partagés avec moi</b> ; un compte du fédivers (Mastodon, Pixelfed…) reçoit un message privé avec un lien pour le regarder sans se connecter.</p>
+        {{ form_start(form, {attr: {class: 'form'}}) }}
+            {{ form_errors(form) }}
+            {# Suggestions sous le champ (pas par-dessus, comme sous une légende) : on voit ce qu'on tape. #}
+            <div class="slideshow-share-account">{{ form_row(form.account) }}</div>
+            <button class="btn pri">{{ ui.icon('send', 'xs') }}Partager</button>
+        {{ form_end(form) }}
+    </section>
+
+    <section class="card">
+        <h2>Partagé avec</h2>
+        {% if shares is empty %}
+            <p class="small">Ce diaporama n’est encore partagé avec personne.</p>
+        {% else %}
+            <ul class="group-list">
+                {% for share in shares %}
+                    {% set who = share.recipient %}
+                    <li class="row">
+                        {{ ui.avatar(who, 36) }}
+                        <div class="grow"><b>{{ who.displayName }}</b><div class="small">@{{ who.acct }}{% if not who.local %} · fédivers{% endif %} · depuis le {{ share.createdAt|format_date('long', locale: 'fr') }}</div></div>
+                        <form method="post" action="{{ path('app_slideshow_unshare', {id: slideshow.publicId, share: share.publicId}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('slideshow-unshare-' ~ share.publicId) }}">
+                            <button class="btn sm">{{ ui.icon('x', 'xs') }}Retirer</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

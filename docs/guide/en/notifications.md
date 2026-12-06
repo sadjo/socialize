@@ -2,8 +2,9 @@
 
 ## In the app
 
-*Notifications* lists what concerns you, from here and from the fediverse: likes, comments, mentions and follow
-requests. A notification opens the related post or page and is marked as read; it can also be marked as unread or
+*Notifications* lists what concerns you, from here and from the fediverse: likes, comments, mentions, follow
+requests and [shared slideshows](diaporama.md#sharing-a-slideshow). A notification opens the related post, slideshow
+or page and is marked as read; it can also be marked as unread or
 deleted, one by one or all at once.
 
 Administrators are also told about new accounts: the notification leads to the administration, to grant the account
@@ -17,7 +18,8 @@ its rights, or to the profile of a Mastodon account signing in for the first tim
 - new posts and new stories of the accounts you follow;
 - likes and comments on your posts;
 - mentions of your account, in a post or a comment;
-- follow requests to approve.
+- follow requests to approve;
+- slideshows shared with you.
 
 The choice applies to every enabled device; *Désactiver* stops them on this one.
 

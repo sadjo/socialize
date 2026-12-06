@@ -15,6 +15,8 @@ use App\Core\Domain\Event\FollowerRemoved;
 use App\Core\Domain\Event\FollowRequestAccepted;
 use App\Core\Domain\Event\PostPublished;
 use App\Core\Domain\Event\PostUpdated;
+use App\Core\Domain\Event\SlideshowShared;
+use App\Core\Domain\Event\SlideshowUnsharing;
 use App\Core\Domain\Notification\Notification;
 use App\Core\Domain\Notification\NotificationType;
 use App\Core\Domain\Post\Post;
@@ -28,7 +30,7 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 /**
  * Notifications des comptes gérés ici (comptes locaux et comptes Mastodon qui s'y connectent) : « J'aime » et
  * commentaires reçus sur leurs publications, venus d'ici ou du fédivers (jamais pour ses propres actions) ; mentions
- * dans une légende ou un commentaire ; demandes d'abonnement à valider ; nouveaux comptes, pour les administrateurs. Lues ou non lues,
+ * dans une légende ou un commentaire ; demandes d'abonnement à valider ; diaporamas partagés ; nouveaux comptes, pour les administrateurs. Lues ou non lues,
  * supprimées une à une ou toutes ensemble.
  */
 final readonly class Notifications
@@ -174,6 +176,31 @@ final readonly class Notifications
         }
         if ([] !== $found) {
             $this->em->flush();
+        }
+    }
+
+    /**
+     * Diaporama partagé avec un compte géré ici : il en est prévenu, dans l'application et sur ses appareils (un compte
+     * du fédivers reçoit un message privé).
+     */
+    #[AsEventListener]
+    public function onSlideshowShared(SlideshowShared $event): void
+    {
+        $share = $event->share;
+        if (!$this->managedHere($share->getRecipient())) {
+            return;
+        }
+        $this->em->persist(new Notification($share->getRecipient(), $share->getSlideshow()->getOwner(), NotificationType::SlideshowShared, null, null, $this->clock->now(), $share->getSlideshow()));
+        $this->em->flush();
+        $this->push->slideshowShared($share->getRecipient(), $share->getSlideshow());
+    }
+
+    /** Partage retiré : sa notification aussi. */
+    #[AsEventListener]
+    public function onSlideshowUnsharing(SlideshowUnsharing $event): void
+    {
+        foreach ($this->notifications->findBy(['recipient' => $event->share->getRecipient(), 'slideshow' => $event->share->getSlideshow(), 'type' => NotificationType::SlideshowShared]) as $notification) {
+            $this->em->remove($notification);
         }
     }
 

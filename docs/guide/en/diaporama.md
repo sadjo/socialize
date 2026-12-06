@@ -1,11 +1,12 @@
 # Slideshow
 
 The slideshow plays your photos and videos full screen, with crossfades, their captions and music. It is designed to be
-shown on a TV from your phone. It is only offered on your own profile.
+shown on a TV from your phone. It is made of your own posts; once saved, it can be played again as is and shared with
+other accounts, from here or from the fediverse.
 
 ## Setting up the slideshow
 
-On your profile, tap **Diaporama** (slideshow). The settings screen offers:
+Tap **Créer** (create), then **Diaporama** (slideshow). The settings screen offers:
 
 - **Du / Au** (from / to): the period of the posts included (optional);
 - **Visibilité** (visibility): public, unlisted, followers-only, group or private posts; uncheck the ones to leave out
@@ -46,9 +47,42 @@ included, so that nothing stalls.
 - **Keyboard**: arrows, space (pause), M (sound), R (framing), F (full screen), G (thumbnails), Escape (quit).
 
 The phone screen stays on during the slideshow. At the end, choose *Revoir* (play again), *Modifier les réglages*
-(change settings) or *Retour au profil* (back to profile). When you quit the slideshow (cross or Escape), you get back
+(change settings) or *Retour aux diaporamas* (back to slideshows; *Retour au profil*, back to profile, as long as you
+have none). When you quit the slideshow (cross or Escape), you get back
 to the settings screen as you left it: period, visibilities, media, checked posts and music are kept, ready to play
 again.
+
+## Saved slideshows
+
+To keep a slideshow, give it a **title** (*Titre*) below the background music, then tap **Enregistrer le diaporama**
+(save the slideshow): all its settings are kept (period, visibilities, media, order, checked posts, music…). The
+**Diaporamas** (slideshows) entry then appears in the menu, below *Créer*; it only shows once you have saved a
+slideshow, or someone has shared one with you.
+
+The *Diaporamas* screen has two tabs, each shown only when it has content:
+
+- **Mes diaporamas** (my slideshows): your saved slideshows. *Lire* (play) starts them as they are; *Modifier* (edit)
+  opens their settings screen again (tap *Enregistrer le diaporama* again to keep the changes, or *Supprimer*, delete,
+  at the bottom of the screen); *Partager* (share) chooses who can watch them.
+- **Partagés avec moi** (shared with me): the slideshows other accounts shared with you, with the person's name.
+  *Lire* starts them; their settings cannot be changed.
+
+## Sharing a slideshow
+
+In *Diaporamas › Mes diaporamas*, tap **Partager** (share), then enter the account: `@name` for an account on this
+instance, `@name@server` for a fediverse account (Mastodon, Pixelfed…). From the “@” on, accounts are
+suggested as for a [mention](mentions-et-liens.md): those you follow, then those matching what you type.
+
+Sharing grants access: the person sees **all** the photos and videos of the slideshow, even those restricted to your
+followers, to a group or private.
+
+- An account on this instance gets a notification, in the app and on its devices if enabled (*Notifications › Sur cet
+  appareil*, on this device), and finds the slideshow in *Diaporamas › Partagés avec moi*.
+- A fediverse account gets a **private message** with a link that opens the slideshow without signing in. The link is
+  theirs alone: do not forward it.
+
+*Retirer* (remove) ends the share: the person loses access, and the private message sent to the fediverse is deleted.
+Deleting the slideshow removes all its shares; your posts are not affected.
 
 ## Showing it on a TV
 

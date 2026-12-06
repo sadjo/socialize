@@ -11,7 +11,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 /**
  * Ce que le compte reçoit en notification sur ses appareils.
  *
- * @extends AbstractType<array{posts: bool, stories: bool, likes: bool, comments: bool, mentions: bool, followRequests: bool}>
+ * @extends AbstractType<array{posts: bool, stories: bool, likes: bool, comments: bool, mentions: bool, followRequests: bool, slideshows: bool}>
  */
 final class NotificationPreferencesType extends AbstractType
 {
@@ -23,6 +23,7 @@ final class NotificationPreferencesType extends AbstractType
             ->add('likes', CheckboxType::class, ['label' => 'J’aime sur mes publications', 'required' => false])
             ->add('comments', CheckboxType::class, ['label' => 'Commentaires sur mes publications', 'required' => false])
             ->add('mentions', CheckboxType::class, ['label' => 'Mentions de mon compte (publications et commentaires)', 'required' => false])
-            ->add('followRequests', CheckboxType::class, ['label' => 'Demandes d’abonnement à valider', 'required' => false]);
+            ->add('followRequests', CheckboxType::class, ['label' => 'Demandes d’abonnement à valider', 'required' => false])
+            ->add('slideshows', CheckboxType::class, ['label' => 'Diaporamas partagés avec moi', 'required' => false]);
     }
 }
