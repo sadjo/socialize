@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.76] - 2026-12-06
+
+### Changed
+
+- Profile: the header of a signed-in visitor now matches the public one. Display name, username, a button to copy the
+  fediverse handle and the handle itself sit next to a larger profile picture; the counters, then the buttons (edit
+  profile and slideshow on your own profile, follow on another one) and the biography span the full width below on
+  mobile (profile)
+
 ## [0.9.74] - 2026-12-06
 
 ### Fixed
