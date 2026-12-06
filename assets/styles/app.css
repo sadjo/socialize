@@ -1376,6 +1376,7 @@ video.ss-media{transform:none;background:transparent}
 .slideshow-save{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
 .slideshow-save .field{margin:0}
 .slideshow-list li{gap:10px}
+.slideshow-share-account .mention-list{top:100%}
 /* Diaporama en vidéo pour le téléviseur (templates/slideshow/video.html.twig) : télécommande. */
 .slideshow-video .card{display:flex;flex-direction:column;gap:12px}
 .sv-status{font-weight:600}

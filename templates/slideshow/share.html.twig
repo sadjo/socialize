@@ -16,7 +16,8 @@
         <p class="small">Les personnes avec qui vous le partagez voient <b>toutes</b> les photos et vidéos du diaporama, même celles réservées à vos abonnés, à un groupe ou privées. Un compte de cette instance le retrouve dans <b>Diaporamas › Partagés avec moi</b> ; un compte du fédivers (Mastodon, Pixelfed…) reçoit un message privé avec un lien pour le regarder sans se connecter.</p>
         {{ form_start(form, {attr: {class: 'form'}}) }}
             {{ form_errors(form) }}
-            {{ form_row(form.account) }}
+            {# Suggestions sous le champ (pas par-dessus, comme sous une légende) : on voit ce qu'on tape. #}
+            <div class="slideshow-share-account">{{ form_row(form.account) }}</div>
             <button class="btn pri">{{ ui.icon('send', 'xs') }}Partager</button>
         {{ form_end(form) }}
     </section>
