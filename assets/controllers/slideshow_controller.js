@@ -8,9 +8,9 @@ import { Controller } from '@hotwired/stimulus';
  * apparaît en fondu enchaîné pendant que la précédente s'efface, sans jamais s'arrêter : la vidéo sortante continue
  * de jouer, la photo sortante garde son mouvement Ken Burns. Un voile noir fait le fondu d'entrée et de sortie.
  *
- * Son : musique de fond, musique propre à une publication et son des vidéos passent chacun par un gain Web Audio,
- * réglé en rampes synchronisées avec les fondus de l'image (sur iPhone, le volume d'un lecteur ne se règle pas).
- * Priorité : son de la vidéo, puis musique de la publication, puis musique de fond.
+ * Son : musique de fond, musique propre à une publication et son des vidéos suivent des rampes de volume
+ * synchronisées avec les fondus de l'image (voir Mixer : sur iPhone, où le volume d'un lecteur ne se règle pas, les
+ * musiques passent par Web Audio). Priorité : son de la vidéo, puis musique de la publication, puis musique de fond.
  *
  * iOS limite le nombre de lecteurs vidéo et n'autorise le son que sur un lecteur « débloqué » par un toucher :
  * deux lecteurs vidéo et deux lecteurs audio sont créés au toucher « Lancer », puis réutilisés.
@@ -52,14 +52,25 @@ function kenBurns() {
     return { from, to };
 }
 
+/* iPhone, iPad : le volume d'un lecteur ne se règle pas (la valeur donnée est ignorée). */
+const volumeLocked = (() => {
+    const probe = document.createElement('audio');
+    probe.volume = 0.5;
+    return probe.volume !== 0.5;
+})();
+
 /*
- * Mélangeur : un gain Web Audio par lecteur, avec des rampes de volume. Sans Web Audio, le volume du lecteur est
- * réglé directement (ignoré sur iPhone, où le son est alors coupé ou rendu d'un coup).
+ * Mélangeur : rampes de volume de chaque lecteur.
+ *
+ * Le volume du lecteur est réglé directement partout où il se règle. Sur iPhone, où il ne se règle pas, seules les
+ * musiques passent par un gain Web Audio : une vidéo branchée sur Web Audio y saccade, et fait saccader tout le son
+ * du contexte (musique comprise) chaque fois qu'elle change de source. Le son d'une vidéo y est donc coupé ou rétabli
+ * d'un coup, au milieu du fondu.
  */
 class Mixer {
     constructor() {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
-        try { this.ctx = AudioContext ? new AudioContext() : null; } catch { this.ctx = null; }
+        try { this.ctx = volumeLocked && AudioContext ? new AudioContext() : null; } catch { this.ctx = null; }
         this.channels = new Map();
     }
 
@@ -68,8 +79,8 @@ class Mixer {
     channel(element) {
         let channel = this.channels.get(element);
         if (channel) return channel;
-        channel = { gain: null, timer: null, target: 0 };
-        if (this.ctx) {
+        channel = { gain: null, timer: null, switchTimer: null, target: 0 };
+        if (this.ctx && element.tagName === 'AUDIO') {
             try {
                 const source = this.ctx.createMediaElementSource(element);
                 channel.gain = this.ctx.createGain();
@@ -79,7 +90,10 @@ class Mixer {
                 channel.gain = null;
             }
         }
-        if (!channel.gain) element.volume = 0;
+        if (!channel.gain) {
+            element.volume = 0;
+            element.muted = true;
+        }
         this.channels.set(element, channel);
         return channel;
     }
@@ -89,16 +103,22 @@ class Mixer {
         const channel = this.channel(element);
         channel.target = target;
         clearTimeout(channel.timer);
+        clearTimeout(channel.switchTimer);
         if (channel.gain) {
             const gain = channel.gain.gain;
             const now = this.ctx.currentTime;
             gain.cancelScheduledValues(now);
             gain.setValueAtTime(gain.value, now);
             gain.linearRampToValueAtTime(target, now + Math.max(0.01, seconds));
+        } else if (volumeLocked) {
+            // Le volume ne bouge pas : son coupé ou rétabli d'un coup, au milieu de la rampe (une vidéo laisse
+            // la place à l'autre au milieu du fondu, sans que les deux s'entendent ensemble).
+            channel.switchTimer = setTimeout(() => {
+                if (channel.target === target) element.muted = target === 0;
+            }, (seconds * 1000) / 2);
         } else {
             const start = element.volume;
             const began = performance.now();
-            // Sur iPhone, le volume ne bouge pas : le lecteur est coupé à la fin de la rampe, ou rétabli tout de suite.
             if (target > 0) element.muted = false;
             const step = () => {
                 if (channel.target !== target) return;
@@ -119,6 +139,7 @@ class Mixer {
         const channel = this.channel(element);
         channel.target = 0;
         clearTimeout(channel.timer);
+        clearTimeout(channel.switchTimer);
         if (channel.gain) {
             const now = this.ctx.currentTime;
             channel.gain.gain.cancelScheduledValues(now);
@@ -393,8 +414,9 @@ export default class extends Controller {
         if (slide.type === 'video') {
             const video = this.takeVideo();
             entry.video = video;
-            // Avec Web Audio, le son passe par le gain (le lecteur ne doit pas être muet) ; sinon, coupé par défaut.
-            video.muted = !this.mixer.channel(video).gain;
+            // Muette jusqu'à ce que le mélangeur lui donne son son (jamais branchée sur Web Audio).
+            this.mixer.channel(video);
+            video.muted = true;
             const backdrop = slide.poster ? this.backdrop(slide.poster) : null;
             if (backdrop) layer.append(backdrop);
             video.className = 'ss-media';
