@@ -104,6 +104,11 @@ final class SlideshowTest extends AppWebTestCase
         self::assertSame('/@camille/diaporama', $data['closeUrl'], 'En quittant, retour à l’écran de réglage.');
         self::assertEqualsWithDelta(1.2, $data['crossfade'], 0.001);
         self::assertEqualsWithDelta(2, $data['edgeFade'], 0.001);
+        self::assertSelectorExists('.ss-bar [data-action="slideshow#next"] + [data-action="slideshow#toggleStrip"][aria-controls="ss-strip"]', 'Bouton des miniatures à droite de « Suivante ».');
+        $thumbs = $this->client->getCrawler()->filter('#ss-strip[hidden] [data-action="slideshow#pick"]');
+        self::assertCount(3, $thumbs, 'Une miniature par photo ou vidéo, bande fermée au départ.');
+        self::assertSame(['0', '1', '2'], $thumbs->each(static fn (Crawler $thumb): string => (string) $thumb->attr('data-slideshow-index-param')));
+        self::assertSame($slides[2]['thumb'], $thumbs->eq(2)->filter('img')->attr('src'));
 
         $newest = $this->play([$first, $second], ['order' => 'newest', 'allMedia' => false, 'captions' => false, 'loop' => '1', 'framing' => 'fill']);
         self::assertTrue($newest['fill'], 'Écran rempli au choix.');

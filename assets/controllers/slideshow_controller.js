@@ -152,7 +152,7 @@ class Mixer {
 }
 
 export default class extends Controller {
-    static targets = ['stage', 'caption', 'text', 'alt', 'meta', 'black', 'controls', 'progress', 'pause', 'mute', 'fullscreen', 'count', 'credit', 'start', 'go', 'end', 'fullscreenHelp', 'iosHint', 'fill'];
+    static targets = ['stage', 'caption', 'text', 'alt', 'meta', 'black', 'controls', 'progress', 'pause', 'mute', 'fullscreen', 'count', 'credit', 'start', 'go', 'end', 'fullscreenHelp', 'iosHint', 'fill', 'strip', 'stripButton', 'thumb'];
     static values = { data: Object };
 
     connect() {
@@ -225,6 +225,7 @@ export default class extends Controller {
             if (leave) this.leave();
             return;
         }
+        this.closeStrip({ resume: false });
         this.playing = false;
         ++this.token;
         cancelAnimationFrame(this.raf);
@@ -272,6 +273,7 @@ export default class extends Controller {
         this.captionTarget.hidden = true;
         this.endTarget.hidden = true;
         this.fullscreenHelpTarget.hidden = true;
+        this.closeStrip({ resume: false });
         this.startTarget.hidden = false;
     }
 
@@ -380,6 +382,57 @@ export default class extends Controller {
         if (!this.playing) return;
         this.wake();
         this.advance(-1);
+    }
+
+    /* ---------- Choix d'une diapositive ---------- */
+
+    toggleStrip() {
+        this.stripTarget.hidden ? this.openStrip() : this.closeStrip();
+    }
+
+    /* Bande des miniatures : le diaporama s'arrête le temps de choisir, les commandes restent affichées. */
+    openStrip() {
+        if (!this.playing) return;
+        this.stripPaused = !this.paused;
+        if (this.stripPaused) this.pause();
+        this.stripTarget.hidden = false;
+        this.stripButtonTarget.setAttribute('aria-expanded', 'true');
+        this.markThumb({ scroll: true });
+        this.wake();
+    }
+
+    /* Bande refermée sans choix : le diaporama reprend s'il tournait à l'ouverture. */
+    closeStrip({ resume = true } = {}) {
+        if (this.stripTarget.hidden) return;
+        this.stripTarget.hidden = true;
+        this.stripButtonTarget.setAttribute('aria-expanded', 'false');
+        if (resume && this.stripPaused) this.resume();
+        this.stripPaused = false;
+        this.wake();
+    }
+
+    /* Miniature touchée : le diaporama reprend à elle, en fondu enchaîné, même s'il était en pause. */
+    pick({ params: { index } }) {
+        if (!this.playing || !this.slides[index]) return;
+        this.closeStrip({ resume: false });
+        if (this.paused) {
+            this.paused = false;
+            this.element.classList.remove('paused');
+            this.updateButtons();
+        }
+        this.failures = 0;
+        if (index !== this.index) this.show(index);
+        else this.resume();
+    }
+
+    /* Miniature de la diapositive affichée mise en valeur (et amenée au centre de la bande). */
+    markThumb({ scroll = false } = {}) {
+        this.thumbTargets.forEach((thumb, i) => {
+            thumb.classList.toggle('on', i === this.index);
+            if (i === this.index) thumb.setAttribute('aria-current', 'true');
+            else thumb.removeAttribute('aria-current');
+        });
+        if (scroll) this.thumbTargets[this.index]?.scrollIntoView({ block: 'nearest', inline: 'center' });
     }
 
     /* ---------- Préparation et préchargement ---------- */
@@ -775,6 +828,7 @@ export default class extends Controller {
 
     renderCount() {
         this.countTarget.textContent = `${this.index + 1} / ${this.slides.length}`;
+        if (!this.stripTarget.hidden) this.markThumb({ scroll: true });
     }
 
     updateButtons() {
@@ -790,7 +844,8 @@ export default class extends Controller {
     wake() {
         this.element.classList.remove('idle');
         clearTimeout(this.idleTimer);
-        if (this.playing) this.idleTimer = setTimeout(() => this.element.classList.add('idle'), IDLE_DELAY);
+        // Bande des miniatures ouverte : les commandes restent affichées le temps de choisir.
+        if (this.playing && this.stripTarget.hidden) this.idleTimer = setTimeout(() => this.element.classList.add('idle'), IDLE_DELAY);
     }
 
     /*
@@ -816,7 +871,7 @@ export default class extends Controller {
     }
 
     pointerDown(event) {
-        this.swipeStart = event.target.closest('button, a, details, .ss-sheet') ? null : { x: event.clientX, y: event.clientY };
+        this.swipeStart = event.target.closest('button, a, details, .ss-sheet, .ss-strip') ? null : { x: event.clientX, y: event.clientY };
     }
 
     pointerUp(event) {
@@ -829,6 +884,8 @@ export default class extends Controller {
             dx < 0 ? this.next() : this.prev();
             return;
         }
+        // Toucher hors de la bande des miniatures : elle se referme, le diaporama reprend.
+        if (!this.stripTarget.hidden) return this.closeStrip();
         // Simple toucher : les commandes apparaissent, ou disparaissent si elles étaient là.
         if (this.element.classList.contains('idle')) this.wake();
         else {
@@ -846,7 +903,9 @@ export default class extends Controller {
         if (event.key === 'ArrowRight') this.next();
         else if (event.key === 'ArrowLeft') this.prev();
         else if (event.key === ' ') { event.preventDefault(); this.togglePause(); }
+        else if (event.key === 'Escape' && !this.stripTarget.hidden) this.closeStrip();
         else if (event.key === 'Escape' && !document.fullscreenElement) this.quit();
+        else if (event.key === 'g' || event.key === 'G') this.toggleStrip();
         else if (event.key === 'f' || event.key === 'F') this.toggleFullscreen();
         else if (event.key === 'm' || event.key === 'M') this.toggleMute();
         else if (event.key === 'r' || event.key === 'R') this.toggleFill();

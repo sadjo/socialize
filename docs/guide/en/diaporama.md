@@ -38,9 +38,12 @@ Burns effect); if your device asks for reduced motion, they stay still. The next
 included, so that nothing stalls.
 
 - **Controls**: tap the screen (or move the mouse) to show them; they hide after a few seconds. Previous, pause, next,
-  framing (whole photo or fill the screen, switchable at any time), sound, full screen and quit.
+  thumbnails, framing (whole photo or fill the screen, switchable at any time), sound, full screen and quit.
+- **Thumbnails**: the button to the right of “next” shows every photo and video of the slideshow, the current one
+  highlighted. The slideshow pauses while you choose: tap a thumbnail to resume from it, or tap elsewhere to resume
+  where it was.
 - **Gestures**: swipe left or right to move between slides.
-- **Keyboard**: arrows, space (pause), M (sound), R (framing), F (full screen), Escape (quit).
+- **Keyboard**: arrows, space (pause), M (sound), R (framing), F (full screen), G (thumbnails), Escape (quit).
 
 The phone screen stays on during the slideshow. At the end, choose *Revoir* (play again), *Modifier les réglages*
 (change settings) or *Retour au profil* (back to profile). When you quit the slideshow (cross or Escape), you get back
