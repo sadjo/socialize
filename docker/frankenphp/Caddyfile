@@ -37,9 +37,33 @@
 	# Les originaux, dans STORAGE_DIR/originals, ne sont jamais exposés.
 	handle_path /m/* {
 		root * {$STORAGE_DIR:/media}/public
-		header Cache-Control "public, max-age=31536000, immutable"
 		header X-Content-Type-Options "nosniff"
-		file_server
+
+		# Vidéo de diaporama pour le téléviseur (HLS) : la liste des segments et l'état grandissent pendant la
+		# fabrication, ils ne doivent pas être gardés en cache ; types explicites (posés après file_server, « > »)
+		# pour les récepteurs AirPlay.
+		@slideshowPlaylist path /slideshows/*/index.m3u8
+		handle @slideshowPlaylist {
+			header Cache-Control "no-cache"
+			header >Content-Type "application/vnd.apple.mpegurl"
+			file_server
+		}
+		@slideshowManifest path /slideshows/*/manifest.json
+		handle @slideshowManifest {
+			header Cache-Control "no-cache"
+			file_server
+		}
+		@slideshowSegment path /slideshows/*/*.ts
+		handle @slideshowSegment {
+			header Cache-Control "public, max-age=31536000, immutable"
+			header >Content-Type "video/mp2t"
+			file_server
+		}
+
+		handle {
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
 	}
 
 	# Assets compilés par AssetMapper : leur nom contient une empreinte du contenu, ils peuvent être gardés un an

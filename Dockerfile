@@ -14,7 +14,7 @@ WORKDIR /app
 
 # hadolint ignore=DL3008
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends file git unzip libvips42t64 ffmpeg \
+    && apt-get install -y --no-install-recommends file git unzip libvips42t64 ffmpeg fonts-noto-color-emoji \
     && rm -rf /var/lib/apt/lists/*
 
 RUN set -eux; \

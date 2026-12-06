@@ -12,10 +12,18 @@ use App\Integration\Openverse\Application\MusicLibrary;
 use App\Media\Application\PostComposer;
 use App\Media\Application\ProcessVideo;
 use App\Media\Application\ProcessVideoHandler;
+use App\Media\Application\Slideshow\RenderSlideshowVideo;
+use App\Media\Application\Slideshow\RenderSlideshowVideoHandler;
+use App\Media\Application\Slideshow\SlideshowVideos;
+use App\Media\Infrastructure\FfmpegSlideshowRenderer;
 use App\Tests\AppWebTestCase;
 use App\Tests\Integration\FakeOpenverse;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
+use Symfony\Component\Process\Process;
 
 /**
  * Diaporama de son profil : écran de réglage réservé à l'autrice ou l'auteur, puis lecteur alimenté par les seules
@@ -161,6 +169,134 @@ final class SlideshowTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(422, 'Le groupe d’un autre compte, ou inexistant, est refusé.');
     }
 
+    public function testTheVideoForTheTvIsRenderedAndStreamedWhileItIsMade(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $account = $camille->getAccount();
+        $photos = $this->publish($account, 'Photos', [$this->jpeg(), $this->jpeg(600, 800)], date: '2026-06-01 10:00');
+        $clip = $this->publish($account, 'Vidéo', [$this->mp4()], date: '2026-06-02 10:00');
+        foreach ($clip->getMedia() as $media) {
+            self::getContainer()->get(ProcessVideoHandler::class)(new ProcessVideo($media->getId()->toRfc4122()));
+        }
+
+        $this->submit([$photos, $clip], ['photoDuration' => '3'], '/@camille/diaporama/video');
+        self::assertResponseStatusCodeSame(303);
+        $page = (string) $this->client->getResponse()->headers->get('Location');
+        self::assertMatchesRegularExpression('#^/@camille/diaporama/video/[0-9a-f]{32}$#', $page);
+        $token = basename($page);
+
+        /** @var InMemoryTransport $queue */
+        $queue = self::getContainer()->get('messenger.transport.media');
+        $jobs = array_values(array_filter(array_map(static fn (Envelope $e): object => $e->getMessage(), $queue->getSent()), static fn (object $m): bool => $m instanceof RenderSlideshowVideo));
+        self::assertCount(1, $jobs, 'Fabrication confiée aux workers « media ».');
+        $job = $jobs[0];
+        self::assertSame($token, $job->token);
+        self::assertSame(['image', 'image', 'video'], array_column($job->slides, 'type'));
+        // Cadrage et légendes repris des réglages (photo entière, légendes : par défaut).
+        self::assertFalse($job->fill);
+        self::assertSame(['Photos', 'Photos', 'Vidéo'], array_column($job->slides, 'caption'));
+        $clipDate = (string) new \IntlDateFormatter('fr_FR', \IntlDateFormatter::LONG, \IntlDateFormatter::NONE)->format($this->reload($clip)->getPublishedAt());
+        self::assertSame(['1 juin 2026', '1 juin 2026', $clipDate], array_column($job->slides, 'meta'));
+
+        $videos = self::getContainer()->get(SlideshowVideos::class);
+        $manifest = $videos->manifest($token);
+        self::assertSame('pending', $manifest['status'] ?? null);
+        self::assertEquals([0, 3, 6], $manifest['chapters'] ?? null, 'Chaque diapositive commence où la précédente entame son fondu.');
+
+        // Écran de choix, puis un écran par mode, sur la même vidéo.
+        $crawler = $this->client->request('GET', $page);
+        self::assertResponseIsSuccessful();
+        self::assertSame([$page.'/airplay', $page.'/hdmi'], $crawler->filter('a.sv-choice')->each(static fn (Crawler $a): string => (string) $a->attr('href')));
+
+        // AirPlay : lecture et pause seulement, choix du téléviseur, carrousel (une miniature par diapositive).
+        $crawler = $this->client->request('GET', $page.'/airplay');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists(\sprintf('[data-slideshow-video-mode-value="airplay"][data-slideshow-video-playlist-value="/m/slideshows/%s/index.m3u8"]', $token));
+        self::assertSelectorExists('video[playsinline][x-webkit-airplay="allow"]');
+        self::assertSelectorExists('[data-action="slideshow-video#airplay"]');
+        self::assertCount(0, $crawler->filter('[data-action~="slideshow-video#next"], [data-action~="slideshow-video#prev"]'));
+        self::assertCount(3, $crawler->filter('.sv-thumb img[src^="/m/"]'));
+        self::assertSame($page.'/hdmi', $crawler->filter('a[data-action="slideshow-video#switchMode"]')->attr('href'));
+
+        // HDMI : commandes de la vidéo elle-même (pas de boutons en double), jamais en AirPlay ; plein écran ; reprise à
+        // la diapositive d'où l'on vient (`a`).
+        $crawler = $this->client->request('GET', $page.'/hdmi?a=2');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-slideshow-video-mode-value="hdmi"][data-slideshow-video-start-value="2"]');
+        self::assertSelectorExists('video[controls]');
+        self::assertSelectorNotExists('video[x-webkit-airplay="deny"]');
+        self::assertSelectorExists('[data-slideshow-video-target="stillWireless"][hidden]');
+        self::assertSelectorExists('[data-slideshow-video-resume-value="true"]');
+        self::assertCount(0, $crawler->filter('[data-action~="slideshow-video#next"], [data-action~="slideshow-video#prev"], [data-action~="slideshow-video#toggle"]'));
+        self::assertSelectorExists('[data-action="slideshow-video#fullscreen"]');
+        self::assertCount(3, $crawler->filter('.sv-thumb'));
+        $this->client->request('GET', $page.'/chromecast');
+        self::assertResponseStatusCodeSame(404);
+
+        self::getContainer()->get(RenderSlideshowVideoHandler::class)($job);
+        $manifest = $videos->manifest($token);
+        self::assertSame('ready', $manifest['status'] ?? null);
+        $playlist = (string) file_get_contents($videos->directory($token).'/index.m3u8');
+        self::assertStringContainsString('#EXT-X-PLAYLIST-TYPE:EVENT', $playlist);
+        self::assertStringContainsString('#EXT-X-ENDLIST', $playlist, 'Liste close une fois la vidéo finie.');
+        self::assertNotEmpty(glob($videos->directory($token).'/seg*.ts'));
+        // AirPlay : liste qui commence au segment où commence la 2e diapositive (3 s → segment de 2 à 4 s).
+        $this->client->request('GET', '/diaporama-video/'.$token.'/1.m3u8');
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'application/vnd.apple.mpegurl');
+        self::assertResponseHeaderSame('X-Playlist-Offset', '2');
+        $from = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString("#EXT-X-MEDIA-SEQUENCE:1\n#EXTINF:2.000000,\n/m/slideshows/".$token.'/seg00001.ts', $from);
+        self::assertStringNotContainsString('seg00000.ts', $from);
+        self::assertStringEndsWith("#EXT-X-ENDLIST\n", $from);
+        $this->client->request('GET', '/diaporama-video/'.$token.'/9.m3u8');
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', '/diaporama-video/'.str_repeat('0', 32).'/0.m3u8');
+        self::assertResponseStatusCodeSame(404);
+
+        // Légendes incrustées : une par publication (les deux photos à la suite gardent la même), date en plus petit.
+        // Dessinées en images (emojis en couleur compris), incrustées dans les lots.
+        $captions = self::getContainer()->get(FfmpegSlideshowRenderer::class)->captions($job, \App\Media\Application\Slideshow\SlideshowTimeline::of($job->slides, $job->crossfade));
+        // La vidéo finale, plus courte que le fondu au noir, n'a pas le temps d'afficher la sienne.
+        self::assertCount(1, $captions);
+        self::assertSame(['start' => 2.0, 'end' => 6.6, 'caption' => 'Photos', 'meta' => '1 juin 2026'], array_map(static fn (mixed $v): mixed => \is_float($v) ? round($v, 2) : $v, $captions[0]));
+        $image = getimagesize($videos->directory($token).'/'.\sprintf(FfmpegSlideshowRenderer::CAPTION_FILE, 1));
+        self::assertIsArray($image);
+        self::assertSame('image/png', $image['mime']);
+
+        // Fabrication par lots (ici une diapositive par lot) : même durée, les lots se suivent sans trou.
+        $chunked = sys_get_temp_dir().'/'.uniqid('slideshow-', true);
+        mkdir($chunked);
+        self::getContainer()->get(FfmpegSlideshowRenderer::class)->render($job, $videos->path(...), $chunked, 'index.m3u8', static fn (): bool => true, chunk: 1);
+        $probe = new Process(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', $chunked.'/index.m3u8']);
+        $probe->mustRun();
+        self::assertIsNumeric($manifest['duration'] ?? null);
+        self::assertEqualsWithDelta((float) $manifest['duration'], (float) trim($probe->getOutput()), 0.25);
+        new Filesystem()->remove($chunked);
+
+        // Une nouvelle vidéo remplace la précédente ; un autre compte ne voit pas la page.
+        $this->submit([$photos], ['photoDuration' => '3', 'framing' => 'fill', 'captions' => false], '/@camille/diaporama/video');
+        self::assertFalse($videos->exists($token), 'Une seule vidéo à la fois par compte.');
+        /** @var InMemoryTransport $queue */
+        $queue = self::getContainer()->get('messenger.transport.media');
+        $sent = $queue->getSent();
+        self::assertNotEmpty($sent);
+        $last = array_last($sent)->getMessage();
+        self::assertInstanceOf(RenderSlideshowVideo::class, $last);
+        self::assertTrue($last->fill, 'Écran rempli.');
+        self::assertSame([null, null], array_column($last->slides, 'caption'), 'Sans légendes.');
+        self::assertSame([], self::getContainer()->get(FfmpegSlideshowRenderer::class)->captions($last, \App\Media\Application\Slideshow\SlideshowTimeline::of($last->slides, $last->crossfade)));
+        $newest = basename((string) $this->client->getResponse()->headers->get('Location'));
+        $this->login($this->register('leo'));
+        $this->client->request('GET', '/@camille/diaporama/video/'.$newest);
+        self::assertResponseStatusCodeSame(404);
+
+        // Supprimée après quelques heures.
+        $videos->update($newest, ['expiresAt' => time() - 1]);
+        self::assertSame(1, $videos->purge());
+        self::assertFalse($videos->exists($newest));
+    }
+
     public function testVideosKnowWhetherTheyHaveTheirOwnSound(): void
     {
         $camille = $this->login($this->register('camille'));
@@ -288,7 +424,7 @@ final class SlideshowTest extends AppWebTestCase
      * @param list<Post>           $posts
      * @param array<string, mixed> $settings
      */
-    private function submit(array $posts, array $settings = []): Crawler
+    private function submit(array $posts, array $settings = [], string $action = '/@camille/diaporama'): Crawler
     {
         $crawler = $this->client->request('GET', '/@camille/diaporama');
         /** @var array{slideshow: array<string, mixed>} $values */
@@ -302,7 +438,7 @@ final class SlideshowTest extends AppWebTestCase
             }
         }
 
-        return $this->client->request('POST', '/@camille/diaporama', $values);
+        return $this->client->request('POST', $action, $values);
     }
 
     private function text(mixed $value): string

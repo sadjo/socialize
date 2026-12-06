@@ -6,6 +6,7 @@ namespace App;
 
 use App\Crosspost\Meta\Application\RefreshInstagramTokens;
 use App\Integration\Mastodon\Application\RefreshMastodonAccounts;
+use App\Media\Application\Slideshow\PurgeSlideshowVideos;
 use Symfony\Component\Scheduler\Attribute\AsSchedule;
 use Symfony\Component\Scheduler\RecurringMessage;
 use Symfony\Component\Scheduler\Schedule as SymfonySchedule;
@@ -30,6 +31,8 @@ class Schedule implements ScheduleProviderInterface
             ->add(RecurringMessage::every('1 day', new RefreshInstagramTokens()))
             // Comptes Mastodon pilotés d'ici : leur historique, toutes les 30 minutes.
             ->add(RecurringMessage::every('30 minutes', new RefreshMastodonAccounts()))
+            // Vidéos de diaporama pour le téléviseur : supprimées quelques heures après leur fabrication.
+            ->add(RecurringMessage::every('1 hour', new PurgeSlideshowVideos()))
         ;
     }
 }

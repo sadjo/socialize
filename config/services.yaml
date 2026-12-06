@@ -10,6 +10,9 @@ parameters:
     app.import_max_size: 21474836480
     # Médias en attente d'envoi vers un compte Mastodon (supprimés après l'envoi), partagés avec les workers.
     app.mastodon_upload_dir: '%app.storage_dir%/mastodon'
+    # Copies publiques des médias (stockage derivatives.storage), servies par Caddy sous /m/ : lues directement par
+    # ffmpeg pour fabriquer la vidéo d'un diaporama, écrite dans son sous-dossier slideshows/.
+    app.public_media_dir: '%app.storage_dir%/public'
     # Domaine des adresses du fédivers (@nom@domaine), déduit de DEFAULT_URI.
     app.local_domain: '%env(key:host:url:DEFAULT_URI)%'
 
@@ -62,6 +65,7 @@ when@test:
     parameters:
         app.import_dir: '%kernel.project_dir%/var/test-storage%env(default::TEST_TOKEN)%/imports'
         app.mastodon_upload_dir: '%kernel.project_dir%/var/test-storage%env(default::TEST_TOKEN)%/mastodon'
+        app.public_media_dir: '%kernel.project_dir%/var/test-storage%env(default::TEST_TOKEN)%/public'
     services:
         # Faux envoi des notifications sur les appareils (Web Push).
         App\Tests\Support\FakePushSender: ~

@@ -62,6 +62,9 @@
                 {{ form_widget(form.posts) }}
                 <p class="slideshow-count" data-slideshow-setup-target="summary" aria-live="polite"></p>
                 <button class="btn pri" data-slideshow-setup-target="submit">{{ ui.icon('play', 'sm') }}Lancer le diaporama</button>
+                {# Prototype : vidéo fabriquée par le serveur, envoyée au téléviseur en AirPlay (vidéo) ou en HDMI. #}
+                <button class="btn" formaction="{{ path('app_slideshow_video_start', {username: account.username}) }}" data-slideshow-setup-target="submit">{{ ui.icon('reel', 'sm') }}Vidéo pour le téléviseur (AirPlay, HDMI)</button>
+                <p class="small slideshow-hint">Vidéo plein écran fabriquée par le serveur : envoyez-la en AirPlay (sans recopier l’écran) ou en HDMI, et pilotez-la depuis le téléphone. Cadrage (photo entière ou écran rempli) et légendes repris des réglages ci-dessus ; sans le son des vidéos.</p>
             </section>
         </div>
     {{ form_end(form) }}

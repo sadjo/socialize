@@ -55,3 +55,22 @@ The slideshow reaches the TV by mirroring the phone screen:
 - **Android**: in quick settings, tap *Cast* or *Screen cast* (*Smart View* on some models); or plug in a USB-C to HDMI
   cable.
 - **Computer**: connect the TV over HDMI, then go full screen (button or F key).
+
+## Video for the TV
+
+The **Vidéo pour le téléviseur (AirPlay, HDMI)** button, below the settings, makes a video of the slideshow on the
+server, with the same settings: photo duration, framing (whole photo or filled screen), post captions (text, date and
+place) and background music. The sound of videos is not included. The video fills the whole TV, without black bars;
+playback can start a few seconds after launching, while the rest is being made. It is deleted after a few hours.
+
+Then choose how the TV is connected:
+
+- **AirPlay** (Apple TV, compatible TV or receiver app): tap *Choisir le téléviseur* (choose the TV) and select it (not
+  screen mirroring), then start playback. The TV plays the video itself: the phone pauses and resumes it, and the
+  carousel of photos and videos restarts it from the one you tap (the TV reloads it in a few seconds).
+- **HDMI adapter**: plug in the adapter, then tap *Plein écran* (full screen). The phone plays the video: its controls
+  handle playback, and the carousel (or, in full screen, the next and previous track buttons of Control Center) moves
+  from one photo to another.
+
+You can switch from one mode to the other without making the video again, at the current photo. To leave AirPlay, pick
+"iPhone" in the list that opens (or turn AirPlay off from Control Center).

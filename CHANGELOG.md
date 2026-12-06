@@ -7,6 +7,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.75] - 2026-12-06
+
+### Added
+
+- Slideshow: "video for the TV". The server makes a video of the slideshow with ffmpeg (crossfades, Ken Burns, framing,
+  post captions with colour emoji, background music), streamed in HLS while it is being made. The phone sends it to the
+  TV over AirPlay (play, pause, and a carousel to restart from any photo) or plays it full screen through an HDMI
+  adapter (carousel and track buttons to move between photos); one screen per mode, on the same video. Made in batches
+  of a few slides, with bounded memory, and deleted after a few hours (slideshow)
+
+### Fixed
+
+- Slideshow: the player layout is computed again when the page becomes visible (slideshow)
+
 ## [0.9.74] - 2026-12-06
 
 ### Fixed

@@ -1,0 +1,8 @@
+{# Carrousel des diapositives (commun aux deux modes) : la miniature en cours suit la lecture ; en toucher une y emmène la vidéo. #}
+<div class="sv-carousel" data-slideshow-video-target="carousel" data-action="touchstart->slideshow-video#holdCarousel wheel->slideshow-video#holdCarousel" role="list" aria-label="Diapositives">
+    {% for thumb in thumbs %}
+        <button type="button" class="sv-thumb" role="listitem" data-slideshow-video-target="thumb" data-action="slideshow-video#pick" data-slideshow-video-index-param="{{ loop.index0 }}" aria-label="Aller à la diapositive {{ loop.index }}">
+            {% if thumb %}<img src="{{ thumb }}" alt="" loading="lazy" decoding="async">{% endif %}<span class="num">{{ loop.index }}</span>
+        </button>
+    {% endfor %}
+</div>

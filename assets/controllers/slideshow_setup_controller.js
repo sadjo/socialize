@@ -100,7 +100,7 @@ export default class extends Controller {
                 ? 'Aucun média retenu : cochez au moins une publication.'
                 : `${parts.join(' et ')} · environ ${minutes} min`;
         }
-        if (this.hasSubmitTarget) this.submitTarget.disabled = count === 0;
+        this.submitTargets.forEach((button) => { button.disabled = count === 0; });
     }
 
     submit() {
