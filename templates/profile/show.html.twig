@@ -18,23 +18,24 @@
             <span class="ring seen">{{ ui.avatar(account, 150) }}</span>
         {% endif %}
         {# Noms et copie à côté de la photo ; compteurs, boutons (connecté) et bio dessous, sur toute la largeur sur
-           mobile. Visiteur : copie de l'adresse web ; connecté : copie de l'identifiant dans le fédivers. #}
+           mobile. Sur tablette et ordinateur, tout est à droite de la photo, compteurs juste sous les noms (app.css).
+           Copie de l'identifiant dans le fédivers par l'icône de son champ ; visiteur : copie de l'adresse web, à la place
+           des boutons. #}
         {% set profile_url = account.local ? url('app_profile', {username: account.username}) : (account.profileUrl ?? url('app_profile', {username: account.acct})) %}
         <div class="prof-i prof-names{{ not app.user ? ' prof-public' }}">
             <div class="names">
                 <h1>{{ account.displayName }}</h1>
                 <p class="uname">{{ account.local ? account.username : account.acct }}</p>
             </div>
-            {% if app.user %}
-                <div><button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ handle(account, local_domain) }}" data-copy-toast-value="Identifiant copié !" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}Copier l’identifiant</button></div>
-            {% else %}
-                <div><button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ profile_url }}" data-copy-toast-value="Adresse copiée !" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}Copier l’adresse</button></div>
-            {% endif %}
-            <span class="handle" title="Identifiant dans le fédivers (Mastodon, Pixelfed…)">{{ ui.icon('globe', 'xs') }}{{ handle(account, local_domain) }}</span>
+            {# Identifiant dans le fédivers, avec sa copie dans le champ, à droite. #}
+            <span class="handle" title="Identifiant dans le fédivers (Mastodon, Pixelfed…)">{{ ui.icon('globe', 'xs') }}<span class="handle-t">{{ handle(account, local_domain) }}</span><button type="button" class="handle-copy" data-controller="copy" data-copy-text-value="{{ handle(account, local_domain) }}" data-copy-toast-value="Identifiant copié !" data-action="copy#copy" aria-label="Copier l’identifiant" title="Copier l’identifiant">{{ ui.icon('copy', 'xs') }}</button></span>
         </div>
         <div class="prof-more">
             {{ block('stats') }}
-            {% if app.user %}
+            {% if not app.user %}
+                {# Visiteur : copie de l'adresse web du profil, à la place des boutons d'un compte connecté. #}
+                <div class="prof-acts"><button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ profile_url }}" data-copy-toast-value="Adresse copiée !" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}<span>Copier l’adresse</span></button></div>
+            {% else %}
                 <div class="prof-acts">
                     {% if is_owner and is_granted('ROLE_MASTODON') %}
                         {# Compte Mastodon : son profil se modifie sur son serveur. #}

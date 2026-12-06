@@ -8,9 +8,10 @@ Tout se règle dans *Réglages*, onglet par onglet.
 se recadrent dans le navigateur (glisser, zoomer) et se repositionnent plus tard sans les renvoyer. La biographie
 accepte les mentions et les liens.
 
-Sur votre profil, à côté de la photo, **Copier l'identifiant** copie votre adresse dans le fédivers (`@nom@instance`) ;
-sous les compteurs, **Modifier le profil** ouvre ces réglages. Pour passer vos photos et vidéos en plein écran, sur un
-téléviseur par exemple, touchez *Créer › Diaporama* : voir [Diaporama](diaporama.md).
+Sur votre profil, l'icône de copie, à droite de votre adresse dans le fédivers (`@nom@instance`), la copie ;
+**Modifier le profil** ouvre ces réglages (à droite de cette adresse sur tablette et ordinateur, sous les compteurs sur
+téléphone). Pour passer vos photos et vidéos en plein écran, sur un téléviseur par exemple, touchez
+*Créer › Diaporama* : voir [Diaporama](diaporama.md).
 
 ## Confidentialité
 
