@@ -78,7 +78,8 @@ saisie.
 Partager vaut autorisation : la personne voit **toutes** les photos et vidéos du diaporama, même celles réservées à vos
 abonnés, à un groupe ou privées.
 
-- Un compte de cette instance reçoit une notification et retrouve le diaporama dans *Diaporamas › Partagés avec moi*.
+- Un compte de cette instance reçoit une notification, dans l'application et sur ses appareils s'il les a activés
+  (*Notifications › Sur cet appareil*), et retrouve le diaporama dans *Diaporamas › Partagés avec moi*.
 - Un compte du fédivers reçoit un **message privé** avec un lien qui ouvre le diaporama sans se connecter. Ce lien lui
   est propre : ne le transférez pas.
 

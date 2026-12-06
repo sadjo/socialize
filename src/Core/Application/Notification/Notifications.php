@@ -180,7 +180,8 @@ final readonly class Notifications
     }
 
     /**
-     * Diaporama partagé avec un compte géré ici : il en est prévenu (un compte du fédivers reçoit un message privé).
+     * Diaporama partagé avec un compte géré ici : il en est prévenu, dans l'application et sur ses appareils (un compte
+     * du fédivers reçoit un message privé).
      */
     #[AsEventListener]
     public function onSlideshowShared(SlideshowShared $event): void
@@ -191,6 +192,7 @@ final readonly class Notifications
         }
         $this->em->persist(new Notification($share->getRecipient(), $share->getSlideshow()->getOwner(), NotificationType::SlideshowShared, null, null, $this->clock->now(), $share->getSlideshow()));
         $this->em->flush();
+        $this->push->slideshowShared($share->getRecipient(), $share->getSlideshow());
     }
 
     /** Partage retiré : sa notification aussi. */

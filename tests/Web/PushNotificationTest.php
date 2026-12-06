@@ -18,7 +18,7 @@ use App\Tests\Support\FakePushSender;
 
 /**
  * Notifications sur les appareils (Web Push) : abonnement d'un appareil, nouvelles publications et stories des
- * comptes suivis, J'aime, commentaires et mentions reçus ; choix de ce qu'on reçoit.
+ * comptes suivis, J'aime, commentaires, mentions et diaporamas partagés reçus ; choix de ce qu'on reçoit.
  */
 final class PushNotificationTest extends AppWebTestCase
 {
@@ -148,6 +148,33 @@ final class PushNotificationTest extends AppWebTestCase
         $post = $this->post($post);
         self::getContainer()->get(SocialActions::class)->comment($this->account($camille), $post, 'Alors @hugo ?');
         self::assertCount(2, $this->sent());
+    }
+
+    public function testASharedSlideshowIsNotified(): void
+    {
+        $camille = $this->register('camille');
+        $hugo = $this->register('hugo');
+        $this->login($hugo);
+        $crawler = $this->client->request('GET', '/notifications');
+        $this->device((string) $crawler->filter('[data-controller="push"]')->attr('data-push-token-value'), 'https://push.example/telephone-hugo');
+
+        $slideshows = self::getContainer()->get(\App\Core\Application\Slideshow\Slideshows::class);
+        $slideshow = $slideshows->create($this->account($camille), 'Vacances', ['posts' => '']);
+        $slideshows->share($slideshow, $this->account($hugo));
+        self::assertSame(['title' => 'Camille vous a partagé un diaporama', 'body' => 'Vacances', 'url' => '/diaporamas/'.$slideshow->getPublicId().'/lecture', 'tag' => 'slideshow-'.$slideshow->getPublicId()], $this->lastSent());
+
+        // Hugo ne veut plus les diaporamas sur ses appareils (ils restent dans la page des notifications).
+        $crawler = $this->client->request('GET', '/notifications');
+        $form = $crawler->selectButton('Enregistrer')->form();
+        $choice = $form['notification_preferences[slideshows]'];
+        self::assertInstanceOf(\Symfony\Component\DomCrawler\Field\ChoiceFormField::class, $choice);
+        $choice->untick();
+        $this->client->submit($form);
+        $other = self::getContainer()->get(\App\Core\Application\Slideshow\Slideshows::class)->create($this->account($camille), 'Montagne', ['posts' => '']);
+        self::getContainer()->get(\App\Core\Application\Slideshow\Slideshows::class)->share($other, $this->account($hugo));
+        self::assertCount(1, $this->sent());
+        $crawler = $this->client->request('GET', '/notifications');
+        self::assertStringContainsString('vous a partagé le diaporama « Montagne »', $crawler->filter('.notifs')->text());
     }
 
     /**

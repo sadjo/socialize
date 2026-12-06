@@ -76,7 +76,8 @@ suggested as for a [mention](mentions-et-liens.md): those you follow, then those
 Sharing grants access: the person sees **all** the photos and videos of the slideshow, even those restricted to your
 followers, to a group or private.
 
-- An account on this instance gets a notification and finds the slideshow in *Diaporamas › Partagés avec moi*.
+- An account on this instance gets a notification, in the app and on its devices if enabled (*Notifications › Sur cet
+  appareil*, on this device), and finds the slideshow in *Diaporamas › Partagés avec moi*.
 - A fediverse account gets a **private message** with a link that opens the slideshow without signing in. The link is
   theirs alone: do not forward it.
 

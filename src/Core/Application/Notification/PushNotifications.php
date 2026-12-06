@@ -13,6 +13,7 @@ use App\Core\Domain\Notification\NotificationPreferences;
 use App\Core\Domain\Notification\PushKind;
 use App\Core\Domain\Notification\PushSubscription;
 use App\Core\Domain\Post\Post;
+use App\Core\Domain\Slideshow\Slideshow;
 use App\Core\Domain\Social\Comment;
 use App\Core\Infrastructure\Doctrine\FollowRepository;
 use App\Core\Infrastructure\Doctrine\NotificationPreferencesRepository;
@@ -76,14 +77,14 @@ final readonly class PushNotifications
         return $this->preferences->forAccount($account) ?? new NotificationPreferences($account);
     }
 
-    public function choose(Account $account, bool $posts, bool $stories, bool $likes, bool $comments, bool $followRequests = true, bool $mentions = true): void
+    public function choose(Account $account, bool $posts, bool $stories, bool $likes, bool $comments, bool $followRequests = true, bool $mentions = true, bool $slideshows = true): void
     {
         $preferences = $this->preferences->forAccount($account);
         if (!$preferences instanceof NotificationPreferences) {
             $preferences = new NotificationPreferences($account);
             $this->em->persist($preferences);
         }
-        $preferences->choose($posts, $stories, $likes, $comments, $followRequests, $mentions);
+        $preferences->choose($posts, $stories, $likes, $comments, $followRequests, $mentions, $slideshows);
         $this->em->flush();
     }
 
@@ -109,6 +110,12 @@ final readonly class PushNotifications
             return;
         }
         $this->push($recipient, PushKind::Mention, $actor->getDisplayName().' vous a mentionné', $this->excerpt($post->getCaption()), '/p/'.$post->getPublicId(), 'mention-'.$post->getPublicId());
+    }
+
+    /** Diaporama partagé : son lecteur s'ouvre depuis la notification. */
+    public function slideshowShared(Account $recipient, Slideshow $slideshow): void
+    {
+        $this->push($recipient, PushKind::SlideshowShared, $slideshow->getOwner()->getDisplayName().' vous a partagé un diaporama', $this->excerpt($slideshow->getTitle()), '/diaporamas/'.$slideshow->getPublicId().'/lecture', 'slideshow-'.$slideshow->getPublicId());
     }
 
     public function followRequested(Account $recipient, Account $follower): void
