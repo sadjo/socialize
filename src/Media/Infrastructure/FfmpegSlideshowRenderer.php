@@ -13,7 +13,7 @@ use Symfony\Component\Process\Process;
  * Fabrique la vidéo d'un diaporama, écrite en HLS au fil de l'eau (segments de 4 s, liste « event » qui grandit) :
  * la lecture commence avant la fin de la fabrication.
  *
- * Chaque diapositive devient un extrait 1920×1080 à 30 i/s : photo entière sur son propre fond flou (ou écran
+ * Chaque diapositive devient un extrait 1920×1080 à 25 i/s : photo entière sur son propre fond flou (ou écran
  * rempli), avec un mouvement Ken Burns pour les photos ; les extraits s'enchaînent en fondu (xfade), la vidéo part du
  * noir et y revient, avec la musique de fond en boucle.
  *
@@ -25,13 +25,16 @@ final class FfmpegSlideshowRenderer
 {
     public const int WIDTH = 1920;
     public const int HEIGHT = 1080;
-    public const int FPS = 30;
+    /** 25 i/s : la cadence des téléviseurs européens (50 Hz), et un sixième de calcul en moins qu'à 30 i/s. */
+    public const int FPS = 25;
     /** Diapositives par lot (mémoire de la fabrication, indépendante du nombre total de diapositives). */
     public const int CHUNK = 4;
     /** Agrandissement de l’image avant le Ken Burns : mouvement sans à-coups, au prix de la mémoire. */
     public const float KEN_BURNS_SCALE = 2.0;
     private const int TIMEOUT = 4 * 3600;
     private const string PIPE = 'frames.yuv';
+    /** Priorité basse : la fabrication cède le processeur au site et aux autres tâches. */
+    private const array NICE = ['nice', '-n', '10'];
 
     /**
      * @param callable(string): string $resolve    chemin local d'un média, à partir de son chemin relatif
@@ -128,7 +131,7 @@ final class FfmpegSlideshowRenderer
         $total = $timeline->total;
         $edge = $this->edge($job, $total);
         $command = [
-            'ffmpeg', '-y', '-v', 'error', '-nostats', '-progress', 'pipe:1',
+            ...self::NICE, 'ffmpeg', '-y', '-v', 'error', '-nostats', '-progress', 'pipe:1',
             '-thread_queue_size', '512', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-video_size', self::WIDTH.'x'.self::HEIGHT, '-framerate', (string) self::FPS, '-i', $pipe,
         ];
         if (null !== $job->music) {
@@ -142,7 +145,8 @@ final class FfmpegSlideshowRenderer
             '-filter_complex', \sprintf('[1:a]atrim=0:%1$s,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,afade=t=in:st=0:d=%2$s,afade=t=out:st=%3$s:d=%2$s[a]', $this->seconds($total), $this->seconds($edge), $this->seconds($total - $edge)),
             '-map', '0:v', '-map', '[a]',
             '-t', $this->seconds($total),
-            '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-maxrate', '8000k', '-bufsize', '16000k', '-pix_fmt', 'yuv420p',
+            // superfast : 30 % de calcul en moins que veryfast, à qualité égale ou meilleure (débit plus élevé, plafonné).
+            '-c:v', 'libx264', '-preset', 'superfast', '-crf', '21', '-maxrate', '8000k', '-bufsize', '16000k', '-pix_fmt', 'yuv420p',
             // Une image clé toutes les 2 s : des segments réguliers, et des sauts précis entre diapositives.
             '-g', (string) (self::FPS * 2), '-keyint_min', (string) (self::FPS * 2), '-sc_threshold', '0',
             '-c:a', 'aac', '-b:a', '160k',
@@ -166,7 +170,7 @@ final class FfmpegSlideshowRenderer
     {
         $count = \count($job->slides);
         $c = $job->crossfade;
-        $command = ['ffmpeg', '-y', '-v', 'error', '-nostats'];
+        $command = [...self::NICE, 'ffmpeg', '-y', '-v', 'error', '-nostats'];
         $filters = [];
         $input = 0;
         $parts = [];
