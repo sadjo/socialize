@@ -11,7 +11,7 @@
     {% elseif is_owner and account.local %}
         <a class="prof-cover empty" href="{{ path('app_settings') }}">{{ ui.icon('image') }}Ajouter une image de couverture</a>
     {% endif %}
-    <section class="prof-h">
+    <section class="prof-h{{ app.user ? ' prof-main' }}">
         {% if story_group %}
             <a class="ring has-story{{ story_group.fullySeen ? ' seen' }}" href="{{ path('app_account_stories', {username: account.username}) }}" aria-label="Voir les stories de {{ account.displayName }}">{{ ui.avatar(account, 150) }}</a>
         {% else %}
@@ -34,46 +34,49 @@
                 {% if account.bio %}<div class="bio">{{ account.bio|rich_text }}</div>{% endif %}
             </div>
         {% else %}
-            <div class="prof-i">
-                <div class="row">
-                    <h1>{{ account.local ? account.username : account.displayName }}</h1>
-                    {% if is_owner and is_granted('ROLE_MASTODON') %}
-                        {# Compte Mastodon : son profil se modifie sur son serveur. #}
-                        {% if account.profileUrl %}<a class="btn sm" href="{{ account.profileUrl }}" target="_blank" rel="noopener">Modifier sur {{ account.domain }}</a>{% endif %}
-                    {% elseif is_owner %}
-                        <a class="btn sm" href="{{ path('app_settings') }}">Modifier le profil</a>
-                    {% elseif app.user %}
-                        {% if follow_pending %}
-                            <form method="post" action="{{ path('app_profile_unfollow', {username: account.acct}) }}">
-                                <input type="hidden" name="_token" value="{{ csrf_token('follow-' ~ account.acct) }}">
-                                <button class="btn sm done" title="En attente de l’accord de ce compte">Demande envoyée · Annuler</button>
-                            </form>
-                        {% elseif is_following %}
-                            <form method="post" action="{{ path('app_profile_unfollow', {username: account.acct}) }}">
-                                <input type="hidden" name="_token" value="{{ csrf_token('follow-' ~ account.acct) }}">
-                                <button class="btn sm done">Abonné · Ne plus suivre</button>
-                            </form>
-                        {% else %}
-                            <form method="post" action="{{ path('app_profile_follow', {username: account.acct}) }}">
-                                <input type="hidden" name="_token" value="{{ csrf_token('follow-' ~ account.acct) }}">
-                                <button class="btn sm pri">Suivre</button>
-                            </form>
-                        {% endif %}
-                    {% else %}
-                        <a class="btn sm pri" href="{{ login_url ?? path('app_login') }}">Suivre</a>
-                    {% endif %}
-                    {% if is_owner and account.local and tab_counts.photos > 0 %}
-                        <a class="btn sm" href="{{ path('app_slideshow', {username: account.username}) }}">{{ ui.icon('play', 'xs') }}Diaporama</a>
-                    {% endif %}
-                    <button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ handle(account, local_domain) }}" data-copy-toast-value="Adresse copiée !" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}Copier l’adresse</button>
-                </div>
+            {# Pseudo, nom et compteurs à côté de la photo ; puis, sur toute la largeur (mobile) ou sous eux : boutons,
+               identifiant dans le fédivers à copier, bio. #}
+            {% set profile_url = account.local ? url('app_profile', {username: account.username}) : (account.profileUrl ?? url('app_profile', {username: account.acct})) %}
+            <div class="prof-id">
+                <h1>{{ account.username }}</h1>
+                {% if account.displayName and account.displayName != account.username %}<p class="prof-name">{{ account.displayName }}</p>{% endif %}
                 {{ block('stats') }}
-                <div class="bio"><b>{{ account.displayName }}</b>{% if account.bio %}<br>{{ account.bio|rich_text }}{% endif %}</div>
-                <span class="handle">{{ ui.icon('globe', 'xs') }}{{ handle(account, local_domain) }}</span>
-                {% if not account.local %}
-                    <p class="small">Compte de <b>{{ account.domain }}</b>. Ses publications récentes sont récupérées ici ; l’historique complet reste sur son instance{% if account.profileUrl %} · <a class="lnk" href="{{ account.profileUrl }}" target="_blank" rel="noopener nofollow">voir le profil sur son instance</a>{% endif %}.</p>
+            </div>
+            <div class="prof-acts">
+                {% if is_owner and is_granted('ROLE_MASTODON') %}
+                    {# Compte Mastodon : son profil se modifie sur son serveur. #}
+                    {% if account.profileUrl %}<a class="btn sm" href="{{ account.profileUrl }}" target="_blank" rel="noopener">Modifier sur {{ account.domain }}</a>{% endif %}
+                {% elseif is_owner %}
+                    <a class="btn sm" href="{{ path('app_settings') }}">Modifier le profil</a>
+                {% elseif follow_pending %}
+                    <form method="post" action="{{ path('app_profile_unfollow', {username: account.acct}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('follow-' ~ account.acct) }}">
+                        <button class="btn sm done" title="En attente de l’accord de ce compte">Demande envoyée · Annuler</button>
+                    </form>
+                {% elseif is_following %}
+                    <form method="post" action="{{ path('app_profile_unfollow', {username: account.acct}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('follow-' ~ account.acct) }}">
+                        <button class="btn sm done">Abonné · Ne plus suivre</button>
+                    </form>
+                {% else %}
+                    <form method="post" action="{{ path('app_profile_follow', {username: account.acct}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('follow-' ~ account.acct) }}">
+                        <button class="btn sm pri">Suivre</button>
+                    </form>
+                {% endif %}
+                <button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ profile_url }}" data-copy-toast-value="Adresse copiée !" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}Copier l’adresse</button>
+                {% if is_owner and account.local and tab_counts.photos > 0 %}
+                    <a class="btn sm" href="{{ path('app_slideshow', {username: account.username}) }}">{{ ui.icon('play', 'xs') }}Diaporama</a>
                 {% endif %}
             </div>
+            <div class="prof-handle">
+                <span class="handle" title="Identifiant dans le fédivers (Mastodon, Pixelfed…)">{{ ui.icon('globe', 'xs') }}<span>{{ handle(account, local_domain) }}</span></span>
+                <button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ handle(account, local_domain) }}" data-copy-toast-value="Identifiant copié !" data-action="copy#copy" aria-label="Copier l’identifiant" title="Copier l’identifiant">{{ ui.icon('copy', 'xs') }}</button>
+            </div>
+            {% if account.bio %}<div class="bio">{{ account.bio|rich_text }}</div>{% endif %}
+            {% if not account.local %}
+                <p class="small prof-note">Compte de <b>{{ account.domain }}</b>. Ses publications récentes sont récupérées ici ; l’historique complet reste sur son instance{% if account.profileUrl %} · <a class="lnk" href="{{ account.profileUrl }}" target="_blank" rel="noopener nofollow">voir le profil sur son instance</a>{% endif %}.</p>
+            {% endif %}
         {% endif %}
     </section>
 

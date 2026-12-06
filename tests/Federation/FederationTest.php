@@ -712,7 +712,7 @@ final class FederationTest extends AppWebTestCase
         $this->client->request('GET', '/recherche?q=@alice@remote.test');
         self::assertResponseRedirects('/@alice@remote.test');
         $crawler = $this->client->followRedirect();
-        self::assertSelectorTextContains('h1', 'Alice Martin');
+        self::assertSelectorTextContains('.prof-name', 'Alice Martin');
 
         $this->client->submit($crawler->selectButton('Suivre')->form());
         $follow = $this->fediverse()->delivered('Follow');
@@ -721,7 +721,7 @@ final class FederationTest extends AppWebTestCase
         self::assertSame(FakeFediverse::ALICE.'/inbox', $this->fediverse()->deliveries[0]['url']);
 
         $this->client->request('GET', '/@alice@remote.test');
-        self::assertSelectorTextContains('.prof-i', 'Demande envoyée');
+        self::assertSelectorTextContains('.prof-acts', 'Demande envoyée');
 
         $this->inbox('/users/camille/inbox', ['id' => FakeFediverse::ALICE.'#accepts/1', 'type' => 'Accept', 'actor' => FakeFediverse::ALICE, 'object' => $follow[0]]);
         self::assertResponseStatusCodeSame(202);

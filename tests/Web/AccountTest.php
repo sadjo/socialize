@@ -137,7 +137,7 @@ final class AccountTest extends AppWebTestCase
 
         self::assertResponseRedirects('/reglages');
         $this->client->request('GET', '/@camille');
-        self::assertSelectorTextContains('.bio', 'Camille R.');
+        self::assertSelectorTextContains('.prof-name', 'Camille R.');
         self::assertSelectorExists('.bio .tag');
         self::assertSelectorExists('.prof-h img.avatar-img');
     }

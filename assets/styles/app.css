@@ -1076,6 +1076,37 @@ label.act{cursor:pointer}
 .notif-acts{display:flex;flex:none}
 .empty-notifs{display:grid;justify-items:center;gap:8px;text-align:center;color:var(--muted);margin-top:16px}
 
+/* En-tête du profil (connecté) : photo, puis pseudo, nom et compteurs ; boutons, identifiant et bio sous eux (à côté
+   de la photo sur grand écran, sur toute la largeur sur mobile). */
+.prof-main{grid-template-areas:"av id" "av acts" "av handle" "av bio" "av note";align-items:start;gap:12px 48px}
+.prof-main>.ring{grid-area:av;align-self:start}
+.prof-id{grid-area:id;display:flex;flex-direction:column;gap:6px;min-width:0}
+.prof-id h1{font-size:1.4rem;line-height:1.2;overflow-wrap:anywhere}
+.prof-name{margin:0;font-weight:600;overflow-wrap:anywhere}
+.prof-id .stats{margin-top:6px}
+.prof-acts{grid-area:acts;display:flex;flex-wrap:wrap;gap:8px}
+.prof-acts form{display:flex}
+.prof-handle{grid-area:handle;display:flex;align-items:center;gap:6px;min-width:0}
+.prof-handle .handle{min-width:0}
+.prof-handle .handle>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prof-handle .btn{flex:none;padding:0 9px}
+.prof-main>.bio{grid-area:bio}
+.prof-note{grid-area:note;margin:0}
+@media (max-width:767px){
+  .prof-main{grid-template-areas:"av id" "acts acts" "handle handle" "bio bio" "note note";gap:14px 18px}
+  .prof-main>.ring{align-self:center}
+  .prof-main .ring .av,.prof-main .ring .avatar-img{width:88px!important;height:88px!important;font-size:1.8rem!important}
+  .prof-id h1{font-size:1.2rem}
+  /* Compteurs : nombre au-dessus du libellé, sur la ligne de la photo. */
+  .prof-id .stats{gap:6px 16px;font-size:.8rem;color:var(--muted)}
+  .prof-id .stats>a,.prof-id .stats>span:not(.stats-src){display:flex;flex-direction:column;align-items:flex-start}
+  .prof-id .stats b{color:var(--fg)}
+  /* Boutons sur toute la largeur, à parts égales (à la ligne s'ils ne tiennent pas). */
+  .prof-acts>*{flex:1 1 auto}
+  .prof-acts .btn{width:100%;padding:0 10px}
+  .prof-handle .handle{flex:1 1 auto}
+}
+
 /* Profil public (visiteur) : nom d'affichage, nom d'utilisateur, adresse ; pied de page « Propulsé par ». */
 .prof-public{gap:10px;align-self:center}
 .prof-more{grid-column:2;display:flex;flex-direction:column;gap:12px;min-width:0}
