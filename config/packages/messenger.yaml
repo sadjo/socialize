@@ -31,6 +31,8 @@ framework:
             App\Federation\Application\DeliverActivity: federation
             App\Federation\Application\ProcessInboxActivity: federation
             App\Media\Application\ProcessVideo: media
+            # Vidéo d'un diaporama pour le téléviseur : longue fabrication ffmpeg, comme les conversions.
+            App\Media\Application\Slideshow\RenderSlideshowVideo: media
             # Copies locales des médias reçus du fédivers : téléchargement et conversion, comme les vidéos.
             App\Federation\Application\CacheRemoteMedia: media
             # Aperçus de liens : lecture d'une page web, avec les autres requêtes vers l'extérieur.

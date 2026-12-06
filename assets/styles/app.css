@@ -1352,6 +1352,21 @@ video.ss-media{transform:none;background:transparent}
 .ss-sheet[hidden]{display:none}
 .ss-sheet p{line-height:1.45}
 .slideshow-hint{margin-top:-6px;color:var(--muted)}
+/* Diaporama en vidéo pour le téléviseur (templates/slideshow/video.html.twig) : télécommande. */
+.slideshow-video .card{display:flex;flex-direction:column;gap:12px}
+.sv-status{font-weight:600}
+.sv-bar{position:relative;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.sv-bar span{position:absolute;left:0;top:0;bottom:0;width:0}
+.sv-made{background:var(--faint)}
+.sv-played{background:var(--accent,var(--fg))}
+.sv-video{width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--r-ctl)}
+.sv-tv{display:flex;align-items:center;gap:6px;font-weight:600}
+.sv-tv[hidden]{display:none}
+.sv-bar-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sv-bar-buttons .grow{flex:1}
+.sv-bar-buttons .ss-btn{color:var(--fg);background:var(--surface-2)}
+.sv-bar-buttons .ss-btn:disabled{opacity:.4}
+.sv-count{font-variant-numeric:tabular-nums}
 /* Le lecteur reste sombre quel que soit le thème choisi : boutons, textes et fenêtres sur fond noir. */
 .slideshow{color-scheme:dark;--surface:oklch(0.2 0.022 285);--surface-2:oklch(0.27 0.026 285);--line:oklch(1 0 0 / .2);--fg:#fff;--muted:oklch(1 0 0 / .72);--faint:oklch(1 0 0 / .55)}
 .slideshow .btn{color:var(--fg)}

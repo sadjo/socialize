@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Web\Controller;
+
+use App\Core\Domain\Account\Account;
+use App\Core\Infrastructure\Doctrine\AccountRepository;
+use App\Core\Infrastructure\Doctrine\AudienceGroupRepository;
+use App\Core\Infrastructure\Doctrine\PostRepository;
+use App\Integration\Openverse\Application\MusicLibrary;
+use App\Integration\Openverse\Application\OpenverseException;
+use App\Media\Application\MediaUrls;
+use App\Media\Application\Slideshow\SlideshowVideos;
+use App\Web\Form\SlideshowType;
+use App\Web\Security\CurrentAccount;
+use App\Web\Slideshow\SlideshowData;
+use App\Web\Slideshow\SlideshowSettings;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+
+/**
+ * Diaporama en vidéo pour le téléviseur (prototype) : le serveur fabrique une vidéo du diaporama, diffusée pendant
+ * sa fabrication, que le téléphone envoie en AirPlay (vidéo, pas recopie) ou en HDMI, en plein écran, et pilote.
+ */
+final class SlideshowVideoController extends AbstractController
+{
+    private const string USERNAME = '[A-Za-z0-9_](?:[A-Za-z0-9_.\-]{0,98}[A-Za-z0-9_])?';
+
+    #[Route('/@{username}/diaporama/video', name: 'app_slideshow_video_start', requirements: ['username' => self::USERNAME], methods: ['POST'])]
+    public function start(string $username, Request $request, CurrentAccount $currentAccount, AccountRepository $accounts, PostRepository $posts, AudienceGroupRepository $groups, SlideshowData $data, MusicLibrary $music, SlideshowVideos $videos, EntityManagerInterface $em): RedirectResponse
+    {
+        $account = $this->owner($username, $currentAccount, $accounts);
+        $form = $this->createForm(SlideshowType::class, options: ['groups' => $groups->ownedBy($account)]);
+        $form->handleRequest($request);
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            return $this->back($account, 'Les réglages du diaporama ne sont pas valides.');
+        }
+
+        /** @var array{posts: ?string, from: ?\DateTimeImmutable, to: ?\DateTimeImmutable, media: string, order: string, photoDuration: int, allMedia: bool, captions: bool, postMusic: bool, loop: bool, framing: string, visibility: list<string>, music: array{track: ?string, start: ?string}} $values */
+        $values = $form->getData();
+        $settings = SlideshowSettings::fromForm($values);
+        $slides = $this->localSlides($data->slides($posts->forSlideshow($account, SlideshowType::MAX_POSTS), $settings));
+        $em->flush();
+        if ([] === $slides) {
+            return $this->back($account, 'Aucune photo ni vidéo de cette instance ne correspond à ces réglages.');
+        }
+
+        try {
+            $choice = $music->choice($values['music']['track'], (int) $values['music']['start']);
+        } catch (OpenverseException $e) {
+            return $this->back($account, $e->getMessage());
+        }
+
+        $token = $videos->start(
+            $account->getId()->toRfc4122(),
+            $slides,
+            SlideshowSettings::FRAMING_FILL === $settings->framing,
+            SlideshowData::CROSSFADE,
+            SlideshowData::EDGE_FADE,
+            $choice instanceof \App\Core\Domain\Music\MusicChoice ? ['path' => $choice->track->getPath(), 'start' => $choice->start] : null,
+        );
+
+        return $this->redirectToRoute('app_slideshow_video', ['username' => $account->getUsername(), 'token' => $token], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/@{username}/diaporama/video/{token}', name: 'app_slideshow_video', requirements: ['username' => self::USERNAME, 'token' => '[0-9a-f]{32}'], methods: ['GET'])]
+    public function show(string $username, string $token, CurrentAccount $currentAccount, AccountRepository $accounts, SlideshowVideos $videos): Response
+    {
+        $account = $this->owner($username, $currentAccount, $accounts);
+        if (!$videos->exists($token) || $account->getId()->toRfc4122() !== ($videos->manifest($token)['owner'] ?? null)) {
+            throw new NotFoundHttpException('Cette vidéo n’existe plus.');
+        }
+        $base = MediaUrls::PREFIX.SlideshowVideos::DIRECTORY.'/'.$token.'/';
+
+        return $this->render('slideshow/video.html.twig', [
+            'account' => $account,
+            'playlist' => $base.SlideshowVideos::PLAYLIST,
+            'manifest' => $base.SlideshowVideos::MANIFEST,
+        ]);
+    }
+
+    private function owner(string $username, CurrentAccount $currentAccount, AccountRepository $accounts): Account
+    {
+        $viewer = $currentAccount->require();
+        $account = $accounts->findLocal($username);
+        if (!$account instanceof Account || !$viewer->getId()->equals($account->getId())) {
+            throw new NotFoundHttpException('Cette page n’existe pas.');
+        }
+
+        return $account;
+    }
+
+    private function back(Account $account, string $error): RedirectResponse
+    {
+        $this->addFlash('error', $error);
+
+        return $this->redirectToRoute('app_slideshow', ['username' => $account->getUsername()], Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * Diapositives lues par ffmpeg sur le disque : copies de cette instance seulement (une vidéo restée sur son
+     * instance d'origine est écartée).
+     *
+     * @param list<array<string, mixed>> $slides
+     *
+     * @return list<array{type: 'image'|'video', path: string, duration: float}>
+     */
+    private function localSlides(array $slides): array
+    {
+        $local = [];
+        foreach ($slides as $slide) {
+            $src = $slide['src'] ?? null;
+            if (!\is_string($src) || !str_starts_with($src, MediaUrls::PREFIX) || str_contains($src, '..')) {
+                continue;
+            }
+            $local[] = [
+                'type' => 'video' === ($slide['type'] ?? null) ? 'video' : 'image',
+                'path' => substr($src, \strlen(MediaUrls::PREFIX)),
+                'duration' => is_numeric($slide['duration'] ?? null) ? (float) $slide['duration'] : 6.0,
+            ];
+        }
+
+        return $local;
+    }
+}

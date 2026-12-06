@@ -1,0 +1,40 @@
+{% extends 'layout.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}Diaporama pour le téléviseur · Socialize{% endblock %}
+
+{% block content %}
+{# Prototype : vidéo du diaporama fabriquée par le serveur et diffusée pendant sa fabrication (HLS). Envoyée au
+   téléviseur en AirPlay (vidéo, pas recopie de l'écran) ou en HDMI (plein écran), elle occupe tout l'écran ; cette
+   page sert de télécommande. #}
+<div class="page slideshow-video" data-controller="slideshow-video"
+     data-slideshow-video-playlist-value="{{ playlist }}" data-slideshow-video-manifest-value="{{ manifest }}">
+    <div class="page-h">
+        <div class="grow">
+            <h1>Diaporama pour le téléviseur</h1>
+            <p>La vidéo se fabrique pendant que vous la regardez. Envoyez-la au téléviseur avec le bouton AirPlay (pas la recopie de l’écran), ou branchez l’adaptateur HDMI et passez-la en plein écran.</p>
+        </div>
+        <a class="btn" href="{{ path('app_slideshow', {username: account.username}) }}">Réglages</a>
+    </div>
+
+    <section class="card">
+        <p class="sv-status" data-slideshow-video-target="status" aria-live="polite">Préparation de la vidéo…</p>
+        <div class="sv-bar" aria-hidden="true"><span class="sv-made" data-slideshow-video-target="made"></span><span class="sv-played" data-slideshow-video-target="played"></span></div>
+
+        <video class="sv-video" data-slideshow-video-target="video" playsinline controls preload="auto" x-webkit-airplay="allow"
+               data-action="timeupdate->slideshow-video#render play->slideshow-video#render pause->slideshow-video#render webkitcurrentplaybacktargetiswirelesschanged->slideshow-video#render webkitplaybacktargetavailabilitychanged->slideshow-video#availability"></video>
+        <p class="sv-tv" data-slideshow-video-target="wireless" hidden>{{ ui.icon('expand', 'sm') }} Lecture sur le téléviseur</p>
+
+        <div class="sv-bar-buttons">
+            <button type="button" class="ss-btn" data-action="slideshow-video#prev" aria-label="Diapositive précédente" data-slideshow-video-target="control" disabled>{{ ui.icon('left') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow-video#toggle" aria-label="Lire" data-slideshow-video-target="toggle control" disabled>{{ ui.icon('play') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow-video#next" aria-label="Diapositive suivante" data-slideshow-video-target="control" disabled>{{ ui.icon('right') }}</button>
+            <span class="sv-count num" data-slideshow-video-target="count"></span>
+            <span class="grow"></span>
+            <button type="button" class="btn sm" data-action="slideshow-video#airplay" data-slideshow-video-target="airplay" hidden>AirPlay</button>
+            <button type="button" class="btn sm" data-action="slideshow-video#fullscreen" data-slideshow-video-target="control" disabled>{{ ui.icon('expand', 'sm') }}Plein écran (HDMI)</button>
+        </div>
+        <p class="small">Suivante et précédente sautent d’une diapositive à l’autre, dans la partie déjà fabriquée. La vidéo est supprimée au bout de quelques heures.</p>
+    </section>
+</div>
+{% endblock %}

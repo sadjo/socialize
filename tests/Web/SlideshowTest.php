@@ -12,10 +12,15 @@ use App\Integration\Openverse\Application\MusicLibrary;
 use App\Media\Application\PostComposer;
 use App\Media\Application\ProcessVideo;
 use App\Media\Application\ProcessVideoHandler;
+use App\Media\Application\Slideshow\RenderSlideshowVideo;
+use App\Media\Application\Slideshow\RenderSlideshowVideoHandler;
+use App\Media\Application\Slideshow\SlideshowVideos;
 use App\Tests\AppWebTestCase;
 use App\Tests\Integration\FakeOpenverse;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 /**
  * Diaporama de son profil : écran de réglage réservé à l'autrice ou l'auteur, puis lecteur alimenté par les seules
@@ -161,6 +166,62 @@ final class SlideshowTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(422, 'Le groupe d’un autre compte, ou inexistant, est refusé.');
     }
 
+    public function testTheVideoForTheTvIsRenderedAndStreamedWhileItIsMade(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $account = $camille->getAccount();
+        $photos = $this->publish($account, 'Photos', [$this->jpeg(), $this->jpeg(600, 800)], date: '2026-06-01 10:00');
+        $clip = $this->publish($account, 'Vidéo', [$this->mp4()], date: '2026-06-02 10:00');
+        foreach ($clip->getMedia() as $media) {
+            self::getContainer()->get(ProcessVideoHandler::class)(new ProcessVideo($media->getId()->toRfc4122()));
+        }
+
+        $this->submit([$photos, $clip], ['photoDuration' => '3'], '/@camille/diaporama/video');
+        self::assertResponseStatusCodeSame(303);
+        $page = (string) $this->client->getResponse()->headers->get('Location');
+        self::assertMatchesRegularExpression('#^/@camille/diaporama/video/[0-9a-f]{32}$#', $page);
+        $token = basename($page);
+
+        /** @var InMemoryTransport $queue */
+        $queue = self::getContainer()->get('messenger.transport.media');
+        $jobs = array_values(array_filter(array_map(static fn (Envelope $e): object => $e->getMessage(), $queue->getSent()), static fn (object $m): bool => $m instanceof RenderSlideshowVideo));
+        self::assertCount(1, $jobs, 'Fabrication confiée aux workers « media ».');
+        $job = $jobs[0];
+        self::assertSame($token, $job->token);
+        self::assertSame(['image', 'image', 'video'], array_column($job->slides, 'type'));
+
+        $videos = self::getContainer()->get(SlideshowVideos::class);
+        $manifest = $videos->manifest($token);
+        self::assertSame('pending', $manifest['status'] ?? null);
+        self::assertEquals([0, 3, 6], $manifest['chapters'] ?? null, 'Chaque diapositive commence où la précédente entame son fondu.');
+
+        $this->client->request('GET', $page);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists(\sprintf('[data-slideshow-video-playlist-value="/m/slideshows/%s/index.m3u8"]', $token));
+        self::assertSelectorExists('video[playsinline][x-webkit-airplay="allow"]');
+
+        self::getContainer()->get(RenderSlideshowVideoHandler::class)($job);
+        $manifest = $videos->manifest($token);
+        self::assertSame('ready', $manifest['status'] ?? null);
+        $playlist = (string) file_get_contents($videos->directory($token).'/index.m3u8');
+        self::assertStringContainsString('#EXT-X-PLAYLIST-TYPE:EVENT', $playlist);
+        self::assertStringContainsString('#EXT-X-ENDLIST', $playlist, 'Liste close une fois la vidéo finie.');
+        self::assertNotEmpty(glob($videos->directory($token).'/seg*.ts'));
+
+        // Une nouvelle vidéo remplace la précédente ; un autre compte ne voit pas la page.
+        $this->submit([$photos], ['photoDuration' => '3'], '/@camille/diaporama/video');
+        self::assertFalse($videos->exists($token), 'Une seule vidéo à la fois par compte.');
+        $newest = basename((string) $this->client->getResponse()->headers->get('Location'));
+        $this->login($this->register('leo'));
+        $this->client->request('GET', '/@camille/diaporama/video/'.$newest);
+        self::assertResponseStatusCodeSame(404);
+
+        // Supprimée après quelques heures.
+        $videos->update($newest, ['expiresAt' => time() - 1]);
+        self::assertSame(1, $videos->purge());
+        self::assertFalse($videos->exists($newest));
+    }
+
     public function testVideosKnowWhetherTheyHaveTheirOwnSound(): void
     {
         $camille = $this->login($this->register('camille'));
@@ -288,7 +349,7 @@ final class SlideshowTest extends AppWebTestCase
      * @param list<Post>           $posts
      * @param array<string, mixed> $settings
      */
-    private function submit(array $posts, array $settings = []): Crawler
+    private function submit(array $posts, array $settings = [], string $action = '/@camille/diaporama'): Crawler
     {
         $crawler = $this->client->request('GET', '/@camille/diaporama');
         /** @var array{slideshow: array<string, mixed>} $values */
@@ -302,7 +363,7 @@ final class SlideshowTest extends AppWebTestCase
             }
         }
 
-        return $this->client->request('POST', '/@camille/diaporama', $values);
+        return $this->client->request('POST', $action, $values);
     }
 
     private function text(mixed $value): string
