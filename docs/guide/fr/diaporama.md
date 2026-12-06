@@ -59,3 +59,24 @@ Le diaporama s'affiche sur le téléviseur par recopie de l'écran du téléphon
 - **Android** : dans les réglages rapides, touchez *Caster l'écran* (ou *Smart View* selon les modèles) ; ou branchez un
   câble USB-C vers HDMI.
 - **Ordinateur** : branchez le téléviseur en HDMI, puis passez en plein écran (bouton ou touche F).
+
+## Vidéo pour le téléviseur
+
+Le bouton **Vidéo pour le téléviseur (AirPlay, HDMI)**, sous les réglages, fabrique sur le serveur une vidéo du
+diaporama, avec les mêmes réglages : durée des photos, cadrage (photo entière ou écran rempli), légendes des
+publications (texte, date et lieu) et musique de fond. Le son des vidéos n'y est pas repris. La vidéo occupe tout le
+téléviseur, sans bandes noires ; la lecture peut commencer quelques secondes après le lancement, pendant que la suite
+se fabrique. Elle est supprimée au bout de quelques heures.
+
+Choisissez ensuite comment le téléviseur est relié :
+
+- **AirPlay** (Apple TV, téléviseur compatible ou application de réception) : touchez *Choisir le téléviseur* et
+  sélectionnez-le (pas la recopie de l'écran), puis lancez la lecture. Le téléviseur lit la vidéo lui-même : le
+  téléphone la met en pause et la reprend, et le carrousel des photos et vidéos la fait repartir de celle que vous
+  touchez (le téléviseur la recharge en quelques secondes).
+- **Adaptateur HDMI** : branchez l'adaptateur, puis touchez *Plein écran*. Le téléphone lit la vidéo : ses commandes
+  servent à la lecture, le carrousel (ou, en plein écran, les boutons piste suivante et précédente du centre de
+  contrôle) passe d'une photo à l'autre.
+
+On passe d'un mode à l'autre sans refaire la vidéo, à la photo en cours. Pour quitter AirPlay, choisissez « iPhone »
+dans la liste qui s'ouvre (ou coupez AirPlay depuis le centre de contrôle).
