@@ -712,7 +712,7 @@ final class FederationTest extends AppWebTestCase
         $this->client->request('GET', '/recherche?q=@alice@remote.test');
         self::assertResponseRedirects('/@alice@remote.test');
         $crawler = $this->client->followRedirect();
-        self::assertSelectorTextContains('.prof-name', 'Alice Martin');
+        self::assertSelectorTextContains('h1', 'Alice Martin');
 
         $this->client->submit($crawler->selectButton('Suivre')->form());
         $follow = $this->fediverse()->delivered('Follow');

@@ -46,6 +46,9 @@ final class PublicProfileTest extends AppWebTestCase
         self::assertSelectorExists('nav.side');
         self::assertSelectorExists('header.mtop');
         self::assertSelectorExists('form[action="/@camille/suivre"]');
+        // Même en-tête que pour un visiteur ; copie de l'identifiant, bouton « Suivre » sous les compteurs.
+        self::assertSelectorExists('.prof-names button[data-copy-text-value^="@camille@"]');
+        self::assertSelectorExists('.prof-more .stats + .prof-acts form[action="/@camille/suivre"]');
         self::assertSelectorNotExists('footer.powered');
         self::assertSelectorNotExists('.prof-public');
     }
