@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Web;
 
+use App\Core\Application\Social\AudienceGroups;
 use App\Core\Domain\Media\MediaAttachment;
 use App\Core\Domain\Post\Post;
 use App\Core\Domain\Post\Visibility;
@@ -114,7 +115,7 @@ final class SlideshowTest extends AppWebTestCase
         self::getContainer()->get(EntityManagerInterface::class)->flush();
 
         $crawler = $this->client->request('GET', '/@camille/diaporama');
-        self::assertCount(\count(Visibility::cases()), $crawler->filter('input[type="checkbox"][name="slideshow[visibility][]"][checked]'), 'Toutes les visibilités cochées par défaut.');
+        self::assertCount(\count(Visibility::cases()) - 1, $crawler->filter('input[type="checkbox"][name="slideshow[visibility][]"][checked]'), 'Toutes les visibilités cochées par défaut, sans « Groupes » pour un compte sans groupe.');
         self::assertSelectorExists(\sprintf('[data-visibility="followers"] input[value="%s"]', $followers->getPublicId()));
 
         $all = $this->play([$public, $followers]);
@@ -122,6 +123,42 @@ final class SlideshowTest extends AppWebTestCase
 
         $onlyPublic = $this->play([$public, $followers], ['visibility' => ['public']]);
         self::assertSame([$public->getPublicId()], array_column($onlyPublic['slides'], 'post'), 'La publication réservée aux abonnés est écartée.');
+    }
+
+    public function testTheVisibilityFilterListsEachGroup(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $account = $camille->getAccount();
+        $groups = self::getContainer()->get(AudienceGroups::class);
+        $friends = $groups->create($account, 'Amis');
+        $family = $groups->create($account, 'Famille');
+        $public = $this->publish($account, 'Pour tous', [$this->jpeg()]);
+        $forFriends = $this->publish($account, 'Pour les amis', [$this->jpeg()]);
+        $forFriends->reserveTo([$friends]);
+        $forFamily = $this->publish($account, 'Pour la famille', [$this->jpeg()]);
+        $forFamily->reserveTo([$family]);
+        $forBoth = $this->publish($account, 'Pour les deux', [$this->jpeg()]);
+        $forBoth->reserveTo([$friends, $family]);
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+
+        $crawler = $this->client->request('GET', '/@camille/diaporama');
+        $labels = $crawler->filter('.chip-check')->each(static fn (Crawler $chip): string => trim($chip->text()));
+        self::assertSame(['Public', 'Non répertorié', 'Abonnés', 'Groupe : Amis', 'Groupe : Famille', 'Privé'], $labels, 'Un choix par groupe, à la place de « Groupes ».');
+        self::assertSelectorExists(\sprintf('input[name="slideshow[visibility][]"][value="group:%s"][checked]', $friends->getPublicId()));
+        self::assertSelectorExists(\sprintf('[data-groups="%s"] input[value="%s"]', $friends->getPublicId(), $forFriends->getPublicId()));
+
+        $posts = [$public, $forFriends, $forFamily, $forBoth];
+        self::assertCount(4, $this->play($posts)['slides']);
+
+        $onlyFriends = $this->play($posts, ['visibility' => ['group:'.$friends->getPublicId()]]);
+        self::assertSame([$forFriends->getPublicId(), $forBoth->getPublicId()], array_column($onlyFriends['slides'], 'post'), 'Les publications réservées aux amis, seuls ou avec la famille.');
+
+        $withoutFamily = $this->play($posts, ['visibility' => ['public', 'group:'.$friends->getPublicId()]]);
+        self::assertNotContains($forFamily->getPublicId(), array_column($withoutFamily['slides'], 'post'));
+        self::assertCount(3, $withoutFamily['slides']);
+
+        $this->submit($posts, ['visibility' => ['group:inconnu']]);
+        self::assertResponseStatusCodeSame(422, 'Le groupe d’un autre compte, ou inexistant, est refusé.');
     }
 
     public function testVideosKnowWhetherTheyHaveTheirOwnSound(): void

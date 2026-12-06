@@ -29,7 +29,7 @@
                     <legend class="lab">{{ form.visibility.vars.label }}</legend>
                     <div class="row wrap">
                         {% for choice in form.visibility %}
-                            <label class="chip-check" title="{{ enum('App\\Core\\Domain\\Post\\Visibility').from(choice.vars.value).description }}">{{ form_widget(choice) }}<span>{{ choice.vars.label }}</span></label>
+                            <label class="chip-check" title="{{ choice.vars.attr.title }}">{{ form_widget(choice) }}<span>{{ choice.vars.label }}</span></label>
                         {% endfor %}
                     </div>
                 </fieldset>
@@ -82,7 +82,7 @@
                     {% set ready = post.media|filter(m => m.ready) %}
                     {% set videos = ready|filter(m => m.video)|length %}
                     <label class="gt slideshow-pick" data-slideshow-setup-target="post"
-                           data-date="{{ post.publishedAt|date('Y-m-d') }}" data-visibility="{{ post.visibility.value }}" data-photos="{{ ready|length - videos }}" data-videos="{{ videos }}"
+                           data-date="{{ post.publishedAt|date('Y-m-d') }}" data-visibility="{{ post.visibility.value }}"{% if post.visibility.value == 'groups' %} data-groups="{{ post.audienceGroups|map(g => g.publicId)|join(' ') }}"{% endif %} data-photos="{{ ready|length - videos }}" data-videos="{{ videos }}"
                            data-first-video="{{ ready is not empty and ready|first.video ? 1 : 0 }}"
                            data-duration="{{ ready|filter(m => m.video)|reduce((sum, m) => sum + (m.duration ?? 15), 0)|round }}"
                            data-first-duration="{{ ready is not empty and ready|first.video ? (ready|first.duration ?? 15)|round : 0 }}">

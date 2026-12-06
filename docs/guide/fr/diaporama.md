@@ -9,7 +9,9 @@ Sur votre profil, touchez **Diaporama**. L'écran de réglage propose :
 
 - **Du / Au** : la période des publications retenues (facultative) ;
 - **Visibilité** : les publications publiques, non répertoriées, réservées aux abonnés, à des groupes ou privées ;
-  décochez celles à écarter (par exemple, ne garder que les publiques avant de projeter devant du monde) ;
+  décochez celles à écarter (par exemple, ne garder que les publiques avant de projeter devant du monde). Chacun de
+  vos groupes a sa case (*Groupe : Amis*, *Groupe : Famille*…) : une publication réservée à plusieurs groupes est
+  gardée si l'un d'eux est coché ;
 - **Médias** : photos et vidéos, photos seules ou vidéos seules ;
 - **Cadrage** : *Photo entière* (sans recadrage, sur un fond flou fait de la même image) ou *Remplir l'écran*
   (photos et vidéos recadrées pour couvrir tout l'écran, sans bandes) ;

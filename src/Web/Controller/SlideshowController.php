@@ -6,6 +6,7 @@ namespace App\Web\Controller;
 
 use App\Core\Domain\Account\Account;
 use App\Core\Infrastructure\Doctrine\AccountRepository;
+use App\Core\Infrastructure\Doctrine\AudienceGroupRepository;
 use App\Core\Infrastructure\Doctrine\PostRepository;
 use App\Integration\Openverse\Application\MusicLibrary;
 use App\Integration\Openverse\Application\OpenverseException;
@@ -28,7 +29,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class SlideshowController extends AbstractController
 {
     #[Route('/@{username}/diaporama', name: 'app_slideshow', requirements: ['username' => '[A-Za-z0-9_](?:[A-Za-z0-9_.\-]{0,98}[A-Za-z0-9_])?'], methods: ['GET', 'POST'])]
-    public function __invoke(string $username, Request $request, CurrentAccount $currentAccount, AccountRepository $accounts, PostRepository $posts, SlideshowData $data, MusicLibrary $music, EntityManagerInterface $em): Response
+    public function __invoke(string $username, Request $request, CurrentAccount $currentAccount, AccountRepository $accounts, PostRepository $posts, AudienceGroupRepository $groups, SlideshowData $data, MusicLibrary $music, EntityManagerInterface $em): Response
     {
         $viewer = $currentAccount->require();
         $account = $accounts->findLocal($username);
@@ -38,7 +39,7 @@ final class SlideshowController extends AbstractController
         }
 
         $candidates = $posts->forSlideshow($account, SlideshowType::MAX_POSTS);
-        $form = $this->createForm(SlideshowType::class);
+        $form = $this->createForm(SlideshowType::class, options: ['groups' => $groups->ownedBy($account)]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {

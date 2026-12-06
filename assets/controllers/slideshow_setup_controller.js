@@ -29,10 +29,21 @@ export default class extends Controller {
             const videos = Number(post.dataset.videos);
             const inPeriod = (!from || date >= from) && (!to || date <= to);
             const hasType = media === 'photos' ? photos > 0 : media === 'videos' ? videos > 0 : photos + videos > 0;
-            const visible = this.visibilityTargets.length === 0 || visibilities.has(post.dataset.visibility);
+            const visible = this.visibilityTargets.length === 0 || this.hasAudience(post, visibilities);
             post.hidden = !(inPeriod && hasType && visible);
         });
         this.estimate();
+    }
+
+    /*
+     * Visibilité cochée ; réservée à des groupes : l'un de ses groupes coché (« Groupe : Amis »…). Sans plus aucun
+     * groupe, la publication n'est visible que par soi et suit « Privé » (comme le fait le serveur).
+     */
+    hasAudience(post, visibilities) {
+        if (post.dataset.visibility !== 'groups') return visibilities.has(post.dataset.visibility);
+        const groups = (post.dataset.groups || '').split(' ').filter(Boolean);
+        if (groups.length === 0) return visibilities.has('private');
+        return visibilities.has('groups') || groups.some((group) => visibilities.has(`group:${group}`));
     }
 
     checkAll() { this.setAll(true); }

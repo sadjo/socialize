@@ -9,7 +9,8 @@ On your profile, tap **Diaporama** (slideshow). The settings screen offers:
 
 - **Du / Au** (from / to): the period of the posts included (optional);
 - **Visibilité** (visibility): public, unlisted, followers-only, group or private posts; uncheck the ones to leave out
-  (for instance, keep only public posts before showing them to a crowd);
+  (for instance, keep only public posts before showing them to a crowd). Each of your groups has its own box
+  (*Groupe : Amis*, *Groupe : Famille*…): a post shared with several groups is kept if one of them is checked;
 - **Médias**: photos and videos, photos only or videos only;
 - **Cadrage** (framing): *Photo entière* (whole photo, uncropped, on a blurred background made from the same image) or
   *Remplir l'écran* (fill the screen: photos and videos cropped to cover the whole screen, without bars);
