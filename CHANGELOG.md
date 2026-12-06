@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.79] - 2026-12-06
+
+### Changed
+
+- Profile: on tablets and computers, the whole header sits to the right of the profile picture, which is now as tall
+  as the text: display name, username, the counters right below, then the fediverse handle with, on its right, *Edit
+  profile* (or *Follow*; *Copy address* for a visitor), then the biography. Same header on the public profile (profile)
+- Profile: the fediverse handle is copied with a copy icon inside its field, instead of a separate button (profile)
+
 ## [0.9.78] - 2026-12-06
 
 ### Added
