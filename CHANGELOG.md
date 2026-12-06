@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.81] - 2026-12-06
+
+### Fixed
+
+- Slideshows: on phones, the buttons of the slideshow lists sit below the title in a two-column grid, instead of
+  squeezing the title into a narrow column (slideshow)
+
 ## [0.9.80] - 2026-12-06
 
 ### Added
