@@ -1,17 +1,24 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}Diaporama sur le téléviseur · Socialize{% endblock %}
-
-{% block body %}
-{# Écran d'attente du téléviseur : son code, saisi sur le téléphone, lui envoie le diaporama (voir SlideshowScreens). #}
-<div class="tv-pair" data-controller="tv-pair" data-tv-pair-status-value="{{ statusUrl }}" data-tv-pair-play-value="{{ playUrl }}">
+<!DOCTYPE html>
+{# Écran d'attente du téléviseur : son code, saisi sur le téléphone, lui envoie le diaporama (voir SlideshowScreens).
+   Page autonome (sans base.html.twig ni Stimulus) : les navigateurs des téléviseurs sont souvent anciens. #}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Diaporama sur le téléviseur · Socialize</title>
+    <link rel="stylesheet" href="{{ asset('tv/socialize_tv.css') }}">
+</head>
+<body>
+<div id="tv" class="tv-full tv-pair" data-mode="pair" data-status="{{ statusUrl }}" data-play="{{ playUrl }}">
     <p class="tv-brand">Socialize</p>
     <h1>Diaporama sur ce téléviseur</h1>
-    <p class="tv-code num" aria-label="Code {{ code|split('')|join(' ') }}">{{ code|slice(0, 3) }} {{ code|slice(3) }}</p>
+    <p class="tv-code" aria-label="Code {{ code|split('')|join(' ') }}">{{ code|slice(0, 3) }} {{ code|slice(3) }}</p>
     <ol class="tv-steps">
         <li>Sur votre téléphone, ouvrez les réglages du diaporama et touchez « Afficher sur un téléviseur ».</li>
         <li>Saisissez ce code : le diaporama s’affiche ici, et le téléphone devient la télécommande.</li>
     </ol>
-    <p class="tv-wait" data-tv-pair-target="status" aria-live="polite">En attente du téléphone…</p>
+    <p class="tv-wait" id="tv-wait">En attente du téléphone…</p>
 </div>
-{% endblock %}
+<script src="{{ asset('tv/socialize_tv.js') }}"></script>
+</body>
+</html>

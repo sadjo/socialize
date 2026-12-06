@@ -67,12 +67,10 @@ final class SlideshowTvController extends AbstractController
             return $this->redirectToRoute('app_tv');
         }
 
-        return $this->noStore($this->render('slideshow/play.html.twig', [
+        return $this->noStore($this->render('slideshow/tv_play.html.twig', [
             'data' => $data,
-            'tv' => [
-                'commands' => $this->generateUrl('app_tv_commands', ['token' => $token]),
-                'state' => $this->generateUrl('app_tv_state', ['token' => $token]),
-            ],
+            'commands' => $this->generateUrl('app_tv_commands', ['token' => $token]),
+            'state' => $this->generateUrl('app_tv_state', ['token' => $token]),
         ]));
     }
 

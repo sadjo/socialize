@@ -263,13 +263,15 @@ final class SlideshowTest extends AppWebTestCase
 
         // Le téléviseur joue le diaporama complet ; le quitter ramène à l'écran d'attente.
         $crawler = $this->client->request('GET', $screen['play']);
-        $player = $crawler->filter('[data-controller="slideshow slideshow-tv"]');
+        $player = $crawler->filter('#tv[data-mode="play"]');
         self::assertCount(1, $player);
+        self::assertCount(1, $crawler->filter('script[src*="socialize_tv"]'), 'Lecteur autonome, pour les navigateurs anciens des téléviseurs.');
+        self::assertCount(0, $crawler->filter('script[type="importmap"]'));
         /** @var array{slides: list<mixed>, closeUrl: string} $data */
-        $data = json_decode((string) $player->attr('data-slideshow-data-value'), true, flags: \JSON_THROW_ON_ERROR);
+        $data = json_decode((string) $player->attr('data-slideshow'), true, flags: \JSON_THROW_ON_ERROR);
         self::assertCount(2, $data['slides']);
         self::assertSame('/tv', $data['closeUrl']);
-        $commands = (string) $player->attr('data-slideshow-tv-commands-value');
+        $commands = (string) $player->attr('data-commands');
 
         // Commandes du téléphone, lues par le téléviseur ; état du téléviseur, lu par le téléphone.
         $command = (string) $control->attr('data-slideshow-remote-command-value');
@@ -284,7 +286,7 @@ final class SlideshowTest extends AppWebTestCase
         self::assertSame(['commands' => [['seq' => 1, 'action' => 'start'], ['seq' => 2, 'action' => 'next']]], $this->json('GET', $commands.'?apres=0'));
         self::assertSame(['commands' => []], $this->json('GET', $commands.'?apres=2'));
 
-        $this->client->request('POST', (string) $player->attr('data-slideshow-tv-state-value'), server: ['CONTENT_TYPE' => 'application/json'], content: json_encode(['index' => 1, 'total' => 2, 'started' => true, 'playing' => true, 'paused' => false, 'ended' => false, 'muted' => false, 'seq' => 2], \JSON_THROW_ON_ERROR));
+        $this->client->request('POST', (string) $player->attr('data-state'), server: ['CONTENT_TYPE' => 'application/json'], content: json_encode(['index' => 1, 'total' => 2, 'started' => true, 'playing' => true, 'paused' => false, 'ended' => false, 'muted' => false, 'seq' => 2], \JSON_THROW_ON_ERROR));
         self::assertResponseStatusCodeSame(204);
         $state = $this->json('GET', (string) $control->attr('data-slideshow-remote-state-value'));
         self::assertTrue($state['paired']);
@@ -317,11 +319,11 @@ final class SlideshowTest extends AppWebTestCase
     {
         $crawler = $this->client->request('GET', '/tv');
         self::assertResponseIsSuccessful();
-        $pair = $crawler->filter('[data-controller="tv-pair"]');
+        $pair = $crawler->filter('#tv[data-mode="pair"]');
         $code = str_replace(' ', '', $crawler->filter('.tv-code')->text());
         self::assertMatchesRegularExpression('/^\d{6}$/', $code);
 
-        return ['code' => $code, 'status' => (string) $pair->attr('data-tv-pair-status-value'), 'play' => (string) $pair->attr('data-tv-pair-play-value')];
+        return ['code' => $code, 'status' => (string) $pair->attr('data-status'), 'play' => (string) $pair->attr('data-play')];
     }
 
     /**
