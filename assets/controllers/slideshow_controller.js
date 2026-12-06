@@ -177,9 +177,13 @@ export default class extends Controller {
         this.iosHintTarget.hidden = this.canFullscreen || this.standalone;
         this.goTarget.disabled = this.slides.length === 0;
         this.goTarget.focus();
+        // iPhone : la zone visible bouge (rotation, barres de Safari) sans toujours déclencher `resize` sur la fenêtre.
+        window.visualViewport?.addEventListener('resize', this.relayout);
     }
 
     disconnect() {
+        window.visualViewport?.removeEventListener('resize', this.relayout);
+        clearTimeout(this.relayoutTimer);
         this.stopAll();
         this.releaseWakeLock();
         this.mixer?.ctx?.close?.().catch(() => {});
@@ -788,6 +792,28 @@ export default class extends Controller {
         this.element.classList.remove('idle');
         clearTimeout(this.idleTimer);
         if (this.playing) this.idleTimer = setTimeout(() => this.element.classList.add('idle'), IDLE_DELAY);
+    }
+
+    /*
+     * Après une rotation de l'iPhone, Safari peut garder la page décalée : les commandes s'affichent au bon endroit
+     * mais leurs zones de toucher sont ailleurs (bug WebKit des éléments fixes). La page est ramenée en haut et le
+     * lecteur remis en page, une fois la rotation finie (Safari envoie plusieurs `resize` pendant l'animation).
+     */
+    relayout = () => {
+        clearTimeout(this.relayoutTimer);
+        this.relayoutTimer = setTimeout(() => {
+            window.scrollTo(0, 0);
+            const style = this.element.style;
+            style.top = '1px';
+            this.element.getBoundingClientRect();
+            requestAnimationFrame(() => { style.top = ''; });
+            this.wake();
+        }, 250);
+    };
+
+    /* Toucher interrompu (rotation, geste du système) : pas de balayage en cours. */
+    pointerCancel() {
+        this.swipeStart = null;
     }
 
     pointerDown(event) {

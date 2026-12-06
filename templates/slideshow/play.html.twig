@@ -8,7 +8,7 @@
    en fondu enchaîné. Le voile noir sert au fondu d'entrée et de sortie. Sur iPhone, où le volume d'un lecteur ne se
    règle pas, les musiques passent par Web Audio pour leurs fondus ; les vidéos jamais (elles y saccadent). #}
 <div class="slideshow" data-controller="slideshow" data-slideshow-data-value="{{ data|json_encode|e('html_attr') }}"
-     data-action="keydown@window->slideshow#key pointermove->slideshow#wake pointerdown->slideshow#pointerDown pointerup->slideshow#pointerUp visibilitychange@document->slideshow#visibility fullscreenchange@document->slideshow#fullscreenChanged webkitfullscreenchange@document->slideshow#fullscreenChanged pageshow@window->slideshow#pageShown"
+     data-action="keydown@window->slideshow#key pointermove->slideshow#wake pointerdown->slideshow#pointerDown pointerup->slideshow#pointerUp pointercancel->slideshow#pointerCancel resize@window->slideshow#relayout orientationchange@window->slideshow#relayoutvisibilitychange@document->slideshow#visibility fullscreenchange@document->slideshow#fullscreenChanged webkitfullscreenchange@document->slideshow#fullscreenChanged pageshow@window->slideshow#pageShown"
      role="region" aria-roledescription="diaporama" aria-label="{{ data.title }}">
     <div class="ss-stage" data-slideshow-target="stage" aria-hidden="true"></div>
 

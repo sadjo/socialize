@@ -1291,7 +1291,10 @@ a.sv-ig{text-decoration:underline;text-underline-offset:2px}
 .slideshow-pick:has(input:not(:checked)) img{opacity:.35;filter:grayscale(1)}
 .slideshow-date{position:absolute;z-index:1;left:6px;bottom:6px;padding:2px 7px;border-radius:999px;background:oklch(0 0 0 / .55);color:#fff;font-size:.72rem}
 /* Diaporama : lecteur (templates/slideshow/play.html.twig), toujours sur fond noir, lisible de loin sur un téléviseur. */
-.slideshow{position:fixed;inset:0;z-index:70;overflow:hidden;background:#000;color:#fff;height:100dvh;width:100vw;touch-action:none;user-select:none;-webkit-user-select:none}
+.slideshow{position:fixed;inset:0;z-index:70;overflow:hidden;background:#000;color:#fff;height:100dvh;touch-action:none;user-select:none;-webkit-user-select:none}
+/* Page du lecteur : rien ne défile derrière lui (sur iPhone, un décalage de la page après une rotation décale les
+   zones de toucher des commandes par rapport à leur affichage). */
+html:has(.slideshow),html:has(.slideshow) body{overflow:hidden;overscroll-behavior:none;height:100%}
 .slideshow.playing.idle{cursor:none}
 .ss-stage{position:absolute;inset:0}
 .ss-layer{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity var(--ss-crossfade,1.2s) linear;pointer-events:none;contain:strict}
