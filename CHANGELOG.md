@@ -7,6 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.77] - 2026-12-06
+
+### Added
+
+- Slideshow: a thumbnails button, to the right of “next”, shows every photo and video of the slideshow; the slideshow
+  pauses while you choose, then resumes from the chosen one (slideshow)
+
+### Changed
+
+- Slideshow: quitting the player brings back the settings screen as it was at launch (period, visibilities, media,
+  framing, order, checked posts and music), instead of the profile; the end screen offers *Modifier les réglages* and
+  *Retour au profil* (slideshow)
+
 ## [0.9.76] - 2026-12-06
 
 ### Changed

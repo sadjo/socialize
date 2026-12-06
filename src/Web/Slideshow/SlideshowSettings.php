@@ -55,10 +55,8 @@ final readonly class SlideshowSettings
      */
     public static function fromForm(array $data): self
     {
-        $posts = array_values(array_unique(array_filter(array_map(trim(...), explode(',', (string) $data['posts'])), static fn (string $id): bool => '' !== $id)));
-
         return new self(
-            posts: $posts,
+            posts: self::postIds($data['posts']),
             from: $data['from'],
             to: $data['to'],
             media: $data['media'],
@@ -71,6 +69,16 @@ final readonly class SlideshowSettings
             framing: $data['framing'],
             visibilities: $data['visibility'],
         );
+    }
+
+    /**
+     * Identifiants publics des publications cochées, lus dans le champ caché (séparés par des virgules).
+     *
+     * @return list<string>
+     */
+    public static function postIds(mixed $field): array
+    {
+        return array_values(array_unique(array_filter(array_map(trim(...), explode(',', \is_string($field) ? $field : '')), static fn (string $id): bool => '' !== $id)));
     }
 
     /**

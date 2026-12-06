@@ -1355,6 +1355,15 @@ video.ss-media{transform:none;background:transparent}
 .ss-count{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;padding:2px 9px;border-radius:999px;background:oklch(0 0 0 / .45)}
 .ss-credit{min-width:0;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ss-credit:empty{display:none}
+/* Bande des miniatures : défile au doigt (le reste du lecteur capte les balayages pour changer de diapositive). */
+.ss-strip{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding:4px 2px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:thin}
+.ss-strip[hidden]{display:none}
+.ss-thumb{position:relative;flex:none;width:clamp(84px,14vw,140px);aspect-ratio:3/2;padding:0;border-radius:8px;overflow:hidden;color:#fff;background:oklch(1 0 0 / .1);border:2px solid oklch(1 0 0 / .2);scroll-snap-align:center;cursor:pointer}
+.ss-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ss-thumb .num{position:absolute;right:4px;bottom:3px;padding:0 5px;border-radius:6px;background:oklch(0 0 0 / .55);font-size:.7rem}
+.ss-thumb-kind{position:absolute;left:4px;top:4px;display:grid;padding:2px;border-radius:6px;background:oklch(0 0 0 / .55)}
+.ss-thumb.on{border-color:#fff;box-shadow:0 0 0 2px oklch(1 0 0 / .45)}
+.ss-btn[aria-expanded=true]{background:#fff;color:#000}
 @media (max-width:420px){.ss-bar{gap:5px}.ss-btn{width:40px;height:40px}.ss-btn .i{width:20px;height:20px}}
 .ss-ios{max-width:420px;opacity:.8}
 .ss-ios .lnk{color:#fff;text-decoration:underline}

@@ -15,6 +15,7 @@ use App\Media\Application\Slideshow\SlideshowVideos;
 use App\Web\Form\SlideshowType;
 use App\Web\Security\CurrentAccount;
 use App\Web\Slideshow\SlideshowData;
+use App\Web\Slideshow\SlideshowMemory;
 use App\Web\Slideshow\SlideshowSettings;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -34,7 +35,7 @@ final class SlideshowVideoController extends AbstractController
     private const string TOKEN = '[0-9a-f]{32}';
 
     #[Route('/@{username}/diaporama/video', name: 'app_slideshow_video_start', requirements: ['username' => self::USERNAME], methods: ['POST'])]
-    public function start(string $username, Request $request, CurrentAccount $currentAccount, AccountRepository $accounts, PostRepository $posts, AudienceGroupRepository $groups, SlideshowData $data, MusicLibrary $music, SlideshowVideos $videos, EntityManagerInterface $em): RedirectResponse
+    public function start(string $username, Request $request, CurrentAccount $currentAccount, AccountRepository $accounts, PostRepository $posts, AudienceGroupRepository $groups, SlideshowData $data, SlideshowMemory $memory, MusicLibrary $music, SlideshowVideos $videos, EntityManagerInterface $em): RedirectResponse
     {
         $account = $this->owner($username, $currentAccount, $accounts);
         $form = $this->createForm(SlideshowType::class, options: ['groups' => $groups->ownedBy($account)]);
@@ -45,6 +46,7 @@ final class SlideshowVideoController extends AbstractController
 
         /** @var array{posts: ?string, from: ?\DateTimeImmutable, to: ?\DateTimeImmutable, media: string, order: string, photoDuration: int, allMedia: bool, captions: bool, postMusic: bool, loop: bool, framing: string, visibility: list<string>, music: array{track: ?string, start: ?string}} $values */
         $values = $form->getData();
+        $memory->remember($account, $values);
         $settings = SlideshowSettings::fromForm($values);
         $slides = $this->localSlides($data->slides($posts->forSlideshow($account, SlideshowType::MAX_POSTS), $settings));
         $em->flush();

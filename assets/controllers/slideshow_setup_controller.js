@@ -4,7 +4,7 @@ import { Controller } from '@hotwired/stimulus';
 /*
  * Écran de réglage du diaporama : la grille ne montre que les publications de la période et du type choisis,
  * « Tout cocher » et « Tout décocher » agissent sur celles-là, et le résumé donne le nombre de médias retenus
- * avec la durée estimée. À l'envoi, les publications cochées et visibles partent dans le champ caché.
+ * avec la durée estimée. À l'envoi, les publications cochées partent dans le champ caché.
  */
 export default class extends Controller {
     static targets = ['post', 'box', 'from', 'to', 'media', 'visibility', 'duration', 'allMedia', 'selection', 'summary', 'submit'];
@@ -103,7 +103,11 @@ export default class extends Controller {
         this.submitTargets.forEach((button) => { button.disabled = count === 0; });
     }
 
+    /*
+     * Toutes les publications cochées partent, même celles cachées par les filtres : le serveur applique lui-même la
+     * période, les visibilités et le type, et retient la sélection pour la rendre au retour du lecteur.
+     */
     submit() {
-        this.selectionTarget.value = this.chosen().map((post) => post.querySelector('input[type=checkbox]').value).join(',');
+        this.selectionTarget.value = this.boxTargets.filter((box) => box.checked).map((box) => box.value).join(',');
     }
 }

@@ -97,7 +97,7 @@
                             <span class="processing skel">{{ ui.icon('reel') }}</span>
                         {% endif %}
                         {% if post.media|length > 1 %}<span class="gi">{{ ui.icon('stack', 'sm') }}</span>{% elseif post.hasVideo %}<span class="gi">{{ ui.icon('reel', 'sm') }}</span>{% endif %}
-                        <span class="story-pick"><input type="checkbox" value="{{ post.publicId }}" checked data-slideshow-setup-target="box" data-action="slideshow-setup#estimate"></span>
+                        <span class="story-pick"><input type="checkbox" value="{{ post.publicId }}"{% if selection is null or post.publicId in selection %} checked{% endif %} data-slideshow-setup-target="box" data-action="slideshow-setup#estimate"></span>
                         <span class="slideshow-date">{{ post.publishedAt|format_date('medium', locale: 'fr') }}</span>
                         <span class="sr-only">{{ post.caption ? post.caption|slice(0, 80) : 'Publication du ' ~ post.publishedAt|format_date('long', locale: 'fr') }}</span>
                     </label>

@@ -40,13 +40,17 @@ photos bougent lentement (effet Ken Burns) ; si votre appareil demande de rédui
 fixes. La diapositive suivante est chargée à l'avance, vidéos comprises, pour que rien ne s'arrête.
 
 - **Commandes** : touchez l'écran (ou bougez la souris) pour les afficher ; elles disparaissent après quelques
-  secondes. Précédente, pause, suivante, cadrage (photo entière ou écran rempli, à changer à tout moment), son,
-  plein écran et quitter.
+  secondes. Précédente, pause, suivante, miniatures, cadrage (photo entière ou écran rempli, à changer à tout moment),
+  son, plein écran et quitter.
+- **Miniatures** : le bouton à droite de « Suivante » affiche toutes les photos et vidéos du diaporama, celle en cours
+  mise en valeur. Le diaporama s'arrête le temps de choisir : touchez une miniature pour le reprendre à partir d'elle,
+  ou touchez ailleurs pour le reprendre là où il en était.
 - **Gestes** : balayez vers la gauche ou la droite pour passer d'une diapositive à l'autre.
-- **Clavier** : flèches, espace (pause), M (son), R (cadrage), F (plein écran), Échap (quitter).
+- **Clavier** : flèches, espace (pause), M (son), R (cadrage), F (plein écran), G (miniatures), Échap (quitter).
 
 L'écran du téléphone reste allumé pendant le diaporama. À la fin, choisissez *Revoir*, *Modifier les réglages* ou
-*Quitter*.
+*Retour au profil*. En quittant le diaporama (croix ou Échap), vous revenez à l'écran de réglage tel que vous l'aviez
+laissé : période, visibilités, médias, publications cochées et musique sont gardés pour le lancer de nouveau.
 
 ## Projeter sur un téléviseur
 

@@ -26,6 +26,7 @@
             <button type="button" class="ss-btn" data-action="slideshow#prev" aria-label="Précédente">{{ ui.icon('left') }}</button>
             <button type="button" class="ss-btn" data-action="slideshow#togglePause" data-slideshow-target="pause" aria-label="Mettre en pause">{{ ui.icon('pause') }}</button>
             <button type="button" class="ss-btn" data-action="slideshow#next" aria-label="Suivante">{{ ui.icon('right') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#toggleStrip" data-slideshow-target="stripButton" aria-label="Choisir une photo ou une vidéo" title="Choisir une photo ou une vidéo" aria-expanded="false" aria-controls="ss-strip">{{ ui.icon('grid') }}</button>
             <span class="grow"></span>
             <button type="button" class="ss-btn" data-action="slideshow#toggleFill" data-slideshow-target="fill" aria-label="Remplir l’écran">{{ ui.icon('fill') }}</button>
             <button type="button" class="ss-btn" data-action="slideshow#toggleMute" data-slideshow-target="mute" aria-label="Couper le son">{{ ui.icon('volume') }}</button>
@@ -33,6 +34,18 @@
             <button type="button" class="ss-btn" data-action="slideshow#quit" aria-label="Quitter le diaporama">{{ ui.icon('x') }}</button>
         </div>
         <p class="ss-sub"><span class="ss-count num" data-slideshow-target="count"></span><span class="ss-credit" data-slideshow-target="credit"></span></p>
+        {# Toutes les photos et vidéos : le diaporama s'arrête le temps de choisir, puis reprend à celle touchée. Les
+           miniatures ne se chargent qu'à l'ouverture (bande cachée, images différées). #}
+        <div class="ss-strip" id="ss-strip" data-slideshow-target="strip" role="group" aria-label="Photos et vidéos du diaporama" hidden>
+            {% for slide in data.slides %}
+                {% set kind = slide.type == 'video' ? 'la vidéo' : 'la photo' %}
+                <button type="button" class="ss-thumb" data-slideshow-target="thumb" data-action="slideshow#pick" data-slideshow-index-param="{{ loop.index0 }}" aria-label="Reprendre à {{ kind }} {{ loop.index }}">
+                    {% if slide.thumb %}<img src="{{ slide.thumb }}" alt="" loading="lazy" decoding="async">{% endif %}
+                    {% if slide.type == 'video' %}<span class="ss-thumb-kind">{{ ui.icon('reel', 'xs') }}</span>{% endif %}
+                    <span class="num">{{ loop.index }}</span>
+                </button>
+            {% endfor %}
+        </div>
     </div>
 
     {# iPhone : pas de plein écran dans le navigateur (Safari, Brave, Chrome…) ; seule l'app installée cache ses barres. #}
@@ -61,14 +74,15 @@
             </ul>
             <p class="small">L’écran reste allumé pendant le diaporama. Touchez l’écran pour afficher les commandes ; balayez pour passer d’une diapositive à l’autre.</p>
         </details>
-        <a class="btn ghost" href="{{ data.closeUrl }}">Retour au profil</a>
+        <a class="btn ghost" href="{{ data.closeUrl }}">{{ ui.icon('sliders', 'xs') }}Modifier les réglages</a>
     </div>
 
     <div class="ss-panel" data-slideshow-target="end" hidden>
         <h1>Fin du diaporama</h1>
         <button type="button" class="btn pri ss-go" data-action="slideshow#replay">{{ ui.icon('play') }}Revoir</button>
-        <button type="button" class="btn" data-action="slideshow#settings">{{ ui.icon('sliders', 'xs') }}Modifier les réglages</button>
-        <a class="btn ghost" href="{{ data.closeUrl }}">Quitter</a>
+        {# Les réglages reviennent tels qu'au lancement (période, filtres, publications cochées, musique). #}
+        <a class="btn" href="{{ data.closeUrl }}">{{ ui.icon('sliders', 'xs') }}Modifier les réglages</a>
+        <a class="btn ghost" href="{{ profileUrl }}">Retour au profil</a>
     </div>
     <noscript><p class="ss-panel">Le diaporama a besoin de JavaScript.</p></noscript>
 </div>

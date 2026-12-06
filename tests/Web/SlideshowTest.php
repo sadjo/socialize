@@ -101,9 +101,14 @@ final class SlideshowTest extends AppWebTestCase
         self::assertFalse($data['loop']);
         self::assertFalse($data['fill'], 'Photo entière par défaut.');
         self::assertNull($data['music']);
-        self::assertSame('/@camille', $data['closeUrl']);
+        self::assertSame('/@camille/diaporama', $data['closeUrl'], 'En quittant, retour à l’écran de réglage.');
         self::assertEqualsWithDelta(1.2, $data['crossfade'], 0.001);
         self::assertEqualsWithDelta(2, $data['edgeFade'], 0.001);
+        self::assertSelectorExists('.ss-bar [data-action="slideshow#next"] + [data-action="slideshow#toggleStrip"][aria-controls="ss-strip"]', 'Bouton des miniatures à droite de « Suivante ».');
+        $thumbs = $this->client->getCrawler()->filter('#ss-strip[hidden] [data-action="slideshow#pick"]');
+        self::assertCount(3, $thumbs, 'Une miniature par photo ou vidéo, bande fermée au départ.');
+        self::assertSame(['0', '1', '2'], $thumbs->each(static fn (Crawler $thumb): string => (string) $thumb->attr('data-slideshow-index-param')));
+        self::assertSame($slides[2]['thumb'], $thumbs->eq(2)->filter('img')->attr('src'));
 
         $newest = $this->play([$first, $second], ['order' => 'newest', 'allMedia' => false, 'captions' => false, 'loop' => '1', 'framing' => 'fill']);
         self::assertTrue($newest['fill'], 'Écran rempli au choix.');
@@ -111,6 +116,32 @@ final class SlideshowTest extends AppWebTestCase
         self::assertNull($newest['slides'][0]['caption']);
         self::assertNull($newest['slides'][0]['alt']);
         self::assertTrue($newest['loop']);
+    }
+
+    public function testLeavingThePlayerBringsBackTheSettingsOfTheLaunch(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $account = $camille->getAccount();
+        $kept = $this->publish($account, 'Plage', [$this->jpeg()], date: '2026-06-01 10:00');
+        $skipped = $this->publish($account, 'Montagne', [$this->jpeg()], date: '2026-07-01 10:00');
+
+        $this->play([$kept], ['from' => '2026-05-01', 'to' => '2026-08-31', 'photoDuration' => '9', 'order' => 'random', 'media' => 'photos', 'framing' => 'fill', 'visibility' => ['public'], 'captions' => false, 'loop' => '1']);
+        self::assertSelectorExists('[data-slideshow-target="end"] a[href="/@camille/diaporama"]', 'Modifier les réglages.');
+        self::assertSelectorExists('[data-slideshow-target="end"] a[href="/@camille"]', 'Retour au profil.');
+
+        $crawler = $this->client->request('GET', '/@camille/diaporama');
+        self::assertResponseIsSuccessful();
+        self::assertSame('2026-05-01', $crawler->filter('#slideshow_from')->attr('value'));
+        self::assertSame('2026-08-31', $crawler->filter('#slideshow_to')->attr('value'));
+        self::assertSame('9', $crawler->filter('#slideshow_photoDuration')->attr('value'));
+        self::assertSelectorExists('#slideshow_order option[value="random"][selected]');
+        self::assertSelectorExists('input[name="slideshow[media]"][value="photos"][checked]');
+        self::assertSelectorExists('input[name="slideshow[framing]"][value="fill"][checked]');
+        self::assertSame(['public'], $crawler->filter('input[name="slideshow[visibility][]"][checked]')->each(static fn (Crawler $input): string => (string) $input->attr('value')));
+        self::assertSelectorNotExists('#slideshow_captions[checked]');
+        self::assertSelectorExists('#slideshow_loop[checked]');
+        self::assertSelectorExists(\sprintf('input[type="checkbox"][value="%s"][checked]', $kept->getPublicId()));
+        self::assertSelectorNotExists(\sprintf('input[type="checkbox"][value="%s"][checked]', $skipped->getPublicId()), 'La publication décochée le reste.');
     }
 
     public function testTheVisibilityFilterKeepsOnlyTheChosenAudiences(): void
