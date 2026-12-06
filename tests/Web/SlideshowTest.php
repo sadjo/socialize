@@ -218,11 +218,13 @@ final class SlideshowTest extends AppWebTestCase
         self::assertCount(3, $crawler->filter('.sv-thumb img[src^="/m/"]'));
         self::assertSame($page.'/hdmi', $crawler->filter('a[data-action="slideshow-video#switchMode"]')->attr('href'));
 
-        // HDMI : suivante, précédente, plein écran ; reprise à la diapositive d'où l'on vient (`a`).
+        // HDMI : commandes de la vidéo elle-même (pas de boutons en double), jamais en AirPlay ; plein écran ; reprise à
+        // la diapositive d'où l'on vient (`a`).
         $crawler = $this->client->request('GET', $page.'/hdmi?a=2');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('[data-slideshow-video-mode-value="hdmi"][data-slideshow-video-start-value="2"]');
-        self::assertCount(2, $crawler->filter('[data-action~="slideshow-video#next"], [data-action~="slideshow-video#prev"]'));
+        self::assertSelectorExists('video[controls][x-webkit-airplay="deny"][disableremoteplayback]');
+        self::assertCount(0, $crawler->filter('[data-action~="slideshow-video#next"], [data-action~="slideshow-video#prev"], [data-action~="slideshow-video#toggle"]'));
         self::assertSelectorExists('[data-action="slideshow-video#fullscreen"]');
         self::assertCount(3, $crawler->filter('.sv-thumb'));
         $this->client->request('GET', $page.'/chromecast');

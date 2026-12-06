@@ -41,6 +41,19 @@ export default class extends Controller {
         clearTimeout(this.pollTimer);
         clearTimeout(this.startTimer);
         clearInterval(this.ticker);
+        this.stopPlayback();
+    }
+
+    /*
+     * Arrête la lecture et libère la vidéo : en AirPlay, le téléviseur s'arrête aussi (sinon le récepteur continuerait
+     * à la lire après le départ de la page, par exemple en passant en HDMI).
+     */
+    stopPlayback() {
+        const video = this.videoTarget;
+        if (!video.getAttribute('src')) return;
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
     }
 
     /* ---------- Mode : HDMI (le téléphone lit) ou AirPlay (le récepteur lit), un écran chacun ---------- */
@@ -55,6 +68,7 @@ export default class extends Controller {
         event.preventDefault();
         const url = new URL(event.currentTarget.href, window.location.href);
         url.searchParams.set('a', String(this.index()));
+        this.stopPlayback();
         window.location.assign(url.toString());
     }
 
@@ -212,8 +226,10 @@ export default class extends Controller {
             this.renderCarousel(this.index(position));
         }
         const playing = !video.paused && !video.ended;
-        this.toggleTarget.querySelector('use').setAttribute('href', playing ? '#i-pause' : '#i-play');
-        this.toggleTarget.setAttribute('aria-label', playing ? 'Mettre en pause' : 'Lire');
+        if (this.hasToggleTarget) {
+            this.toggleTarget.querySelector('use').setAttribute('href', playing ? '#i-pause' : '#i-play');
+            this.toggleTarget.setAttribute('aria-label', playing ? 'Mettre en pause' : 'Lire');
+        }
         if (this.hasWirelessTarget) this.wirelessTarget.hidden = !video.webkitCurrentPlaybackTargetIsWireless;
     }
 

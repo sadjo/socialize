@@ -6,7 +6,7 @@
 {% block content %}
 {# Mode AirPlay : le récepteur lit la vidéo lui-même et ne suit pas les sauts. Lecture et pause seulement ; une
    miniature lui envoie une liste de lecture qui commence à cette diapositive. #}
-<div class="page slideshow-video" data-controller="slideshow-video"
+<div class="page slideshow-video" data-controller="slideshow-video" data-action="pagehide@window->slideshow-video#stopPlayback"
      data-slideshow-video-mode-value="airplay" data-slideshow-video-start-value="{{ start }}"
      data-slideshow-video-playlist-value="{{ playlist }}" data-slideshow-video-manifest-value="{{ manifest }}" data-slideshow-video-from-value="{{ from }}">
     <div class="page-h">

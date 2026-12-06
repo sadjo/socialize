@@ -4,9 +4,9 @@
 {% block title %}Diaporama en HDMI · Socialize{% endblock %}
 
 {% block content %}
-{# Mode HDMI : le téléphone lit la vidéo et l'affiche en plein écran sur le téléviseur ; les sauts se font dans la
-   vidéo (suivante, précédente, carrousel, et boutons piste du centre de contrôle en plein écran). #}
-<div class="page slideshow-video" data-controller="slideshow-video"
+{# Mode HDMI : le téléphone lit la vidéo et l'affiche en plein écran sur le téléviseur ; lecture et pause par les
+   commandes de la vidéo, sauts par le carrousel (et les boutons piste du centre de contrôle en plein écran). #}
+<div class="page slideshow-video" data-controller="slideshow-video" data-action="pagehide@window->slideshow-video#stopPlayback"
      data-slideshow-video-mode-value="hdmi" data-slideshow-video-start-value="{{ start }}"
      data-slideshow-video-playlist-value="{{ playlist }}" data-slideshow-video-manifest-value="{{ manifest }}" data-slideshow-video-from-value="{{ from }}">
     <div class="page-h">
@@ -22,17 +22,16 @@
             <li>Branchez l’adaptateur HDMI au téléphone et au téléviseur.</li>
             <li>Touchez « Plein écran » : la vidéo occupe tout le téléviseur.</li>
         </ol>
-        <video class="sv-video" data-slideshow-video-target="video" playsinline controls preload="auto"
+        {# Jamais envoyée en AirPlay (iOS garde sinon le dernier téléviseur AirPlay choisi) : l'adaptateur HDMI l'affiche. #}
+        <video class="sv-video" data-slideshow-video-target="video" playsinline controls preload="auto" x-webkit-airplay="deny" disableremoteplayback
                data-action="timeupdate->slideshow-video#render play->slideshow-video#playback playing->slideshow-video#playback pause->slideshow-video#playback ended->slideshow-video#playback"></video>
+        {# Commandes de lecture : celles de la vidéo (en plein écran, elles occupent l'écran du téléphone). #}
         <div class="sv-main">
-            <button type="button" class="ss-btn sv-big" data-action="slideshow-video#prev" aria-label="Diapositive précédente" data-slideshow-video-target="control" disabled>{{ ui.icon('left') }}</button>
-            <button type="button" class="ss-btn sv-big" data-action="slideshow-video#toggle" aria-label="Lire" data-slideshow-video-target="toggle control" disabled>{{ ui.icon('play') }}</button>
-            <button type="button" class="ss-btn sv-big" data-action="slideshow-video#next" aria-label="Diapositive suivante" data-slideshow-video-target="control" disabled>{{ ui.icon('right') }}</button>
             <span class="sv-count num" data-slideshow-video-target="count"></span>
             <span class="grow"></span>
             <button type="button" class="btn pri" data-action="slideshow-video#fullscreen" data-slideshow-video-target="control" disabled>{{ ui.icon('expand', 'sm') }}Plein écran</button>
         </div>
-        <p class="small">En plein écran, la page n’est plus visible : utilisez les boutons piste suivante/précédente du centre de contrôle ou de l’écran verrouillé.</p>
+        <p class="small">Lecture, pause et avance : avec les commandes de la vidéo. Pour passer d’une photo à l’autre : le carrousel ci-dessous, ou en plein écran les boutons piste suivante/précédente du centre de contrôle.</p>
     </section>
 
     <section class="card">
