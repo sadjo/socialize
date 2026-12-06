@@ -8,6 +8,8 @@ use App\Core\Domain\Media\MediaAttachment;
 use App\Core\Domain\Music\MusicChoice;
 use App\Core\Domain\Music\MusicTrack;
 use App\Core\Domain\Post\Post;
+use App\Core\Domain\Post\Visibility;
+use App\Core\Domain\Social\AudienceGroup;
 use App\Media\Application\MediaIngestor;
 use App\Media\Application\MediaProcessingException;
 use App\Media\Application\MediaUrls;
@@ -44,7 +46,8 @@ final readonly class SlideshowData
         $chosen = array_flip($settings->posts);
         $posts = array_values(array_filter(
             $candidates,
-            static fn (Post $post): bool => isset($chosen[$post->getPublicId()]) && $settings->inPeriod($post->getPublishedAt()) && $settings->hasVisibility($post->getVisibility()),
+            static fn (Post $post): bool => isset($chosen[$post->getPublicId()]) && $settings->inPeriod($post->getPublishedAt())
+                && $settings->hasVisibility($post->getVisibility(), Visibility::Groups === $post->getVisibility() ? array_map(static fn (AudienceGroup $g): string => $g->getPublicId(), $post->getAudienceGroups()) : []),
         ));
         $posts = match ($settings->order) {
             SlideshowSettings::ORDER_NEWEST => $posts,

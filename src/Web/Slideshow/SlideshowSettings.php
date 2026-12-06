@@ -26,9 +26,13 @@ final readonly class SlideshowSettings
     public const int MAX_PHOTO_DURATION = 20;
     public const int DEFAULT_PHOTO_DURATION = 6;
 
+    /** Préfixe d'un groupe dans le filtre de visibilité (« group:<identifiant public> »). */
+    public const string GROUP_PREFIX = 'group:';
+
     /**
      * @param list<string>      $posts        identifiants publics des publications choisies
-     * @param list<string>|null $visibilities visibilités retenues (valeurs de Visibility) ; null : toutes
+     * @param list<string>|null $visibilities visibilités retenues (valeurs de Visibility, ou GROUP_PREFIX suivi de
+     *                                        l'identifiant public d'un groupe) ; null : toutes
      */
     public function __construct(
         public array $posts,
@@ -70,11 +74,28 @@ final readonly class SlideshowSettings
     }
 
     /**
-     * La publication a une des visibilités retenues (publique, abonnés, groupes…).
+     * La publication a une des visibilités retenues (publique, abonnés…). Réservée à des groupes : retenue si l'un de
+     * ses groupes est coché (ou « Groupes », tous les groupes) ; sans plus aucun groupe, elle n'est visible que par
+     * son autrice ou son auteur et suit le choix « Privé ».
+     *
+     * @param list<string> $groups identifiants publics des groupes auxquels la publication est réservée
      */
-    public function hasVisibility(Visibility $visibility): bool
+    public function hasVisibility(Visibility $visibility, array $groups = []): bool
     {
-        return null === $this->visibilities || \in_array($visibility->value, $this->visibilities, true);
+        if (null === $this->visibilities) {
+            return true;
+        }
+        if (Visibility::Groups !== $visibility) {
+            return \in_array($visibility->value, $this->visibilities, true);
+        }
+        if ([] === $groups) {
+            return \in_array(Visibility::Private->value, $this->visibilities, true);
+        }
+        if (\in_array(Visibility::Groups->value, $this->visibilities, true)) {
+            return true;
+        }
+
+        return array_any($groups, fn (string $group): bool => \in_array(self::GROUP_PREFIX.$group, $this->visibilities, true));
     }
 
     /**

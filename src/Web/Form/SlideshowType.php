@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Web\Form;
 
 use App\Core\Domain\Post\Visibility;
+use App\Core\Domain\Social\AudienceGroup;
 use App\Web\Slideshow\SlideshowSettings;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -29,6 +30,10 @@ final class SlideshowType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        /** @var list<AudienceGroup> $groups */
+        $groups = $options['groups'];
+        $audiences = $this->audiences($groups);
+
         $builder
             ->add('posts', HiddenType::class, [
                 'required' => false,
@@ -53,12 +58,10 @@ final class SlideshowType extends AbstractType
                 'label' => 'Visibilité',
                 'expanded' => true,
                 'multiple' => true,
-                'choices' => array_combine(
-                    array_map(static fn (Visibility $v): string => $v->label(), Visibility::cases()),
-                    array_map(static fn (Visibility $v): string => $v->value, Visibility::cases()),
-                ),
-                'data' => array_map(static fn (Visibility $v): string => $v->value, Visibility::cases()),
-                'choice_attr' => static fn (): array => ['data-action' => 'slideshow-setup#filter', 'data-slideshow-setup-target' => 'visibility'],
+                'choices' => array_keys($audiences),
+                'choice_label' => static fn (string $value): string => $audiences[$value]['label'],
+                'data' => array_keys($audiences),
+                'choice_attr' => static fn (string $value): array => ['title' => $audiences[$value]['description'], 'data-action' => 'slideshow-setup#filter', 'data-slideshow-setup-target' => 'visibility'],
             ])
             ->add('media', ChoiceType::class, [
                 'label' => 'Médias',
@@ -110,6 +113,34 @@ final class SlideshowType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['csrf_token_id' => 'slideshow']);
+        $resolver->setDefaults(['csrf_token_id' => 'slideshow', 'groups' => []]);
+        $resolver->setAllowedTypes('groups', AudienceGroup::class.'[]');
+    }
+
+    /**
+     * Choix du filtre de visibilité, dans l'ordre des visibilités : « Groupes » est remplacé par un choix par groupe
+     * du compte (« Groupe : Amis »…), et disparaît s'il n'en a aucun.
+     *
+     * @param list<AudienceGroup> $groups
+     *
+     * @return array<string, array{label: string, description: string}>
+     */
+    private function audiences(array $groups): array
+    {
+        $audiences = [];
+        foreach (Visibility::cases() as $visibility) {
+            if (Visibility::Groups !== $visibility) {
+                $audiences[$visibility->value] = ['label' => $visibility->label(), 'description' => $visibility->description()];
+                continue;
+            }
+            foreach ($groups as $group) {
+                $audiences[SlideshowSettings::GROUP_PREFIX.$group->getPublicId()] = [
+                    'label' => \sprintf('Groupe : %s', $group->getName()),
+                    'description' => \sprintf('Visible par les membres du groupe « %s », sur cette instance seulement', $group->getName()),
+                ];
+            }
+        }
+
+        return $audiences;
     }
 }
