@@ -1101,6 +1101,25 @@ label.act{cursor:pointer}
 .prof-names .names h1{line-height:1.2;overflow-wrap:anywhere}
 .prof-names .uname{color:var(--muted);margin:2px 0 0;overflow-wrap:anywhere}
 .prof-names .handle{align-self:flex-start}
+/* Copie de l'identifiant (connecté) : icône dans le champ, à droite. */
+.handle .handle-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.handle-copy{display:grid;place-items:center;flex:none;width:28px;height:28px;margin:-4px -6px -4px 2px;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer}
+.handle-copy:hover,.handle-copy.copied{color:var(--fg);background:var(--surface)}
+/* Tablette et ordinateur : à droite de la photo, dans l'ordre nom, nom d'utilisateur, compteurs, copie, identifiant,
+   boutons et bio (blocs des noms et du reste fondus dans la grille de l'en-tête). */
+@media (min-width:768px){
+  .prof-h:has(.prof-names){grid-template-columns:auto minmax(0,1fr);row-gap:12px;align-items:start;align-content:center}
+  .prof-h:has(.prof-names) .ring{grid-column:1;grid-row:1/span 7;align-self:center}
+  .prof-h:has(.prof-names)>.prof-names,.prof-h:has(.prof-names)>.prof-more{display:contents}
+  .prof-h:has(.prof-names) :is(.names,.prof-copy,.handle,.stats,.prof-acts,.bio,.prof-note){grid-column:2;min-width:0}
+  .prof-h:has(.prof-names) .names{order:1}
+  .prof-h:has(.prof-names) .stats{order:2}
+  .prof-h:has(.prof-names) .prof-copy{order:3}
+  .prof-h:has(.prof-names) .handle{order:4;justify-self:start}
+  .prof-h:has(.prof-names) .prof-acts{order:5}
+  .prof-h:has(.prof-names) .bio{order:6}
+  .prof-h:has(.prof-names) .prof-note{order:7}
+}
 .powered{text-align:center;color:var(--muted);font-size:.8rem;padding:32px 16px 24px}
 .powered a{color:inherit;text-decoration:underline}
 .push-card{margin-top:16px;gap:10px}

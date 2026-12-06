@@ -8,10 +8,10 @@ Everything is set in *Réglages* (settings), tab by tab.
 the browser (drag, zoom) and can be repositioned later without uploading them again. The biography accepts mentions
 and links.
 
-On your profile, next to the picture, **Copier l'identifiant** (copy handle) copies your fediverse address
-(`@name@instance`); below the counters, **Modifier le profil** (edit profile) opens these settings. To play your photos
-and videos full screen, on a TV for instance, tap *Créer › Diaporama* (create › slideshow): see
-[Slideshow](diaporama.md).
+On your profile, the copy icon on the right of your fediverse address (`@name@instance`) copies it; **Modifier le
+profil** (edit profile) opens these settings (on the right of that address on tablets and computers, below the counters
+on phones). To play your photos and videos full screen, on a TV for instance, tap *Créer › Diaporama* (create ›
+slideshow): see [Slideshow](diaporama.md).
 
 ## Privacy
 
