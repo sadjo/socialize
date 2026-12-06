@@ -43,7 +43,9 @@ included, so that nothing stalls.
 - **Keyboard**: arrows, space (pause), M (sound), R (framing), F (full screen), Escape (quit).
 
 The phone screen stays on during the slideshow. At the end, choose *Revoir* (play again), *Modifier les réglages*
-(change settings) or *Quitter* (quit).
+(change settings) or *Retour au profil* (back to profile). When you quit the slideshow (cross or Escape), you get back
+to the settings screen as you left it: period, visibilities, media, checked posts and music are kept, ready to play
+again.
 
 ## Showing it on a TV
 

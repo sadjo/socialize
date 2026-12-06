@@ -209,10 +209,6 @@ export default class extends Controller {
         this.begin(0);
     }
 
-    settings() {
-        window.history.back();
-    }
-
     begin(index) {
         this.playing = true;
         this.failures = 0;
@@ -223,7 +219,7 @@ export default class extends Controller {
         this.show(index, { first: true });
     }
 
-    /* Fondu vers le noir, son compris, puis écran de fin (ou départ vers le profil). */
+    /* Fondu vers le noir, son compris, puis écran de fin (ou retour aux réglages). */
     finish({ leave = false } = {}) {
         if (!this.playing) {
             if (leave) this.leave();
@@ -256,7 +252,10 @@ export default class extends Controller {
         this.exitFullscreen();
     }
 
-    /* Retour au profil, à la place du lecteur dans l'historique : « Précédent » ne ramène pas un lecteur arrêté. */
+    /*
+     * Retour à l'écran de réglage, rempli comme au lancement, à la place du lecteur dans l'historique : « Précédent »
+     * ne ramène pas un lecteur arrêté.
+     */
     leave() {
         this.endTarget.hidden = false;
         window.location.replace(this.dataValue.closeUrl);

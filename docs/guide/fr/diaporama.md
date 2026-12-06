@@ -46,7 +46,8 @@ fixes. La diapositive suivante est chargée à l'avance, vidéos comprises, pour
 - **Clavier** : flèches, espace (pause), M (son), R (cadrage), F (plein écran), Échap (quitter).
 
 L'écran du téléphone reste allumé pendant le diaporama. À la fin, choisissez *Revoir*, *Modifier les réglages* ou
-*Quitter*.
+*Retour au profil*. En quittant le diaporama (croix ou Échap), vous revenez à l'écran de réglage tel que vous l'aviez
+laissé : période, visibilités, médias, publications cochées et musique sont gardés pour le lancer de nouveau.
 
 ## Projeter sur un téléviseur
 

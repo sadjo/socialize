@@ -61,14 +61,15 @@
             </ul>
             <p class="small">L’écran reste allumé pendant le diaporama. Touchez l’écran pour afficher les commandes ; balayez pour passer d’une diapositive à l’autre.</p>
         </details>
-        <a class="btn ghost" href="{{ data.closeUrl }}">Retour au profil</a>
+        <a class="btn ghost" href="{{ data.closeUrl }}">{{ ui.icon('sliders', 'xs') }}Modifier les réglages</a>
     </div>
 
     <div class="ss-panel" data-slideshow-target="end" hidden>
         <h1>Fin du diaporama</h1>
         <button type="button" class="btn pri ss-go" data-action="slideshow#replay">{{ ui.icon('play') }}Revoir</button>
-        <button type="button" class="btn" data-action="slideshow#settings">{{ ui.icon('sliders', 'xs') }}Modifier les réglages</button>
-        <a class="btn ghost" href="{{ data.closeUrl }}">Quitter</a>
+        {# Les réglages reviennent tels qu'au lancement (période, filtres, publications cochées, musique). #}
+        <a class="btn" href="{{ data.closeUrl }}">{{ ui.icon('sliders', 'xs') }}Modifier les réglages</a>
+        <a class="btn ghost" href="{{ profileUrl }}">Retour au profil</a>
     </div>
     <noscript><p class="ss-panel">Le diaporama a besoin de JavaScript.</p></noscript>
 </div>

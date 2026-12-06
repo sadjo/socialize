@@ -14,6 +14,8 @@ use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -60,55 +62,63 @@ final class SlideshowType extends AbstractType
                 'multiple' => true,
                 'choices' => array_keys($audiences),
                 'choice_label' => static fn (string $value): string => $audiences[$value]['label'],
-                'data' => array_keys($audiences),
                 'choice_attr' => static fn (string $value): array => ['title' => $audiences[$value]['description'], 'data-action' => 'slideshow-setup#filter', 'data-slideshow-setup-target' => 'visibility'],
             ])
             ->add('media', ChoiceType::class, [
                 'label' => 'Médias',
                 'expanded' => true,
                 'choices' => ['Photos et vidéos' => SlideshowSettings::MEDIA_ALL, 'Photos' => SlideshowSettings::MEDIA_PHOTOS, 'Vidéos' => SlideshowSettings::MEDIA_VIDEOS],
-                'data' => SlideshowSettings::MEDIA_ALL,
                 'choice_attr' => static fn (): array => ['data-action' => 'slideshow-setup#filter', 'data-slideshow-setup-target' => 'media'],
             ])
             ->add('order', ChoiceType::class, [
                 'label' => 'Ordre',
                 'choices' => ['Du plus ancien au plus récent' => SlideshowSettings::ORDER_OLDEST, 'Du plus récent au plus ancien' => SlideshowSettings::ORDER_NEWEST, 'Aléatoire' => SlideshowSettings::ORDER_RANDOM],
-                'data' => SlideshowSettings::ORDER_OLDEST,
                 'attr' => ['class' => 'inp'],
             ])
             ->add('framing', ChoiceType::class, [
                 'label' => 'Cadrage',
                 'expanded' => true,
                 'choices' => ['Photo entière' => SlideshowSettings::FRAMING_FIT, 'Remplir l’écran' => SlideshowSettings::FRAMING_FILL],
-                'data' => SlideshowSettings::FRAMING_FIT,
             ])
             ->add('photoDuration', IntegerType::class, [
                 'label' => 'Durée d’une photo (secondes)',
-                'data' => SlideshowSettings::DEFAULT_PHOTO_DURATION,
                 'attr' => ['min' => SlideshowSettings::MIN_PHOTO_DURATION, 'max' => SlideshowSettings::MAX_PHOTO_DURATION, 'data-slideshow-setup-target' => 'duration', 'data-action' => 'slideshow-setup#estimate'],
                 'constraints' => [new Assert\NotNull(), new Assert\Range(min: SlideshowSettings::MIN_PHOTO_DURATION, max: SlideshowSettings::MAX_PHOTO_DURATION)],
             ])
             ->add('allMedia', CheckboxType::class, [
                 'label' => 'Tous les médias de chaque publication (sinon le premier seulement)',
                 'required' => false,
-                'data' => true,
                 'attr' => ['data-slideshow-setup-target' => 'allMedia', 'data-action' => 'slideshow-setup#estimate'],
             ])
             ->add('captions', CheckboxType::class, [
                 'label' => 'Afficher les légendes et les descriptions',
                 'required' => false,
-                'data' => true,
             ])
             ->add('postMusic', CheckboxType::class, [
                 'label' => 'Jouer la musique ajoutée aux publications',
                 'required' => false,
-                'data' => true,
             ])
             ->add('loop', CheckboxType::class, [
                 'label' => 'Recommencer à la fin (en boucle)',
                 'required' => false,
             ])
-            ->add('music', MusicChoiceType::class);
+            ->add('music', MusicChoiceType::class)
+            // Réglages par défaut, sauf si le formulaire reçoit ceux du dernier lancement (SlideshowMemory).
+            ->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event) use ($audiences): void {
+                if (null === $event->getData()) {
+                    $event->setData([
+                        'visibility' => array_keys($audiences),
+                        'media' => SlideshowSettings::MEDIA_ALL,
+                        'order' => SlideshowSettings::ORDER_OLDEST,
+                        'framing' => SlideshowSettings::FRAMING_FIT,
+                        'photoDuration' => SlideshowSettings::DEFAULT_PHOTO_DURATION,
+                        'allMedia' => true,
+                        'captions' => true,
+                        'postMusic' => true,
+                        'loop' => false,
+                    ]);
+                }
+            });
     }
 
     public function configureOptions(OptionsResolver $resolver): void

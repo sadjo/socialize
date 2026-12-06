@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Slideshow: quitting the player brings back the settings screen as it was at launch (period, visibilities, media,
+  framing, order, checked posts and music), instead of the profile; the end screen offers *Modifier les réglages* and
+  *Retour au profil* (slideshow)
+
 ## [0.9.76] - 2026-12-06
 
 ### Changed
