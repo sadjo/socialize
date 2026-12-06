@@ -45,7 +45,7 @@ export default class extends Controller {
     update() {
         const m = this.manifest;
         if (!m) return;
-        if (m.status === 'failed') return this.say(m.error || 'La vidéo n’a pas pu être fabriquée.');
+        if (m.status === 'failed') return this.say(`${m.error || 'La vidéo n’a pas pu être fabriquée.'}${m.detail ? ` (${m.detail})` : ''}`);
         const playable = m.status === 'ready' || m.rendered >= Math.min(PLAYABLE_AFTER, m.duration);
         if (playable && !this.videoTarget.src) {
             if (!this.hlsSupported) {

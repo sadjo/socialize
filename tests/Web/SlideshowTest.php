@@ -15,12 +15,15 @@ use App\Media\Application\ProcessVideoHandler;
 use App\Media\Application\Slideshow\RenderSlideshowVideo;
 use App\Media\Application\Slideshow\RenderSlideshowVideoHandler;
 use App\Media\Application\Slideshow\SlideshowVideos;
+use App\Media\Infrastructure\FfmpegSlideshowRenderer;
 use App\Tests\AppWebTestCase;
 use App\Tests\Integration\FakeOpenverse;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
+use Symfony\Component\Process\Process;
 
 /**
  * Diaporama de son profil : écran de réglage réservé à l'autrice ou l'auteur, puis lecteur alimenté par les seules
@@ -207,6 +210,16 @@ final class SlideshowTest extends AppWebTestCase
         self::assertStringContainsString('#EXT-X-PLAYLIST-TYPE:EVENT', $playlist);
         self::assertStringContainsString('#EXT-X-ENDLIST', $playlist, 'Liste close une fois la vidéo finie.');
         self::assertNotEmpty(glob($videos->directory($token).'/seg*.ts'));
+
+        // Fabrication par lots (ici une diapositive par lot) : même durée, les lots se suivent sans trou.
+        $chunked = sys_get_temp_dir().'/'.uniqid('slideshow-', true);
+        mkdir($chunked);
+        self::getContainer()->get(FfmpegSlideshowRenderer::class)->render($job, $videos->path(...), $chunked, 'index.m3u8', static fn (): bool => true, chunk: 1);
+        $probe = new Process(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', $chunked.'/index.m3u8']);
+        $probe->mustRun();
+        self::assertIsNumeric($manifest['duration'] ?? null);
+        self::assertEqualsWithDelta((float) $manifest['duration'], (float) trim($probe->getOutput()), 0.25);
+        new Filesystem()->remove($chunked);
 
         // Une nouvelle vidéo remplace la précédente ; un autre compte ne voit pas la page.
         $this->submit([$photos], ['photoDuration' => '3'], '/@camille/diaporama/video');

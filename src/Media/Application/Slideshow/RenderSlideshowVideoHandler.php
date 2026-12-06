@@ -50,7 +50,8 @@ final readonly class RenderSlideshowVideoHandler
             $this->videos->update($job->token, ['status' => SlideshowVideos::READY, 'progress' => 100, 'rendered' => $total]);
         } catch (MediaProcessingException $e) {
             $this->logger->warning('Échec de la vidéo du diaporama', ['token' => $job->token, 'exception' => $e]);
-            $this->videos->update($job->token, ['status' => SlideshowVideos::FAILED, 'error' => 'La vidéo n’a pas pu être fabriquée.']);
+            // Prototype : détail technique affiché sous l'erreur, pour le diagnostic.
+            $this->videos->update($job->token, ['status' => SlideshowVideos::FAILED, 'error' => 'La vidéo n’a pas pu être fabriquée.', 'detail' => mb_substr($e->getMessage(), -400)]);
         }
     }
 }
