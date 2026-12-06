@@ -75,13 +75,14 @@
 </dialog>
 
 {% if me and is_granted('ROLE_PUBLISHER') %}
-{# Choix offert par les boutons « Créer » (menu, barre du haut et du bas) : publication ou story. #}
+{# Choix offert par les boutons « Créer » (menu, barre du haut et du bas) : publication, texte, story ou diaporama. #}
 <div id="create-menu" class="create-menu" popover role="dialog" aria-labelledby="create-title">
     <div class="sheet">
         <header><b id="create-title">Créer</b><button type="button" class="ib" popovertarget="create-menu" popovertargetaction="hide" aria-label="Fermer">{{ ui.icon('x') }}</button></header>
         <a class="opt" href="{{ path('app_compose') }}">{{ ui.icon('image') }}<span>Publication<small>Photos et vidéos, dans le fil et sur votre profil</small></span></a>
         <a class="opt" href="{{ path('app_compose', {type: 'texte'}) }}">{{ ui.icon('list') }}<span>Texte<small>Une publication sans photo ni vidéo</small></span></a>
         <a class="opt" href="{{ path('app_story_new') }}">{{ ui.icon('reel') }}<span>Story<small>Visible 24 heures</small></span></a>
+        <a class="opt" href="{{ path('app_slideshow_new') }}">{{ ui.icon('play') }}<span>Diaporama<small>Vos photos et vidéos en plein écran, à enregistrer et partager</small></span></a>
     </div>
 </div>
 {% endif %}

@@ -17,4 +17,6 @@ enum NotificationType: string
     case Signup = 'signup';
     /** Demande d'abonnement à valider (compte qui valide ses abonnés). */
     case FollowRequest = 'follow_request';
+    /** Diaporama partagé par un autre compte (la notification porte le diaporama). */
+    case SlideshowShared = 'slideshow_shared';
 }

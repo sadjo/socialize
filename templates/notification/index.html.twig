@@ -57,14 +57,16 @@
                 {% set cover = n.post ? n.post.media|first : null %}
                 <li class="notif{{ n.read ? '' : ' unread' }}" id="notification-{{ n.id }}">
                     {# Toute la ligne ouvre la publication et marque la notification comme lue. #}
-                    <form method="post" action="{{ path('app_notification_open', {id: n.id}) }}" class="notif-open">
+                    {# Un diaporama partagé s'ouvre en page entière (plein écran et son, sans Turbo). #}
+                    <form method="post" action="{{ path('app_notification_open', {id: n.id}) }}" class="notif-open"{% if n.slideshow %} data-turbo="false"{% endif %}>
                         <input type="hidden" name="_token" value="{{ token }}">
                         <button>
-                            <span class="notif-av">{{ ui.avatar(who, 44) }}<span class="notif-kind {{ n.type.value }}">{{ ui.icon({like: 'heart', comment: 'comment', mention: 'at', signup: 'user', follow_request: 'user'}[n.type.value], 'xs') }}</span></span>
+                            <span class="notif-av">{{ ui.avatar(who, 44) }}<span class="notif-kind {{ n.type.value }}">{{ ui.icon({like: 'heart', comment: 'comment', mention: 'at', signup: 'user', follow_request: 'user', slideshow_shared: 'play'}[n.type.value], 'xs') }}</span></span>
                             <span class="notif-text">
                                 <span><b>{{ who.displayName }}</b>{% if not who.local %} <small>@{{ who.domain }}</small>{% endif %}
                                 {%- if n.type.value == 'signup' %} {% if who.local %}a créé son compte (@{{ who.acct }}). Accordez-lui ses droits dans l’administration.{% else %}s’est connecté pour la première fois avec son compte Mastodon (@{{ who.acct }}).{% endif %}
                                 {%- elseif n.type.value == 'follow_request' %} demande à s’abonner à votre compte.
+                                {%- elseif n.type.value == 'slideshow_shared' %} vous a partagé le diaporama « {{ n.slideshow.title }} ».
                                 {%- elseif n.type.value == 'mention' and n.comment %} vous a mentionné dans un commentaire : « {{ n.comment.content|length > 120 ? n.comment.content|slice(0, 120) ~ '…' : n.comment.content }} »
                                 {%- elseif n.type.value == 'mention' %} vous a mentionné dans sa publication{% if n.post.caption %} : « {{ n.post.caption|length > 120 ? n.post.caption|slice(0, 120) ~ '…' : n.post.caption }} »{% else %}.{% endif %}
                                 {%- elseif n.type.value == 'like' %} a aimé votre publication.{% else %} a commenté votre publication{% if n.comment %} : « {{ n.comment.content|length > 120 ? n.comment.content|slice(0, 120) ~ '…' : n.comment.content }} »{% else %}.{% endif %}{% endif %}</span>

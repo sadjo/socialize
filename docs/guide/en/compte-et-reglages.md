@@ -9,8 +9,9 @@ the browser (drag, zoom) and can be repositioned later without uploading them ag
 and links.
 
 On your profile, next to the picture, **Copier l'identifiant** (copy handle) copies your fediverse address
-(`@name@instance`); below the counters, **Modifier le profil** (edit profile) opens these settings and the **Diaporama**
-button plays your photos and videos full screen, to show on a TV: see [Slideshow](diaporama.md).
+(`@name@instance`); below the counters, **Modifier le profil** (edit profile) opens these settings. To play your photos
+and videos full screen, on a TV for instance, tap *Créer › Diaporama* (create › slideshow): see
+[Slideshow](diaporama.md).
 
 ## Privacy
 

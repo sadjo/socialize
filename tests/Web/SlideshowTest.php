@@ -37,26 +37,25 @@ final class SlideshowTest extends AppWebTestCase
         FakeOpenverse::reset();
     }
 
-    public function testTheSlideshowIsReservedToTheProfileOwner(): void
+    public function testTheSetupIsOfferedInTheCreateMenuNotOnTheProfile(): void
     {
         $camille = $this->register('camille');
         $this->publish($camille->getAccount(), 'Plage', [$this->jpeg()]);
 
-        $this->client->request('GET', '/@camille/diaporama');
+        $this->client->request('GET', '/diaporamas/nouveau');
         self::assertResponseRedirects('/connexion', message: 'Un visiteur est invité à se connecter.');
 
-        $this->login($this->register('leo'));
-        $this->client->request('GET', '/@camille/diaporama');
-        self::assertResponseStatusCodeSame(404);
-        $this->client->request('GET', '/@camille');
-        self::assertSelectorNotExists('a[href="/@camille/diaporama"]', 'Pas de bouton sur le profil d’un autre compte.');
-
         $this->login($camille);
-        $this->client->request('GET', '/@camille');
-        self::assertSelectorExists('a[href="/@camille/diaporama"]');
-        $this->client->request('GET', '/@camille/diaporama');
+        $crawler = $this->client->request('GET', '/@camille');
+        self::assertSelectorNotExists('a[href="/@camille/diaporama"]', 'Plus de bouton sur le profil.');
+        self::assertSelectorExists('#create-menu a.opt[href="/diaporamas/nouveau"]', 'Créer › Diaporama.');
+        self::assertCount(0, $crawler->filter('a.nav[href="/diaporamas"]'), 'Pas de menu Diaporamas sans diaporama enregistré ni partagé.');
+        $this->client->request('GET', '/diaporamas/nouveau');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('a.help-q[href="/aide/diaporama"]');
+
+        $this->client->request('GET', '/@camille/diaporama');
+        self::assertResponseRedirects('/diaporamas/nouveau', 301, 'L’ancienne adresse mène au nouvel écran.');
     }
 
     public function testTheSetupListsEveryPostWithMediaChecked(): void
@@ -69,7 +68,7 @@ final class SlideshowTest extends AppWebTestCase
         self::getContainer()->get(PostComposer::class)->publish($account, 'Juste du texte', []);
         self::getContainer()->get(EntityManagerInterface::class)->flush();
 
-        $crawler = $this->client->request('GET', '/@camille/diaporama');
+        $crawler = $this->client->request('GET', '/diaporamas/nouveau');
         self::assertResponseIsSuccessful();
         self::assertCount(1, $crawler->filter('[data-slideshow-setup-target="post"]'), 'Ni publication archivée, ni publication texte.');
         self::assertSelectorExists(\sprintf('input[type="checkbox"][value="%s"][checked]', $beach->getPublicId()));
@@ -101,7 +100,7 @@ final class SlideshowTest extends AppWebTestCase
         self::assertFalse($data['loop']);
         self::assertFalse($data['fill'], 'Photo entière par défaut.');
         self::assertNull($data['music']);
-        self::assertSame('/@camille/diaporama', $data['closeUrl'], 'En quittant, retour à l’écran de réglage.');
+        self::assertSame('/diaporamas/nouveau', $data['closeUrl'], 'En quittant, retour à l’écran de réglage.');
         self::assertEqualsWithDelta(1.2, $data['crossfade'], 0.001);
         self::assertEqualsWithDelta(2, $data['edgeFade'], 0.001);
         self::assertSelectorExists('.ss-bar [data-action="slideshow#next"] + [data-action="slideshow#toggleStrip"][aria-controls="ss-strip"]', 'Bouton des miniatures à droite de « Suivante ».');
@@ -126,10 +125,10 @@ final class SlideshowTest extends AppWebTestCase
         $skipped = $this->publish($account, 'Montagne', [$this->jpeg()], date: '2026-07-01 10:00');
 
         $this->play([$kept], ['from' => '2026-05-01', 'to' => '2026-08-31', 'photoDuration' => '9', 'order' => 'random', 'media' => 'photos', 'framing' => 'fill', 'visibility' => ['public'], 'captions' => false, 'loop' => '1']);
-        self::assertSelectorExists('[data-slideshow-target="end"] a[href="/@camille/diaporama"]', 'Modifier les réglages.');
-        self::assertSelectorExists('[data-slideshow-target="end"] a[href="/@camille"]', 'Retour au profil.');
+        self::assertSelectorExists('[data-slideshow-target="end"] a[href="/diaporamas/nouveau"]', 'Modifier les réglages.');
+        self::assertSelectorExists('[data-slideshow-target="end"] a[href="/@camille"]', 'Retour au profil, sans diaporama enregistré.');
 
-        $crawler = $this->client->request('GET', '/@camille/diaporama');
+        $crawler = $this->client->request('GET', '/diaporamas/nouveau');
         self::assertResponseIsSuccessful();
         self::assertSame('2026-05-01', $crawler->filter('#slideshow_from')->attr('value'));
         self::assertSame('2026-08-31', $crawler->filter('#slideshow_to')->attr('value'));
@@ -153,7 +152,7 @@ final class SlideshowTest extends AppWebTestCase
         $followers->edit('Pour les abonnés', Visibility::Followers, null, null, new \DateTimeImmutable());
         self::getContainer()->get(EntityManagerInterface::class)->flush();
 
-        $crawler = $this->client->request('GET', '/@camille/diaporama');
+        $crawler = $this->client->request('GET', '/diaporamas/nouveau');
         self::assertCount(\count(Visibility::cases()) - 1, $crawler->filter('input[type="checkbox"][name="slideshow[visibility][]"][checked]'), 'Toutes les visibilités cochées par défaut, sans « Groupes » pour un compte sans groupe.');
         self::assertSelectorExists(\sprintf('[data-visibility="followers"] input[value="%s"]', $followers->getPublicId()));
 
@@ -180,7 +179,7 @@ final class SlideshowTest extends AppWebTestCase
         $forBoth->reserveTo([$friends, $family]);
         self::getContainer()->get(EntityManagerInterface::class)->flush();
 
-        $crawler = $this->client->request('GET', '/@camille/diaporama');
+        $crawler = $this->client->request('GET', '/diaporamas/nouveau');
         $labels = $crawler->filter('.chip-check')->each(static fn (Crawler $chip): string => trim($chip->text()));
         self::assertSame(['Public', 'Non répertorié', 'Abonnés', 'Groupe : Amis', 'Groupe : Famille', 'Privé'], $labels, 'Un choix par groupe, à la place de « Groupes ».');
         self::assertSelectorExists(\sprintf('input[name="slideshow[visibility][]"][value="group:%s"][checked]', $friends->getPublicId()));
@@ -210,10 +209,10 @@ final class SlideshowTest extends AppWebTestCase
             self::getContainer()->get(ProcessVideoHandler::class)(new ProcessVideo($media->getId()->toRfc4122()));
         }
 
-        $this->submit([$photos, $clip], ['photoDuration' => '3'], '/@camille/diaporama/video');
+        $this->submit([$photos, $clip], ['photoDuration' => '3'], '/diaporamas/video');
         self::assertResponseStatusCodeSame(303);
         $page = (string) $this->client->getResponse()->headers->get('Location');
-        self::assertMatchesRegularExpression('#^/@camille/diaporama/video/[0-9a-f]{32}$#', $page);
+        self::assertMatchesRegularExpression('#^/diaporamas/video/[0-9a-f]{32}$#', $page);
         $token = basename($page);
 
         /** @var InMemoryTransport $queue */
@@ -306,7 +305,7 @@ final class SlideshowTest extends AppWebTestCase
         new Filesystem()->remove($chunked);
 
         // Une nouvelle vidéo remplace la précédente ; un autre compte ne voit pas la page.
-        $this->submit([$photos], ['photoDuration' => '3', 'framing' => 'fill', 'captions' => false], '/@camille/diaporama/video');
+        $this->submit([$photos], ['photoDuration' => '3', 'framing' => 'fill', 'captions' => false], '/diaporamas/video');
         self::assertFalse($videos->exists($token), 'Une seule vidéo à la fois par compte.');
         /** @var InMemoryTransport $queue */
         $queue = self::getContainer()->get('messenger.transport.media');
@@ -319,7 +318,7 @@ final class SlideshowTest extends AppWebTestCase
         self::assertSame([], self::getContainer()->get(FfmpegSlideshowRenderer::class)->captions($last, \App\Media\Application\Slideshow\SlideshowTimeline::of($last->slides, $last->crossfade)));
         $newest = basename((string) $this->client->getResponse()->headers->get('Location'));
         $this->login($this->register('leo'));
-        $this->client->request('GET', '/@camille/diaporama/video/'.$newest);
+        $this->client->request('GET', '/diaporamas/video/'.$newest);
         self::assertResponseStatusCodeSame(404);
 
         // Supprimée après quelques heures.
@@ -455,9 +454,9 @@ final class SlideshowTest extends AppWebTestCase
      * @param list<Post>           $posts
      * @param array<string, mixed> $settings
      */
-    private function submit(array $posts, array $settings = [], string $action = '/@camille/diaporama'): Crawler
+    private function submit(array $posts, array $settings = [], string $action = '/diaporamas/nouveau'): Crawler
     {
-        $crawler = $this->client->request('GET', '/@camille/diaporama');
+        $crawler = $this->client->request('GET', '/diaporamas/nouveau');
         /** @var array{slideshow: array<string, mixed>} $values */
         $values = $crawler->selectButton('Lancer le diaporama')->form()->getPhpValues();
         $values['slideshow']['posts'] = implode(',', array_map(static fn (Post $post): string => $post->getPublicId(), $posts));

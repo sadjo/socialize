@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Web\Controller;
 
+use App\Core\Application\Slideshow\Slideshows;
 use App\Core\Domain\Account\Account;
-use App\Core\Infrastructure\Doctrine\AccountRepository;
+use App\Core\Domain\Slideshow\Slideshow;
+use App\Core\Domain\Slideshow\SlideshowShare;
 use App\Core\Infrastructure\Doctrine\AudienceGroupRepository;
 use App\Core\Infrastructure\Doctrine\PostRepository;
+use App\Core\Infrastructure\Doctrine\SlideshowRepository;
+use App\Core\Infrastructure\Doctrine\SlideshowShareRepository;
 use App\Integration\Openverse\Application\MusicLibrary;
 use App\Integration\Openverse\Application\OpenverseException;
 use App\Web\Form\SlideshowType;
@@ -18,49 +22,155 @@ use App\Web\Slideshow\SlideshowSettings;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\SubmitButton;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 
 /**
- * Diaporama des publications de son propre profil : écran de réglage (période, type, ordre, publications cochées,
- * musique), puis lecteur plein écran, pensé pour être projeté sur un téléviseur (HDMI, AirPlay, Cast).
+ * Diaporama des publications de son propre compte : écran de réglage (période, type, ordre, publications cochées,
+ * musique), puis lecteur plein écran, pensé pour être projeté sur un téléviseur (HDMI, AirPlay, Cast). Les réglages
+ * s'enregistrent sous un titre (écran Diaporamas), pour relancer le diaporama tel quel ou le partager ; un diaporama
+ * partagé se regarde dans le même lecteur.
  */
 final class SlideshowController extends AbstractController
 {
-    #[Route('/@{username}/diaporama', name: 'app_slideshow', requirements: ['username' => '[A-Za-z0-9_](?:[A-Za-z0-9_.\-]{0,98}[A-Za-z0-9_])?'], methods: ['GET', 'POST'])]
-    public function __invoke(string $username, Request $request, CurrentAccount $currentAccount, AccountRepository $accounts, PostRepository $posts, AudienceGroupRepository $groups, SlideshowData $data, SlideshowMemory $memory, MusicLibrary $music, EntityManagerInterface $em): Response
+    public function __construct(
+        private readonly CurrentAccount $currentAccount,
+        private readonly PostRepository $posts,
+        private readonly AudienceGroupRepository $groups,
+        private readonly SlideshowData $data,
+        private readonly SlideshowMemory $memory,
+        private readonly MusicLibrary $music,
+        private readonly Slideshows $slideshows,
+        private readonly EntityManagerInterface $em,
+    ) {
+    }
+
+    #[Route('/diaporamas/nouveau', name: 'app_slideshow_new', methods: ['GET', 'POST'])]
+    public function new(Request $request): Response
     {
-        $viewer = $currentAccount->require();
-        $account = $accounts->findLocal($username);
-        // Réservé à l'autrice ou l'auteur : pour tout autre compte, la page n'existe pas.
-        if (!$account instanceof Account || !$viewer->getId()->equals($account->getId())) {
-            throw new NotFoundHttpException('Cette page n’existe pas.');
+        return $this->setup($request, $this->author(), null);
+    }
+
+    #[Route('/diaporamas/{id}', name: 'app_slideshow_edit', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET', 'POST'])]
+    public function edit(string $id, Request $request, SlideshowRepository $slideshows): Response
+    {
+        $account = $this->author();
+
+        return $this->setup($request, $account, $slideshows->findOwned($account, $id) ?? throw $this->createNotFoundException('Diaporama introuvable.'));
+    }
+
+    /** Ancienne adresse (bouton du profil) : l'écran de réglage est désormais dans Créer › Diaporama. */
+    #[Route('/@{username}/diaporama', name: 'app_slideshow_legacy', requirements: ['username' => '[A-Za-z0-9_](?:[A-Za-z0-9_.\-]{0,98}[A-Za-z0-9_])?'], methods: ['GET'])]
+    public function legacy(): RedirectResponse
+    {
+        return $this->redirectToRoute('app_slideshow_new', status: Response::HTTP_MOVED_PERMANENTLY);
+    }
+
+    /**
+     * Lecteur d'un diaporama enregistré : pour son autrice ou son auteur, pour les comptes avec qui il est partagé, ou
+     * avec la clé d'un partage (lien envoyé à un compte du fédivers), sans se connecter.
+     */
+    #[Route('/diaporamas/{id}/lecture', name: 'app_slideshow_play', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
+    public function play(string $id, Request $request, SlideshowRepository $slideshows, SlideshowShareRepository $shares): Response
+    {
+        $viewer = $this->currentAccount->get();
+        $slideshow = $slideshows->findByPublicId($id);
+        $key = $request->query->getString('cle');
+        $allowed = $slideshow instanceof Slideshow && ($this->slideshows->canView($slideshow, $viewer) || ('' !== $key && $shares->findByKey($slideshow, $key) instanceof SlideshowShare));
+        if (!$allowed) {
+            // Visiteur sans clé : invité à se connecter ; sinon, rien à voir ici.
+            if (!$viewer instanceof Account && '' === $key) {
+                $this->currentAccount->require();
+            }
+            throw new NotFoundHttpException('Ce diaporama n’existe pas, ou il ne vous est pas partagé.');
         }
 
-        $candidates = $posts->forSlideshow($account, SlideshowType::MAX_POSTS);
-        // Réglages du dernier lancement : en quittant le lecteur, on retrouve l'écran tel qu'on l'avait laissé.
-        $form = $this->createForm(SlideshowType::class, $memory->recall($account), ['groups' => $groups->ownedBy($account)]);
+        $owner = $slideshow->getOwner();
+        $mine = $slideshow->isOwnedBy($viewer);
+        $settings = SlideshowSettings::fromSaved($slideshow->getSettings());
+        $slides = $this->data->slides($this->posts->forSlideshow($owner, SlideshowType::MAX_POSTS), $settings);
+        $this->em->flush();
+        if ([] === $slides) {
+            if ($mine) {
+                $this->addFlash('error', 'Ce diaporama ne contient plus aucune photo ni vidéo : modifiez ses réglages.');
+
+                return $this->redirectToRoute('app_slideshow_edit', ['id' => $slideshow->getPublicId()], Response::HTTP_SEE_OTHER);
+            }
+            throw new NotFoundHttpException('Ce diaporama ne contient plus aucune photo ni vidéo.');
+        }
+
+        $music = SlideshowSettings::savedMusic($slideshow->getSettings());
+        try {
+            $choice = $this->music->choice($music['track'], $music['start']);
+        } catch (OpenverseException) {
+            // Musique devenue introuvable : le diaporama passe sans elle.
+            $choice = null;
+        }
+
+        $list = $mine ? $this->generateUrl('app_slideshows') : $this->generateUrl('app_slideshows', ['onglet' => 'partages']);
+        $close = $viewer instanceof Account ? $list : $this->generateUrl('app_profile', ['username' => $owner->getAcct()]);
+
+        return $this->render('slideshow/play.html.twig', [
+            'data' => $this->data->build($slides, $settings, $choice, $close, $slideshow->getTitle()),
+            'editUrl' => $mine ? $this->generateUrl('app_slideshow_edit', ['id' => $slideshow->getPublicId()]) : null,
+            'backUrl' => $close,
+            'backLabel' => $viewer instanceof Account ? 'Retour aux diaporamas' : \sprintf('Profil de %s', $owner->getDisplayName()),
+        ]);
+    }
+
+    /**
+     * Écran de réglage d'un nouveau diaporama ($slideshow null) ou d'un diaporama enregistré : « Lancer » ouvre le
+     * lecteur, « Enregistrer » garde les réglages sous un titre.
+     */
+    private function setup(Request $request, Account $account, ?Slideshow $slideshow): Response
+    {
+        $scope = $slideshow?->getPublicId();
+        $candidates = $this->posts->forSlideshow($account, SlideshowType::MAX_POSTS);
+        // Réglages du dernier lancement : en quittant le lecteur, on retrouve l'écran tel qu'on l'avait laissé ; sinon,
+        // ceux du diaporama enregistré.
+        $initial = $this->memory->recall($account, $scope)
+            ?? ($slideshow instanceof Slideshow ? SlideshowSettings::fromStored($slideshow->getSettings(), $slideshow->getTitle()) : null);
+        $form = $this->createForm(SlideshowType::class, $initial, ['groups' => $this->groups->ownedBy($account)]);
         $form->handleRequest($request);
+        $setupUrl = $slideshow instanceof Slideshow ? $this->generateUrl('app_slideshow_edit', ['id' => $slideshow->getPublicId()]) : $this->generateUrl('app_slideshow_new');
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{posts: ?string, from: ?\DateTimeImmutable, to: ?\DateTimeImmutable, media: string, order: string, photoDuration: int, allMedia: bool, captions: bool, postMusic: bool, loop: bool, framing: string, visibility: list<string>, music: array{track: ?string, start: ?string}} $values */
+            /** @var array{title: ?string, posts: ?string, from: ?\DateTimeImmutable, to: ?\DateTimeImmutable, media: string, order: string, photoDuration: int, allMedia: bool, captions: bool, postMusic: bool, loop: bool, framing: string, visibility: list<string>, music: array{track: ?string, start: ?string}} $values */
             $values = $form->getData();
-            $memory->remember($account, $values);
+            $save = $form->get('save');
+            $saving = $save instanceof SubmitButton && $save->isClicked();
             $settings = SlideshowSettings::fromForm($values);
-            $slides = $data->slides($candidates, $settings);
+            $slides = $this->data->slides($candidates, $settings);
             // Son des vidéos relevé pendant la préparation (vidéos publiées avant ce relevé) : gardé pour la suite.
-            $em->flush();
+            $this->em->flush();
             if ([] === $slides) {
                 $form->addError(new FormError('Aucune photo ni vidéo ne correspond à ces réglages : cochez au moins une publication de la période choisie.'));
+            } elseif ($saving) {
+                $saved = $this->save($form, $account, $slideshow, $values);
+                if ($saved instanceof Slideshow) {
+                    $this->memory->forget($account, $scope);
+                    $this->addFlash('success', \sprintf('Diaporama « %s » enregistré.', $saved->getTitle()));
+
+                    return $this->redirectToRoute('app_slideshows', status: Response::HTTP_SEE_OTHER);
+                }
             } else {
+                $this->memory->remember($account, $values, $scope);
                 try {
-                    $choice = $music->choice($values['music']['track'], (int) $values['music']['start']);
+                    $choice = $this->music->choice($values['music']['track'], (int) $values['music']['start']);
+                    $title = $slideshow?->getTitle() ?? (null !== $values['title'] && '' !== trim($values['title']) ? trim($values['title']) : \sprintf('Diaporama de %s', $account->getDisplayName()));
+                    $any = $this->slideshows->hasAny($account);
 
                     return $this->render('slideshow/play.html.twig', [
-                        'data' => $data->build($slides, $settings, $choice, $this->generateUrl('app_slideshow', ['username' => $account->getUsername()]), \sprintf('Diaporama de %s', $account->getDisplayName())),
-                        'profileUrl' => $this->generateUrl('app_profile', ['username' => $account->getUsername()]),
+                        'data' => $this->data->build($slides, $settings, $choice, $setupUrl, $title),
+                        'editUrl' => $setupUrl,
+                        'backUrl' => $any ? $this->generateUrl('app_slideshows') : $this->generateUrl('app_profile', ['username' => $account->getUsername()]),
+                        'backLabel' => $any ? 'Retour aux diaporamas' : 'Retour au profil',
                     ]);
                 } catch (OpenverseException $e) {
                     $form->addError(new FormError($e->getMessage()));
@@ -68,12 +178,61 @@ final class SlideshowController extends AbstractController
             }
         }
 
+        // Publications cochées au dernier lancement ou enregistrées (null : toutes) ; après un envoi refusé, celles de
+        // l'envoi.
+        $selection = $form->isSubmitted() ? SlideshowSettings::postIds($form->get('posts')->getData()) : (null === $initial ? null : SlideshowSettings::postIds($initial['posts'] ?? null));
+
         return $this->render('slideshow/settings.html.twig', [
             'account' => $account,
+            'slideshow' => $slideshow,
             'form' => $form,
             'posts' => $candidates,
-            // Publications cochées au dernier lancement (null : toutes) ; après un envoi refusé, celles de l'envoi.
-            'selection' => $form->isSubmitted() ? SlideshowSettings::postIds($form->get('posts')->getData()) : $memory->selection($account),
+            'selection' => $selection,
+            'videoUrl' => $this->generateUrl('app_slideshow_video_start', null !== $scope ? ['diaporama' => $scope] : []),
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+    }
+
+    /**
+     * Enregistre les réglages : nouveau diaporama, ou mise à jour de celui qu'on modifie.
+     *
+     * @param FormInterface<array<string, mixed>|null> $form
+     * @param array<string, mixed>                     $values
+     */
+    private function save(FormInterface $form, Account $account, ?Slideshow $slideshow, array $values): ?Slideshow
+    {
+        $title = \is_string($values['title'] ?? null) ? trim($values['title']) : '';
+        if ('' === $title) {
+            $form->get('title')->addError(new FormError('Donnez un titre au diaporama pour l’enregistrer.'));
+
+            return null;
+        }
+        try {
+            // Musique importée tout de suite : le diaporama enregistré la retrouve, même partagé.
+            $this->music->choice(\is_array($values['music'] ?? null) && \is_string($values['music']['track'] ?? null) ? $values['music']['track'] : null, 0);
+            if ($slideshow instanceof Slideshow) {
+                $this->slideshows->update($slideshow, $title, SlideshowSettings::toStored($values));
+
+                return $slideshow;
+            }
+
+            return $this->slideshows->create($account, $title, SlideshowSettings::toStored($values));
+        } catch (OpenverseException|\DomainException $e) {
+            $form->addError(new FormError($e->getMessage()));
+
+            return null;
+        }
+    }
+
+    /**
+     * Compte connecté de cette instance (un compte Mastodon n'a pas ses publications ici).
+     */
+    private function author(): Account
+    {
+        $account = $this->currentAccount->require();
+        if (!$account->isLocal()) {
+            throw $this->createNotFoundException('Cette page n’existe pas.');
+        }
+
+        return $account;
     }
 }

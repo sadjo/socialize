@@ -2,8 +2,9 @@
 
 ## Dans l'application
 
-*Notifications* liste ce qui vous concerne, d'ici et du fédivers : « J'aime », commentaires, mentions et demandes
-d'abonnement. Une notification ouvre la publication ou la page concernée et se marque lue ; elle peut aussi être
+*Notifications* liste ce qui vous concerne, d'ici et du fédivers : « J'aime », commentaires, mentions, demandes
+d'abonnement et [diaporamas partagés](diaporama.md#partager-un-diaporama). Une notification ouvre la publication, le
+diaporama ou la page concernée et se marque lue ; elle peut aussi être
 marquée non lue ou supprimée, une à une ou toutes ensemble.
 
 Les administrateurs sont aussi prévenus des nouveaux comptes : la notification mène à l’administration, pour accorder

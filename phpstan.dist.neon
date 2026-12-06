@@ -22,3 +22,4 @@ parameters:
                 - tests/Federation/FederationTest.php
                 - tests/Admin/DeleteAccountTest.php
                 - tests/Integration/MastodonInteractionsTest.php
+                - tests/Web/SavedSlideshowTest.php

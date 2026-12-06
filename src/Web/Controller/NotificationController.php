@@ -98,7 +98,7 @@ final class NotificationController extends AbstractController
     }
 
     /**
-     * Ouvre la publication (au commentaire s'il y en a un) et marque la notification comme lue.
+     * Ouvre la publication (au commentaire s'il y en a un), ou le diaporama partagé, et marque la notification comme lue.
      */
     #[Route('/notifications/{id}/ouvrir', name: 'app_notification_open', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
     public function open(string $id, Request $request): RedirectResponse
@@ -110,6 +110,11 @@ final class NotificationController extends AbstractController
         // Demande d'abonnement : la liste des demandes, où l'accepter ou la refuser.
         if (\App\Core\Domain\Notification\NotificationType::FollowRequest === $notification->getType()) {
             return $this->redirectToRoute('app_follow_requests', status: Response::HTTP_SEE_OTHER);
+        }
+        // Diaporama partagé : son lecteur.
+        $slideshow = $notification->getSlideshow();
+        if ($slideshow instanceof \App\Core\Domain\Slideshow\Slideshow) {
+            return $this->redirectToRoute('app_slideshow_play', ['id' => $slideshow->getPublicId()], Response::HTTP_SEE_OTHER);
         }
         // Nouveau compte (administrateurs) : la liste des comptes, où lui accorder ses droits ; première connexion d'un
         // compte Mastodon : son profil (ses droits se règlent sur son serveur).

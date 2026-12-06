@@ -57,9 +57,6 @@
                             <button class="btn sm pri"><span>Suivre</span></button>
                         </form>
                     {% endif %}
-                    {% if is_owner and account.local and tab_counts.photos > 0 %}
-                        <a class="btn sm" href="{{ path('app_slideshow', {username: account.username}) }}">{{ ui.icon('play', 'xs') }}<span>Diaporama</span></a>
-                    {% endif %}
                 </div>
             {% endif %}
             {% if account.bio %}<div class="bio">{{ account.bio|rich_text }}</div>{% endif %}

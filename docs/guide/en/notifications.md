@@ -2,8 +2,9 @@
 
 ## In the app
 
-*Notifications* lists what concerns you, from here and from the fediverse: likes, comments, mentions and follow
-requests. A notification opens the related post or page and is marked as read; it can also be marked as unread or
+*Notifications* lists what concerns you, from here and from the fediverse: likes, comments, mentions, follow
+requests and [shared slideshows](diaporama.md#sharing-a-slideshow). A notification opens the related post, slideshow
+or page and is marked as read; it can also be marked as unread or
 deleted, one by one or all at once.
 
 Administrators are also told about new accounts: the notification leads to the administration, to grant the account

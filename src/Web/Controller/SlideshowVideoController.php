@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Web\Controller;
 
 use App\Core\Domain\Account\Account;
-use App\Core\Infrastructure\Doctrine\AccountRepository;
 use App\Core\Infrastructure\Doctrine\AudienceGroupRepository;
 use App\Core\Infrastructure\Doctrine\PostRepository;
+use App\Core\Infrastructure\Doctrine\SlideshowRepository;
 use App\Integration\Openverse\Application\MusicLibrary;
 use App\Integration\Openverse\Application\OpenverseException;
 use App\Media\Application\MediaUrls;
@@ -31,33 +31,40 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class SlideshowVideoController extends AbstractController
 {
-    private const string USERNAME = '[A-Za-z0-9_](?:[A-Za-z0-9_.\-]{0,98}[A-Za-z0-9_])?';
     private const string TOKEN = '[0-9a-f]{32}';
+    /** Clé de session : écran de réglage d'où vient une vidéo (diaporama enregistré, ou null : nouveau). */
+    private const string SETUP = 'slideshow.video.setup.';
 
-    #[Route('/@{username}/diaporama/video', name: 'app_slideshow_video_start', requirements: ['username' => self::USERNAME], methods: ['POST'])]
-    public function start(string $username, Request $request, CurrentAccount $currentAccount, AccountRepository $accounts, PostRepository $posts, AudienceGroupRepository $groups, SlideshowData $data, SlideshowMemory $memory, MusicLibrary $music, SlideshowVideos $videos, EntityManagerInterface $em): RedirectResponse
+    /**
+     * Fabrique la vidéo des réglages envoyés depuis l'écran de réglage (`diaporama` : identifiant public du diaporama
+     * enregistré qu'on règle, pour y revenir).
+     */
+    #[Route('/diaporamas/video', name: 'app_slideshow_video_start', methods: ['POST'])]
+    public function start(Request $request, CurrentAccount $currentAccount, SlideshowRepository $slideshows, PostRepository $posts, AudienceGroupRepository $groups, SlideshowData $data, SlideshowMemory $memory, MusicLibrary $music, SlideshowVideos $videos, EntityManagerInterface $em): RedirectResponse
     {
-        $account = $this->owner($username, $currentAccount, $accounts);
+        $account = $this->owner($currentAccount);
+        $slideshow = $slideshows->findOwned($account, $request->query->getString('diaporama'));
+        $scope = $slideshow?->getPublicId();
         $form = $this->createForm(SlideshowType::class, options: ['groups' => $groups->ownedBy($account)]);
         $form->handleRequest($request);
         if (!$form->isSubmitted() || !$form->isValid()) {
-            return $this->back($account, 'Les réglages du diaporama ne sont pas valides.');
+            return $this->back($scope, 'Les réglages du diaporama ne sont pas valides.');
         }
 
         /** @var array{posts: ?string, from: ?\DateTimeImmutable, to: ?\DateTimeImmutable, media: string, order: string, photoDuration: int, allMedia: bool, captions: bool, postMusic: bool, loop: bool, framing: string, visibility: list<string>, music: array{track: ?string, start: ?string}} $values */
         $values = $form->getData();
-        $memory->remember($account, $values);
+        $memory->remember($account, $values, $scope);
         $settings = SlideshowSettings::fromForm($values);
         $slides = $this->localSlides($data->slides($posts->forSlideshow($account, SlideshowType::MAX_POSTS), $settings));
         $em->flush();
         if ([] === $slides) {
-            return $this->back($account, 'Aucune photo ni vidéo de cette instance ne correspond à ces réglages.');
+            return $this->back($scope, 'Aucune photo ni vidéo de cette instance ne correspond à ces réglages.');
         }
 
         try {
             $choice = $music->choice($values['music']['track'], (int) $values['music']['start']);
         } catch (OpenverseException $e) {
-            return $this->back($account, $e->getMessage());
+            return $this->back($scope, $e->getMessage());
         }
 
         $token = $videos->start(
@@ -69,18 +76,21 @@ final class SlideshowVideoController extends AbstractController
             $choice instanceof \App\Core\Domain\Music\MusicChoice ? ['path' => $choice->track->getPath(), 'start' => $choice->start] : null,
         );
 
-        return $this->redirectToRoute('app_slideshow_video', ['username' => $account->getUsername(), 'token' => $token], Response::HTTP_SEE_OTHER);
+        $request->getSession()->set(self::SETUP.$token, $scope);
+
+        return $this->redirectToRoute('app_slideshow_video', ['token' => $token], Response::HTTP_SEE_OTHER);
     }
 
     /** Écran de choix : AirPlay ou adaptateur HDMI (la même vidéo sert aux deux). */
-    #[Route('/@{username}/diaporama/video/{token}', name: 'app_slideshow_video', requirements: ['username' => self::USERNAME, 'token' => self::TOKEN], methods: ['GET'])]
-    public function show(string $username, string $token, CurrentAccount $currentAccount, AccountRepository $accounts, SlideshowVideos $videos): Response
+    #[Route('/diaporamas/video/{token}', name: 'app_slideshow_video', requirements: ['token' => self::TOKEN], methods: ['GET'])]
+    public function show(string $token, Request $request, CurrentAccount $currentAccount, SlideshowVideos $videos): Response
     {
-        $account = $this->owner($username, $currentAccount, $accounts);
+        $account = $this->owner($currentAccount);
         $manifest = $this->video($account, $token, $videos);
+        $scope = $request->getSession()->get(self::SETUP.$token);
 
         return $this->render('slideshow/video.html.twig', [
-            'account' => $account,
+            'setupUrl' => \is_string($scope) ? $this->generateUrl('app_slideshow_edit', ['id' => $scope]) : $this->generateUrl('app_slideshow_new'),
             'token' => $token,
             'count' => \is_array($manifest['chapters'] ?? null) ? \count($manifest['chapters']) : 0,
         ]);
@@ -90,15 +100,14 @@ final class SlideshowVideoController extends AbstractController
      * Télécommande d'un mode : AirPlay (lecture et pause, reprise à une diapositive) ou HDMI (sauts dans la vidéo).
      * `a` : diapositive où reprendre, en venant de l'autre mode.
      */
-    #[Route('/@{username}/diaporama/video/{token}/{mode}', name: 'app_slideshow_video_mode', requirements: ['username' => self::USERNAME, 'token' => self::TOKEN, 'mode' => 'airplay|hdmi'], methods: ['GET'])]
-    public function mode(string $username, string $token, string $mode, Request $request, CurrentAccount $currentAccount, AccountRepository $accounts, SlideshowVideos $videos): Response
+    #[Route('/diaporamas/video/{token}/{mode}', name: 'app_slideshow_video_mode', requirements: ['token' => self::TOKEN, 'mode' => 'airplay|hdmi'], methods: ['GET'])]
+    public function mode(string $token, string $mode, Request $request, CurrentAccount $currentAccount, SlideshowVideos $videos): Response
     {
-        $account = $this->owner($username, $currentAccount, $accounts);
+        $account = $this->owner($currentAccount);
         $manifest = $this->video($account, $token, $videos);
         $base = MediaUrls::PREFIX.SlideshowVideos::DIRECTORY.'/'.$token.'/';
 
         return $this->render('slideshow/video_'.$mode.'.html.twig', [
-            'account' => $account,
             'token' => $token,
             'mode' => $mode,
             'start' => max(0, $request->query->getInt('a')),
@@ -143,22 +152,25 @@ final class SlideshowVideoController extends AbstractController
         return $manifest;
     }
 
-    private function owner(string $username, CurrentAccount $currentAccount, AccountRepository $accounts): Account
+    /** Compte connecté de cette instance : la vidéo est faite de ses publications. */
+    private function owner(CurrentAccount $currentAccount): Account
     {
-        $viewer = $currentAccount->require();
-        $account = $accounts->findLocal($username);
-        if (!$account instanceof Account || !$viewer->getId()->equals($account->getId())) {
+        $account = $currentAccount->require();
+        if (!$account->isLocal()) {
             throw new NotFoundHttpException('Cette page n’existe pas.');
         }
 
         return $account;
     }
 
-    private function back(Account $account, string $error): RedirectResponse
+    /** Retour à l'écran de réglage : celui du diaporama enregistré ($scope), ou du nouveau diaporama. */
+    private function back(?string $scope, string $error): RedirectResponse
     {
         $this->addFlash('error', $error);
 
-        return $this->redirectToRoute('app_slideshow', ['username' => $account->getUsername()], Response::HTTP_SEE_OTHER);
+        return null !== $scope
+            ? $this->redirectToRoute('app_slideshow_edit', ['id' => $scope], Response::HTTP_SEE_OTHER)
+            : $this->redirectToRoute('app_slideshow_new', status: Response::HTTP_SEE_OTHER);
     }
 
     /**

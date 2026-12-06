@@ -9,8 +9,8 @@ se recadrent dans le navigateur (glisser, zoomer) et se repositionnent plus tard
 accepte les mentions et les liens.
 
 Sur votre profil, à côté de la photo, **Copier l'identifiant** copie votre adresse dans le fédivers (`@nom@instance`) ;
-sous les compteurs, **Modifier le profil** ouvre ces réglages et le bouton **Diaporama** passe vos photos et vidéos en
-plein écran, à projeter sur un téléviseur : voir [Diaporama](diaporama.md).
+sous les compteurs, **Modifier le profil** ouvre ces réglages. Pour passer vos photos et vidéos en plein écran, sur un
+téléviseur par exemple, touchez *Créer › Diaporama* : voir [Diaporama](diaporama.md).
 
 ## Confidentialité
 

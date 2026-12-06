@@ -1,11 +1,12 @@
 # Diaporama
 
 Le diaporama passe vos photos et vos vidéos en plein écran, en fondus enchaînés, avec leurs légendes et une musique.
-Il est fait pour être projeté sur un téléviseur depuis votre téléphone. Il n'est proposé que sur votre propre profil.
+Il est fait pour être projeté sur un téléviseur depuis votre téléphone. Il est fait de vos propres publications ; une
+fois enregistré, il se relance tel quel et se partage avec d'autres comptes, d'ici ou du fédivers.
 
 ## Régler le diaporama
 
-Sur votre profil, touchez **Diaporama**. L'écran de réglage propose :
+Touchez **Créer**, puis **Diaporama**. L'écran de réglage propose :
 
 - **Du / Au** : la période des publications retenues (facultative) ;
 - **Visibilité** : les publications publiques, non répertoriées, réservées aux abonnés, à des groupes ou privées ;
@@ -49,8 +50,39 @@ fixes. La diapositive suivante est chargée à l'avance, vidéos comprises, pour
 - **Clavier** : flèches, espace (pause), M (son), R (cadrage), F (plein écran), G (miniatures), Échap (quitter).
 
 L'écran du téléphone reste allumé pendant le diaporama. À la fin, choisissez *Revoir*, *Modifier les réglages* ou
-*Retour au profil*. En quittant le diaporama (croix ou Échap), vous revenez à l'écran de réglage tel que vous l'aviez
+*Retour aux diaporamas* (*Retour au profil* tant que vous n'en avez aucun). En quittant le diaporama (croix ou Échap), vous revenez à l'écran de réglage tel que vous l'aviez
 laissé : période, visibilités, médias, publications cochées et musique sont gardés pour le lancer de nouveau.
+
+## Diaporamas enregistrés
+
+Pour garder un diaporama, donnez-lui un **titre** sous la musique de fond, puis touchez **Enregistrer le diaporama** :
+tous ses réglages sont gardés (période, visibilités, médias, ordre, publications cochées, musique…). L'entrée
+**Diaporamas** apparaît alors dans le menu, sous *Créer* ; elle n'est visible que si vous avez enregistré un diaporama,
+ou si quelqu'un vous en a partagé un.
+
+L'écran *Diaporamas* a deux onglets, chacun affiché seulement s'il a du contenu :
+
+- **Mes diaporamas** : vos diaporamas enregistrés. *Lire* les lance tels quels ; *Modifier* rouvre leur écran de
+  réglage (touchez de nouveau *Enregistrer le diaporama* pour garder les changements, ou *Supprimer* en bas de l'écran) ;
+  *Partager* choisit qui peut les regarder.
+- **Partagés avec moi** : les diaporamas que d'autres comptes vous ont partagés, avec le nom de la personne. *Lire* les
+  lance ; leurs réglages ne se modifient pas.
+
+## Partager un diaporama
+
+Dans *Diaporamas › Mes diaporamas*, touchez **Partager**, puis indiquez le compte : `@nom` pour un compte de cette
+instance, `@nom@serveur` pour un compte du fédivers (Mastodon, Pixelfed…). Vos abonnés et abonnements sont proposés
+pendant la saisie.
+
+Partager vaut autorisation : la personne voit **toutes** les photos et vidéos du diaporama, même celles réservées à vos
+abonnés, à un groupe ou privées.
+
+- Un compte de cette instance reçoit une notification et retrouve le diaporama dans *Diaporamas › Partagés avec moi*.
+- Un compte du fédivers reçoit un **message privé** avec un lien qui ouvre le diaporama sans se connecter. Ce lien lui
+  est propre : ne le transférez pas.
+
+*Retirer* met fin au partage : la personne n'y a plus accès, et le message privé envoyé dans le fédivers est supprimé.
+Supprimer le diaporama retire tous ses partages ; vos publications ne sont pas touchées.
 
 ## Projeter sur un téléviseur
 

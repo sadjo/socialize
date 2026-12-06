@@ -1,7 +1,7 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Diaporama · Socialize{% endblock %}
+{% block title %}{{ slideshow ? slideshow.title : 'Nouveau diaporama' }} · Socialize{% endblock %}
 
 {% block content %}
 {# Réglages du diaporama : filtres, musique, puis publications cochées (toutes par défaut). Le formulaire part sans Turbo :
@@ -9,10 +9,11 @@
 <div class="page slideshow-setup" data-controller="slideshow-setup">
     <div class="page-h">
         <div class="grow">
-            <h1>Diaporama{{ ui.help('diaporama', null, 'le diaporama') }}</h1>
-            <p>Vos photos et vidéos en plein écran, avec fondus enchaînés et légendes. Branchez votre téléphone sur un téléviseur (HDMI) ou recopiez son écran (AirPlay, Cast) pour le projeter.</p>
+            <h1>{{ slideshow ? slideshow.title : 'Nouveau diaporama' }}{{ ui.help('diaporama', null, 'le diaporama') }}</h1>
+            <p>Vos photos et vidéos en plein écran, avec fondus enchaînés et légendes. Branchez votre téléphone sur un téléviseur (HDMI) ou recopiez son écran (AirPlay, Cast) pour le projeter. Enregistrez vos réglages pour le relancer plus tard ou le partager.</p>
         </div>
-        <a class="btn" href="{{ path('app_profile', {username: account.username}) }}">Retour au profil</a>
+        {% if slideshow %}<a class="btn" href="{{ path('app_slideshow_share', {id: slideshow.publicId}) }}">{{ ui.icon('send', 'xs') }}Partager</a>{% endif %}
+        {% if has_slideshows() %}<a class="btn" href="{{ path('app_slideshows') }}">Diaporamas</a>{% endif %}
     </div>
 
     {{ form_start(form, {attr: {class: 'form', 'data-turbo': 'false', 'data-action': 'submit->slideshow-setup#submit'}}) }}
@@ -62,8 +63,13 @@
                 {{ form_widget(form.posts) }}
                 <p class="slideshow-count" data-slideshow-setup-target="summary" aria-live="polite"></p>
                 <button class="btn pri" data-slideshow-setup-target="submit">{{ ui.icon('play', 'sm') }}Lancer le diaporama</button>
+                {# Enregistrement : titre demandé, puis le diaporama rejoint l'écran Diaporamas (à relancer, à partager). #}
+                <div class="slideshow-save">
+                    {{ form_row(form.title) }}
+                    {{ form_widget(form.save) }}
+                </div>
                 {# Prototype : vidéo fabriquée par le serveur, envoyée au téléviseur en AirPlay (vidéo) ou en HDMI. #}
-                <button class="btn" formaction="{{ path('app_slideshow_video_start', {username: account.username}) }}" data-slideshow-setup-target="submit">{{ ui.icon('reel', 'sm') }}Vidéo pour le téléviseur (AirPlay, HDMI)</button>
+                <button class="btn" formaction="{{ videoUrl }}" data-slideshow-setup-target="submit">{{ ui.icon('reel', 'sm') }}Vidéo pour le téléviseur (AirPlay, HDMI)</button>
                 <p class="small slideshow-hint">Vidéo plein écran fabriquée par le serveur : envoyez-la en AirPlay (sans recopier l’écran) ou en HDMI, et pilotez-la depuis le téléphone. Cadrage (photo entière ou écran rempli) et légendes repris des réglages ci-dessus ; sans le son des vidéos.</p>
             </section>
         </div>
@@ -105,5 +111,16 @@
             </div>
         {% endif %}
     </section>
+
+    {% if slideshow %}
+        <section class="card">
+            <h2>Supprimer le diaporama</h2>
+            <p class="small">Vos publications ne sont pas touchées ; les comptes avec qui il est partagé n’y ont plus accès.</p>
+            <form method="post" action="{{ path('app_slideshow_delete', {id: slideshow.publicId}) }}" onsubmit="return confirm('Supprimer le diaporama « {{ slideshow.title|e('js') }} » ?')">
+                <input type="hidden" name="_token" value="{{ csrf_token('slideshow-delete-' ~ slideshow.publicId) }}">
+                <button class="btn danger">{{ ui.icon('trash', 'xs') }}Supprimer</button>
+            </form>
+        </section>
+    {% endif %}
 </div>
 {% endblock %}
