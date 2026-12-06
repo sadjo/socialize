@@ -40,6 +40,7 @@ export default class extends Controller {
 
     disconnect() {
         clearTimeout(this.pollTimer);
+        clearTimeout(this.startTimer);
         clearInterval(this.ticker);
     }
 
@@ -129,21 +130,36 @@ export default class extends Controller {
     /* ---------- Position de lecture ---------- */
 
     /* Lecture lancée ou arrêtée (événements de la vidéo) : l'horloge d'estimation suit. */
-    playback() {
+    playback(event) {
+        // Après un saut en AirPlay, l'horloge attend que le téléviseur reprenne vraiment (voir jump).
+        if (this.startTimer) {
+            if (event?.type !== 'playing') return this.render();
+            this.startClock();
+        }
         const position = this.position();
         this.clock = { position, at: performance.now(), running: !this.videoTarget.paused && !this.videoTarget.ended };
         this.render();
     }
 
+    startClock() {
+        clearTimeout(this.startTimer);
+        this.startTimer = null;
+        this.clock = { position: this.clock.position, at: performance.now(), running: !this.videoTarget.paused };
+        this.render();
+    }
+
     /*
-     * Instant de la vidéo entière en cours de lecture : le temps de la vidéo s'il avance (HDMI, et AirPlay quand le
-     * récepteur le renvoie) ; sinon, estimé depuis le dernier lancement.
+     * Instant de la vidéo entière en cours de lecture. HDMI : le temps de la vidéo. AirPlay : estimé depuis le dernier
+     * lancement (horloge remise à l'heure à chaque saut, arrêtée par la pause) ; le temps renvoyé par le récepteur n'est
+     * pas fiable (AirCast continue de compter l'ancienne vidéo après un changement de liste).
      */
     position() {
         const video = this.videoTarget;
         const now = performance.now();
-        if (video.currentTime !== this.lastTime.value) this.lastTime = { value: video.currentTime, at: now };
-        if (this.lastTime.value > 0.2 && now - this.lastTime.at < 3000) return this.base + video.currentTime;
+        if (!this.airplayMode()) {
+            if (video.currentTime !== this.lastTime.value) this.lastTime = { value: video.currentTime, at: now };
+            if (this.lastTime.value > 0.2 && now - this.lastTime.at < 3000) return this.base + video.currentTime;
+        }
         return this.clock.position + (this.clock.running ? (now - this.clock.at) / 1000 : 0);
     }
 
@@ -247,7 +263,10 @@ export default class extends Controller {
             const offset = parseFloat(response.headers.get('X-Playlist-Offset') || '0');
             this.source(url, index === 0 ? 0 : offset);
             this.videoTarget.play().catch(() => {});
-            this.clock = { position: this.base, at: performance.now(), running: true };
+            // Le téléviseur recharge la liste : l'horloge part quand il reprend (« playing »), au plus tard dans 3 s.
+            clearTimeout(this.startTimer);
+            this.clock = { position: this.base, at: performance.now(), running: false };
+            this.startTimer = setTimeout(() => this.startClock(), 3000);
             this.flash(`Lecture à partir de la diapositive ${index + 1}…`);
             this.render();
         } catch {
