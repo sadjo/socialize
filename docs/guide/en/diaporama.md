@@ -66,7 +66,8 @@ The *Diaporamas* screen has two tabs, each shown only when it has content:
   chooses who can watch them; *Supprimer* (delete), once confirmed, erases the slideshow (also at the bottom of its
   settings screen).
 - **Partagés avec moi** (shared with me): the slideshows other accounts shared with you, with the person's name.
-  *Lire* starts them; their settings cannot be changed.
+  *Lire* starts them; their settings cannot be changed. *Retirer de ma liste* (remove from my list), once confirmed,
+  ends the share: you lose access, unless the person shares it with you again.
 
 ## Sharing a slideshow
 

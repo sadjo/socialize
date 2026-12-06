@@ -53,6 +53,10 @@
                         <div class="grow"><b>{{ slideshow.title }}</b>
                             <div class="small">Partagé par {{ slideshow.owner.displayName }} (@{{ slideshow.owner.acct }}) le {{ share.createdAt|format_date('long', locale: 'fr') }}</div></div>
                         <a class="btn sm pri" href="{{ path('app_slideshow_play', {id: slideshow.publicId}) }}" data-turbo="false">{{ ui.icon('play', 'xs') }}Lire</a>
+                        <form method="post" action="{{ path('app_slideshow_leave', {id: slideshow.publicId}) }}" data-turbo-confirm="Retirer « {{ slideshow.title }} » de votre liste ? Vous n’y aurez plus accès, sauf si {{ slideshow.owner.displayName }} vous le partage de nouveau.">
+                            <input type="hidden" name="_token" value="{{ csrf_token('slideshow-leave-' ~ slideshow.publicId) }}">
+                            <button class="btn sm" aria-label="Retirer « {{ slideshow.title }} » de ma liste">{{ ui.icon('x', 'xs') }}Retirer de ma liste</button>
+                        </form>
                     </li>
                 {% endfor %}
             </ul>
