@@ -31,13 +31,15 @@
                             <span class="group-icon">{{ ui.icon('play', 'sm') }}</span>
                             <div class="grow"><b>{{ slideshow.title }}</b>
                                 <div class="small">{{ count }} publication{{ count > 1 ? 's' }} · modifié le {{ slideshow.updatedAt|format_date('long', locale: 'fr') }}{% if shared %} · partagé avec {{ shared }} compte{{ shared > 1 ? 's' }}{% endif %}</div></div>
-                            <a class="btn sm pri" href="{{ path('app_slideshow_play', {id: slideshow.publicId}) }}" data-turbo="false">{{ ui.icon('play', 'xs') }}Lire</a>
-                            <a class="btn sm" href="{{ path('app_slideshow_edit', {id: slideshow.publicId}) }}">{{ ui.icon('sliders', 'xs') }}Modifier</a>
-                            <a class="btn sm" href="{{ path('app_slideshow_share', {id: slideshow.publicId}) }}">{{ ui.icon('send', 'xs') }}Partager</a>
-                            <form method="post" action="{{ path('app_slideshow_delete', {id: slideshow.publicId}) }}" data-turbo-confirm="Supprimer le diaporama « {{ slideshow.title }} » ? Vos publications ne sont pas touchées{% if shared %} ; les comptes avec qui il est partagé n’y auront plus accès{% endif %}.">
-                                <input type="hidden" name="_token" value="{{ csrf_token('slideshow-delete-' ~ slideshow.publicId) }}">
-                                <button class="btn sm danger" aria-label="Supprimer le diaporama « {{ slideshow.title }} »">{{ ui.icon('trash', 'xs') }}Supprimer</button>
-                            </form>
+                            <div class="slideshow-actions">
+                                <a class="btn sm pri" href="{{ path('app_slideshow_play', {id: slideshow.publicId}) }}" data-turbo="false">{{ ui.icon('play', 'xs') }}Lire</a>
+                                <a class="btn sm" href="{{ path('app_slideshow_edit', {id: slideshow.publicId}) }}">{{ ui.icon('sliders', 'xs') }}Modifier</a>
+                                <a class="btn sm" href="{{ path('app_slideshow_share', {id: slideshow.publicId}) }}">{{ ui.icon('send', 'xs') }}Partager</a>
+                                <form method="post" action="{{ path('app_slideshow_delete', {id: slideshow.publicId}) }}" data-turbo-confirm="Supprimer le diaporama « {{ slideshow.title }} » ? Vos publications ne sont pas touchées{% if shared %} ; les comptes avec qui il est partagé n’y auront plus accès{% endif %}.">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('slideshow-delete-' ~ slideshow.publicId) }}">
+                                    <button class="btn sm danger" aria-label="Supprimer le diaporama « {{ slideshow.title }} »">{{ ui.icon('trash', 'xs') }}Supprimer</button>
+                                </form>
+                            </div>
                         </li>
                     {% endfor %}
                 </ul>
@@ -52,11 +54,13 @@
                         {{ ui.avatar(slideshow.owner, 40) }}
                         <div class="grow"><b>{{ slideshow.title }}</b>
                             <div class="small">Partagé par {{ slideshow.owner.displayName }} (@{{ slideshow.owner.acct }}) le {{ share.createdAt|format_date('long', locale: 'fr') }}</div></div>
-                        <a class="btn sm pri" href="{{ path('app_slideshow_play', {id: slideshow.publicId}) }}" data-turbo="false">{{ ui.icon('play', 'xs') }}Lire</a>
-                        <form method="post" action="{{ path('app_slideshow_leave', {id: slideshow.publicId}) }}" data-turbo-confirm="Retirer « {{ slideshow.title }} » de votre liste ? Vous n’y aurez plus accès, sauf si {{ slideshow.owner.displayName }} vous le partage de nouveau.">
-                            <input type="hidden" name="_token" value="{{ csrf_token('slideshow-leave-' ~ slideshow.publicId) }}">
-                            <button class="btn sm" aria-label="Retirer « {{ slideshow.title }} » de ma liste">{{ ui.icon('x', 'xs') }}Retirer de ma liste</button>
-                        </form>
+                        <div class="slideshow-actions">
+                            <a class="btn sm pri" href="{{ path('app_slideshow_play', {id: slideshow.publicId}) }}" data-turbo="false">{{ ui.icon('play', 'xs') }}Lire</a>
+                            <form method="post" action="{{ path('app_slideshow_leave', {id: slideshow.publicId}) }}" data-turbo-confirm="Retirer « {{ slideshow.title }} » de votre liste ? Vous n’y aurez plus accès, sauf si {{ slideshow.owner.displayName }} vous le partage de nouveau.">
+                                <input type="hidden" name="_token" value="{{ csrf_token('slideshow-leave-' ~ slideshow.publicId) }}">
+                                <button class="btn sm" aria-label="Retirer « {{ slideshow.title }} » de ma liste">{{ ui.icon('x', 'xs') }}Retirer de ma liste</button>
+                            </form>
+                        </div>
                     </li>
                 {% endfor %}
             </ul>
