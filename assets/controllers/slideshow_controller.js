@@ -19,6 +19,15 @@ const IDLE_DELAY = 3000;
 const LOAD_TIMEOUT = 8000;
 /* Vidéo : attente maximale avant de l'afficher sur son affiche (iOS ne charge une vidéo qu'une fois lancée). */
 const VIDEO_READY_TIMEOUT = 2500;
+/*
+ * Pendant une vidéo, la suivante ne se charge que lorsque celle-ci est entièrement reçue, ou au plus tard
+ * VIDEO_PRELOAD_LEAD secondes avant sa fin : sinon les deux téléchargements se partagent le débit et la vidéo
+ * affichée saccade (surtout servie de loin, sur une connexion modeste).
+ */
+const VIDEO_PRELOAD_LEAD = 8;
+/* iOS : vidéo préparée qui ne charge rien (préchargement ignoré) relancée muette un instant, vérifié à ce rythme. */
+const WARM_UP_CHECK = 500;
+const WARM_UP_TRIES = 8;
 /* Vidéo qui n'avance plus : relancée après STALL_RETRY, abandonnée (diapositive suivante) après STALL_SKIP. */
 const STALL_RETRY = 2500;
 const STALL_SKIP = 10000;
@@ -286,7 +295,8 @@ export default class extends Controller {
         entry.layer.classList.toggle('kb', slide.type === 'image' && !reducedMotion.matches);
         this.stall = null;
         if (entry.video) {
-            entry.video.currentTime = 0;
+            // Déjà au début (cas courant) : pas de saut, qui viderait le décodeur et figerait l'image pendant le fondu.
+            if (entry.video.currentTime > 0.05) entry.video.currentTime = 0;
             this.playVideo(entry);
         }
         if (previous && previous !== entry) {
@@ -301,10 +311,11 @@ export default class extends Controller {
         this.mixFor(slide, first ? this.edgeFade : this.crossfade);
         this.elapsed = 0;
         this.started = performance.now();
+        // La suivante se prépare une fois le fondu fini (la vidéo sortante garde son lecteur jusque-là), sans
+        // concurrencer le chargement de la vidéo affichée (voir schedulePreload).
+        this.preloadAt = this.started + (first ? this.edgeFade : this.crossfade) * 1000 + 100;
+        this.preloadStage = 0;
         this.tick();
-        // La suivante se prépare une fois le fondu fini : la vidéo sortante garde son lecteur jusque-là.
-        clearTimeout(this.prepareTimer);
-        this.prepareTimer = setTimeout(() => this.preloadAhead(), (first ? this.edgeFade : this.crossfade) * 1000 + 100);
     }
 
     tick = () => {
@@ -321,6 +332,7 @@ export default class extends Controller {
         this.progressTarget.style.width = `${((this.index + progress) / this.slides.length) * 100}%`;
         if (!this.paused && (progress >= 1 || (video && video.ended))) return this.advance(1);
         if (video && this.watchVideo(video, performance.now())) return this.advance(1);
+        this.schedulePreload(video, end - this.elapsed);
         this.raf = requestAnimationFrame(this.tick);
     };
 
@@ -348,6 +360,27 @@ export default class extends Controller {
 
     /* ---------- Préparation et préchargement ---------- */
 
+    /*
+     * Appelé à chaque image : après le fondu, les photos à venir se préparent tout de suite ; une vidéo à venir
+     * attend, si la diapositive affichée est une vidéo, qu'elle soit entièrement reçue ou proche de sa fin.
+     */
+    schedulePreload(video, remaining) {
+        if (this.preloadStage === 2 || performance.now() < this.preloadAt) return;
+        const videos = !video || remaining <= VIDEO_PRELOAD_LEAD || this.fullyBuffered(video);
+        if (!videos && this.preloadStage === 1) return;
+        this.preloadAhead({ videos });
+        this.preloadStage = videos ? 2 : 1;
+    }
+
+    fullyBuffered(video) {
+        const { buffered, duration, currentTime } = video;
+        if (!Number.isFinite(duration) || duration <= 0) return false;
+        for (let i = 0; i < buffered.length; i++) {
+            if (buffered.start(i) <= currentTime + 0.1 && buffered.end(i) >= duration - 0.3) return true;
+        }
+        return false;
+    }
+
     /* Calque d'une diapositive, ajouté caché à la scène ; `ready` est résolu (true) quand il peut s'afficher sans attente. */
     prepare(index) {
         const existing = this.prepared.get(index);
@@ -362,16 +395,17 @@ export default class extends Controller {
             entry.video = video;
             // Avec Web Audio, le son passe par le gain (le lecteur ne doit pas être muet) ; sinon, coupé par défaut.
             video.muted = !this.mixer.channel(video).gain;
-            if (slide.poster) layer.append(this.backdrop(slide.poster));
+            const backdrop = slide.poster ? this.backdrop(slide.poster) : null;
+            if (backdrop) layer.append(backdrop);
             video.className = 'ss-media';
             video.poster = slide.poster || '';
             video.src = slide.src;
             video.preload = 'auto';
             layer.append(video);
-            entry.ready = new Promise((resolve) => {
+            const playable = new Promise((resolve) => {
                 const done = (ok) => {
                     clearTimeout(timer);
-                    ['loadeddata', 'canplay'].forEach((type) => video.removeEventListener(type, onReady));
+                    ['canplay', 'canplaythrough'].forEach((type) => video.removeEventListener(type, onReady));
                     video.removeEventListener('error', onError);
                     resolve(ok);
                 };
@@ -379,10 +413,13 @@ export default class extends Controller {
                 const onError = () => done(false);
                 // Pas prête à temps : elle s'affiche sur son affiche et se charge en jouant (seule une erreur la fait sauter).
                 const timer = setTimeout(() => done(!video.error), VIDEO_READY_TIMEOUT);
-                video.addEventListener('loadeddata', onReady);
+                // Assez de données pour démarrer sans s'arrêter aussitôt (la première image seule ne suffit pas).
+                if (video.readyState >= 3) return done(true);
                 video.addEventListener('canplay', onReady);
+                video.addEventListener('canplaythrough', onReady);
                 video.addEventListener('error', onError);
             });
+            entry.ready = Promise.all([playable, backdrop ? this.decoded(backdrop, VIDEO_READY_TIMEOUT) : null]).then(([ok]) => ok);
             video.load();
             this.warmUp(entry);
         } else {
@@ -395,11 +432,9 @@ export default class extends Controller {
             img.style.setProperty('--kb-from', motion.from);
             img.style.setProperty('--kb-to', motion.to);
             img.style.setProperty('--kb-duration', `${slide.duration + this.crossfade * 2}s`);
-            layer.append(this.backdrop(slide.src), img);
-            entry.ready = Promise.race([
-                img.decode().then(() => true, () => img.complete && img.naturalWidth > 0),
-                new Promise((resolve) => { setTimeout(() => resolve(img.complete && img.naturalWidth > 0), LOAD_TIMEOUT); }),
-            ]);
+            const backdrop = this.backdrop(slide.src);
+            layer.append(backdrop, img);
+            entry.ready = Promise.all([this.decoded(img, LOAD_TIMEOUT), this.decoded(backdrop, LOAD_TIMEOUT)]).then(([ok]) => ok);
         }
         this.stageTarget.append(layer);
         this.prepared.set(index, entry);
@@ -417,16 +452,28 @@ export default class extends Controller {
     }
 
     /*
-     * Prépare les suivantes : la prochaine diapositive (vidéo comprise), et une photo de plus. Au plus une vidéo
-     * d'avance : iOS limite le nombre de lecteurs.
+     * Image décodée d'avance (photo et fond flou) : sinon elle l'est au moment où elle apparaît, en plein fondu.
+     * Résolu à true si elle est lisible, au plus tard après `timeout`.
      */
-    preloadAhead() {
+    decoded(img, timeout) {
+        const usable = () => img.complete && img.naturalWidth > 0;
+        return Promise.race([
+            img.decode().then(() => true, usable),
+            new Promise((resolve) => { setTimeout(() => resolve(usable()), timeout); }),
+        ]);
+    }
+
+    /*
+     * Prépare les suivantes : la prochaine diapositive (vidéo comprise, si `videos`), et une photo de plus. Au plus
+     * une vidéo d'avance : iOS limite le nombre de lecteurs.
+     */
+    preloadAhead({ videos = true } = {}) {
         if (!this.playing) return;
         const count = this.slides.length;
         const following = [1, 2].map((step) => this.index + step).filter((i) => i < count || this.dataValue.loop).map((i) => i % count);
         following.forEach((i, position) => {
             if (i === this.index || this.prepared.has(i)) return;
-            if (this.slides[i].type === 'video' && position > 0) return;
+            if (this.slides[i].type === 'video' && (position > 0 || !videos)) return;
             this.prepare(i);
         });
         // Les calques préparés qui ne sont plus à venir (retour en arrière) sont abandonnés.
@@ -508,13 +555,16 @@ export default class extends Controller {
     }
 
     /*
-     * iOS ignore le préchargement : une vidéo n'y charge ses images qu'une fois lancée. Elle est donc lancée muette
-     * un instant, puis remise au début en pause, pour démarrer sans attente quand vient son tour.
+     * iOS ignore le préchargement : une vidéo n'y charge ses images qu'une fois lancée. Si elle n'a pas d'image et
+     * que le navigateur ne charge rien, elle est lancée muette un instant, puis remise au début en pause, pour
+     * démarrer sans attente quand vient son tour. Ailleurs, le préchargement suffit : la lire en cachette ferait
+     * travailler un second décodeur pendant la vidéo affichée.
      */
-    warmUp(entry) {
+    warmUp(entry, tries = WARM_UP_TRIES) {
         const video = entry.video;
         setTimeout(() => {
-            if (video.readyState >= 2 || entry === this.current || video.src === '') return;
+            if (video.readyState >= 2 || entry === this.current || video.src === '' || this.prepared.get(entry.index) !== entry) return;
+            if (video.networkState === HTMLMediaElement.NETWORK_LOADING && tries > 1) return this.warmUp(entry, tries - 1);
             const muted = video.muted;
             video.muted = true;
             video.play().then(() => {
@@ -524,7 +574,7 @@ export default class extends Controller {
                 video.pause();
                 video.currentTime = 0;
             }).catch(() => { video.muted = muted; });
-        }, 300);
+        }, WARM_UP_CHECK);
     }
 
     /*
@@ -835,7 +885,6 @@ export default class extends Controller {
 
     stopAll() {
         cancelAnimationFrame(this.raf);
-        clearTimeout(this.prepareTimer);
         clearTimeout(this.idleTimer);
         [...this.prepared.keys()].forEach((index) => this.discard(index));
         if (this.current) {
