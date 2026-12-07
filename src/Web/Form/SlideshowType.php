@@ -20,12 +20,14 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Réglages d'un diaporama : période, type de média, ordre, durée des photos, légendes, musique, et publications
  * cochées dans la grille (identifiants publics, séparés par des virgules, remplis par slideshow-setup). Le titre ne
- * sert qu'à l'enregistrement (bouton « Enregistrer »), pour le retrouver dans Diaporamas et le partager.
+ * sert qu'à l'enregistrement (bouton « Enregistrer »), pour le retrouver dans Diaporamas, comme les comptes avec qui le
+ * partager dès son enregistrement.
  *
  * @extends AbstractType<array<string, mixed>>
  */
@@ -33,6 +35,11 @@ final class SlideshowType extends AbstractType
 {
     /** Nombre maximal de publications proposées et retenues. */
     public const int MAX_POSTS = 500;
+
+    public function __construct(
+        private readonly UrlGeneratorInterface $urls,
+    ) {
+    }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -46,6 +53,14 @@ final class SlideshowType extends AbstractType
                 'required' => false,
                 'attr' => ['maxlength' => Slideshow::MAX_TITLE_LENGTH, 'placeholder' => 'Vacances d’été'],
                 'constraints' => [new Assert\Length(max: Slideshow::MAX_TITLE_LENGTH)],
+            ])
+            // Comptes avec qui partager le diaporama à son enregistrement (facultatif).
+            ->add('share', TextType::class, [
+                'label' => 'Partager avec',
+                'required' => false,
+                'help' => 'Facultatif : un ou plusieurs comptes, séparés par des espaces. Ils verront toutes les photos et vidéos du diaporama.',
+                'attr' => SlideshowShareType::accountAttributes($this->urls, '@nom @nom@serveur'),
+                'constraints' => [new Assert\Length(max: 2000)],
             ])
             ->add('save', SubmitType::class, [
                 'label' => 'Enregistrer le diaporama',

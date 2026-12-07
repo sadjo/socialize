@@ -1322,7 +1322,16 @@ a.sv-ig{text-decoration:underline;text-underline-offset:2px}
 .slideshow-pick{cursor:pointer}
 .slideshow-pick[hidden]{display:none}
 .slideshow-pick:has(input:not(:checked)) img{opacity:.35;filter:grayscale(1)}
-.slideshow-date{position:absolute;z-index:1;left:6px;bottom:6px;padding:2px 7px;border-radius:999px;background:oklch(0 0 0 / .55);color:#fff;font-size:.72rem}
+/* Bas de la vignette : date à gauche, portée à droite ; faute de place (téléphone), la portée passe au-dessus. */
+.slideshow-meta{position:absolute;z-index:1;left:6px;right:6px;bottom:6px;display:flex;flex-wrap:wrap-reverse;align-items:center;gap:4px;pointer-events:none}
+.slideshow-date,.slideshow-vis{padding:2px 7px;border-radius:999px;background:oklch(0 0 0 / .55);color:#fff;font-size:.72rem;white-space:nowrap}
+.slideshow-vis{margin-left:auto;display:inline-flex;align-items:center;gap:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.slideshow-vis .i{flex:none}
+/* Médias d'une publication : flèches toujours visibles (pas de survol au doigt), plus petites que dans le fil. */
+.slideshow-pick .nb{z-index:2;width:28px;height:28px;opacity:.9}
+.slideshow-pick .nb[hidden]{display:none}
+.slideshow-pick .nb.prev{left:4px}.slideshow-pick .nb.next{right:4px}
+.slideshow-pick .cnt{z-index:1;top:8px;right:8px;padding:2px 7px}
 /* Diaporama : lecteur (templates/slideshow/play.html.twig), toujours sur fond noir, lisible de loin sur un téléviseur. */
 .slideshow{position:fixed;inset:0;z-index:70;overflow:hidden;background:#000;color:#fff;height:100dvh;touch-action:none;user-select:none;-webkit-user-select:none}
 /* Page du lecteur : rien ne défile derrière lui (sur iPhone, un décalage de la page après une rotation décale les
@@ -1408,6 +1417,14 @@ video.ss-media{transform:none;background:transparent}
   .slideshow-actions .btn{width:100%}
 }
 .slideshow-share-account .mention-list{top:100%}
+/* Comptes avec qui un diaporama est partagé : avatar et nom, à la ligne au besoin. */
+.slideshow-recipients{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px}
+.slideshow-recipient{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+.slideshow-recipient .avatar-img{border-radius:50%}
+.slideshow-recipient .av{font-size:9px!important}
+/* Case de sélection d'un diaporama (partage de la sélection). */
+.slideshow-check{display:grid;place-items:center;width:28px;height:28px;cursor:pointer}
+.slideshow-check input{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
 /* Diaporama en vidéo pour le téléviseur (templates/slideshow/video.html.twig) : télécommande. */
 .slideshow-video .card{display:flex;flex-direction:column;gap:12px}
 .sv-status{font-weight:600}

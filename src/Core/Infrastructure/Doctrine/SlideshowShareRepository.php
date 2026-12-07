@@ -8,8 +8,10 @@ use App\Core\Domain\Account\Account;
 use App\Core\Domain\Slideshow\Slideshow;
 use App\Core\Domain\Slideshow\SlideshowShare;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * @extends ServiceEntityRepository<SlideshowShare>
@@ -63,6 +65,35 @@ final class SlideshowShareRepository extends ServiceEntityRepository
             ->setMaxResults(SlideshowShare::MAX_PER_SLIDESHOW)
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * Partages de plusieurs diaporamas, rangés par diaporama (identifiant public), chacun dans l'ordre du partage.
+     *
+     * @param list<Slideshow> $slideshows
+     *
+     * @return array<string, list<SlideshowShare>>
+     */
+    public function ofEach(array $slideshows): array
+    {
+        if ([] === $slideshows) {
+            return [];
+        }
+        /** @var list<SlideshowShare> $shares */
+        $shares = $this->createQueryBuilder('s')
+            ->addSelect('r')
+            ->join('s.recipient', 'r')
+            ->where('s.slideshow IN (:slideshows)')
+            ->setParameter('slideshows', UuidList::of(array_map(static fn (Slideshow $slideshow): Uuid => $slideshow->getId(), $slideshows), $this->getEntityManager()->getConnection()->getDatabasePlatform()), ArrayParameterType::STRING)
+            ->orderBy('s.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+        $grouped = array_fill_keys(array_map(static fn (Slideshow $slideshow): string => $slideshow->getPublicId(), $slideshows), []);
+        foreach ($shares as $share) {
+            $grouped[$share->getSlideshow()->getPublicId()][] = $share;
+        }
+
+        return $grouped;
     }
 
     public function countOf(Slideshow $slideshow): int

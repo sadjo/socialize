@@ -16,6 +16,7 @@ use App\Integration\Openverse\Application\MusicLibrary;
 use App\Integration\Openverse\Application\OpenverseException;
 use App\Web\Form\SlideshowType;
 use App\Web\Security\CurrentAccount;
+use App\Web\Slideshow\ShareRecipients;
 use App\Web\Slideshow\SlideshowData;
 use App\Web\Slideshow\SlideshowMemory;
 use App\Web\Slideshow\SlideshowSettings;
@@ -48,6 +49,8 @@ final class SlideshowController extends AbstractController
         private readonly MusicLibrary $music,
         private readonly Slideshows $slideshows,
         private readonly EntityManagerInterface $em,
+        private readonly ShareRecipients $recipients,
+        private readonly SlideshowShareRepository $shares,
     ) {
     }
 
@@ -77,12 +80,12 @@ final class SlideshowController extends AbstractController
      * avec la clé d'un partage (lien envoyé à un compte du fédivers), sans se connecter.
      */
     #[Route('/diaporamas/{id}/lecture', name: 'app_slideshow_play', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
-    public function play(string $id, Request $request, SlideshowRepository $slideshows, SlideshowShareRepository $shares): Response
+    public function play(string $id, Request $request, SlideshowRepository $slideshows): Response
     {
         $viewer = $this->currentAccount->get();
         $slideshow = $slideshows->findByPublicId($id);
         $key = $request->query->getString('cle');
-        $allowed = $slideshow instanceof Slideshow && ($this->slideshows->canView($slideshow, $viewer) || ('' !== $key && $shares->findByKey($slideshow, $key) instanceof SlideshowShare));
+        $allowed = $slideshow instanceof Slideshow && ($this->slideshows->canView($slideshow, $viewer) || ('' !== $key && $this->shares->findByKey($slideshow, $key) instanceof SlideshowShare));
         if (!$allowed) {
             // Visiteur sans clé : invité à se connecter ; sinon, rien à voir ici.
             if (!$viewer instanceof Account && '' === $key) {
@@ -141,7 +144,7 @@ final class SlideshowController extends AbstractController
         $setupUrl = $slideshow instanceof Slideshow ? $this->generateUrl('app_slideshow_edit', ['id' => $slideshow->getPublicId()]) : $this->generateUrl('app_slideshow_new');
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{title: ?string, posts: ?string, from: ?\DateTimeImmutable, to: ?\DateTimeImmutable, media: string, order: string, photoDuration: int, allMedia: bool, captions: bool, postMusic: bool, loop: bool, framing: string, visibility: list<string>, music: array{track: ?string, start: ?string}} $values */
+            /** @var array{title: ?string, share: ?string, posts: ?string, from: ?\DateTimeImmutable, to: ?\DateTimeImmutable, media: string, order: string, photoDuration: int, allMedia: bool, captions: bool, postMusic: bool, loop: bool, framing: string, visibility: list<string>, music: array{track: ?string, start: ?string}} $values */
             $values = $form->getData();
             $save = $form->get('save');
             $saving = $save instanceof SubmitButton && $save->isClicked();
@@ -153,9 +156,12 @@ final class SlideshowController extends AbstractController
                 $form->addError(new FormError('Aucune photo ni vidéo ne correspond à ces réglages : cochez au moins une publication de la période choisie.'));
             } elseif ($saving) {
                 $saved = $this->save($form, $account, $slideshow, $values);
-                if ($saved instanceof Slideshow) {
+                if (null !== $saved) {
+                    [$saved, $recipients] = $saved;
                     $this->memory->forget($account, $scope);
-                    $this->addFlash('success', \sprintf('Diaporama « %s » enregistré.', $saved->getTitle()));
+                    $this->addFlash('success', [] === $recipients
+                        ? \sprintf('Diaporama « %s » enregistré.', $saved->getTitle())
+                        : \sprintf('Diaporama « %s » enregistré et partagé avec %s.', $saved->getTitle(), implode(', ', array_map(static fn (Account $recipient): string => $recipient->getDisplayName(), $recipients))));
 
                     return $this->redirectToRoute('app_slideshows', status: Response::HTTP_SEE_OTHER);
                 }
@@ -188,17 +194,21 @@ final class SlideshowController extends AbstractController
             'form' => $form,
             'posts' => $candidates,
             'selection' => $selection,
+            'shares' => $slideshow instanceof Slideshow ? $this->shares->of($slideshow) : [],
             'videoUrl' => $this->generateUrl('app_slideshow_video_start', null !== $scope ? ['diaporama' => $scope] : []),
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
     /**
-     * Enregistre les réglages : nouveau diaporama, ou mise à jour de celui qu'on modifie.
+     * Enregistre les réglages (nouveau diaporama, ou mise à jour de celui qu'on modifie), puis le partage avec les
+     * comptes du champ « Partager avec », vérifiés avant l'enregistrement.
      *
      * @param FormInterface<array<string, mixed>|null> $form
      * @param array<string, mixed>                     $values
+     *
+     * @return array{Slideshow, list<Account>}|null
      */
-    private function save(FormInterface $form, Account $account, ?Slideshow $slideshow, array $values): ?Slideshow
+    private function save(FormInterface $form, Account $account, ?Slideshow $slideshow, array $values): ?array
     {
         $title = \is_string($values['title'] ?? null) ? trim($values['title']) : '';
         if ('' === $title) {
@@ -207,20 +217,39 @@ final class SlideshowController extends AbstractController
             return null;
         }
         try {
+            $recipients = $this->recipients->resolve(\is_string($values['share'] ?? null) ? $values['share'] : '');
+            foreach ($recipients as $recipient) {
+                if ($recipient->getId()->equals($account->getId())) {
+                    throw new \DomainException('Inutile de partager le diaporama avec vous-même : retirez votre compte de la liste.');
+                }
+            }
+        } catch (\DomainException $e) {
+            $form->get('share')->addError(new FormError($e->getMessage()));
+
+            return null;
+        }
+        try {
             // Musique importée tout de suite : le diaporama enregistré la retrouve, même partagé.
             $this->music->choice(\is_array($values['music'] ?? null) && \is_string($values['music']['track'] ?? null) ? $values['music']['track'] : null, 0);
             if ($slideshow instanceof Slideshow) {
                 $this->slideshows->update($slideshow, $title, SlideshowSettings::toStored($values));
-
-                return $slideshow;
+            } else {
+                $slideshow = $this->slideshows->create($account, $title, SlideshowSettings::toStored($values));
             }
-
-            return $this->slideshows->create($account, $title, SlideshowSettings::toStored($values));
         } catch (OpenverseException|\DomainException $e) {
             $form->addError(new FormError($e->getMessage()));
 
             return null;
         }
+        try {
+            $this->slideshows->shareAll([$slideshow], $recipients);
+        } catch (\DomainException $e) {
+            // Enregistré, mais pas partagé (diaporama déjà partagé avec le nombre maximal de comptes).
+            $this->addFlash('error', $e->getMessage());
+            $recipients = [];
+        }
+
+        return [$slideshow, $recipients];
     }
 
     /**

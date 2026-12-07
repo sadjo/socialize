@@ -213,6 +213,133 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertCount(0, $crawler->filter('a.nav[href="/diaporamas"]'));
     }
 
+    public function testTheListShowsWhoEachSlideshowIsSharedWith(): void
+    {
+        $camille = $this->register('camille');
+        $this->register('leo');
+        $this->register('hugo');
+        $photo = $this->publish($camille->getAccount(), 'Plage');
+        $summer = $this->saved($camille, [$photo], 'Été');
+        $this->saved($camille, [$photo], 'Hiver');
+        $crawler = $this->client->request('GET', '/diaporamas/'.$summer->getPublicId().'/partage');
+        $this->client->submit($crawler->selectButton('Partager')->form(['slideshow_share[account]' => '@leo, @hugo']));
+        self::assertResponseRedirects();
+        self::assertStringContainsString('Diaporama partagé avec Leo, Hugo.', $this->client->followRedirect()->text());
+
+        $crawler = $this->client->request('GET', '/diaporamas');
+        $rows = $crawler->filter('.slideshow-list li');
+        $summerRow = $rows->reduce(static fn (Crawler $li): bool => str_contains($li->filter('b')->text(), 'Été'));
+        self::assertSame(['Leo', 'Hugo'], $summerRow->filter('.slideshow-recipient .name')->each(static fn (Crawler $who): string => $who->text()));
+        self::assertSame('@leo', $summerRow->filter('.slideshow-recipient')->first()->attr('title'));
+        $winterRow = $rows->reduce(static fn (Crawler $li): bool => str_contains($li->filter('b')->text(), 'Hiver'));
+        self::assertCount(0, $winterRow->filter('.slideshow-recipient'));
+        self::assertStringContainsString('Pas encore partagé', $winterRow->text());
+    }
+
+    public function testSeveralSlideshowsAreSharedWithSeveralAccountsAtOnce(): void
+    {
+        $camille = $this->register('camille');
+        $leo = $this->register('leo');
+        $this->register('hugo');
+        $photo = $this->publish($camille->getAccount(), 'Plage');
+        $summer = $this->saved($camille, [$photo], 'Été');
+        $winter = $this->saved($camille, [$photo], 'Hiver');
+        $spring = $this->saved($camille, [$photo], 'Printemps');
+
+        $crawler = $this->client->request('GET', '/diaporamas');
+        self::assertCount(3, $crawler->filter('.slideshow-list input[type="checkbox"][form="slideshow-bulk"]'), 'Une case par diaporama, reliée au formulaire de partage.');
+        self::assertSelectorExists('form#slideshow-bulk input#slideshow_share_account[data-controller="mention"]');
+
+        // Rien de coché, ou un compte inconnu : rien n'est partagé.
+        $this->client->submit($crawler->selectButton('Partager la sélection')->form(['slideshow_share[account]' => '@leo']));
+        self::assertResponseIsUnprocessable();
+        self::assertSelectorTextContains('.slideshow-bulk', 'Cochez au moins un diaporama à partager.');
+        $form = $this->client->getCrawler()->selectButton('Partager la sélection')->form(['slideshow_share[account]' => '@leo @personne']);
+        $this->tick($form, [$summer, $winter]);
+        $this->client->submit($form);
+        self::assertResponseIsUnprocessable();
+        self::assertSelectorTextContains('.slideshow-bulk .field-errors', 'Le compte @personne n’existe pas sur cette instance.');
+        self::assertSame([], self::getContainer()->get(SlideshowShareRepository::class)->findAll());
+
+        $form = $this->client->getCrawler()->selectButton('Partager la sélection')->form(['slideshow_share[account]' => '@leo @hugo']);
+        $this->tick($form, [$summer, $winter]);
+        $this->client->submit($form);
+        self::assertResponseRedirects('/diaporamas');
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('2 diaporamas partagés avec Leo, Hugo.', $crawler->text());
+        $shares = self::getContainer()->get(SlideshowShareRepository::class);
+        foreach ([$summer, $winter] as $slideshow) {
+            self::assertSame(['leo', 'hugo'], array_map(static fn (SlideshowShare $share): string => $share->getRecipient()->getAcct(), $shares->of($slideshow)));
+        }
+        self::assertSame([], $shares->of($spring));
+
+        // Déjà partagé avec Léo : seul le nouveau diaporama lui est ajouté, sans doublon.
+        $form = $crawler->selectButton('Partager la sélection')->form(['slideshow_share[account]' => '@leo']);
+        $this->tick($form, [$summer, $spring]);
+        $this->client->submit($form);
+        self::assertResponseRedirects('/diaporamas');
+        self::assertCount(5, $shares->findAll());
+
+        $this->login($leo);
+        $crawler = $this->client->request('GET', '/diaporamas?onglet=partages');
+        self::assertCount(3, $crawler->filter('.slideshow-list li'));
+        $this->client->request('POST', '/diaporamas', ['slideshow_share' => ['account' => '@hugo']]);
+        self::assertResponseStatusCodeSame(404, 'Léo n’a pas de diaporama à lui.');
+    }
+
+    public function testASlideshowIsSharedWhenItIsSaved(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $this->register('leo');
+        $this->register('hugo');
+        $photo = $this->publish($camille->getAccount(), 'Plage');
+
+        $crawler = $this->client->request('GET', '/diaporamas/nouveau');
+        self::assertSelectorExists('.slideshow-save input#slideshow_share[data-controller="mention"][data-mention-instagram-value="false"]');
+
+        // Compte inconnu, ou le sien : le diaporama n'est pas enregistré.
+        $this->submit([$photo], ['title' => 'Plage', 'share' => '@leo @personne'], save: true);
+        self::assertResponseIsUnprocessable();
+        self::assertSelectorTextContains('.slideshow-save .field-errors', 'Le compte @personne n’existe pas sur cette instance.');
+        $this->submit([$photo], ['title' => 'Plage', 'share' => '@camille'], save: true);
+        self::assertResponseIsUnprocessable();
+        self::assertSelectorTextContains('.slideshow-save .field-errors', 'avec vous-même');
+        self::assertSame([], self::getContainer()->get(SlideshowRepository::class)->findAll());
+
+        $this->submit([$photo], ['title' => 'Plage', 'share' => '@leo @hugo'], save: true);
+        self::assertResponseRedirects('/diaporamas');
+        self::assertStringContainsString('Diaporama « Plage » enregistré et partagé avec Leo, Hugo.', $this->client->followRedirect()->text());
+        $slideshow = $this->slideshow('Plage');
+        self::assertArrayNotHasKey('share', $slideshow->getSettings(), 'Les comptes ne font pas partie des réglages.');
+        $shares = self::getContainer()->get(SlideshowShareRepository::class);
+        self::assertSame(['leo', 'hugo'], array_map(static fn (SlideshowShare $share): string => $share->getRecipient()->getAcct(), $shares->of($slideshow)));
+
+        // En le modifiant : les comptes déjà là sont rappelés, le champ repart vide.
+        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId());
+        self::assertSame('', (string) $crawler->filter('#slideshow_share')->attr('value'));
+        self::assertSame(['Leo', 'Hugo'], $crawler->filter('.slideshow-save .slideshow-recipient .name')->each(static fn (Crawler $who): string => $who->text()));
+    }
+
+    public function testThePostGridBrowsesTheMediaAndShowsTheAudience(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $album = self::getContainer()->get(PostComposer::class)->publish($camille->getAccount(), 'Album', [['file' => $this->jpeg(), 'alt' => null], ['file' => $this->jpeg(), 'alt' => null], ['file' => $this->jpeg(), 'alt' => null]], Visibility::Followers);
+        $single = $this->publish($camille->getAccount(), 'Seule', visibility: Visibility::Public);
+
+        $crawler = $this->client->request('GET', '/diaporamas/nouveau');
+        $tile = $crawler->filter(\sprintf('.slideshow-pick:has(input[value="%s"])', $album->getPublicId()));
+        self::assertSame('carousel', $tile->attr('data-controller'));
+        self::assertCount(3, $tile->filter('.track .slide img'));
+        self::assertSame('1/3', $tile->filter('.cnt')->text());
+        self::assertCount(1, $tile->filter('button.nb.next[data-action="carousel#next"]'));
+        self::assertSame('Abonnés', $tile->filter('.slideshow-meta .slideshow-vis')->text());
+
+        $tile = $crawler->filter(\sprintf('.slideshow-pick:has(input[value="%s"])', $single->getPublicId()));
+        self::assertNull($tile->attr('data-controller'), 'Une seule photo : rien à parcourir.');
+        self::assertCount(0, $tile->filter('.nb'));
+        self::assertSame('Public', $tile->filter('.slideshow-vis')->text());
+    }
+
     public function testASlideshowSharedWithAFediverseAccountByPrivateMessage(): void
     {
         $camille = $this->register('camille');
@@ -273,6 +400,21 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertResponseRedirects('/diaporamas');
 
         return $this->slideshow($title);
+    }
+
+    /**
+     * Coche des diaporamas dans le formulaire « Partager la sélection ».
+     *
+     * @param list<Slideshow> $slideshows
+     */
+    private function tick(\Symfony\Component\DomCrawler\Form $form, array $slideshows): void
+    {
+        $ids = array_map(static fn (Slideshow $slideshow): string => $slideshow->getPublicId(), $slideshows);
+        foreach ($form->all() as $field) {
+            if ($field instanceof \Symfony\Component\DomCrawler\Field\ChoiceFormField && str_starts_with($field->getName(), 'slideshow_share[slideshows]') && \in_array($field->availableOptionValues()[0] ?? null, $ids, true)) {
+                $field->tick();
+            }
+        }
     }
 
     private function slideshow(string $title): Slideshow
