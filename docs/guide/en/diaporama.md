@@ -75,7 +75,8 @@ shared with are listed below that field. The
 **Diaporamas** (slideshows) entry then appears in the menu, below *Créer*; it only shows once you have saved a
 slideshow, or someone has shared one with you.
 
-The *Diaporamas* screen has two tabs, each shown only when it has content. Slideshows are shown as thumbnails, three
+The *Diaporamas* screen has two tabs; they only show when both have content (otherwise, the screen shows the one
+that has content directly). Slideshows are shown as thumbnails, three
 per row: the first photo of the slideshow as a darkened background, its title, and round buttons at the bottom (their
 name shows on hover). Tapping the thumbnail starts the slideshow; on phones, that is the only way to start it, and only
 the title and the buttons are shown.

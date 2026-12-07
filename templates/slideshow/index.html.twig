@@ -4,7 +4,8 @@
 {% block title %}Diaporamas · Socialize{% endblock %}
 
 {% block content %}
-{# Onglets « Mes diaporamas » et « Partagés avec moi » : chacun n'apparaît que s'il a du contenu. Page de la largeur
+{# Onglets « Mes diaporamas » et « Partagés avec moi » : affichés seulement quand les deux ont du contenu (sinon, la
+   page montre directement le seul qui en a). Page de la largeur
    du profil ; diaporamas en vignettes, trois par ligne (slideshow/_tile.html.twig). #}
 <div class="slideshows-page">
     <div class="page-h">
@@ -12,7 +13,7 @@
         {% if canCreate %}<a class="btn pri" href="{{ path('app_slideshow_new') }}">{{ ui.icon('plus', 'xs') }}Nouveau diaporama</a>{% endif %}
     </div>
 
-    {% if mine is not empty or received is not empty %}
+    {% if mine is not empty and received is not empty %}
         <nav class="ptabs" aria-label="Diaporamas">
             {% if mine is not empty %}<a href="{{ path('app_slideshows') }}" class="{{ tab == 'mine' ? 'on' }}"{{ tab == 'mine' ? ' aria-current="page"' }}>{{ ui.icon('play', 'xs') }}Mes diaporamas <span class="num">{{ mine|length }}</span></a>{% endif %}
             {% if received is not empty %}<a href="{{ path('app_slideshows', {onglet: 'partages'}) }}" class="{{ tab == 'shared' ? 'on' }}"{{ tab == 'shared' ? ' aria-current="page"' }}>{{ ui.icon('send', 'xs') }}Partagés avec moi <span class="num">{{ received|length }}</span></a>{% endif %}
@@ -54,7 +55,7 @@
                         {% endblock %}
                         {% block actions %}{% import '_macros.html.twig' as ui %}
                             <a class="ss-tile-btn" href="{{ path('app_slideshow_edit', {id: slideshow.publicId}) }}" title="Modifier">{{ ui.icon('sliders', 'sm') }}<span class="sr-only">Modifier</span></a>
-                            <a class="ss-tile-btn" href="{{ path('app_slideshow_share', {id: slideshow.publicId}) }}" title="Partager">{{ ui.icon('send', 'sm') }}<span class="sr-only">Partager</span></a>
+                            <a class="ss-tile-btn share" href="{{ path('app_slideshow_share', {id: slideshow.publicId}) }}" title="Partager">{{ ui.icon('send', 'sm') }}<span class="sr-only">Partager</span></a>
                             <form method="post" action="{{ path('app_slideshow_delete', {id: slideshow.publicId}) }}" data-turbo-confirm="Supprimer le diaporama « {{ slideshow.title }} » ? Vos publications ne sont pas touchées{% if shared %} ; les comptes avec qui il est partagé n’y auront plus accès{% endif %}.">
                                 <input type="hidden" name="_token" value="{{ csrf_token('slideshow-delete-' ~ slideshow.publicId) }}">
                                 <button class="ss-tile-btn danger" title="Supprimer" aria-label="Supprimer le diaporama « {{ slideshow.title }} »">{{ ui.icon('trash', 'sm') }}<span class="sr-only">Supprimer</span></button>

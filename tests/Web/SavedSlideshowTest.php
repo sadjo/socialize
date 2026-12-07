@@ -41,8 +41,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         $crawler = $this->client->followRedirect();
         self::assertStringContainsString('Diaporama « Été 2026 » enregistré.', $crawler->text());
         self::assertCount(1, $crawler->filter('nav.side a.nav[href="/diaporamas"]'), 'Menu Diaporamas, sous Créer.');
-        self::assertCount(1, $crawler->filter('.ptabs a'), 'Seulement l’onglet « Mes diaporamas ».');
-        self::assertStringContainsString('Mes diaporamas', $crawler->filter('.ptabs a')->text());
+        self::assertCount(0, $crawler->filter('.ptabs'), 'Un seul onglet aurait du contenu : pas de liste d’onglets.');
         self::assertStringContainsString('2 publications', $crawler->filter('.slideshow-list li')->text());
 
         $slideshow = $this->slideshow('Été 2026');
@@ -185,7 +184,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         $this->login($leo);
         $crawler = $this->client->request('GET', '/diaporamas');
         self::assertCount(1, $crawler->filter('nav.side a.nav[href="/diaporamas"]'));
-        self::assertSame(['/diaporamas?onglet=partages'], $crawler->filter('.ptabs a')->each(static fn (Crawler $a): ?string => $a->attr('href')), 'Seulement l’onglet des diaporamas partagés.');
+        self::assertCount(0, $crawler->filter('.ptabs'), 'Seulement des diaporamas partagés : pas de liste d’onglets.');
         self::assertStringContainsString('Souvenirs', $crawler->filter('.slideshow-list')->text());
         self::assertStringContainsString('Partagé par Camille', $crawler->filter('.slideshow-list')->text());
         $crawler = $this->client->request('GET', '/notifications');
@@ -298,6 +297,12 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertCount(3, $crawler->filter('.slideshow-list li'));
         $this->client->request('POST', '/diaporamas', ['slideshow_share' => ['account' => '@hugo']]);
         self::assertResponseStatusCodeSame(404, 'Léo n’a pas de diaporama à lui.');
+
+        // Léo enregistre aussi les siens : les deux onglets ont du contenu, la liste des onglets apparaît.
+        $leo = $this->user('leo');
+        $this->saved($leo, [$this->publish($leo->getAccount(), 'Montagne')], 'À moi');
+        $crawler = $this->client->request('GET', '/diaporamas');
+        self::assertSame(['/diaporamas', '/diaporamas?onglet=partages'], $crawler->filter('.ptabs a')->each(static fn (Crawler $a): ?string => $a->attr('href')));
     }
 
     public function testASlideshowIsSharedWhenItIsSaved(): void

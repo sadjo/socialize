@@ -1449,6 +1449,8 @@ video.ss-media{transform:none;background:transparent}
 .ss-tile .slideshow-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .ss-tile-btn{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#fff;background:oklch(0 0 0 / .45);border:1px solid oklch(1 0 0 / .25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-shadow:none}
 .ss-tile-btn .i{width:18px;height:18px}
+/* Avion en papier : centré dans son dessin, mais sa masse penche en haut à droite ; ramené au centre du rond. */
+.ss-tile-btn.share .i{translate:-6% 6%}
 .ss-tile-btn:hover{background:oklch(0 0 0 / .65)}
 .ss-tile-btn.pri{background:var(--accent);border-color:var(--accent)}
 .ss-tile-btn.danger{color:#fff}
