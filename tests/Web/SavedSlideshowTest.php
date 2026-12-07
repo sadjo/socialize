@@ -249,11 +249,13 @@ final class SavedSlideshowTest extends AppWebTestCase
         $crawler = $this->client->request('GET', '/diaporamas');
         self::assertCount(3, $crawler->filter('.slideshow-list input[type="checkbox"][form="slideshow-bulk"]'), 'Une case par diaporama, reliée au formulaire de partage.');
         self::assertSelectorExists('form#slideshow-bulk input#slideshow_share_account[data-controller="mention"]');
+        self::assertSelectorExists('.slideshow-mine > section.slideshow-bulk[hidden][data-slideshow-bulk-target="panel"]', 'Carte cachée tant que rien n’est coché.');
 
         // Rien de coché, ou un compte inconnu : rien n'est partagé.
         $this->client->submit($crawler->selectButton('Partager la sélection')->form(['slideshow_share[account]' => '@leo']));
         self::assertResponseIsUnprocessable();
         self::assertSelectorTextContains('.slideshow-bulk', 'Cochez au moins un diaporama à partager.');
+        self::assertSelectorNotExists('.slideshow-bulk[hidden]', 'Envoi refusé : la carte reste visible, avec son erreur.');
         $form = $this->client->getCrawler()->selectButton('Partager la sélection')->form(['slideshow_share[account]' => '@leo @personne']);
         $this->tick($form, [$summer, $winter]);
         $this->client->submit($form);

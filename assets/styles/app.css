@@ -1422,6 +1422,9 @@ video.ss-media{transform:none;background:transparent}
 .slideshow-recipient{display:inline-flex;align-items:center;gap:5px;font-weight:600}
 .slideshow-recipient .avatar-img{border-radius:50%}
 .slideshow-recipient .av{font-size:9px!important}
+/* Mes diaporamas : liste et carte « Partager la sélection », espacées comme les autres sections de la page. */
+.slideshow-mine{display:flex;flex-direction:column;gap:20px}
+.slideshow-bulk[hidden]{display:none}
 /* Case de sélection d'un diaporama (partage de la sélection). */
 .slideshow-check{display:grid;place-items:center;width:28px;height:28px;cursor:pointer}
 .slideshow-check input{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}

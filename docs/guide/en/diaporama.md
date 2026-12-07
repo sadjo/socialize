@@ -94,8 +94,9 @@ followers, to a group or private.
 - A fediverse account gets a **private message** with a link that opens the slideshow without signing in. The link is
   theirs alone: do not forward it.
 
-To share **several slideshows at once**, check them in *Mes diaporamas*, enter the accounts in the **Partager la
-sélection** (share the selection) card below the list, and tap *Partager la sélection*. Each checked slideshow is
+To share **several slideshows at once**, check them in *Mes diaporamas*: the **Partager la sélection** (share the
+selection) card appears below the list as soon as one slideshow is checked. Enter the accounts there, then tap
+*Partager la sélection*. Each checked slideshow is
 shared with each account; those who already had access are not notified twice.
 
 In all these fields, you can enter several accounts separated by spaces (`@lea @tom@mastodon.social`). If one of them

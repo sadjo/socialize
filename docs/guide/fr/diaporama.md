@@ -97,8 +97,8 @@ abonnés, à un groupe ou privées.
 - Un compte du fédivers reçoit un **message privé** avec un lien qui ouvre le diaporama sans se connecter. Ce lien lui
   est propre : ne le transférez pas.
 
-Pour partager **plusieurs diaporamas d'un coup**, cochez-les dans *Mes diaporamas*, puis indiquez les comptes dans
-la carte **Partager la sélection**, sous la liste, et touchez *Partager la sélection*. Chaque diaporama coché est
+Pour partager **plusieurs diaporamas d'un coup**, cochez-les dans *Mes diaporamas* : la carte **Partager la sélection**
+apparaît sous la liste dès le premier diaporama coché. Indiquez-y les comptes, puis touchez *Partager la sélection*. Chaque diaporama coché est
 partagé avec chaque compte ; ceux qui y avaient déjà accès ne sont pas prévenus une seconde fois.
 
 Dans tous ces champs, vous pouvez indiquer plusieurs comptes, séparés par des espaces (`@lea @tom@mastodon.social`). Si

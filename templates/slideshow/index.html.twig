@@ -20,8 +20,9 @@
 
     {% if tab == 'mine' %}
         {# Une case par diaporama : les diaporamas cochés se partagent d'un coup (carte « Partager la sélection »), le
-           formulaire étant hors de la liste (attribut form), qui contient déjà ceux de suppression. #}
-        <div data-controller="slideshow-bulk">
+           formulaire étant hors de la liste (attribut form), qui contient déjà ceux de suppression. La carte n'apparaît
+           qu'avec au moins un diaporama coché (slideshow-bulk), ou après un envoi refusé, pour en montrer l'erreur. #}
+        <div class="slideshow-mine" data-controller="slideshow-bulk">
         <section class="card">
             {% if mine is empty %}
                 <p class="small">Aucun diaporama pour l’instant. {% if canCreate %}Réglez-en un depuis <b>Créer › Diaporama</b>, puis touchez « Enregistrer le diaporama ».{% endif %}</p>
@@ -66,9 +67,9 @@
             {% endif %}
         </section>
         {% if form %}
-            <section class="card slideshow-bulk">
+            <section class="card slideshow-bulk" data-slideshow-bulk-target="panel"{% if not form.vars.submitted %} hidden{% endif %}>
                 <h2>Partager la sélection</h2>
-                <p class="small">Cochez un ou plusieurs diaporamas, puis indiquez les comptes avec qui les partager. Ils verront <b>toutes</b> les photos et vidéos de ces diaporamas, même celles réservées à vos abonnés, à un groupe ou privées.</p>
+                <p class="small">Indiquez les comptes avec qui partager les diaporamas cochés. Ils verront <b>toutes</b> les photos et vidéos de ces diaporamas, même celles réservées à vos abonnés, à un groupe ou privées.</p>
                 {{ form_start(form, {attr: {id: 'slideshow-bulk', class: 'form'}}) }}
                     {{ form_errors(form) }}
                     {{ form_errors(form.slideshows) }}
