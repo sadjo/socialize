@@ -25,7 +25,8 @@ Touchez **Créer**, puis **Diaporama**. L'écran de réglage propose :
 
 Sous les réglages, toutes vos publications avec photo ou vidéo sont cochées : décochez celles à laisser de côté
 (*Tout cocher* et *Tout décocher* agissent sur celles de la période, des visibilités et du type choisis). Le nombre de médias retenus
-et la durée approximative s'affichent au-dessus du bouton **Lancer le diaporama**.
+et la durée approximative s'affichent dans la carte **Visualiser**, au-dessus du bouton **Lancer le diaporama** (et de
+*Vidéo pour le téléviseur*).
 
 La grille propose au plus les 500 publications les plus récentes de la période choisie : changer les dates **Du** et
 **Au** la recharge (les publications décochées le restent). Pour retrouver des publications plus anciennes, choisissez
@@ -69,7 +70,7 @@ laissé : période, visibilités, médias, publications cochées et musique sont
 
 ## Diaporamas enregistrés
 
-Pour garder un diaporama, donnez-lui un **titre** sous la musique de fond, puis touchez **Enregistrer le diaporama** :
+Pour garder un diaporama, donnez-lui un **titre** dans la carte **Enregistrer**, puis touchez **Enregistrer le diaporama** :
 tous ses réglages sont gardés (période, visibilités, médias, ordre, publications cochées, musique…). Pour le partager
 tout de suite, indiquez dans **Partager avec** un ou plusieurs comptes (`@nom` ou `@nom@serveur`, séparés par des
 espaces) : ils le reçoivent dès l'enregistrement (voir [Partager un diaporama](#partager-un-diaporama)). Un compte

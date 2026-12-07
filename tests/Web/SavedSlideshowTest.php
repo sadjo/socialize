@@ -304,6 +304,11 @@ final class SavedSlideshowTest extends AppWebTestCase
 
         $crawler = $this->client->request('GET', '/diaporamas/nouveau');
         self::assertSelectorExists('.slideshow-save input#slideshow_share[data-controller="mention"][data-mention-instagram-value="false"]');
+        // Carte « Visualiser » (lecteur, vidéo pour le téléviseur) à part ; « Enregistrer » en bouton principal.
+        self::assertSame(['Lancer le diaporama', 'Vidéo pour le téléviseur (AirPlay, HDMI)'], $crawler->filter('.slideshow-view button')->each(static fn (Crawler $button): string => trim($button->text())));
+        self::assertSelectorExists('.slideshow-view button.btn.pri');
+        self::assertSelectorTextContains('.slideshow-save h2', 'Enregistrer');
+        self::assertSelectorExists('.slideshow-save button#slideshow_save.btn.pri use[href="#i-check"]');
 
         // Compte inconnu, ou le sien : le diaporama n'est pas enregistré.
         $this->submit([$photo], ['title' => 'Plage', 'share' => '@leo @personne'], save: true);

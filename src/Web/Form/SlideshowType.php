@@ -63,8 +63,10 @@ final class SlideshowType extends AbstractType
                 'constraints' => [new Assert\Length(max: 2000)],
             ])
             ->add('save', SubmitType::class, [
-                'label' => 'Enregistrer le diaporama',
-                'attr' => ['class' => 'btn', 'data-slideshow-setup-target' => 'submit'],
+                // Bouton principal de la carte « Enregistrer », comme « Lancer le diaporama » dans « Visualiser ».
+                'label' => '<svg class="i sm" aria-hidden="true"><use href="#i-check"/></svg>Enregistrer le diaporama',
+                'label_html' => true,
+                'attr' => ['class' => 'btn pri', 'data-slideshow-setup-target' => 'submit'],
             ])
             ->add('posts', HiddenType::class, [
                 'required' => false,

@@ -24,7 +24,8 @@ Tap **Créer** (create), then **Diaporama** (slideshow). The settings screen off
 
 Below the settings, all your posts with a photo or video are checked: uncheck the ones to leave out (*Tout cocher* and
 *Tout décocher*, check all and uncheck all, act on the posts of the chosen period, visibilities and type). The number of media and the
-approximate duration are shown above the **Lancer le diaporama** (start the slideshow) button.
+approximate duration are shown in the **Visualiser** (view) card, above the **Lancer le diaporama** (start the
+slideshow) button (and *Vidéo pour le téléviseur*, video for the TV).
 
 The grid offers at most the 500 most recent posts of the chosen period: changing the **Du** (from) and **Au** (to)
 dates reloads it (unchecked posts stay unchecked). To find older posts, choose a period that contains them.
@@ -65,7 +66,7 @@ again.
 
 ## Saved slideshows
 
-To keep a slideshow, give it a **title** (*Titre*) below the background music, then tap **Enregistrer le diaporama**
+To keep a slideshow, give it a **title** (*Titre*) in the **Enregistrer** (save) card, then tap **Enregistrer le diaporama**
 (save the slideshow): all its settings are kept (period, visibilities, media, order, checked posts, music…). To share
 it right away, enter one or more accounts in **Partager avec** (share with), as `@name` or `@name@server`, separated
 by spaces: they get it as soon as it is saved (see [Sharing a slideshow](#sharing-a-slideshow)). If an account cannot
