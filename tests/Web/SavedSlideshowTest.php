@@ -41,8 +41,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         $crawler = $this->client->followRedirect();
         self::assertStringContainsString('Diaporama « Été 2026 » enregistré.', $crawler->text());
         self::assertCount(1, $crawler->filter('nav.side a.nav[href="/diaporamas"]'), 'Menu Diaporamas, sous Créer.');
-        self::assertCount(1, $crawler->filter('.ptabs a'), 'Seulement l’onglet « Mes diaporamas ».');
-        self::assertStringContainsString('Mes diaporamas', $crawler->filter('.ptabs a')->text());
+        self::assertCount(0, $crawler->filter('.ptabs'), 'Un seul onglet aurait du contenu : pas de liste d’onglets.');
         self::assertStringContainsString('2 publications', $crawler->filter('.slideshow-list li')->text());
 
         $slideshow = $this->slideshow('Été 2026');
@@ -103,9 +102,11 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(404);
 
         $this->login($camille);
+        // Pas de suppression depuis la liste : elle se fait depuis l'écran de modification, avec confirmation.
         $crawler = $this->client->request('GET', '/diaporamas');
-        self::assertCount(2, $crawler->filter('.slideshow-list li form[data-turbo-confirm] button.danger'), 'Un bouton Supprimer, avec confirmation, par diaporama.');
-        $form = $crawler->filter(\sprintf('.slideshow-list form[action="/diaporamas/%s/supprimer"]', $summer->getPublicId()));
+        self::assertCount(0, $crawler->filter('.slideshow-list form[action$="/supprimer"]'));
+        $crawler = $this->client->request('GET', '/diaporamas/'.$summer->getPublicId());
+        $form = $crawler->filter(\sprintf('form[action="/diaporamas/%s/supprimer"]', $summer->getPublicId()));
         self::assertStringContainsString('« Été »', (string) $form->attr('data-turbo-confirm'));
         $this->client->submit($form->selectButton('Supprimer')->form());
         self::assertResponseRedirects('/diaporamas');
@@ -185,7 +186,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         $this->login($leo);
         $crawler = $this->client->request('GET', '/diaporamas');
         self::assertCount(1, $crawler->filter('nav.side a.nav[href="/diaporamas"]'));
-        self::assertSame(['/diaporamas?onglet=partages'], $crawler->filter('.ptabs a')->each(static fn (Crawler $a): ?string => $a->attr('href')), 'Seulement l’onglet des diaporamas partagés.');
+        self::assertCount(0, $crawler->filter('.ptabs'), 'Seulement des diaporamas partagés : pas de liste d’onglets.');
         self::assertStringContainsString('Souvenirs', $crawler->filter('.slideshow-list')->text());
         self::assertStringContainsString('Partagé par Camille', $crawler->filter('.slideshow-list')->text());
         $crawler = $this->client->request('GET', '/notifications');
@@ -237,6 +238,11 @@ final class SavedSlideshowTest extends AppWebTestCase
         $summerRow = $rows->reduce(static fn (Crawler $li): bool => str_contains($li->filter('b')->text(), 'Été'));
         self::assertSame(['Leo', 'Hugo'], $summerRow->filter('.slideshow-recipient .name')->each(static fn (Crawler $who): string => $who->text()));
         self::assertSame('@leo', $summerRow->filter('.slideshow-recipient')->first()->attr('title'));
+        // Vignette : couverture (premier média du diaporama) qui le lance, case ronde, boutons d'action.
+        self::assertCount(1, $summerRow->filter('img.ss-tile-cover'));
+        self::assertSame('/diaporamas/'.$summer->getPublicId().'/lecture', $summerRow->filter('a.ss-tile-link')->attr('href'));
+        self::assertCount(1, $summerRow->filter('.ss-tile-check input[type="checkbox"][form="slideshow-bulk"]'));
+        self::assertSame(['Lire', 'Modifier', 'Partager'], $summerRow->filter('.slideshow-actions .ss-tile-btn')->each(static fn (Crawler $button): string => (string) $button->attr('title')));
         $winterRow = $rows->reduce(static fn (Crawler $li): bool => str_contains($li->filter('b')->text(), 'Hiver'));
         self::assertCount(0, $winterRow->filter('.slideshow-recipient'));
         self::assertStringContainsString('Pas encore partagé', $winterRow->text());
@@ -293,6 +299,12 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertCount(3, $crawler->filter('.slideshow-list li'));
         $this->client->request('POST', '/diaporamas', ['slideshow_share' => ['account' => '@hugo']]);
         self::assertResponseStatusCodeSame(404, 'Léo n’a pas de diaporama à lui.');
+
+        // Léo enregistre aussi les siens : les deux onglets ont du contenu, la liste des onglets apparaît.
+        $leo = $this->user('leo');
+        $this->saved($leo, [$this->publish($leo->getAccount(), 'Montagne')], 'À moi');
+        $crawler = $this->client->request('GET', '/diaporamas');
+        self::assertSame(['/diaporamas', '/diaporamas?onglet=partages'], $crawler->filter('.ptabs a')->each(static fn (Crawler $a): ?string => $a->attr('href')));
     }
 
     public function testASlideshowIsSharedWhenItIsSaved(): void
@@ -304,6 +316,11 @@ final class SavedSlideshowTest extends AppWebTestCase
 
         $crawler = $this->client->request('GET', '/diaporamas/nouveau');
         self::assertSelectorExists('.slideshow-save input#slideshow_share[data-controller="mention"][data-mention-instagram-value="false"]');
+        // Carte « Visualiser » (lecteur, vidéo pour le téléviseur) à part ; « Enregistrer » en bouton principal.
+        self::assertSame(['Lancer le diaporama', 'Vidéo pour le téléviseur (AirPlay, HDMI)'], $crawler->filter('.slideshow-view button')->each(static fn (Crawler $button): string => trim($button->text())));
+        self::assertSelectorExists('.slideshow-view button.btn.pri');
+        self::assertSelectorTextContains('.slideshow-save h2', 'Enregistrer');
+        self::assertSelectorExists('.slideshow-save button#slideshow_save.btn.pri use[href="#i-check"]');
 
         // Compte inconnu, ou le sien : le diaporama n'est pas enregistré.
         $this->submit([$photo], ['title' => 'Plage', 'share' => '@leo @personne'], save: true);

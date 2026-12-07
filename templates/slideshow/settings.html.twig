@@ -56,16 +56,28 @@
                     <label class="chk">{{ form_widget(option) }}<span>{{ option.vars.label }}</span></label>
                 {% endfor %}
             </section>
-            <section class="card">
-                <h2>Musique de fond</h2>
-                <p class="small">Jouée en fondu pendant les photos et les vidéos sans son. Elle s’efface pendant une vidéo qui a son propre son, et pendant une publication qui a sa propre musique.</p>
-                {{ include('compose/_music.html.twig', {field: form.music}) }}
-                {{ form_widget(form.posts) }}
-                <p class="slideshow-count" data-slideshow-setup-target="summary" aria-live="polite"></p>
-                <button class="btn pri" data-slideshow-setup-target="submit">{{ ui.icon('play', 'sm') }}Lancer le diaporama</button>
+            {# Colonne de droite : musique, puis « Visualiser » (lecteur, vidéo pour le téléviseur) et « Enregistrer »
+               (titre, partage), chacune dans sa carte. « Lancer le diaporama » reste le premier bouton d'envoi : la
+               touche Entrée d'un champ lance le diaporama. #}
+            <div class="slideshow-side">
+                <section class="card">
+                    <h2>Musique de fond</h2>
+                    <p class="small">Jouée en fondu pendant les photos et les vidéos sans son. Elle s’efface pendant une vidéo qui a son propre son, et pendant une publication qui a sa propre musique.</p>
+                    {{ include('compose/_music.html.twig', {field: form.music}) }}
+                </section>
+                <section class="card slideshow-view">
+                    <h2>Visualiser</h2>
+                    {{ form_widget(form.posts) }}
+                    <p class="slideshow-count" data-slideshow-setup-target="summary" aria-live="polite"></p>
+                    <button class="btn pri" data-slideshow-setup-target="submit">{{ ui.icon('play', 'sm') }}Lancer le diaporama</button>
+                    {# Prototype : vidéo fabriquée par le serveur, envoyée au téléviseur en AirPlay (vidéo) ou en HDMI. #}
+                    <button class="btn" formaction="{{ videoUrl }}" data-slideshow-setup-target="submit">{{ ui.icon('reel', 'sm') }}Vidéo pour le téléviseur (AirPlay, HDMI)</button>
+                    <p class="small slideshow-hint">Vidéo plein écran fabriquée par le serveur : envoyez-la en AirPlay (sans recopier l’écran) ou en HDMI, et pilotez-la depuis le téléphone. Cadrage (photo entière ou écran rempli) et légendes repris des réglages ci-dessus ; sans le son des vidéos.</p>
+                </section>
                 {# Enregistrement : titre demandé, comptes avec qui le partager (facultatif), puis le diaporama rejoint
                    l'écran Diaporamas (à relancer, à partager). #}
-                <div class="slideshow-save">
+                <section class="card slideshow-save">
+                    <h2>Enregistrer</h2>
                     {{ form_row(form.title) }}
                     <div class="slideshow-share-account">{{ form_row(form.share) }}</div>
                     {% if shares is not empty %}
@@ -74,11 +86,8 @@
                         </p>
                     {% endif %}
                     {{ form_widget(form.save) }}
-                </div>
-                {# Prototype : vidéo fabriquée par le serveur, envoyée au téléviseur en AirPlay (vidéo) ou en HDMI. #}
-                <button class="btn" formaction="{{ videoUrl }}" data-slideshow-setup-target="submit">{{ ui.icon('reel', 'sm') }}Vidéo pour le téléviseur (AirPlay, HDMI)</button>
-                <p class="small slideshow-hint">Vidéo plein écran fabriquée par le serveur : envoyez-la en AirPlay (sans recopier l’écran) ou en HDMI, et pilotez-la depuis le téléphone. Cadrage (photo entière ou écran rempli) et légendes repris des réglages ci-dessus ; sans le son des vidéos.</p>
-            </section>
+                </section>
+            </div>
         </div>
     {{ form_end(form) }}
 
@@ -96,7 +105,7 @@
         <section class="card">
             <h2>Supprimer le diaporama</h2>
             <p class="small">Vos publications ne sont pas touchées ; les comptes avec qui il est partagé n’y ont plus accès.</p>
-            <form method="post" action="{{ path('app_slideshow_delete', {id: slideshow.publicId}) }}" onsubmit="return confirm('Supprimer le diaporama « {{ slideshow.title|e('js') }} » ?')">
+            <form method="post" action="{{ path('app_slideshow_delete', {id: slideshow.publicId}) }}" data-turbo-confirm="Supprimer le diaporama « {{ slideshow.title }} » ? Vos publications ne sont pas touchées ; les comptes avec qui il est partagé n’y auront plus accès.">
                 <input type="hidden" name="_token" value="{{ csrf_token('slideshow-delete-' ~ slideshow.publicId) }}">
                 <button class="btn danger">{{ ui.icon('trash', 'xs') }}Supprimer</button>
             </form>

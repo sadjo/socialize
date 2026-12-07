@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.85] - 2026-12-07
+
+### Changed
+
+- Slideshows: the *Slideshows* screen, as wide as the profile, shows slideshows as thumbnails, three per row: a
+  darkened cover (the first photo of the slideshow) that starts it, the title, a round selection box at the top left
+  and round action buttons at the bottom (slideshow)
+- Slideshows: the *My slideshows* and *Shared with me* tabs only show when both have content (slideshow)
+- Slideshows: deleting a slideshow is done from its edit screen, no longer from the list (slideshow)
+- Slideshows: on the settings screen, a *View* card holds *Start the slideshow* and *Video for the TV*, and a *Save*
+  card holds the title, the sharing field and the *Save the slideshow* main button (slideshow)
+
 ## [0.9.84] - 2026-12-07
 
 ### Changed

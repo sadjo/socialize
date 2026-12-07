@@ -1325,9 +1325,9 @@ a.sv-ig{text-decoration:underline;text-underline-offset:2px}
 .slideshow-pick:has(input:not(:checked)) img{opacity:.35;filter:grayscale(1)}
 /* Case d'une publication : rond plein, bleu avec une coche blanche quand elle est cochée, vide et cerclé de blanc sinon. */
 .slideshow-pick .story-pick{width:auto;height:auto;background:none;top:7px;left:7px}
-.slideshow-pick .story-pick input{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin:0;border-radius:50%;border:2px solid #fff;background:oklch(0 0 0 / .35) center/16px no-repeat;box-shadow:0 1px 4px oklch(0 0 0 / .45);transition:background-color .15s,border-color .15s}
-.slideshow-pick .story-pick input:checked{background-color:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
-.slideshow-pick .story-pick input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.slideshow-pick .story-pick input,.ss-tile-check input{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin:0;border-radius:50%;border:2px solid #fff;background:oklch(0 0 0 / .35) center/16px no-repeat;box-shadow:0 1px 4px oklch(0 0 0 / .45);transition:background-color .15s,border-color .15s}
+.slideshow-pick .story-pick input:checked,.ss-tile-check input:checked{background-color:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.slideshow-pick .story-pick input:focus-visible,.ss-tile-check input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* Bas de la vignette : date à gauche, portée à droite ; faute de place (téléphone), la portée passe au-dessus. */
 .slideshow-meta{position:absolute;z-index:1;left:6px;right:6px;bottom:6px;display:flex;flex-wrap:wrap-reverse;align-items:center;gap:4px;pointer-events:none}
 .slideshow-date,.slideshow-vis{padding:2px 7px;border-radius:999px;background:oklch(0 0 0 / .55);color:#fff;font-size:.72rem;white-space:nowrap}
@@ -1424,18 +1424,49 @@ video.ss-media{transform:none;background:transparent}
 .ss-sheet[hidden]{display:none}
 .ss-sheet p{line-height:1.45}
 .slideshow-hint{margin-top:-6px;color:var(--muted)}
-/* Enregistrement du diaporama : titre et bouton, séparés des boutons de lecture. */
-.slideshow-save{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+/* Colonne de droite de l'écran de réglage : cartes Musique de fond, Visualiser et Enregistrer, empilées. */
+.slideshow-side{display:flex;flex-direction:column;gap:20px;min-width:0}
 .slideshow-save .field{margin:0}
-.slideshow-list li{gap:10px}
-/* Titre et détails gardent au moins 200px ; faute de place (téléphone), les boutons passent dessous, à la ligne. */
-.slideshow-list .grow{flex:1 1 200px}
-.slideshow-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* Écran Diaporamas : largeur du profil, diaporamas en vignettes, trois par ligne comme les publications. */
+.slideshows-page{max-width:935px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.slideshow-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ss-tile{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:12px;background:var(--surface-2);color:#fff;isolation:isolate}
+.ss-tile-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s;z-index:-2}
+.ss-tile-empty{display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--coral));opacity:.55}
+.ss-tile-empty .i{width:48px;height:48px}
+/* Couverture assombrie, plus nettement en bas, sous le titre et les boutons. */
+.ss-tile::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(oklch(0 0 0 / .35),oklch(0 0 0 / .45) 40%,oklch(0 0 0 / .85));pointer-events:none}
+.ss-tile:hover .ss-tile-cover{transform:scale(1.04)}
+.ss-tile-link{position:absolute;inset:0;z-index:1}
+.ss-tile-check,.ss-tile-owner{position:absolute;z-index:3;top:10px;left:10px;display:grid;line-height:0}
+.ss-tile-owner .avatar-img,.ss-tile-owner .av{box-shadow:0 0 0 2px #fff}
+.ss-tile-owner .avatar-img{border-radius:50%}
+.ss-tile-body{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:12px;display:flex;flex-direction:column;gap:4px;pointer-events:none;text-shadow:0 1px 4px oklch(0 0 0 / .7)}
+.ss-tile-body a,.ss-tile-body button,.ss-tile-body form{pointer-events:auto}
+.ss-tile-title{font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.2;font-family:var(--font-display);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ss-tile-meta{opacity:.85}
+.ss-tile .slideshow-recipients{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;margin-top:0;opacity:.9}
+.ss-tile .slideshow-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ss-tile-btn{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#fff;background:oklch(0 0 0 / .45);border:1px solid oklch(1 0 0 / .25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-shadow:none}
+.ss-tile-btn .i{width:18px;height:18px}
+/* Avion en papier : centré dans son dessin, mais sa masse penche en haut à droite ; ramené au centre du rond. */
+.ss-tile-btn.share .i{translate:-6% 6%}
+.ss-tile-btn:hover{background:oklch(0 0 0 / .65)}
+.ss-tile-btn.pri{background:var(--accent);border-color:var(--accent)}
 @media (max-width:767px){
-  /* Téléphone : boutons en grille de deux colonnes, sur toute la largeur, sous le titre. */
-  .slideshow-list .grow{flex-basis:0}
-  .slideshow-actions{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr}
-  .slideshow-actions .btn{width:100%}
+  /* Téléphone : vignettes étroites ; titre et boutons seulement (détails sur l'écran du diaporama). */
+  .slideshow-tiles{gap:4px}
+  .ss-tile{border-radius:6px}
+  .ss-tile-body{padding:6px;gap:2px}
+  .ss-tile-title{font-size:.95rem}
+  .ss-tile-meta,.ss-tile .slideshow-recipients{display:none}
+  .ss-tile .slideshow-actions{gap:4px;margin-top:3px}
+  .ss-tile-btn{width:26px;height:26px}
+  /* « Lire » : la vignette elle-même lance le diaporama ; les autres boutons tiennent ainsi sur une ligne. */
+  .ss-tile-btn.pri{display:none}
+  .ss-tile .slideshow-actions{flex-wrap:nowrap}
+  .ss-tile-btn .i{width:14px;height:14px}
+  .ss-tile-check,.ss-tile-owner{top:6px;left:6px}
 }
 .slideshow-share-account .mention-list{top:100%}
 /* Comptes avec qui un diaporama est partagé : avatar et nom, à la ligne au besoin. */
@@ -1445,10 +1476,8 @@ video.ss-media{transform:none;background:transparent}
 .slideshow-recipient .av{font-size:9px!important}
 /* Mes diaporamas : liste et carte « Partager la sélection », espacées comme les autres sections de la page. */
 .slideshow-mine{display:flex;flex-direction:column;gap:20px}
+.ss-tile-check input{cursor:pointer}
 .slideshow-bulk[hidden]{display:none}
-/* Case de sélection d'un diaporama (partage de la sélection). */
-.slideshow-check{display:grid;place-items:center;width:28px;height:28px;cursor:pointer}
-.slideshow-check input{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
 /* Diaporama en vidéo pour le téléviseur (templates/slideshow/video.html.twig) : télécommande. */
 .slideshow-video .card{display:flex;flex-direction:column;gap:12px}
 .sv-status{font-weight:600}
