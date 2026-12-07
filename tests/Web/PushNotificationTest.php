@@ -160,7 +160,7 @@ final class PushNotificationTest extends AppWebTestCase
 
         $slideshows = self::getContainer()->get(\App\Core\Application\Slideshow\Slideshows::class);
         $slideshow = $slideshows->create($this->account($camille), 'Vacances', ['posts' => '']);
-        $slideshows->share($slideshow, $this->account($hugo));
+        $slideshows->shareAll([$slideshow], [$this->account($hugo)]);
         self::assertSame(['title' => 'Camille vous a partagé un diaporama', 'body' => 'Vacances', 'url' => '/diaporamas/'.$slideshow->getPublicId().'/lecture', 'tag' => 'slideshow-'.$slideshow->getPublicId()], $this->lastSent());
 
         // Hugo ne veut plus les diaporamas sur ses appareils (ils restent dans la page des notifications).
@@ -171,7 +171,7 @@ final class PushNotificationTest extends AppWebTestCase
         $choice->untick();
         $this->client->submit($form);
         $other = self::getContainer()->get(\App\Core\Application\Slideshow\Slideshows::class)->create($this->account($camille), 'Montagne', ['posts' => '']);
-        self::getContainer()->get(\App\Core\Application\Slideshow\Slideshows::class)->share($other, $this->account($hugo));
+        self::getContainer()->get(\App\Core\Application\Slideshow\Slideshows::class)->shareAll([$other], [$this->account($hugo)]);
         self::assertCount(1, $this->sent());
         $crawler = $this->client->request('GET', '/notifications');
         self::assertStringContainsString('vous a partagé le diaporama « Montagne »', $crawler->filter('.notifs')->text());

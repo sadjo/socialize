@@ -59,22 +59,33 @@
         </div>
     </div>
 
-    {# Écran de lancement : le toucher « Lancer » permet le plein écran, l'écran toujours allumé et le son. #}
-    <div class="ss-panel" data-slideshow-target="start">
-        <h1>{{ data.title }}</h1>
+    {# Écran de lancement : le toucher « Lancer » permet le plein écran, l'écran toujours allumé et le son. En fond, les
+       miniatures du diaporama en grille, assombries (répétées pour couvrir l'écran s'il y en a peu). Boutons de même
+       taille sur une ligne, « Lancer » et « Projeter » (empilés sur un écran étroit), qui déplie ses conseils pour un
+       téléviseur ; « Modifier les réglages » dessous, plus petit. #}
+    {% set covers = data.slides|map(slide => slide.thumb)|filter(thumb => thumb)|slice(0, 60) %}
+    <div class="ss-panel ss-start" data-slideshow-target="start">
+        {% if covers is not empty %}
+            <div class="ss-cover" aria-hidden="true">
+                {%- for i in 0..(max(covers|length, 120) - 1) %}<img src="{{ covers[i % covers|length] }}" alt="" decoding="async"{% if i >= covers|length %} loading="lazy"{% endif %}>{% endfor -%}
+            </div>
+        {% endif %}
+        <h1 class="ss-title">{{ data.title }}</h1>
         <p class="ss-summary">{{ data.slides|length }} diapositive{{ data.slides|length > 1 ? 's' }}{% if data.music %} · {{ ui.icon('music', 'xs') }} {{ data.music.credit }}{% endif %}</p>
-        <button type="button" class="btn pri ss-go" data-action="slideshow#start" data-slideshow-target="go">{{ ui.icon('play') }}Lancer</button>
+        <div class="ss-actions">
+            <button type="button" class="btn pri ss-action" data-action="slideshow#start" data-slideshow-target="go">{{ ui.icon('play') }}Lancer</button>
+            <button type="button" class="btn ss-action" data-action="slideshow#toggleTips" data-slideshow-target="tipsButton" aria-expanded="false" aria-controls="ss-tips" title="Projeter sur un téléviseur">{{ ui.icon('tv') }}Projeter</button>
+        </div>
+        {% if editUrl %}<a class="btn ss-edit" href="{{ editUrl }}">{{ ui.icon('sliders', 'xs') }}Modifier les réglages</a>{% endif %}
         <p class="small ss-ios" data-slideshow-target="iosHint" hidden>Sur iPhone, le plein écran passe par l’app installée sur l’écran d’accueil : <a class="lnk" href="{{ path('app_install') }}" target="_blank" rel="noopener">installer l’app</a>.</p>
-        <details class="ss-tips">
-            <summary>Projeter sur un téléviseur</summary>
+        <div class="ss-tips" id="ss-tips" data-slideshow-target="tips" hidden>
             <ul>
                 <li><b>iPhone, iPad :</b> ouvrez le centre de contrôle, touchez « Recopie de l’écran » et choisissez l’Apple TV ou le téléviseur AirPlay ; ou branchez un adaptateur HDMI. Tournez le téléphone en paysage. Depuis l’app installée sur l’écran d’accueil, les barres de Safari disparaissent.</li>
                 <li><b>Android :</b> dans les réglages rapides, touchez « Caster l’écran » (ou « Smart View ») ; ou branchez un câble USB-C vers HDMI.</li>
                 <li><b>Ordinateur :</b> branchez le téléviseur en HDMI, puis touchez le bouton plein écran (ou la touche F).</li>
             </ul>
             <p class="small">L’écran reste allumé pendant le diaporama. Touchez l’écran pour afficher les commandes ; balayez pour passer d’une diapositive à l’autre.</p>
-        </details>
-        {% if editUrl %}<a class="btn ghost" href="{{ editUrl }}">{{ ui.icon('sliders', 'xs') }}Modifier les réglages</a>{% endif %}
+        </div>
     </div>
 
     <div class="ss-panel" data-slideshow-target="end" hidden>

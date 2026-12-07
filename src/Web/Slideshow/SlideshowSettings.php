@@ -81,7 +81,7 @@ final readonly class SlideshowSettings
      */
     public static function toStored(array $values): array
     {
-        unset($values['title']);
+        unset($values['title'], $values['share']);
         foreach (['from', 'to'] as $date) {
             $values[$date] = ($values[$date] ?? null) instanceof \DateTimeInterface ? $values[$date]->format('Y-m-d') : null;
         }

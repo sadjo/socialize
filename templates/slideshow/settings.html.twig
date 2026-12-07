@@ -6,7 +6,7 @@
 {% block content %}
 {# Réglages du diaporama : filtres, musique, puis publications cochées (toutes par défaut). Le formulaire part sans Turbo :
    le lecteur est une page entière, ouverte par le toucher « Lancer », qui permet le plein écran et le son. #}
-<div class="page slideshow-setup" data-controller="slideshow-setup">
+<div class="page slideshow-setup" data-controller="slideshow-setup" data-slideshow-setup-posts-url-value="{{ path('app_slideshow_posts') }}" data-action="turbo:frame-load->slideshow-setup#loaded">
     <div class="page-h">
         <div class="grow">
             <h1>{{ slideshow ? slideshow.title : 'Nouveau diaporama' }}{{ ui.help('diaporama', null, 'le diaporama') }}</h1>
@@ -63,9 +63,16 @@
                 {{ form_widget(form.posts) }}
                 <p class="slideshow-count" data-slideshow-setup-target="summary" aria-live="polite"></p>
                 <button class="btn pri" data-slideshow-setup-target="submit">{{ ui.icon('play', 'sm') }}Lancer le diaporama</button>
-                {# Enregistrement : titre demandé, puis le diaporama rejoint l'écran Diaporamas (à relancer, à partager). #}
+                {# Enregistrement : titre demandé, comptes avec qui le partager (facultatif), puis le diaporama rejoint
+                   l'écran Diaporamas (à relancer, à partager). #}
                 <div class="slideshow-save">
                     {{ form_row(form.title) }}
+                    <div class="slideshow-share-account">{{ form_row(form.share) }}</div>
+                    {% if shares is not empty %}
+                        <p class="small slideshow-recipients"><span>Déjà partagé avec</span>
+                            {% for share in shares %}<span class="slideshow-recipient" title="@{{ share.recipient.acct }}">{{ ui.avatar(share.recipient, 20) }}<span class="name">{{ share.recipient.displayName }}</span></span>{% endfor %}
+                        </p>
+                    {% endif %}
                     {{ form_widget(form.save) }}
                 </div>
                 {# Prototype : vidéo fabriquée par le serveur, envoyée au téléviseur en AirPlay (vidéo) ou en HDMI. #}
@@ -82,34 +89,7 @@
             <button type="button" class="btn sm" data-action="slideshow-setup#uncheckAll">Tout décocher</button>
             <p>Décochez celles à laisser de côté. Seules les publications de la période, des visibilités et du type choisis sont montrées.</p>
         </div>
-        {% if posts is empty %}
-            <p class="small">Aucune publication avec photo ou vidéo pour le moment.</p>
-        {% else %}
-            <div class="grid3 slideshow-grid">
-                {% for post in posts %}
-                    {% set cover = post.cover %}
-                    {% set ready = post.media|filter(m => m.ready) %}
-                    {% set videos = ready|filter(m => m.video)|length %}
-                    <label class="gt slideshow-pick" data-slideshow-setup-target="post"
-                           data-date="{{ post.publishedAt|date('Y-m-d') }}" data-visibility="{{ post.visibility.value }}"{% if post.visibility.value == 'groups' %} data-groups="{{ post.audienceGroups|map(g => g.publicId)|join(' ') }}"{% endif %} data-photos="{{ ready|length - videos }}" data-videos="{{ videos }}"
-                           data-first-video="{{ ready is not empty and ready|first.video ? 1 : 0 }}"
-                           data-duration="{{ ready|filter(m => m.video)|reduce((sum, m) => sum + (m.duration ?? 15), 0)|round }}"
-                           data-first-duration="{{ ready is not empty and ready|first.video ? (ready|first.duration ?? 15)|round : 0 }}">
-                        {% set thumb = cover and cover.ready ? media_url(cover, 'thumb') : null %}
-                        {% if thumb %}
-                            {% set srcset = media_srcset(cover, 'thumb') %}
-                            <img src="{{ thumb }}"{% if srcset %} srcset="{{ srcset }}" sizes="(max-width: 767px) 34vw, 310px"{% endif %} alt="" loading="lazy" decoding="async">
-                        {% else %}
-                            <span class="processing skel">{{ ui.icon('reel') }}</span>
-                        {% endif %}
-                        {% if post.media|length > 1 %}<span class="gi">{{ ui.icon('stack', 'sm') }}</span>{% elseif post.hasVideo %}<span class="gi">{{ ui.icon('reel', 'sm') }}</span>{% endif %}
-                        <span class="story-pick"><input type="checkbox" value="{{ post.publicId }}"{% if selection is null or post.publicId in selection %} checked{% endif %} data-slideshow-setup-target="box" data-action="slideshow-setup#estimate"></span>
-                        <span class="slideshow-date">{{ post.publishedAt|format_date('medium', locale: 'fr') }}</span>
-                        <span class="sr-only">{{ post.caption ? post.caption|slice(0, 80) : 'Publication du ' ~ post.publishedAt|format_date('long', locale: 'fr') }}</span>
-                    </label>
-                {% endfor %}
-            </div>
-        {% endif %}
+        {{ include('slideshow/_posts.html.twig') }}
     </section>
 
     {% if slideshow %}

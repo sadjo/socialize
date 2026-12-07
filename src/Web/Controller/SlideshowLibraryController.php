@@ -9,16 +9,13 @@ use App\Core\Domain\Account\Account;
 use App\Core\Domain\PublicId;
 use App\Core\Domain\Slideshow\Slideshow;
 use App\Core\Domain\Slideshow\SlideshowShare;
-use App\Core\Infrastructure\Doctrine\AccountRepository;
 use App\Core\Infrastructure\Doctrine\SlideshowRepository;
 use App\Core\Infrastructure\Doctrine\SlideshowShareRepository;
-use App\Federation\Application\RemoteAccounts;
-use App\Federation\Infrastructure\FederationException;
 use App\Web\Form\SlideshowShareType;
 use App\Web\Security\CurrentAccount;
+use App\Web\Slideshow\ShareRecipients;
 use App\Web\Slideshow\SlideshowSettings;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,7 +26,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Écran Diaporamas : onglets « Mes diaporamas » (enregistrés depuis Créer › Diaporama) et « Partagés avec moi » ;
- * partage d'un diaporama avec des comptes d'ici ou du fédivers, suppression, et retrait d'un diaporama partagé avec moi.
+ * partage d'un ou de plusieurs diaporamas avec des comptes d'ici ou du fédivers, suppression, et retrait d'un diaporama
+ * partagé avec moi.
  */
 #[IsGranted('ROLE_USER')]
 final class SlideshowLibraryController extends AbstractController
@@ -41,21 +39,50 @@ final class SlideshowLibraryController extends AbstractController
         private readonly SlideshowRepository $repository,
         private readonly SlideshowShareRepository $shares,
         private readonly CurrentAccount $currentAccount,
+        private readonly ShareRecipients $recipients,
     ) {
     }
 
-    #[Route('/diaporamas', name: 'app_slideshows', methods: ['GET'])]
+    /**
+     * Liste des diaporamas, avec les comptes avec qui chacun est partagé ; les diaporamas cochés se partagent d'un coup
+     * avec un ou plusieurs comptes.
+     */
+    #[Route('/diaporamas', name: 'app_slideshows', methods: ['GET', 'POST'])]
     public function index(Request $request): Response
     {
         $account = $this->currentAccount->require();
         $mine = $account->isLocal() ? $this->repository->ownedBy($account) : [];
         $received = $this->shares->receivedBy($account);
+        $form = null;
+        if ([] !== $mine) {
+            $form = $this->createForm(SlideshowShareType::class, options: ['slideshows' => $mine, 'action' => $this->generateUrl('app_slideshows')]);
+            $form->handleRequest($request);
+            if ($form->isSubmitted() && $form->isValid()) {
+                /** @var array{account: string, slideshows: list<Slideshow>} $data */
+                $data = $form->getData();
+                try {
+                    $recipients = $this->recipients->resolve($data['account']);
+                    $this->slideshows->shareAll($data['slideshows'], $recipients);
+                    $this->addFlash('success', \sprintf(
+                        '%s partagé%s avec %s.',
+                        1 === \count($data['slideshows']) ? \sprintf('Diaporama « %s »', $data['slideshows'][0]->getTitle()) : \sprintf('%d diaporamas', \count($data['slideshows'])),
+                        \count($data['slideshows']) > 1 ? 's' : '',
+                        implode(', ', array_map(static fn (Account $recipient): string => $recipient->getDisplayName(), $recipients)),
+                    ));
+
+                    return $this->redirectToRoute('app_slideshows', status: Response::HTTP_SEE_OTHER);
+                } catch (\DomainException $e) {
+                    $form->get('account')->addError(new FormError($e->getMessage()));
+                }
+            }
+        } elseif ($request->isMethod('POST')) {
+            throw $this->createNotFoundException('Aucun diaporama à partager.');
+        }
+        $submitted = $form?->isSubmitted() ?? false;
         // Onglet demandé, s'il a du contenu ; sinon celui qui en a (mes diaporamas d'abord).
-        $tab = self::TAB_SHARED === $request->query->getString('onglet') && [] !== $received ? 'shared' : ([] !== $mine || [] === $received ? 'mine' : 'shared');
-        $sharedCounts = [];
+        $tab = !$submitted && self::TAB_SHARED === $request->query->getString('onglet') && [] !== $received ? 'shared' : ([] !== $mine || [] === $received ? 'mine' : 'shared');
         $postCounts = [];
         foreach ($mine as $slideshow) {
-            $sharedCounts[$slideshow->getPublicId()] = $this->shares->countOf($slideshow);
             $postCounts[$slideshow->getPublicId()] = \count(SlideshowSettings::postIds($slideshow->getSettings()['posts'] ?? null));
         }
 
@@ -63,14 +90,15 @@ final class SlideshowLibraryController extends AbstractController
             'tab' => $tab,
             'mine' => $mine,
             'received' => $received,
-            'sharedCounts' => $sharedCounts,
+            'shares' => $this->shares->ofEach($mine),
             'postCounts' => $postCounts,
             'canCreate' => $account->isLocal(),
-        ]);
+            'form' => $form,
+        ], new Response(status: $submitted ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
     #[Route('/diaporamas/{id}/partage', name: 'app_slideshow_share', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET', 'POST'])]
-    public function share(string $id, Request $request, AccountRepository $accounts, RemoteAccounts $remote, #[Autowire(param: 'app.local_domain')] string $localDomain): Response
+    public function share(string $id, Request $request): Response
     {
         $account = $this->currentAccount->require();
         $slideshow = $this->owned($account, $id);
@@ -80,11 +108,15 @@ final class SlideshowLibraryController extends AbstractController
             /** @var array{account: string} $data */
             $data = $form->getData();
             try {
-                $recipient = $this->recipient($data['account'], $accounts, $remote, $localDomain);
-                $this->slideshows->share($slideshow, $recipient);
-                $this->addFlash('success', $recipient->isLocal()
-                    ? \sprintf('Diaporama partagé avec %s.', $recipient->getDisplayName())
-                    : \sprintf('Diaporama partagé avec %s : un message privé lui envoie le lien.', $recipient->getDisplayName()));
+                $recipients = $this->recipients->resolve($data['account']);
+                $this->slideshows->shareAll([$slideshow], $recipients);
+                $names = implode(', ', array_map(static fn (Account $recipient): string => $recipient->getDisplayName(), $recipients));
+                $remote = array_filter($recipients, static fn (Account $recipient): bool => !$recipient->isLocal());
+                $this->addFlash('success', match (true) {
+                    [] === $remote => \sprintf('Diaporama partagé avec %s.', $names),
+                    1 === \count($recipients) => \sprintf('Diaporama partagé avec %s : un message privé lui envoie le lien.', $names),
+                    default => \sprintf('Diaporama partagé avec %s : les comptes du fédivers reçoivent le lien par message privé.', $names),
+                });
 
                 return $this->redirectToRoute('app_slideshow_share', ['id' => $slideshow->getPublicId()], Response::HTTP_SEE_OTHER);
             } catch (\DomainException $e) {
@@ -147,31 +179,6 @@ final class SlideshowLibraryController extends AbstractController
         $this->addFlash('success', \sprintf('Diaporama « %s » retiré de votre liste.', $title));
 
         return $this->redirectToRoute('app_slideshows', ['onglet' => self::TAB_SHARED], Response::HTTP_SEE_OTHER);
-    }
-
-    /**
-     * Compte désigné par « @nom » (d'ici) ou « @nom@serveur » (d'ici ou du fédivers, trouvé par WebFinger).
-     *
-     * @throws \DomainException
-     */
-    private function recipient(string $handle, AccountRepository $accounts, RemoteAccounts $remote, string $localDomain): Account
-    {
-        $handle = ltrim(trim($handle), '@');
-        if (preg_match('/^([A-Za-z0-9_.\-]+)@([a-z0-9\-]+(?:\.[a-z0-9\-]+)+(?::\d+)?)$/i', $handle, $m)) {
-            if (mb_strtolower($m[2]) === mb_strtolower($localDomain)) {
-                return $accounts->findLocal($m[1]) ?? throw new \DomainException(\sprintf('Le compte @%s n’existe pas sur cette instance.', $m[1]));
-            }
-            try {
-                return $remote->byHandle($m[1], $m[2]);
-            } catch (FederationException) {
-                throw new \DomainException(\sprintf('Le compte @%s@%s est introuvable, ou son serveur ne répond pas.', $m[1], $m[2]));
-            }
-        }
-        if (preg_match('/^[A-Za-z0-9_.\-]+$/', $handle)) {
-            return $accounts->findLocal($handle) ?? throw new \DomainException(\sprintf('Le compte @%s n’existe pas sur cette instance. Pour un compte du fédivers, indiquez son adresse complète (@nom@serveur).', $handle));
-        }
-
-        throw new \DomainException('Indiquez un compte sous la forme @nom ou @nom@serveur.');
     }
 
     private function owned(Account $account, string $id): Slideshow

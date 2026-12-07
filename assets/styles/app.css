@@ -1322,7 +1322,16 @@ a.sv-ig{text-decoration:underline;text-underline-offset:2px}
 .slideshow-pick{cursor:pointer}
 .slideshow-pick[hidden]{display:none}
 .slideshow-pick:has(input:not(:checked)) img{opacity:.35;filter:grayscale(1)}
-.slideshow-date{position:absolute;z-index:1;left:6px;bottom:6px;padding:2px 7px;border-radius:999px;background:oklch(0 0 0 / .55);color:#fff;font-size:.72rem}
+/* Bas de la vignette : date à gauche, portée à droite ; faute de place (téléphone), la portée passe au-dessus. */
+.slideshow-meta{position:absolute;z-index:1;left:6px;right:6px;bottom:6px;display:flex;flex-wrap:wrap-reverse;align-items:center;gap:4px;pointer-events:none}
+.slideshow-date,.slideshow-vis{padding:2px 7px;border-radius:999px;background:oklch(0 0 0 / .55);color:#fff;font-size:.72rem;white-space:nowrap}
+.slideshow-vis{margin-left:auto;display:inline-flex;align-items:center;gap:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.slideshow-vis .i{flex:none}
+/* Médias d'une publication : flèches toujours visibles (pas de survol au doigt), plus petites que dans le fil. */
+.slideshow-pick .nb{z-index:2;width:28px;height:28px;opacity:.9}
+.slideshow-pick .nb[hidden]{display:none}
+.slideshow-pick .nb.prev{left:4px}.slideshow-pick .nb.next{right:4px}
+.slideshow-pick .cnt{z-index:1;top:8px;right:8px;padding:2px 7px}
 /* Diaporama : lecteur (templates/slideshow/play.html.twig), toujours sur fond noir, lisible de loin sur un téléviseur. */
 .slideshow{position:fixed;inset:0;z-index:70;overflow:hidden;background:#000;color:#fff;height:100dvh;touch-action:none;user-select:none;-webkit-user-select:none}
 /* Page du lecteur : rien ne défile derrière lui (sur iPhone, un décalage de la page après une rotation décale les
@@ -1357,9 +1366,24 @@ video.ss-media{transform:none;background:transparent}
 .ss-panel h1{font-size:clamp(1.4rem,4vw,2.4rem)}
 .ss-summary{opacity:.8;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
 .ss-go{font-size:1.15rem;padding:14px 30px}
-.ss-tips{max-width:560px;text-align:left;background:oklch(1 0 0 / .08);border-radius:var(--r-ctl);padding:10px 14px}
-.ss-tips summary{cursor:pointer;font-weight:600}
-.ss-tips ul{margin:10px 0 6px 18px;display:flex;flex-direction:column;gap:8px;line-height:1.4}
+.ss-tips{max-width:640px;text-align:left;background:oklch(0 0 0 / .55);border:1px solid oklch(1 0 0 / .15);border-radius:var(--r-ctl);padding:12px 16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ss-tips[hidden]{display:none}
+.ss-tips ul{margin:4px 0 8px 18px;display:flex;flex-direction:column;gap:8px;line-height:1.4}
+/* Écran de lancement : grille des miniatures en fond, assombrie (voile et vignettage) ; titre en grand, « Lancer » et
+   « Projeter » de même taille sur une ligne (empilés sur un écran étroit), « Modifier les réglages » dessous, plus petit. */
+.ss-start{gap:20px}
+.ss-cover{position:absolute;inset:0;z-index:-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(90px,11vw,170px),1fr));grid-auto-rows:clamp(90px,11vw,170px);gap:3px;overflow:hidden;pointer-events:none}
+.ss-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.ss-cover::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,oklch(0 0 0 / .78),oklch(0 0 0 / .95))}
+.ss-panel .ss-title{font-size:clamp(2.4rem,7vw,5rem);line-height:1.05;max-width:18ch;overflow-wrap:anywhere;text-shadow:0 2px 18px oklch(0 0 0 / .7)}
+.ss-start .ss-summary{font-size:clamp(.95rem,1.6vw,1.2rem);opacity:.9;text-shadow:0 1px 6px oklch(0 0 0 / .8)}
+.ss-actions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;width:min(100%,520px)}
+.ss-action{height:64px;padding:0 20px;font-size:clamp(1.15rem,2.2vw,1.45rem);white-space:normal;line-height:1.2}
+.ss-action .i{width:26px;height:26px}
+.ss-start .ss-edit{height:36px;padding:0 14px;font-size:.85rem;color:#fff;background:oklch(0 0 0 / .45);border-color:oklch(1 0 0 / .22)}
+.ss-start .btn.ss-action:not(.pri){color:#fff;background:oklch(0 0 0 / .5);border-color:oklch(1 0 0 / .3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ss-start .btn.ss-action[aria-expanded=true]{background:#fff;color:#000}
+@media (max-width:340px){.ss-actions{grid-auto-flow:row}}
 .ss-panel .btn.ghost{color:#fff}
 .slideshow-media{grid-template-columns:repeat(3,minmax(0,1fr))}
 .slideshow-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -1408,6 +1432,17 @@ video.ss-media{transform:none;background:transparent}
   .slideshow-actions .btn{width:100%}
 }
 .slideshow-share-account .mention-list{top:100%}
+/* Comptes avec qui un diaporama est partagé : avatar et nom, à la ligne au besoin. */
+.slideshow-recipients{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px}
+.slideshow-recipient{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+.slideshow-recipient .avatar-img{border-radius:50%}
+.slideshow-recipient .av{font-size:9px!important}
+/* Mes diaporamas : liste et carte « Partager la sélection », espacées comme les autres sections de la page. */
+.slideshow-mine{display:flex;flex-direction:column;gap:20px}
+.slideshow-bulk[hidden]{display:none}
+/* Case de sélection d'un diaporama (partage de la sélection). */
+.slideshow-check{display:grid;place-items:center;width:28px;height:28px;cursor:pointer}
+.slideshow-check input{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
 /* Diaporama en vidéo pour le téléviseur (templates/slideshow/video.html.twig) : télécommande. */
 .slideshow-video .card{display:flex;flex-direction:column;gap:12px}
 .sv-status{font-weight:600}

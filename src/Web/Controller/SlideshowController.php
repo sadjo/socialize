@@ -16,6 +16,7 @@ use App\Integration\Openverse\Application\MusicLibrary;
 use App\Integration\Openverse\Application\OpenverseException;
 use App\Web\Form\SlideshowType;
 use App\Web\Security\CurrentAccount;
+use App\Web\Slideshow\ShareRecipients;
 use App\Web\Slideshow\SlideshowData;
 use App\Web\Slideshow\SlideshowMemory;
 use App\Web\Slideshow\SlideshowSettings;
@@ -48,6 +49,8 @@ final class SlideshowController extends AbstractController
         private readonly MusicLibrary $music,
         private readonly Slideshows $slideshows,
         private readonly EntityManagerInterface $em,
+        private readonly ShareRecipients $recipients,
+        private readonly SlideshowShareRepository $shares,
     ) {
     }
 
@@ -65,6 +68,31 @@ final class SlideshowController extends AbstractController
         return $this->setup($request, $account, $slideshows->findOwned($account, $id) ?? throw $this->createNotFoundException('Diaporama introuvable.'));
     }
 
+    /**
+     * Grille des publications d'une période (du, au : AAAA-MM-JJ, facultatifs), rechargée dans l'écran de réglage
+     * quand la période change : les publications plus anciennes que les MAX_POSTS plus récentes y deviennent
+     * accessibles. Toutes cochées ; slideshow-setup y reporte les publications décochées.
+     */
+    #[Route('/diaporamas/publications', name: 'app_slideshow_posts', methods: ['GET'])]
+    public function posts(Request $request): Response
+    {
+        $account = $this->author();
+        $day = static function (string $value): ?\DateTimeImmutable {
+            $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $value) : false;
+
+            return $date instanceof \DateTimeImmutable && $date->format('Y-m-d') === $value ? $date : null;
+        };
+        $from = $day($request->query->getString('du'));
+        $to = $day($request->query->getString('au'));
+
+        return $this->render('slideshow/_posts.html.twig', [
+            'posts' => $this->posts->forSlideshow($account, SlideshowType::MAX_POSTS, $from, $to),
+            'selection' => null,
+            'from' => $from?->format('Y-m-d') ?? '',
+            'to' => $to?->format('Y-m-d') ?? '',
+        ]);
+    }
+
     /** Ancienne adresse (bouton du profil) : l'écran de réglage est désormais dans Créer › Diaporama. */
     #[Route('/@{username}/diaporama', name: 'app_slideshow_legacy', requirements: ['username' => '[A-Za-z0-9_](?:[A-Za-z0-9_.\-]{0,98}[A-Za-z0-9_])?'], methods: ['GET'])]
     public function legacy(): RedirectResponse
@@ -77,12 +105,12 @@ final class SlideshowController extends AbstractController
      * avec la clé d'un partage (lien envoyé à un compte du fédivers), sans se connecter.
      */
     #[Route('/diaporamas/{id}/lecture', name: 'app_slideshow_play', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
-    public function play(string $id, Request $request, SlideshowRepository $slideshows, SlideshowShareRepository $shares): Response
+    public function play(string $id, Request $request, SlideshowRepository $slideshows): Response
     {
         $viewer = $this->currentAccount->get();
         $slideshow = $slideshows->findByPublicId($id);
         $key = $request->query->getString('cle');
-        $allowed = $slideshow instanceof Slideshow && ($this->slideshows->canView($slideshow, $viewer) || ('' !== $key && $shares->findByKey($slideshow, $key) instanceof SlideshowShare));
+        $allowed = $slideshow instanceof Slideshow && ($this->slideshows->canView($slideshow, $viewer) || ('' !== $key && $this->shares->findByKey($slideshow, $key) instanceof SlideshowShare));
         if (!$allowed) {
             // Visiteur sans clé : invité à se connecter ; sinon, rien à voir ici.
             if (!$viewer instanceof Account && '' === $key) {
@@ -94,7 +122,7 @@ final class SlideshowController extends AbstractController
         $owner = $slideshow->getOwner();
         $mine = $slideshow->isOwnedBy($viewer);
         $settings = SlideshowSettings::fromSaved($slideshow->getSettings());
-        $slides = $this->data->slides($this->posts->forSlideshow($owner, SlideshowType::MAX_POSTS), $settings);
+        $slides = $this->data->slides($this->posts->chosenForSlideshow($owner, $settings->posts), $settings);
         $this->em->flush();
         if ([] === $slides) {
             if ($mine) {
@@ -131,7 +159,6 @@ final class SlideshowController extends AbstractController
     private function setup(Request $request, Account $account, ?Slideshow $slideshow): Response
     {
         $scope = $slideshow?->getPublicId();
-        $candidates = $this->posts->forSlideshow($account, SlideshowType::MAX_POSTS);
         // Réglages du dernier lancement : en quittant le lecteur, on retrouve l'écran tel qu'on l'avait laissé ; sinon,
         // ceux du diaporama enregistré.
         $initial = $this->memory->recall($account, $scope)
@@ -141,21 +168,24 @@ final class SlideshowController extends AbstractController
         $setupUrl = $slideshow instanceof Slideshow ? $this->generateUrl('app_slideshow_edit', ['id' => $slideshow->getPublicId()]) : $this->generateUrl('app_slideshow_new');
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{title: ?string, posts: ?string, from: ?\DateTimeImmutable, to: ?\DateTimeImmutable, media: string, order: string, photoDuration: int, allMedia: bool, captions: bool, postMusic: bool, loop: bool, framing: string, visibility: list<string>, music: array{track: ?string, start: ?string}} $values */
+            /** @var array{title: ?string, share: ?string, posts: ?string, from: ?\DateTimeImmutable, to: ?\DateTimeImmutable, media: string, order: string, photoDuration: int, allMedia: bool, captions: bool, postMusic: bool, loop: bool, framing: string, visibility: list<string>, music: array{track: ?string, start: ?string}} $values */
             $values = $form->getData();
             $save = $form->get('save');
             $saving = $save instanceof SubmitButton && $save->isClicked();
             $settings = SlideshowSettings::fromForm($values);
-            $slides = $this->data->slides($candidates, $settings);
+            $slides = $this->data->slides($this->posts->chosenForSlideshow($account, $settings->posts), $settings);
             // Son des vidéos relevé pendant la préparation (vidéos publiées avant ce relevé) : gardé pour la suite.
             $this->em->flush();
             if ([] === $slides) {
                 $form->addError(new FormError('Aucune photo ni vidéo ne correspond à ces réglages : cochez au moins une publication de la période choisie.'));
             } elseif ($saving) {
                 $saved = $this->save($form, $account, $slideshow, $values);
-                if ($saved instanceof Slideshow) {
+                if (null !== $saved) {
+                    [$saved, $recipients] = $saved;
                     $this->memory->forget($account, $scope);
-                    $this->addFlash('success', \sprintf('Diaporama « %s » enregistré.', $saved->getTitle()));
+                    $this->addFlash('success', [] === $recipients
+                        ? \sprintf('Diaporama « %s » enregistré.', $saved->getTitle())
+                        : \sprintf('Diaporama « %s » enregistré et partagé avec %s.', $saved->getTitle(), implode(', ', array_map(static fn (Account $recipient): string => $recipient->getDisplayName(), $recipients))));
 
                     return $this->redirectToRoute('app_slideshows', status: Response::HTTP_SEE_OTHER);
                 }
@@ -182,23 +212,34 @@ final class SlideshowController extends AbstractController
         // l'envoi.
         $selection = $form->isSubmitted() ? SlideshowSettings::postIds($form->get('posts')->getData()) : (null === $initial ? null : SlideshowSettings::postIds($initial['posts'] ?? null));
 
+        // Grille : publications de la période réglée (toutes, sans période), les plus récentes d'abord.
+        $from = $form->get('from')->getData();
+        $to = $form->get('to')->getData();
+        $candidates = $this->posts->forSlideshow($account, SlideshowType::MAX_POSTS, $from instanceof \DateTimeImmutable ? $from : null, $to instanceof \DateTimeImmutable ? $to : null);
+
         return $this->render('slideshow/settings.html.twig', [
             'account' => $account,
             'slideshow' => $slideshow,
             'form' => $form,
             'posts' => $candidates,
             'selection' => $selection,
+            'shares' => $slideshow instanceof Slideshow ? $this->shares->of($slideshow) : [],
+            'from' => $from instanceof \DateTimeImmutable ? $from->format('Y-m-d') : '',
+            'to' => $to instanceof \DateTimeImmutable ? $to->format('Y-m-d') : '',
             'videoUrl' => $this->generateUrl('app_slideshow_video_start', null !== $scope ? ['diaporama' => $scope] : []),
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
     /**
-     * Enregistre les réglages : nouveau diaporama, ou mise à jour de celui qu'on modifie.
+     * Enregistre les réglages (nouveau diaporama, ou mise à jour de celui qu'on modifie), puis le partage avec les
+     * comptes du champ « Partager avec », vérifiés avant l'enregistrement.
      *
      * @param FormInterface<array<string, mixed>|null> $form
      * @param array<string, mixed>                     $values
+     *
+     * @return array{Slideshow, list<Account>}|null
      */
-    private function save(FormInterface $form, Account $account, ?Slideshow $slideshow, array $values): ?Slideshow
+    private function save(FormInterface $form, Account $account, ?Slideshow $slideshow, array $values): ?array
     {
         $title = \is_string($values['title'] ?? null) ? trim($values['title']) : '';
         if ('' === $title) {
@@ -207,20 +248,39 @@ final class SlideshowController extends AbstractController
             return null;
         }
         try {
+            $recipients = $this->recipients->resolve(\is_string($values['share'] ?? null) ? $values['share'] : '');
+            foreach ($recipients as $recipient) {
+                if ($recipient->getId()->equals($account->getId())) {
+                    throw new \DomainException('Inutile de partager le diaporama avec vous-même : retirez votre compte de la liste.');
+                }
+            }
+        } catch (\DomainException $e) {
+            $form->get('share')->addError(new FormError($e->getMessage()));
+
+            return null;
+        }
+        try {
             // Musique importée tout de suite : le diaporama enregistré la retrouve, même partagé.
             $this->music->choice(\is_array($values['music'] ?? null) && \is_string($values['music']['track'] ?? null) ? $values['music']['track'] : null, 0);
             if ($slideshow instanceof Slideshow) {
                 $this->slideshows->update($slideshow, $title, SlideshowSettings::toStored($values));
-
-                return $slideshow;
+            } else {
+                $slideshow = $this->slideshows->create($account, $title, SlideshowSettings::toStored($values));
             }
-
-            return $this->slideshows->create($account, $title, SlideshowSettings::toStored($values));
         } catch (OpenverseException|\DomainException $e) {
             $form->addError(new FormError($e->getMessage()));
 
             return null;
         }
+        try {
+            $this->slideshows->shareAll([$slideshow], $recipients);
+        } catch (\DomainException $e) {
+            // Enregistré, mais pas partagé (diaporama déjà partagé avec le nombre maximal de comptes).
+            $this->addFlash('error', $e->getMessage());
+            $recipients = [];
+        }
+
+        return [$slideshow, $recipients];
     }
 
     /**

@@ -71,25 +71,47 @@ final readonly class Slideshows
     }
 
     /**
-     * Partage le diaporama avec un compte ; déjà partagé, rien ne change.
+     * Partage chaque diaporama avec chaque compte (déjà partagé, rien ne change). Tout est vérifié avant le premier
+     * partage : un compte refusé (le sien) ou un diaporama plein, et rien n'est partagé.
+     *
+     * @param list<Slideshow> $slideshows
+     * @param list<Account>   $recipients
+     *
+     * @return list<SlideshowShare> partages créés
      *
      * @throws \DomainException
      */
-    public function share(Slideshow $slideshow, Account $recipient): SlideshowShare
+    public function shareAll(array $slideshows, array $recipients): array
     {
-        $existing = $this->shares->findFor($slideshow, $recipient);
-        if ($existing instanceof SlideshowShare) {
-            return $existing;
+        $pending = [];
+        foreach ($slideshows as $slideshow) {
+            $count = $this->shares->countOf($slideshow);
+            foreach ($recipients as $recipient) {
+                if ($slideshow->isOwnedBy($recipient)) {
+                    throw new \DomainException(\count($slideshows) > 1 ? 'Ces diaporamas sont déjà les vôtres : retirez votre propre compte de la liste.' : 'Ce diaporama est déjà le vôtre.');
+                }
+                if ($this->shares->findFor($slideshow, $recipient) instanceof SlideshowShare) {
+                    continue;
+                }
+                if (++$count > SlideshowShare::MAX_PER_SLIDESHOW) {
+                    throw new \DomainException(\sprintf('Le diaporama « %s » ne peut pas être partagé avec plus de %d comptes.', $slideshow->getTitle(), SlideshowShare::MAX_PER_SLIDESHOW));
+                }
+                $pending[] = [$slideshow, $recipient];
+            }
         }
-        if ($this->shares->countOf($slideshow) >= SlideshowShare::MAX_PER_SLIDESHOW) {
-            throw new \DomainException(\sprintf('Ce diaporama est déjà partagé avec %d comptes.', SlideshowShare::MAX_PER_SLIDESHOW));
+        $now = $this->clock->now();
+        $created = [];
+        foreach ($pending as [$slideshow, $recipient]) {
+            $share = new SlideshowShare($slideshow, $recipient, $now);
+            $this->em->persist($share);
+            $created[] = $share;
         }
-        $share = new SlideshowShare($slideshow, $recipient, $this->clock->now());
-        $this->em->persist($share);
         $this->em->flush();
-        $this->events->dispatch(new SlideshowShared($share));
+        foreach ($created as $share) {
+            $this->events->dispatch(new SlideshowShared($share));
+        }
 
-        return $share;
+        return $created;
     }
 
     public function unshare(SlideshowShare $share): void

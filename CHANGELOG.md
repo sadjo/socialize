@@ -7,6 +7,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.82] - 2026-12-07
+
+### Added
+
+- Slideshows: in *My slideshows*, each slideshow lists the accounts it is shared with (avatar and name) (slideshow)
+- Slideshows: check several slideshows in *My slideshows* and share them at once with one or more accounts, from a
+  *Share the selection* card shown as soon as one slideshow is checked (slideshow)
+- Slideshows: a *Share with* field when saving a slideshow shares it right away with one or more accounts; the
+  accounts it is already shared with are listed below it when editing (slideshow)
+- Slideshows: the share screen accepts several accounts at once, separated by spaces (slideshow)
+- Slideshows: on the settings screen, a post with several photos or videos is browsed with arrows or a swipe, and
+  each thumbnail shows the post audience (public, followers, private, group names) at the bottom right (slideshow)
+
+### Changed
+
+- Slideshows: the start screen shows the title in large type over a darkened grid of the slideshow thumbnails, with
+  *Start* and *Show on a TV* side by side and *Edit settings* below, smaller (slideshow)
+
+### Fixed
+
+- Slideshows: posts older than the 500 most recent ones can be chosen again: the settings grid loads the posts of the
+  chosen period, reloaded when the dates change, and the player loads the chosen posts whatever their date
+  (slideshow)
+
 ## [0.9.81] - 2026-12-06
 
 ### Fixed

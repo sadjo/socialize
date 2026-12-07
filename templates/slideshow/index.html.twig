@@ -19,18 +19,39 @@
     {% endif %}
 
     {% if tab == 'mine' %}
+        {# Une case par diaporama : les diaporamas cochés se partagent d'un coup (carte « Partager la sélection »), le
+           formulaire étant hors de la liste (attribut form), qui contient déjà ceux de suppression. La carte n'apparaît
+           qu'avec au moins un diaporama coché (slideshow-bulk), ou après un envoi refusé, pour en montrer l'erreur. #}
+        <div class="slideshow-mine" data-controller="slideshow-bulk">
         <section class="card">
             {% if mine is empty %}
                 <p class="small">Aucun diaporama pour l’instant. {% if canCreate %}Réglez-en un depuis <b>Créer › Diaporama</b>, puis touchez « Enregistrer le diaporama ».{% endif %}</p>
             {% else %}
                 <ul class="group-list slideshow-list">
                     {% for slideshow in mine %}
-                        {% set shared = sharedCounts[slideshow.publicId] %}
+                        {% set recipients = shares[slideshow.publicId] %}
+                        {% set shared = recipients|length %}
                         {% set count = postCounts[slideshow.publicId] %}
+                        {% set box = form.slideshows[loop.index0] %}
                         <li class="row wrap">
+                            <label class="slideshow-check" title="Cocher pour partager">{{ form_widget(box, {attr: {form: 'slideshow-bulk', 'data-slideshow-bulk-target': 'box', 'data-action': 'slideshow-bulk#update', 'aria-label': 'Sélectionner « ' ~ slideshow.title ~ ' »'}}) }}</label>
                             <span class="group-icon">{{ ui.icon('play', 'sm') }}</span>
                             <div class="grow"><b>{{ slideshow.title }}</b>
-                                <div class="small">{{ count }} publication{{ count > 1 ? 's' }} · modifié le {{ slideshow.updatedAt|format_date('long', locale: 'fr') }}{% if shared %} · partagé avec {{ shared }} compte{{ shared > 1 ? 's' }}{% endif %}</div></div>
+                                <div class="small">{{ count }} publication{{ count > 1 ? 's' }} · modifié le {{ slideshow.updatedAt|format_date('long', locale: 'fr') }}</div>
+                                {% if shared %}
+                                    {# Comptes avec qui le diaporama est partagé : avatars et noms (les premiers, puis le nombre restant). #}
+                                    <div class="slideshow-recipients small">
+                                        <span>Partagé avec</span>
+                                        {% for share in recipients|slice(0, 5) %}
+                                            {% set who = share.recipient %}
+                                            <span class="slideshow-recipient" title="@{{ who.acct }}{% if not who.local %} · fédivers{% endif %}">{{ ui.avatar(who, 20) }}<span class="name">{{ who.displayName }}</span></span>
+                                        {% endfor %}
+                                        {% if shared > 5 %}<a href="{{ path('app_slideshow_share', {id: slideshow.publicId}) }}">et {{ shared - 5 }} autre{{ shared - 5 > 1 ? 's' }}</a>{% endif %}
+                                    </div>
+                                {% else %}
+                                    <div class="small slideshow-recipients">Pas encore partagé</div>
+                                {% endif %}
+                            </div>
                             <div class="slideshow-actions">
                                 <a class="btn sm pri" href="{{ path('app_slideshow_play', {id: slideshow.publicId}) }}" data-turbo="false">{{ ui.icon('play', 'xs') }}Lire</a>
                                 <a class="btn sm" href="{{ path('app_slideshow_edit', {id: slideshow.publicId}) }}">{{ ui.icon('sliders', 'xs') }}Modifier</a>
@@ -45,6 +66,20 @@
                 </ul>
             {% endif %}
         </section>
+        {% if form %}
+            <section class="card slideshow-bulk" data-slideshow-bulk-target="panel"{% if not form.vars.submitted %} hidden{% endif %}>
+                <h2>Partager la sélection</h2>
+                <p class="small">Indiquez les comptes avec qui partager les diaporamas cochés. Ils verront <b>toutes</b> les photos et vidéos de ces diaporamas, même celles réservées à vos abonnés, à un groupe ou privées.</p>
+                {{ form_start(form, {attr: {id: 'slideshow-bulk', class: 'form'}}) }}
+                    {{ form_errors(form) }}
+                    {{ form_errors(form.slideshows) }}
+                    <p class="slideshow-count" data-slideshow-bulk-target="count" aria-live="polite"></p>
+                    <div class="slideshow-share-account">{{ form_row(form.account) }}</div>
+                    <button class="btn pri" data-slideshow-bulk-target="submit">{{ ui.icon('send', 'xs') }}Partager la sélection</button>
+                {{ form_end(form) }}
+            </section>
+        {% endif %}
+        </div>
     {% else %}
         <section class="card">
             <ul class="group-list slideshow-list">
