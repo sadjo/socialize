@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Web\Slideshow;
 
+use App\Core\Domain\Post\Post;
 use App\Core\Domain\Post\Visibility;
 
 /**
@@ -189,6 +190,25 @@ final readonly class SlideshowSettings
     /**
      * La date de publication est dans la période choisie (bornes comprises, au jour près).
      */
+    /**
+     * Publications cochées (dans l'ordre de la sélection) qui sont de la période réglée, parmi celles trouvées.
+     *
+     * @param list<Post> $found publications cochées encore présentes
+     *
+     * @return list<string>
+     */
+    public static function inPeriodOnly(self $settings, array $found): array
+    {
+        $kept = [];
+        foreach ($found as $post) {
+            if ($settings->inPeriod($post->getPublishedAt())) {
+                $kept[$post->getPublicId()] = true;
+            }
+        }
+
+        return array_values(array_filter($settings->posts, static fn (string $id): bool => isset($kept[$id])));
+    }
+
     public function inPeriod(\DateTimeImmutable $publishedAt): bool
     {
         $day = $publishedAt->format('Y-m-d');

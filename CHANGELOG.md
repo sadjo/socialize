@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.87] - 2026-12-07
+
+### Fixed
+
+- Slideshows: a saved slideshow only keeps the checked posts of its period, so its cover and post count match what
+  it shows; slideshows saved before are tidied once when the *Slideshows* screen opens (slideshow)
+- Slideshows: two slideshows of the same account can no longer have the same title, and the settings form is only
+  sent once, even on a double tap (slideshow)
+
 ## [0.9.86] - 2026-12-07
 
 ### Fixed

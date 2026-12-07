@@ -22,6 +22,11 @@ export default class extends Controller {
         clearTimeout(this.timer);
     }
 
+    /* Retour sur la page (bouton Précédent, page gardée en mémoire) : un nouvel envoi redevient possible. */
+    ready() {
+        this.sending = false;
+    }
+
     /* Case d'une publication : retenue pour les rechargements de la grille. */
     toggle({ target }) {
         if (target.checked) this.unchecked.delete(target.value); else this.unchecked.add(target.value);
@@ -147,7 +152,13 @@ export default class extends Controller {
      * Toutes les publications cochées partent, même celles cachées par les filtres : le serveur applique lui-même la
      * période, les visibilités et le type, et retient la sélection pour la rendre au retour du lecteur.
      */
-    submit() {
+    submit(event) {
+        // Un seul envoi à la fois : un double toucher sur « Enregistrer » créait deux diaporamas identiques.
+        if (this.sending) {
+            event.preventDefault();
+            return;
+        }
+        this.sending = true;
         this.selectionTarget.value = this.boxTargets.filter((box) => box.checked).map((box) => box.value).join(',');
     }
 }

@@ -39,6 +39,7 @@ final readonly class Slideshows
         if ($this->slideshows->countOwnedBy($owner) >= Slideshow::MAX_PER_ACCOUNT) {
             throw new \DomainException(\sprintf('Vous avez déjà %d diaporamas : supprimez-en un avant d’en enregistrer un autre.', Slideshow::MAX_PER_ACCOUNT));
         }
+        $this->assertFreeTitle($owner, $title, null);
         $slideshow = new Slideshow($owner, $title, $settings, $this->clock->now());
         $this->em->persist($slideshow);
         $this->em->flush();
@@ -53,6 +54,7 @@ final readonly class Slideshows
      */
     public function update(Slideshow $slideshow, string $title, array $settings): void
     {
+        $this->assertFreeTitle($slideshow->getOwner(), $title, $slideshow);
         $slideshow->change($title, $settings, $this->clock->now());
         $this->em->flush();
     }
@@ -135,5 +137,18 @@ final readonly class Slideshows
     public function canView(Slideshow $slideshow, ?Account $account): bool
     {
         return $account instanceof Account && ($slideshow->isOwnedBy($account) || $this->shares->findFor($slideshow, $account) instanceof SlideshowShare);
+    }
+
+    /**
+     * Un titre par diaporama du compte : évite les doublons (enregistrement envoyé deux fois, même diaporama recréé).
+     *
+     * @throws \DomainException
+     */
+    private function assertFreeTitle(Account $owner, string $title, ?Slideshow $self): void
+    {
+        $taken = $this->slideshows->findOwnedTitled($owner, Slideshow::cleanTitle($title));
+        if ($taken instanceof Slideshow && !$taken->getId()->equals($self?->getId())) {
+            throw new \DomainException(\sprintf('Vous avez déjà un diaporama « %s » : choisissez un autre titre, ou modifiez celui-là depuis l’écran Diaporamas.', $taken->getTitle()));
+        }
     }
 }

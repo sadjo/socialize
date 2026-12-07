@@ -70,7 +70,7 @@ laissé : période, visibilités, médias, publications cochées et musique sont
 
 ## Diaporamas enregistrés
 
-Pour garder un diaporama, donnez-lui un **titre** dans la carte **Enregistrer**, puis touchez **Enregistrer le diaporama** :
+Pour garder un diaporama, donnez-lui un **titre** dans la carte **Enregistrer** (chacun de vos diaporamas a le sien), puis touchez **Enregistrer le diaporama** :
 tous ses réglages sont gardés (période, visibilités, médias, ordre, publications cochées, musique…). Pour le partager
 tout de suite, indiquez dans **Partager avec** un ou plusieurs comptes (`@nom` ou `@nom@serveur`, séparés par des
 espaces) : ils le reçoivent dès l'enregistrement (voir [Partager un diaporama](#partager-un-diaporama)). Un compte

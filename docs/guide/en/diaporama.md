@@ -66,7 +66,7 @@ again.
 
 ## Saved slideshows
 
-To keep a slideshow, give it a **title** (*Titre*) in the **Enregistrer** (save) card, then tap **Enregistrer le diaporama**
+To keep a slideshow, give it a **title** (*Titre*) in the **Enregistrer** (save) card (each of your slideshows has its own), then tap **Enregistrer le diaporama**
 (save the slideshow): all its settings are kept (period, visibilities, media, order, checked posts, music…). To share
 it right away, enter one or more accounts in **Partager avec** (share with), as `@name` or `@name@server`, separated
 by spaces: they get it as soon as it is saved (see [Sharing a slideshow](#sharing-a-slideshow)). If an account cannot

@@ -399,6 +399,58 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertSame([], $ids($crawler), 'Seulement ses propres publications.');
     }
 
+    public function testTwoSlideshowsCannotHaveTheSameTitle(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $photo = $this->publish($camille->getAccount(), 'Plage');
+        $this->saved($camille, [$photo], 'Été 2023');
+        $other = $this->saved($camille, [$photo], 'Hiver');
+
+        // Même titre (espaces compris) : refusé, signalé sous le titre ; un seul diaporama.
+        $this->submit([$photo], ['title' => ' Été   2023 '], save: true);
+        self::assertResponseIsUnprocessable();
+        self::assertSelectorTextContains('.slideshow-save .field-errors', 'Vous avez déjà un diaporama « Été 2023 »');
+        self::assertCount(2, self::getContainer()->get(SlideshowRepository::class)->findAll());
+
+        // Un autre diaporama ne peut pas prendre ce titre ; le sien se garde en le modifiant.
+        $this->submit([$photo], ['title' => 'Été 2023'], save: true, url: '/diaporamas/'.$other->getPublicId());
+        self::assertResponseIsUnprocessable();
+        $summer = $this->slideshow('Été 2023');
+        $this->submit([$photo], ['title' => 'Été 2023', 'photoDuration' => '9'], save: true, url: '/diaporamas/'.$summer->getPublicId());
+        self::assertResponseRedirects('/diaporamas');
+    }
+
+    public function testOnlyThePostsOfThePeriodAreKeptAndOldSlideshowsAreTidied(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $old = $this->publish($camille->getAccount(), 'Ancienne', date: '2021-03-10 12:00');
+        $inYear = $this->publish($camille->getAccount(), '2021', date: '2021-08-01 12:00');
+        $recent = $this->publish($camille->getAccount(), 'Récente', date: '2026-06-01 10:00');
+
+        // Enregistré avec une publication cochée hors de la période : elle n'est pas gardée.
+        $this->submit([$recent, $inYear, $old], ['title' => '2021', 'from' => '2021-01-01', 'to' => '2021-12-31'], save: true);
+        $saved = $this->slideshow('2021');
+        self::assertSame($inYear->getPublicId().','.$old->getPublicId(), $saved->getSettings()['posts']);
+        self::assertTrue($saved->hasPostsInPeriod());
+
+        // Diaporama enregistré avant la v0.9.87 : remis en ordre à l'affichage de la liste, sans changer de date.
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $before = self::getContainer()->get(\App\Core\Application\Slideshow\Slideshows::class)->create($this->user('camille')->getAccount(), 'Ancien 2021', ['posts' => implode(',', [$recent->getPublicId(), $inYear->getPublicId(), $old->getPublicId()]), 'from' => '2021-01-01', 'to' => '2021-12-31']);
+        $updatedAt = $before->getUpdatedAt();
+        $crawler = $this->client->request('GET', '/diaporamas');
+        $em->clear();
+        $tidied = $this->slideshow('Ancien 2021');
+        self::assertSame($inYear->getPublicId().','.$old->getPublicId(), $tidied->getSettings()['posts']);
+        self::assertTrue($tidied->hasPostsInPeriod());
+        self::assertSame($updatedAt->format('Y-m-d H:i:s'), $tidied->getUpdatedAt()->format('Y-m-d H:i:s'), 'Date de modification inchangée.');
+        $tile = $crawler->filter('.slideshow-list li')->reduce(static fn (Crawler $li): bool => 'Ancien 2021' === $li->filter('b')->text());
+        self::assertStringContainsString('2 publications', $tile->text(), 'Nombre de publications de la période.');
+        $media = $inYear->getMedia()->first();
+        self::assertNotFalse($media);
+        $thumb = self::getContainer()->get(\App\Media\Application\MediaUrls::class)->derivative($media, \App\Core\Domain\Media\MediaAttachment::DERIVATIVE_THUMB);
+        self::assertSame($thumb, $tile->filter('img.ss-tile-cover')->attr('src'), 'Couverture : la première publication de la période.');
+    }
+
     public function testASlideshowSharedWithAFediverseAccountByPrivateMessage(): void
     {
         $camille = $this->register('camille');
