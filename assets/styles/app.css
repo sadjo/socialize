@@ -1323,6 +1323,11 @@ a.sv-ig{text-decoration:underline;text-underline-offset:2px}
 .slideshow-pick{cursor:pointer}
 .slideshow-pick[hidden]{display:none}
 .slideshow-pick:has(input:not(:checked)) img{opacity:.35;filter:grayscale(1)}
+/* Case d'une publication : rond plein, bleu avec une coche blanche quand elle est cochée, vide et cerclé de blanc sinon. */
+.slideshow-pick .story-pick{width:auto;height:auto;background:none;top:7px;left:7px}
+.slideshow-pick .story-pick input{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin:0;border-radius:50%;border:2px solid #fff;background:oklch(0 0 0 / .35) center/16px no-repeat;box-shadow:0 1px 4px oklch(0 0 0 / .45);transition:background-color .15s,border-color .15s}
+.slideshow-pick .story-pick input:checked{background-color:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.slideshow-pick .story-pick input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* Bas de la vignette : date à gauche, portée à droite ; faute de place (téléphone), la portée passe au-dessus. */
 .slideshow-meta{position:absolute;z-index:1;left:6px;right:6px;bottom:6px;display:flex;flex-wrap:wrap-reverse;align-items:center;gap:4px;pointer-events:none}
 .slideshow-date,.slideshow-vis{padding:2px 7px;border-radius:999px;background:oklch(0 0 0 / .55);color:#fff;font-size:.72rem;white-space:nowrap}

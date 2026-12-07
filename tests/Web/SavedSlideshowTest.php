@@ -337,6 +337,8 @@ final class SavedSlideshowTest extends AppWebTestCase
         $crawler = $this->client->request('GET', '/diaporamas/nouveau');
         $tile = $crawler->filter(\sprintf('.slideshow-pick:has(input[value="%s"])', $album->getPublicId()));
         self::assertSame('carousel', $tile->attr('data-controller'));
+        self::assertSame('pick-'.$album->getPublicId(), $tile->attr('for'), 'Un toucher sur la vignette coche sa case, pas la flèche « Média précédent ».');
+        self::assertCount(1, $tile->filter('input[type="checkbox"]#pick-'.$album->getPublicId()));
         self::assertCount(3, $tile->filter('.track .slide img'));
         self::assertSame('1/3', $tile->filter('.cnt')->text());
         self::assertCount(1, $tile->filter('button.nb.next[data-action="carousel#next"]'));

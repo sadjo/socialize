@@ -13,7 +13,10 @@
             {% for post in posts %}
                 {% set ready = post.media|filter(m => m.ready) %}
                 {% set videos = ready|filter(m => m.video)|length %}
-                <label class="gt slideshow-pick" data-slideshow-setup-target="post"{% if ready|length > 1 %} data-controller="carousel" data-carousel-count-value="{{ ready|length }}"{% endif %}
+                {# Vignette reliée à sa case (for) : un toucher n'importe où la coche ou la décoche. Sans for, le label
+                   viserait son premier élément étiquetable, la flèche « Média précédent » d'une publication de plusieurs
+                   médias. Les flèches, elles, ne font que parcourir les médias. #}
+                <label class="gt slideshow-pick" for="pick-{{ post.publicId }}" data-slideshow-setup-target="post"{% if ready|length > 1 %} data-controller="carousel" data-carousel-count-value="{{ ready|length }}"{% endif %}
                        data-date="{{ post.publishedAt|date('Y-m-d') }}" data-visibility="{{ post.visibility.value }}"{% if post.visibility.value == 'groups' %} data-groups="{{ post.audienceGroups|map(g => g.publicId)|join(' ') }}"{% endif %} data-photos="{{ ready|length - videos }}" data-videos="{{ videos }}"
                        data-first-video="{{ ready is not empty and ready|first.video ? 1 : 0 }}"
                        data-duration="{{ ready|filter(m => m.video)|reduce((sum, m) => sum + (m.duration ?? 15), 0)|round }}"
@@ -36,7 +39,7 @@
                         <button type="button" class="nb prev" data-carousel-target="prev" data-action="carousel#prev" aria-label="Média précédent" hidden>{{ ui.icon('left', 'sm') }}</button>
                         <button type="button" class="nb next" data-carousel-target="next" data-action="carousel#next" aria-label="Média suivant">{{ ui.icon('right', 'sm') }}</button>
                     {% elseif post.hasVideo %}<span class="gi">{{ ui.icon('reel', 'sm') }}</span>{% endif %}
-                    <span class="story-pick"><input type="checkbox" value="{{ post.publicId }}"{% if selection is null or post.publicId in selection %} checked{% endif %} data-slideshow-setup-target="box" data-action="slideshow-setup#toggle"></span>
+                    <span class="story-pick"><input type="checkbox" id="pick-{{ post.publicId }}" value="{{ post.publicId }}"{% if selection is null or post.publicId in selection %} checked{% endif %} data-slideshow-setup-target="box" data-action="slideshow-setup#toggle"></span>
                     {# Date en bas à gauche, portée (publique, abonnés, groupes…) en bas à droite. #}
                     <span class="slideshow-meta">
                         <span class="slideshow-date">{{ post.publishedAt|format_date('medium', locale: 'fr') }}</span>
