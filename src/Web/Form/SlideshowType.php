@@ -73,6 +73,13 @@ final class SlideshowType extends AbstractType
                 'attr' => ['data-slideshow-setup-target' => 'selection'],
                 'constraints' => [new Assert\Regex('/^[1-9A-HJ-NP-Za-km-z,]*$/', message: 'La sélection n’est pas valide.'), new Assert\Length(max: self::MAX_POSTS * 24)],
             ])
+            // Couverture du diaporama choisie dans la grille : identifiant public d'un média (vide : la première
+            // publication retenue).
+            ->add('cover', HiddenType::class, [
+                'required' => false,
+                'attr' => ['data-slideshow-setup-target' => 'cover'],
+                'constraints' => [new Assert\Regex('/^[1-9A-HJ-NP-Za-km-z]{0,24}$/', message: 'La couverture choisie n’est pas valide.')],
+            ])
             ->add('from', DateType::class, [
                 'label' => 'Du',
                 'required' => false,

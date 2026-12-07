@@ -34,6 +34,10 @@ Each thumbnail shows the post date at the bottom left, and its **audience** at t
 for followers, *Privé* for private, or the names of its groups). A post with several photos or videos can be browsed
 with the thumbnail arrows, or by swiping left or right; the counter (*1/3*) shows which media is displayed.
 
+To choose the slideshow **cover** (the image of its thumbnail on the *Diaporamas* screen), show the wanted photo in
+its thumbnail, then tap the round button next to the checkbox: the thumbnail is outlined and marked *Couverture*.
+Tapping it again goes back to the automatic choice, the first post kept (as when the cover post is unchecked).
+
 ## Background music
 
 Pick free music as for a post (search, preview, favorites). It fades in and plays during photos and videos without

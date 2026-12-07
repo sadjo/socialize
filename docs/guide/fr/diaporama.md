@@ -37,6 +37,11 @@ Chaque vignette montre la date de la publication en bas à gauche, et sa **port�
 flèches de la vignette, ou d'un glissement du doigt vers la gauche ou la droite ; le compteur (*1/3*) indique le média
 affiché.
 
+Pour choisir la **couverture** du diaporama (l'image de sa vignette dans l'écran *Diaporamas*), affichez la photo
+voulue dans sa vignette, puis touchez le bouton rond à côté de la case : la vignette est entourée et marquée
+*Couverture*. Le toucher de nouveau revient au choix automatique, la première publication retenue (c'est aussi le
+cas si la publication de la couverture est décochée).
+
 ## Musique de fond
 
 Choisissez une musique libre comme pour une publication (recherche, écoute, favoris). Elle démarre en fondu et joue

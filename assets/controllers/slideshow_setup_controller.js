@@ -10,16 +10,49 @@ import { Controller } from '@hotwired/stimulus';
  * change, elle est rechargée (turbo-frame « slideshow-posts »), et les publications décochées le restent.
  */
 export default class extends Controller {
-    static targets = ['post', 'box', 'from', 'to', 'media', 'visibility', 'duration', 'allMedia', 'selection', 'summary', 'submit', 'grid'];
+    static targets = ['post', 'box', 'from', 'to', 'media', 'visibility', 'duration', 'allMedia', 'selection', 'summary', 'submit', 'grid', 'cover'];
     static values = { postsUrl: String };
 
     connect() {
         this.unchecked = new Set(this.boxTargets.filter((box) => !box.checked).map((box) => box.value));
+        this.markCover({ show: true });
         this.filter();
     }
 
     disconnect() {
         clearTimeout(this.timer);
+    }
+
+    /*
+     * Couverture : le média affiché de la publication (média courant du carrousel). Toucher de nouveau le bouton sur la
+     * couverture revient au choix automatique (première publication retenue). La publication est cochée au passage.
+     */
+    chooseCover(event) {
+        if (!this.hasCoverTarget) return;
+        const post = event.currentTarget.closest('[data-slideshow-setup-target="post"]');
+        const slides = [...post.querySelectorAll('.slide[data-media]')];
+        const shown = slides[Number(post.dataset.carouselIndexValue || 0)] || slides[0];
+        if (!shown) return;
+        this.coverTarget.value = this.coverTarget.value === shown.dataset.media ? '' : shown.dataset.media;
+        const box = post.querySelector('input[type=checkbox]');
+        if (this.coverTarget.value && !box.checked) {
+            box.checked = true;
+            this.unchecked.delete(box.value);
+            this.estimate();
+        }
+        this.markCover({ show: false });
+    }
+
+    /* Vignette de la couverture mise en évidence ; à l'ouverture, son carrousel montre le média choisi. */
+    markCover({ show }) {
+        const cover = this.hasCoverTarget ? this.coverTarget.value : '';
+        this.postTargets.forEach((post) => {
+            const slides = [...post.querySelectorAll('.slide[data-media]')];
+            const index = cover ? slides.findIndex((slide) => slide.dataset.media === cover) : -1;
+            post.classList.toggle('is-cover', index >= 0);
+            post.querySelector('.slideshow-cover-btn')?.setAttribute('aria-pressed', String(index >= 0));
+            if (show && index > 0 && post.dataset.controller?.includes('carousel')) post.dataset.carouselIndexValue = String(index);
+        });
     }
 
     /* Retour sur la page (bouton Précédent, page gardée en mémoire) : un nouvel envoi redevient possible. */
@@ -51,6 +84,7 @@ export default class extends Controller {
     /* Grille rechargée : les publications décochées le restent, puis filtres et résumé. */
     loaded() {
         this.boxTargets.forEach((box) => { box.checked = !this.unchecked.has(box.value); });
+        this.markCover({ show: true });
         this.filter();
     }
 
