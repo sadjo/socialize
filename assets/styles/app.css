@@ -989,6 +989,7 @@ label.act{cursor:pointer}
 .invite-link{border-color:var(--accent)}
 .invite-link .row{margin-top:10px}
 .invitations td{vertical-align:top}
+.invite-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 .chip.invite-pending{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 .chip.invite-used{color:var(--ok)}
 

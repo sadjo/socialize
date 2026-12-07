@@ -31,6 +31,9 @@ prévenu de chaque nouveau compte dans les notifications.
 pour le transmettre autrement. Il fonctionne même quand les inscriptions sont fermées ; une invitation en attente peut
 être révoquée.
 
+**Supprimer**, après confirmation, retire une invitation de la liste, quel que soit son état. Une invitation en attente
+supprimée ne fonctionne plus ; le compte créé avec une invitation utilisée n'est pas touché.
+
 ## Bloc Instance
 
 *Administration › Instance* modifie le bloc affiché à côté des fils : un titre et un texte en Markdown, avec une barre

@@ -28,6 +28,9 @@ new account.
 *Administration › Invitations* creates a single-use sign-up link, valid for 7 days, sent by email or copied to pass it
 on otherwise. It works even when sign-ups are closed; a pending invitation can be revoked.
 
+**Supprimer** (delete), once confirmed, removes an invitation from the list, whatever its state. A deleted pending
+invitation no longer works; the account created with a used invitation is not affected.
+
 ## Instance block
 
 *Administration › Instance* edits the block shown next to the feeds: a title and Markdown text, with an editing toolbar
