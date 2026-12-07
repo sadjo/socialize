@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.88] - 2026-12-07
+
+### Fixed
+
+- Sessions are kept in the data volume (`SESSION_DIR`, `/data/sessions` in the image) and for 7 days of inactivity:
+  an update or a long time on a form no longer makes its security check fail (CSRF error) (sessions)
+
 ## [0.9.87] - 2026-12-07
 
 ### Fixed
