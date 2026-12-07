@@ -44,6 +44,7 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
     DATABASE_URL="sqlite:////data/socialize.db" \
     MESSENGER_TRANSPORT_DSN="doctrine://default?auto_setup=0" \
     STORAGE_DIR="/media" \
+    SESSION_DIR="/data/sessions" \
     WORKERS=1 \
     SERVER_NAME="localhost"
 
