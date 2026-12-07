@@ -17,6 +17,7 @@ use App\Web\Form\SlideshowShareType;
 use App\Web\Security\CurrentAccount;
 use App\Web\Slideshow\ShareRecipients;
 use App\Web\Slideshow\SlideshowSettings;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -43,6 +44,7 @@ final class SlideshowLibraryController extends AbstractController
         private readonly CurrentAccount $currentAccount,
         private readonly ShareRecipients $recipients,
         private readonly PostRepository $posts,
+        private readonly EntityManagerInterface $em,
     ) {
     }
 
@@ -81,6 +83,7 @@ final class SlideshowLibraryController extends AbstractController
         } elseif ($request->isMethod('POST')) {
             throw $this->createNotFoundException('Aucun diaporama à partager.');
         }
+        $this->tidy([...$mine, ...array_map(static fn (SlideshowShare $share): Slideshow => $share->getSlideshow(), $received)]);
         $submitted = $form?->isSubmitted() ?? false;
         // Onglet demandé, s'il a du contenu ; sinon celui qui en a (mes diaporamas d'abord).
         $tab = !$submitted && self::TAB_SHARED === $request->query->getString('onglet') && [] !== $received ? 'shared' : ([] !== $mine || [] === $received ? 'mine' : 'shared');
@@ -183,6 +186,28 @@ final class SlideshowLibraryController extends AbstractController
         $this->addFlash('success', \sprintf('Diaporama « %s » retiré de votre liste.', $title));
 
         return $this->redirectToRoute('app_slideshows', ['onglet' => self::TAB_SHARED], Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * Diaporamas enregistrés avant la v0.9.87 : leur sélection gardait les publications cochées hors de leur période
+     * (couverture et nombre de publications faux). Remise en ordre une fois, sans changer leur date de modification.
+     *
+     * @param list<Slideshow> $slideshows
+     */
+    private function tidy(array $slideshows): void
+    {
+        $changed = false;
+        foreach ($slideshows as $slideshow) {
+            if ($slideshow->hasPostsInPeriod()) {
+                continue;
+            }
+            $settings = SlideshowSettings::fromSaved($slideshow->getSettings());
+            $slideshow->keepPosts(SlideshowSettings::inPeriodOnly($settings, $this->posts->chosenForSlideshow($slideshow->getOwner(), $settings->posts)));
+            $changed = true;
+        }
+        if ($changed) {
+            $this->em->flush();
+        }
     }
 
     /**

@@ -22,6 +22,8 @@ class Slideshow
 {
     public const int MAX_TITLE_LENGTH = 100;
     public const int MAX_PER_ACCOUNT = 100;
+    /** Réglage noté avec une sélection limitée à la période (voir keepPosts()). */
+    public const string POSTS_IN_PERIOD = 'postsInPeriod';
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]
@@ -48,7 +50,7 @@ class Slideshow
     ) {
         $this->id = Uuid::v7();
         $this->updatedAt = $this->createdAt;
-        $this->title = $this->cleanTitle($title);
+        $this->title = self::cleanTitle($title);
     }
 
     public function getId(): Uuid
@@ -89,9 +91,29 @@ class Slideshow
      */
     public function change(string $title, array $settings, \DateTimeImmutable $now): void
     {
-        $this->title = $this->cleanTitle($title);
+        $this->title = self::cleanTitle($title);
         $this->settings = $settings;
         $this->updatedAt = $now;
+    }
+
+    /**
+     * Publications retenues remises en ordre (sans celles hors de la période réglée) : ni le titre ni la date de
+     * modification ne changent.
+     *
+     * @param list<string> $posts identifiants publics, dans l'ordre de la sélection
+     */
+    public function keepPosts(array $posts): void
+    {
+        $this->settings = ['posts' => implode(',', $posts), self::POSTS_IN_PERIOD => true] + $this->settings;
+    }
+
+    /**
+     * Sa sélection ne contient que des publications de sa période (diaporamas enregistrés depuis la v0.9.87 ; avant,
+     * les publications cochées hors de la période y restaient).
+     */
+    public function hasPostsInPeriod(): bool
+    {
+        return true === ($this->settings[self::POSTS_IN_PERIOD] ?? null);
     }
 
     public function getCreatedAt(): \DateTimeImmutable
@@ -104,7 +126,12 @@ class Slideshow
         return $this->updatedAt;
     }
 
-    private function cleanTitle(string $title): string
+    /**
+     * Titre tel qu'il est enregistré : espaces réduits, longueur bornée.
+     *
+     * @throws \DomainException titre vide
+     */
+    public static function cleanTitle(string $title): string
     {
         $title = trim(preg_replace('/\s+/u', ' ', $title) ?? '');
         if ('' === $title) {

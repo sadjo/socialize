@@ -6,7 +6,7 @@
 {% block content %}
 {# Réglages du diaporama : filtres, musique, puis publications cochées (toutes par défaut). Le formulaire part sans Turbo :
    le lecteur est une page entière, ouverte par le toucher « Lancer », qui permet le plein écran et le son. #}
-<div class="page slideshow-setup" data-controller="slideshow-setup" data-slideshow-setup-posts-url-value="{{ path('app_slideshow_posts') }}" data-action="turbo:frame-load->slideshow-setup#loaded">
+<div class="page slideshow-setup" data-controller="slideshow-setup" data-slideshow-setup-posts-url-value="{{ path('app_slideshow_posts') }}" data-action="turbo:frame-load->slideshow-setup#loaded pageshow@window->slideshow-setup#ready">
     <div class="page-h">
         <div class="grow">
             <h1>{{ slideshow ? slideshow.title : 'Nouveau diaporama' }}{{ ui.help('diaporama', null, 'le diaporama') }}</h1>

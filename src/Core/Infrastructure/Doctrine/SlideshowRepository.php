@@ -32,6 +32,14 @@ final class SlideshowRepository extends ServiceEntityRepository
         return $this->findBy(['owner' => $owner], ['updatedAt' => 'DESC'], Slideshow::MAX_PER_ACCOUNT);
     }
 
+    /**
+     * Diaporama du compte portant ce titre (tel qu'enregistré), s'il y en a un.
+     */
+    public function findOwnedTitled(Account $owner, string $title): ?Slideshow
+    {
+        return $this->findOneBy(['owner' => $owner, 'title' => $title]);
+    }
+
     public function countOwnedBy(Account $owner): int
     {
         return $this->count(['owner' => $owner]);

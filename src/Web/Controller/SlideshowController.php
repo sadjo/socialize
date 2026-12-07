@@ -173,13 +173,14 @@ final class SlideshowController extends AbstractController
             $save = $form->get('save');
             $saving = $save instanceof SubmitButton && $save->isClicked();
             $settings = SlideshowSettings::fromForm($values);
-            $slides = $this->data->slides($this->posts->chosenForSlideshow($account, $settings->posts), $settings);
+            $chosen = $this->posts->chosenForSlideshow($account, $settings->posts);
+            $slides = $this->data->slides($chosen, $settings);
             // Son des vidéos relevé pendant la préparation (vidéos publiées avant ce relevé) : gardé pour la suite.
             $this->em->flush();
             if ([] === $slides) {
                 $form->addError(new FormError('Aucune photo ni vidéo ne correspond à ces réglages : cochez au moins une publication de la période choisie.'));
             } elseif ($saving) {
-                $saved = $this->save($form, $account, $slideshow, $values);
+                $saved = $this->save($form, $account, $slideshow, $values, SlideshowSettings::inPeriodOnly($settings, $chosen));
                 if (null !== $saved) {
                     [$saved, $recipients] = $saved;
                     $this->memory->forget($account, $scope);
@@ -234,12 +235,16 @@ final class SlideshowController extends AbstractController
      * Enregistre les réglages (nouveau diaporama, ou mise à jour de celui qu'on modifie), puis le partage avec les
      * comptes du champ « Partager avec », vérifiés avant l'enregistrement.
      *
+     * Seules les publications cochées de la période réglée sont gardées : la couverture (première publication) et le
+     * nombre de publications du diaporama correspondent à ce qu'il montre.
+     *
      * @param FormInterface<array<string, mixed>|null> $form
      * @param array<string, mixed>                     $values
+     * @param list<string>                             $posts  publications retenues (identifiants publics)
      *
      * @return array{Slideshow, list<Account>}|null
      */
-    private function save(FormInterface $form, Account $account, ?Slideshow $slideshow, array $values): ?array
+    private function save(FormInterface $form, Account $account, ?Slideshow $slideshow, array $values, array $posts): ?array
     {
         $title = \is_string($values['title'] ?? null) ? trim($values['title']) : '';
         if ('' === $title) {
@@ -260,14 +265,20 @@ final class SlideshowController extends AbstractController
             return null;
         }
         try {
+            $stored = ['posts' => implode(',', $posts), Slideshow::POSTS_IN_PERIOD => true] + SlideshowSettings::toStored($values);
             // Musique importée tout de suite : le diaporama enregistré la retrouve, même partagé.
             $this->music->choice(\is_array($values['music'] ?? null) && \is_string($values['music']['track'] ?? null) ? $values['music']['track'] : null, 0);
             if ($slideshow instanceof Slideshow) {
-                $this->slideshows->update($slideshow, $title, SlideshowSettings::toStored($values));
+                $this->slideshows->update($slideshow, $title, $stored);
             } else {
-                $slideshow = $this->slideshows->create($account, $title, SlideshowSettings::toStored($values));
+                $slideshow = $this->slideshows->create($account, $title, $stored);
             }
-        } catch (OpenverseException|\DomainException $e) {
+        } catch (\DomainException $e) {
+            // Titre déjà pris, ou trop de diaporamas : signalé à côté du titre, près du bouton Enregistrer.
+            $form->get('title')->addError(new FormError($e->getMessage()));
+
+            return null;
+        } catch (OpenverseException $e) {
             $form->addError(new FormError($e->getMessage()));
 
             return null;
