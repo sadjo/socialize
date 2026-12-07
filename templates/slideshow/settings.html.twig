@@ -67,7 +67,7 @@
                 </section>
                 <section class="card slideshow-view">
                     <h2>Visualiser</h2>
-                    {{ form_widget(form.posts) }}
+                    {{ form_widget(form.posts) }}{{ form_widget(form.cover) }}
                     <p class="slideshow-count" data-slideshow-setup-target="summary" aria-live="polite"></p>
                     <button class="btn pri" data-slideshow-setup-target="submit">{{ ui.icon('play', 'sm') }}Lancer le diaporama</button>
                     {# Prototype : vidéo fabriquée par le serveur, envoyée au téléviseur en AirPlay (vidéo) ou en HDMI. #}

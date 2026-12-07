@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.89] - 2026-12-07
+
+### Added
+
+- Slideshows: the slideshow cover is chosen in the settings grid, among the posts kept: show the wanted photo in a
+  thumbnail and tap the round button next to its checkbox; the *Slideshows* screen uses it, and falls back to the
+  first post kept when the cover is no longer part of the slideshow (slideshow)
+
 ## [0.9.88] - 2026-12-07
 
 ### Fixed

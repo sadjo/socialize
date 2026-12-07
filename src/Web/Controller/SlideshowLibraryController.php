@@ -10,6 +10,7 @@ use App\Core\Domain\Media\MediaAttachment;
 use App\Core\Domain\PublicId;
 use App\Core\Domain\Slideshow\Slideshow;
 use App\Core\Domain\Slideshow\SlideshowShare;
+use App\Core\Infrastructure\Doctrine\MediaAttachmentRepository;
 use App\Core\Infrastructure\Doctrine\PostRepository;
 use App\Core\Infrastructure\Doctrine\SlideshowRepository;
 use App\Core\Infrastructure\Doctrine\SlideshowShareRepository;
@@ -45,6 +46,7 @@ final class SlideshowLibraryController extends AbstractController
         private readonly ShareRecipients $recipients,
         private readonly PostRepository $posts,
         private readonly EntityManagerInterface $em,
+        private readonly MediaAttachmentRepository $media,
     ) {
     }
 
@@ -211,8 +213,9 @@ final class SlideshowLibraryController extends AbstractController
     }
 
     /**
-     * Image de couverture de chaque diaporama (identifiant public → média) : le premier média prêt de ses premières
-     * publications choisies (une requête par autrice ou auteur). Sans publication restante, pas de couverture.
+     * Image de couverture de chaque diaporama (identifiant public → média) : celle choisie dans l'écran de réglage,
+     * si elle fait toujours partie du diaporama ; sinon le premier média prêt de ses premières publications (une requête
+     * par autrice ou auteur). Sans publication restante, pas de couverture.
      *
      * @param list<Slideshow> $slideshows
      *
@@ -233,8 +236,28 @@ final class SlideshowLibraryController extends AbstractController
                 $posts[$post->getPublicId()] = $post;
             }
         }
+        // Couverture choisie dans l'écran de réglage : un média d'une publication retenue, encore prêt.
+        $chosen = [];
+        foreach ($slideshows as $slideshow) {
+            $cover = $slideshow->getSettings()['cover'] ?? null;
+            if (\is_string($cover) && '' !== $cover) {
+                $chosen[$slideshow->getPublicId()] = $cover;
+            }
+        }
+        $media = $this->media->byPublicIds(array_values($chosen));
         $covers = [];
+        foreach ($slideshows as $slideshow) {
+            $picked = $media[$chosen[$slideshow->getPublicId()] ?? ''] ?? null;
+            $post = $picked?->getPost();
+            if (null !== $post && $picked->isReady() && $post->getAccount()->getId()->equals($slideshow->getOwner()->getId())
+                && \in_array($post->getPublicId(), SlideshowSettings::postIds($slideshow->getSettings()['posts'] ?? null), true)) {
+                $covers[$slideshow->getPublicId()] = $picked;
+            }
+        }
         foreach ($firsts as $slideshow => $ids) {
+            if (isset($covers[$slideshow])) {
+                continue;
+            }
             foreach ($ids as $id) {
                 $ready = isset($posts[$id]) ? $posts[$id]->getMedia()->filter(static fn (MediaAttachment $media): bool => $media->isReady())->first() : false;
                 if ($ready instanceof MediaAttachment) {

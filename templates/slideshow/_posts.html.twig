@@ -30,7 +30,7 @@
                             {% for media in ready %}
                                 {% set thumb = media_url(media, 'thumb') ?? media_url(media, 'poster') %}
                                 {% set srcset = media_srcset(media, 'thumb') %}
-                                <div class="slide">{% if thumb %}<img {{ loop.first ? 'src' : 'data-src' }}="{{ thumb }}"{% if srcset %} {{ loop.first ? 'srcset' : 'data-srcset' }}="{{ srcset }}" sizes="(max-width: 767px) 34vw, 310px"{% endif %} alt="" loading="lazy" decoding="async" draggable="false">{% else %}<span class="processing skel">{{ ui.icon('reel') }}</span>{% endif %}</div>
+                                <div class="slide" data-media="{{ media.publicId }}">{% if thumb %}<img {{ loop.first ? 'src' : 'data-src' }}="{{ thumb }}"{% if srcset %} {{ loop.first ? 'srcset' : 'data-srcset' }}="{{ srcset }}" sizes="(max-width: 767px) 34vw, 310px"{% endif %} alt="" loading="lazy" decoding="async" draggable="false">{% else %}<span class="processing skel">{{ ui.icon('reel') }}</span>{% endif %}</div>
                             {% endfor %}
                         </div>
                     {% endif %}
@@ -39,6 +39,8 @@
                         <button type="button" class="nb prev" data-carousel-target="prev" data-action="carousel#prev" aria-label="Média précédent" hidden>{{ ui.icon('left', 'sm') }}</button>
                         <button type="button" class="nb next" data-carousel-target="next" data-action="carousel#next" aria-label="Média suivant">{{ ui.icon('right', 'sm') }}</button>
                     {% elseif post.hasVideo %}<span class="gi">{{ ui.icon('reel', 'sm') }}</span>{% endif %}
+                    {# Couverture du diaporama : le média affiché de cette publication (slideshow-setup#chooseCover). #}
+                    {% if ready is not empty %}<button type="button" class="slideshow-cover-btn" data-action="slideshow-setup#chooseCover" aria-pressed="false" title="Choisir la photo affichée comme couverture du diaporama">{{ ui.icon('image', 'xs') }}<span class="sr-only">Couverture</span></button>{% endif %}
                     <span class="story-pick"><input type="checkbox" id="pick-{{ post.publicId }}" value="{{ post.publicId }}"{% if selection is null or post.publicId in selection %} checked{% endif %} data-slideshow-setup-target="box" data-action="slideshow-setup#toggle"></span>
                     {# Date en bas à gauche, portée (publique, abonnés, groupes…) en bas à droite. #}
                     <span class="slideshow-meta">

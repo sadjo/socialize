@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Core\Infrastructure\Doctrine;
 
 use App\Core\Domain\Media\MediaAttachment;
+use App\Core\Domain\PublicId;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -16,6 +18,35 @@ final class MediaAttachmentRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, MediaAttachment::class);
+    }
+
+    /**
+     * Médias désignés par leurs identifiants publics (couvertures des diaporamas), rangés par identifiant public.
+     *
+     * @param list<string> $publicIds
+     *
+     * @return array<string, MediaAttachment>
+     */
+    public function byPublicIds(array $publicIds): array
+    {
+        $ids = array_values(array_filter(array_map(PublicId::decode(...), array_values(array_unique($publicIds)))));
+        if ([] === $ids) {
+            return [];
+        }
+        /** @var list<MediaAttachment> $found */
+        $found = $this->createQueryBuilder('m')
+            ->addSelect('p')
+            ->join('m.post', 'p')
+            ->where('m.id IN (:ids)')
+            ->setParameter('ids', UuidList::of($ids, $this->getEntityManager()->getConnection()->getDatabasePlatform()), ArrayParameterType::STRING)
+            ->getQuery()
+            ->getResult();
+        $media = [];
+        foreach ($found as $item) {
+            $media[$item->getPublicId()] = $item;
+        }
+
+        return $media;
     }
 
     /**

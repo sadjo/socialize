@@ -451,6 +451,41 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertSame($thumb, $tile->filter('img.ss-tile-cover')->attr('src'), 'Couverture : la première publication de la période.');
     }
 
+    public function testTheCoverIsChosenAmongTheSelectedPosts(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $first = $this->publish($camille->getAccount(), 'Première', date: '2026-06-02 10:00');
+        $album = self::getContainer()->get(PostComposer::class)->publish($camille->getAccount(), 'Album', [['file' => $this->jpeg(), 'alt' => null], ['file' => $this->jpeg(), 'alt' => null]]);
+        $album->redate(new \DateTimeImmutable('2026-06-01 10:00'));
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+        $second = $album->getMedia()->get(1);
+        self::assertNotNull($second);
+
+        // Grille : chaque média porte son identifiant, chaque publication un bouton « Couverture ».
+        $crawler = $this->client->request('GET', '/diaporamas/nouveau');
+        $tile = $crawler->filter(\sprintf('.slideshow-pick:has(input[value="%s"])', $album->getPublicId()));
+        self::assertSame([$album->getMedia()->get(0)?->getPublicId(), $second->getPublicId()], $tile->filter('.slide')->each(static fn (Crawler $slide): ?string => $slide->attr('data-media')));
+        self::assertCount(1, $tile->filter('button.slideshow-cover-btn[data-action="slideshow-setup#chooseCover"]'));
+
+        // Deuxième photo de l'album choisie : gardée avec les réglages, couverture de la vignette.
+        $this->submit([$first, $album], ['title' => 'Juin', 'cover' => $second->getPublicId()], save: true);
+        self::assertResponseRedirects('/diaporamas');
+        $slideshow = $this->slideshow('Juin');
+        self::assertSame($second->getPublicId(), $slideshow->getSettings()['cover']);
+        $urls = self::getContainer()->get(\App\Media\Application\MediaUrls::class);
+        $crawler = $this->client->request('GET', '/diaporamas');
+        self::assertSame($urls->derivative($second, \App\Core\Domain\Media\MediaAttachment::DERIVATIVE_THUMB), $crawler->filter('.slideshow-list img.ss-tile-cover')->attr('src'));
+        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId());
+        self::assertSame($second->getPublicId(), $crawler->filter('#slideshow_cover')->attr('value'), 'Retrouvée en modifiant le diaporama.');
+
+        // Publication de la couverture décochée : retour à la première publication retenue.
+        $this->submit([$first], ['title' => 'Juin', 'cover' => $second->getPublicId()], save: true, url: '/diaporamas/'.$slideshow->getPublicId());
+        $crawler = $this->client->request('GET', '/diaporamas');
+        $media = $first->getMedia()->first();
+        self::assertNotFalse($media);
+        self::assertSame($urls->derivative($media, \App\Core\Domain\Media\MediaAttachment::DERIVATIVE_THUMB), $crawler->filter('.slideshow-list img.ss-tile-cover')->attr('src'));
+    }
+
     public function testASlideshowSharedWithAFediverseAccountByPrivateMessage(): void
     {
         $camille = $this->register('camille');
