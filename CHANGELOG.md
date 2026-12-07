@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.84] - 2026-12-07
+
+### Changed
+
+- Slideshows: the checkbox of each post in the settings grid is a round badge, filled with the accent color and a
+  white check mark when checked (slideshow)
+
+### Fixed
+
+- Slideshows: tapping a post with several photos or videos in the settings grid checks or unchecks it again (the
+  tap went to the hidden previous media arrow) (slideshow)
+
 ## [0.9.83] - 2026-12-07
 
 ### Added
