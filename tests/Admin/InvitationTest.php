@@ -191,6 +191,64 @@ final class InvitationTest extends AppWebTestCase
         }
     }
 
+    public function testInvitationsAreDeletedFromTheList(): void
+    {
+        $admin = $this->register('alice');
+        $this->login($admin);
+        $links = [];
+        foreach ([1, 2] as $ignored) {
+            $crawler = $this->client->request('GET', '/admin/invitations');
+            $this->client->submit($crawler->selectButton('Inviter')->form());
+            $this->client->followRedirect();
+            $links[] = substr((string) $this->client->getCrawler()->filter('.invite-link input')->attr('value'), \strlen('http://localhost/invitation/'));
+        }
+        [$used, $pending] = $links;
+
+        // La première sert à créer un compte.
+        $this->client->request('GET', '/deconnexion');
+        $crawler = $this->client->request('GET', '/invitation/'.$used);
+        $this->client->submit($crawler->selectButton('Créer mon compte')->form([
+            'registration[email]' => 'lina@exemple.fr',
+            'registration[username]' => 'lina',
+            'registration[password][first]' => 'mot-de-passe-solide',
+            'registration[password][second]' => 'mot-de-passe-solide',
+        ]));
+        self::assertResponseRedirects('/');
+        $lina = self::getContainer()->get(UserRepository::class)->findOneByEmail('lina@exemple.fr');
+        self::assertInstanceOf(User::class, $lina);
+
+        // Réservé à l'administrateur.
+        $invitation = self::getContainer()->get(InvitationRepository::class)->findAll()[0];
+        $this->login($lina);
+        $this->client->request('POST', '/admin/invitations/'.$invitation->getPublicId().'/supprimer');
+        self::assertResponseStatusCodeSame(403);
+
+        $this->login($admin);
+        $crawler = $this->client->request('GET', '/admin/invitations');
+        self::assertCount(2, $crawler->filter('table.invitations form[data-turbo-confirm] button.danger'), 'Un bouton Supprimer, avec confirmation, par invitation.');
+        $pendingForm = $crawler->filter('table.invitations tr:contains("En attente") form[data-turbo-confirm]');
+        self::assertStringContainsString('Son lien ne permettra plus de créer un compte.', (string) $pendingForm->attr('data-turbo-confirm'));
+        $this->client->submit($pendingForm->form());
+        self::assertResponseRedirects('/admin/invitations');
+        $crawler = $this->client->followRedirect();
+        self::assertSelectorTextContains('.flash.success', 'Invitation supprimée : son lien ne permet plus de créer un compte.');
+        self::assertCount(1, $crawler->filter('table.invitations tbody tr'));
+
+        $usedForm = $crawler->filter('table.invitations tr:contains("Utilisée") form[data-turbo-confirm]');
+        self::assertStringContainsString('Le compte créé avec elle n’est pas touché.', (string) $usedForm->attr('data-turbo-confirm'));
+        $this->client->submit($usedForm->form());
+        $crawler = $this->client->followRedirect();
+        self::assertSelectorTextContains('.flash.success', 'Invitation supprimée.');
+        self::assertStringContainsString('Aucune invitation pour l’instant.', $crawler->filter('.card')->last()->text());
+        self::assertSame([], self::getContainer()->get(InvitationRepository::class)->findAll());
+        self::assertInstanceOf(User::class, self::getContainer()->get(UserRepository::class)->findOneByEmail('lina@exemple.fr'), 'Le compte reste.');
+
+        // Le lien supprimé ne mène plus nulle part.
+        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/invitation/'.$pending);
+        self::assertResponseStatusCodeSame(410);
+    }
+
     public function testAnInvalidMailerDsnDoesNotBreakTheInvitationsPage(): void
     {
         // Réglage erroné en production : « The mailer DSN must contain a scheme. »

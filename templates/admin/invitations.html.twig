@@ -43,12 +43,20 @@
                         <td><time datetime="{{ invitation.createdAt|date('c') }}">{{ invitation.createdAt|format_datetime('short', 'short', locale: 'fr') }}</time></td>
                         <td>{% if invitation.usedBy %}<a class="lnk" href="{{ path('app_profile', {username: invitation.usedBy.username}) }}">@{{ invitation.usedBy.username }}</a>{% endif %}</td>
                         <td>
-                            {% if status.value == 'pending' %}
-                                <form method="post" action="{{ path('admin_invitation_revoke', {id: invitation.publicId}) }}">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('invitation-revoke-' ~ invitation.publicId) }}">
-                                    <button class="btn sm ghost">Révoquer</button>
+                            <div class="invite-actions">
+                                {% if status.value == 'pending' %}
+                                    <form method="post" action="{{ path('admin_invitation_revoke', {id: invitation.publicId}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('invitation-revoke-' ~ invitation.publicId) }}">
+                                        <button class="btn sm ghost">Révoquer</button>
+                                    </form>
+                                {% endif %}
+                                {# Supprimer : retire l'invitation de la liste (en attente, son lien cesse de fonctionner) ; un compte
+                                   créé avec elle reste. #}
+                                <form method="post" action="{{ path('admin_invitation_delete', {id: invitation.publicId}) }}" data-turbo-confirm="Supprimer l’invitation {{ invitation.email ? 'de ' ~ invitation.email : 'par lien' }} ?{{ status.value == 'pending' ? ' Son lien ne permettra plus de créer un compte.' : (status.value == 'used' ? ' Le compte créé avec elle n’est pas touché.' : '') }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('invitation-delete-' ~ invitation.publicId) }}">
+                                    <button class="btn sm ghost danger" aria-label="Supprimer l’invitation">{{ ui.icon('trash', 'xs') }}Supprimer</button>
                                 </form>
-                            {% endif %}
+                            </div>
                         </td>
                     </tr>
                 {% endfor %}

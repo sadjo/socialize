@@ -11,6 +11,7 @@ use App\Core\Infrastructure\Doctrine\InvitationRepository;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\ExceptionInterface as MailerException;
@@ -22,7 +23,8 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Espace Administration : invitations à créer un compte, par e-mail ou par un lien à copier.
+ * Espace Administration : invitations à créer un compte, par e-mail ou par un lien à copier ; révocation d'une
+ * invitation en attente, et suppression d'une invitation de la liste.
  */
 #[IsGranted(User::ROLE_ADMIN)]
 final class InvitationController extends AbstractController
@@ -78,7 +80,7 @@ final class InvitationController extends AbstractController
     }
 
     #[Route('/admin/invitations/{id}/revoquer', name: 'admin_invitation_revoke', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
-    public function revoke(string $id, Request $request, InvitationRepository $repository): \Symfony\Component\HttpFoundation\RedirectResponse
+    public function revoke(string $id, Request $request, InvitationRepository $repository): RedirectResponse
     {
         $invitation = $repository->findByPublicId($id);
         if (!$invitation instanceof Invitation) {
@@ -89,6 +91,23 @@ final class InvitationController extends AbstractController
         }
         $this->invitations->revoke($invitation);
         $this->addFlash('success', 'Invitation révoquée : son lien ne permet plus de créer un compte.');
+
+        return $this->redirectToRoute('admin_invitations', status: Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/admin/invitations/{id}/supprimer', name: 'admin_invitation_delete', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
+    public function delete(string $id, Request $request, InvitationRepository $repository): RedirectResponse
+    {
+        $invitation = $repository->findByPublicId($id);
+        if (!$invitation instanceof Invitation) {
+            throw $this->createNotFoundException('Invitation introuvable.');
+        }
+        if (!$this->isCsrfTokenValid('invitation-delete-'.$id, $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide. Rechargez la page et réessayez.');
+        }
+        $pending = $invitation->isUsable($this->invitations->now());
+        $this->invitations->delete($invitation);
+        $this->addFlash('success', $pending ? 'Invitation supprimée : son lien ne permet plus de créer un compte.' : 'Invitation supprimée.');
 
         return $this->redirectToRoute('admin_invitations', status: Response::HTTP_SEE_OTHER);
     }

@@ -53,6 +53,16 @@ final readonly class Invitations
     }
 
     /**
+     * Retire l'invitation de la liste ; en attente, son lien ne permet plus de créer un compte. Le compte créé avec
+     * une invitation utilisée n'est pas touché.
+     */
+    public function delete(Invitation $invitation): void
+    {
+        $this->em->remove($invitation);
+        $this->em->flush();
+    }
+
+    /**
      * @return list<Invitation>
      */
     public function recent(): array
