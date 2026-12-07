@@ -65,6 +65,12 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertSame('Été 2026', $data['title']);
         self::assertSame('/diaporamas', $data['closeUrl']);
         self::assertSelectorExists(\sprintf('[data-slideshow-target="end"] a[href="/diaporamas/%s"]', $slideshow->getPublicId()), 'Modifier les réglages.');
+        // Écran de lancement : miniatures du diaporama en fond (répétées pour couvrir l'écran), trois boutons sur une ligne.
+        self::assertCount(120, $this->client->getCrawler()->filter('.ss-start .ss-cover img'));
+        self::assertSame(['Lancer', 'Projeter'], $this->client->getCrawler()->filter('.ss-start .ss-actions .ss-action')->each(static fn (Crawler $button): string => trim($button->text())));
+        self::assertSelectorExists('.ss-start .ss-actions button use[href="#i-tv"]');
+        self::assertSelectorExists(\sprintf('.ss-start > a.ss-edit[href="/diaporamas/%s"]', $slideshow->getPublicId()), 'Modifier les réglages, sous les boutons.');
+        self::assertSelectorExists('.ss-start #ss-tips[hidden]');
 
         // Modifié depuis son écran : mis à jour, pas dupliqué.
         $this->submit([$beach], ['title' => 'Plage seulement'], save: true, url: '/diaporamas/'.$slideshow->getPublicId());

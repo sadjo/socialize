@@ -45,6 +45,11 @@ Le bouton de son coupe ou rétablit le tout.
 
 ## Pendant le diaporama
 
+L'écran de lancement montre le titre du diaporama sur la grille de ses photos et vidéos, assombrie, avec les boutons
+**Lancer** et **Projeter** (qui déplie les conseils de la section
+[Projeter sur un téléviseur](#projeter-sur-un-téléviseur)), et dessous, pour vos propres diaporamas,
+**Modifier les réglages**.
+
 Touchez **Lancer** : le diaporama s'ouvre par un fondu depuis le noir, et se termine par un fondu vers le noir. Les
 photos bougent lentement (effet Ken Burns) ; si votre appareil demande de réduire les animations, elles restent
 fixes. La diapositive suivante est chargée à l'avance, vidéos comprises, pour que rien ne s'arrête.

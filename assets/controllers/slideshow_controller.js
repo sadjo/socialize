@@ -152,7 +152,7 @@ class Mixer {
 }
 
 export default class extends Controller {
-    static targets = ['stage', 'caption', 'text', 'alt', 'meta', 'black', 'controls', 'progress', 'pause', 'mute', 'fullscreen', 'count', 'credit', 'start', 'go', 'end', 'fullscreenHelp', 'iosHint', 'fill', 'strip', 'stripButton', 'thumb'];
+    static targets = ['stage', 'caption', 'text', 'alt', 'meta', 'black', 'controls', 'progress', 'pause', 'mute', 'fullscreen', 'count', 'credit', 'start', 'go', 'end', 'fullscreenHelp', 'iosHint', 'fill', 'strip', 'stripButton', 'thumb', 'tips', 'tipsButton'];
     static values = { data: Object };
 
     connect() {
@@ -199,6 +199,13 @@ export default class extends Controller {
         this.unlock();
         this.startTarget.hidden = true;
         this.begin(0);
+    }
+
+    /* Écran de lancement : conseils pour projeter sur un téléviseur, dépliés sous les boutons. */
+    toggleTips() {
+        if (!this.hasTipsTarget) return;
+        this.tipsTarget.hidden = !this.tipsTarget.hidden;
+        if (this.hasTipsButtonTarget) this.tipsButtonTarget.setAttribute('aria-expanded', String(!this.tipsTarget.hidden));
     }
 
     replay() {

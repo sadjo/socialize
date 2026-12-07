@@ -41,6 +41,10 @@ its own music, that music takes over, with a crossfade too. The sound button mut
 
 ## During the slideshow
 
+The start screen shows the slideshow title over a darkened grid of its photos and videos, with the **Lancer** (start)
+and **Projeter** (show on a TV, which unfolds the tips of [Showing it on a TV](#showing-it-on-a-tv)) buttons, and
+below them, for your own slideshows, **Modifier les réglages** (edit the settings).
+
 Tap **Lancer** (start): the slideshow opens with a fade from black and ends with a fade to black. Photos move slowly (Ken
 Burns effect); if your device asks for reduced motion, they stay still. The next slide is loaded in advance, videos
 included, so that nothing stalls.
