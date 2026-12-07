@@ -25,6 +25,16 @@ final class PushSubscriptionRepository extends ServiceEntityRepository
     }
 
     /**
+     * Oublie tous les appareils (clés VAPID de l'instance remplacées : leurs abonnements ne servent plus).
+     *
+     * @return int nombre d'appareils oubliés
+     */
+    public function removeAll(): int
+    {
+        return $this->createQueryBuilder('s')->delete()->getQuery()->execute();
+    }
+
+    /**
      * @return list<PushSubscription>
      */
     public function of(Account $account): array

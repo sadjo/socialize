@@ -21,7 +21,13 @@ export default class extends Controller {
         }
         try {
             this.registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-            const subscription = await this.registration.pushManager.getSubscription();
+            let subscription = await this.registration.pushManager.getSubscription();
+            // Abonnement fait avec d'anciennes clés de l'instance (remplacées côté serveur, qui a oublié l'appareil) :
+            // il ne recevrait plus rien ; retiré, la personne réactive les notifications.
+            if (subscription && !this.sameKey(subscription.options?.applicationServerKey)) {
+                await subscription.unsubscribe();
+                subscription = null;
+            }
             this.render(subscription);
         } catch {
             this.show('Les notifications ne sont pas disponibles pour le moment.', null);
@@ -61,6 +67,14 @@ export default class extends Controller {
         } finally {
             this.busy(false);
         }
+    }
+
+    /* La clé de l'abonnement est celle de l'instance (clé inconnue du navigateur : supposée la même). */
+    sameKey(buffer) {
+        if (!buffer) return true;
+        const current = this.decodeKey(this.keyValue);
+        const given = new Uint8Array(buffer);
+        return given.length === current.length && given.every((byte, i) => byte === current[i]);
     }
 
     render(subscription) {
