@@ -3,8 +3,15 @@ framework:
     secret: '%env(APP_SECRET)%'
     set_locale_from_accept_language: false
 
-    # La session n'est démarrée que si elle est lue ou écrite.
-    session: true
+    # La session n'est démarrée que si elle est lue ou écrite. Fichiers hors du cache (SESSION_DIR, /data/sessions dans
+    # l'image) : un déploiement remplace le conteneur et son cache ; les sessions, et avec elles les jetons CSRF des
+    # formulaires déjà ouverts, survivent ainsi à la mise à jour.
+    session:
+        handler_id: session.handler.native_file
+        save_path: '%env(resolve:SESSION_DIR)%'
+        # Session inactive gardée 7 jours (24 minutes par défaut dans PHP) : un long réglage (diaporama de centaines de
+        # publications) ne perd pas le jeton CSRF de son formulaire.
+        gc_maxlifetime: 604800
 
     # Derrière un reverse proxy (Traefik, Nginx, Caddy…), renseigner TRUSTED_PROXIES.
     trusted_proxies: '%env(TRUSTED_PROXIES)%'
