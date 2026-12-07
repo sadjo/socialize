@@ -102,9 +102,11 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(404);
 
         $this->login($camille);
+        // Pas de suppression depuis la liste : elle se fait depuis l'écran de modification, avec confirmation.
         $crawler = $this->client->request('GET', '/diaporamas');
-        self::assertCount(2, $crawler->filter('.slideshow-list li form[data-turbo-confirm] button.danger'), 'Un bouton Supprimer, avec confirmation, par diaporama.');
-        $form = $crawler->filter(\sprintf('.slideshow-list form[action="/diaporamas/%s/supprimer"]', $summer->getPublicId()));
+        self::assertCount(0, $crawler->filter('.slideshow-list form[action$="/supprimer"]'));
+        $crawler = $this->client->request('GET', '/diaporamas/'.$summer->getPublicId());
+        $form = $crawler->filter(\sprintf('form[action="/diaporamas/%s/supprimer"]', $summer->getPublicId()));
         self::assertStringContainsString('« Été »', (string) $form->attr('data-turbo-confirm'));
         $this->client->submit($form->selectButton('Supprimer')->form());
         self::assertResponseRedirects('/diaporamas');
@@ -240,7 +242,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertCount(1, $summerRow->filter('img.ss-tile-cover'));
         self::assertSame('/diaporamas/'.$summer->getPublicId().'/lecture', $summerRow->filter('a.ss-tile-link')->attr('href'));
         self::assertCount(1, $summerRow->filter('.ss-tile-check input[type="checkbox"][form="slideshow-bulk"]'));
-        self::assertSame(['Lire', 'Modifier', 'Partager', 'Supprimer'], $summerRow->filter('.slideshow-actions .ss-tile-btn')->each(static fn (Crawler $button): string => (string) $button->attr('title')));
+        self::assertSame(['Lire', 'Modifier', 'Partager'], $summerRow->filter('.slideshow-actions .ss-tile-btn')->each(static fn (Crawler $button): string => (string) $button->attr('title')));
         $winterRow = $rows->reduce(static fn (Crawler $li): bool => str_contains($li->filter('b')->text(), 'Hiver'));
         self::assertCount(0, $winterRow->filter('.slideshow-recipient'));
         self::assertStringContainsString('Pas encore partagé', $winterRow->text());

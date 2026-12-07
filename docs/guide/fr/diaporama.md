@@ -87,7 +87,8 @@ lancer, et seuls le titre et les boutons sont affichés.
 
 - **Mes diaporamas** : vos diaporamas enregistrés, chacun avec les comptes avec qui il est partagé. *Lire* les lance tels quels ; *Modifier* rouvre leur écran de
   réglage (touchez de nouveau *Enregistrer le diaporama* pour garder les changements) ; *Partager* choisit qui peut
-  les regarder ; *Supprimer*, après confirmation, efface le diaporama (aussi en bas de son écran de réglage).
+  les regarder. Pour effacer un diaporama, ouvrez-le avec *Modifier* : *Supprimer*, en bas de l'écran, l'efface après
+  confirmation.
 - **Partagés avec moi** : les diaporamas que d'autres comptes vous ont partagés, avec le nom de la personne. *Lire* les
   lance ; leurs réglages ne se modifient pas. *Retirer de ma liste*, après confirmation, met fin au partage : vous n'y
   avez plus accès, sauf si la personne vous le partage de nouveau.

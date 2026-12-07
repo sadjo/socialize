@@ -105,7 +105,7 @@
         <section class="card">
             <h2>Supprimer le diaporama</h2>
             <p class="small">Vos publications ne sont pas touchées ; les comptes avec qui il est partagé n’y ont plus accès.</p>
-            <form method="post" action="{{ path('app_slideshow_delete', {id: slideshow.publicId}) }}" onsubmit="return confirm('Supprimer le diaporama « {{ slideshow.title|e('js') }} » ?')">
+            <form method="post" action="{{ path('app_slideshow_delete', {id: slideshow.publicId}) }}" data-turbo-confirm="Supprimer le diaporama « {{ slideshow.title }} » ? Vos publications ne sont pas touchées ; les comptes avec qui il est partagé n’y auront plus accès.">
                 <input type="hidden" name="_token" value="{{ csrf_token('slideshow-delete-' ~ slideshow.publicId) }}">
                 <button class="btn danger">{{ ui.icon('trash', 'xs') }}Supprimer</button>
             </form>

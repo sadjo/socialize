@@ -83,8 +83,8 @@ the title and the buttons are shown.
 
 - **Mes diaporamas** (my slideshows): your saved slideshows, each with the accounts it is shared with. *Lire* (play) starts them as they are; *Modifier* (edit)
   opens their settings screen again (tap *Enregistrer le diaporama* again to keep the changes); *Partager* (share)
-  chooses who can watch them; *Supprimer* (delete), once confirmed, erases the slideshow (also at the bottom of its
-  settings screen).
+  chooses who can watch them. To erase a slideshow, open it with *Modifier*:
+  *Supprimer* (delete), at the bottom of the screen, erases it once confirmed.
 - **Partagés avec moi** (shared with me): the slideshows other accounts shared with you, with the person's name.
   *Lire* starts them; their settings cannot be changed. *Retirer de ma liste* (remove from my list), once confirmed,
   ends the share: you lose access, unless the person shares it with you again.

@@ -56,10 +56,6 @@
                         {% block actions %}{% import '_macros.html.twig' as ui %}
                             <a class="ss-tile-btn" href="{{ path('app_slideshow_edit', {id: slideshow.publicId}) }}" title="Modifier">{{ ui.icon('sliders', 'sm') }}<span class="sr-only">Modifier</span></a>
                             <a class="ss-tile-btn share" href="{{ path('app_slideshow_share', {id: slideshow.publicId}) }}" title="Partager">{{ ui.icon('send', 'sm') }}<span class="sr-only">Partager</span></a>
-                            <form method="post" action="{{ path('app_slideshow_delete', {id: slideshow.publicId}) }}" data-turbo-confirm="Supprimer le diaporama « {{ slideshow.title }} » ? Vos publications ne sont pas touchées{% if shared %} ; les comptes avec qui il est partagé n’y auront plus accès{% endif %}.">
-                                <input type="hidden" name="_token" value="{{ csrf_token('slideshow-delete-' ~ slideshow.publicId) }}">
-                                <button class="ss-tile-btn danger" title="Supprimer" aria-label="Supprimer le diaporama « {{ slideshow.title }} »">{{ ui.icon('trash', 'sm') }}<span class="sr-only">Supprimer</span></button>
-                            </form>
                         {% endblock %}
                     {% endembed %}
                 {% endfor %}
