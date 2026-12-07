@@ -340,6 +340,38 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertSame('Public', $tile->filter('.slideshow-vis')->text());
     }
 
+    public function testThePostGridLoadsThePostsOfThePeriod(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        $old = $this->publish($camille->getAccount(), 'Ancienne', date: '2021-03-10 12:00');
+        $edge = $this->publish($camille->getAccount(), 'Dernier jour', date: '2021-12-31 23:30');
+        $recent = $this->publish($camille->getAccount(), 'Récente', date: '2026-06-01 10:00');
+        $ids = static fn (Crawler $crawler): array => $crawler->filter('.slideshow-pick input[type="checkbox"]')->each(static fn (Crawler $box): ?string => $box->attr('value'));
+
+        // Grille rechargée par slideshow-setup quand la période change : seulement les publications de la période.
+        $crawler = $this->client->request('GET', '/diaporamas/publications?du=2021-01-01&au=2021-12-31');
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $crawler->filter('turbo-frame#slideshow-posts'));
+        self::assertSame('2021-01-01', $crawler->filter('[data-slideshow-setup-target="grid"]')->attr('data-from'));
+        self::assertSame([$edge->getPublicId(), $old->getPublicId()], $ids($crawler));
+        self::assertCount(0, $crawler->filter('.slideshow-pick input:not([checked])'), 'Toutes cochées : slideshow-setup reporte les décochées.');
+        $crawler = $this->client->request('GET', '/diaporamas/publications?du=pas-une-date');
+        self::assertSame([$recent->getPublicId(), $edge->getPublicId(), $old->getPublicId()], $ids($crawler), 'Sans période valide : toutes.');
+
+        // Diaporama enregistré sur 2021 : sa grille ne charge que 2021, et le lecteur retrouve ses publications.
+        $this->submit([$old, $edge], ['title' => '2021', 'from' => '2021-01-01', 'to' => '2021-12-31'], save: true);
+        $slideshow = $this->slideshow('2021');
+        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId());
+        self::assertSame([$edge->getPublicId(), $old->getPublicId()], $ids($crawler));
+        self::assertSame('/diaporamas/publications', $crawler->filter('[data-controller="slideshow-setup"]')->attr('data-slideshow-setup-posts-url-value'));
+        $data = $this->player('/diaporamas/'.$slideshow->getPublicId().'/lecture');
+        self::assertSame([$old->getPublicId(), $edge->getPublicId()], array_column($data['slides'], 'post'));
+
+        $this->login($this->register('leo'));
+        $crawler = $this->client->request('GET', '/diaporamas/publications');
+        self::assertSame([], $ids($crawler), 'Seulement ses propres publications.');
+    }
+
     public function testASlideshowSharedWithAFediverseAccountByPrivateMessage(): void
     {
         $camille = $this->register('camille');

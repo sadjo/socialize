@@ -68,6 +68,31 @@ final class SlideshowController extends AbstractController
         return $this->setup($request, $account, $slideshows->findOwned($account, $id) ?? throw $this->createNotFoundException('Diaporama introuvable.'));
     }
 
+    /**
+     * Grille des publications d'une période (du, au : AAAA-MM-JJ, facultatifs), rechargée dans l'écran de réglage
+     * quand la période change : les publications plus anciennes que les MAX_POSTS plus récentes y deviennent
+     * accessibles. Toutes cochées ; slideshow-setup y reporte les publications décochées.
+     */
+    #[Route('/diaporamas/publications', name: 'app_slideshow_posts', methods: ['GET'])]
+    public function posts(Request $request): Response
+    {
+        $account = $this->author();
+        $day = static function (string $value): ?\DateTimeImmutable {
+            $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $value) : false;
+
+            return $date instanceof \DateTimeImmutable && $date->format('Y-m-d') === $value ? $date : null;
+        };
+        $from = $day($request->query->getString('du'));
+        $to = $day($request->query->getString('au'));
+
+        return $this->render('slideshow/_posts.html.twig', [
+            'posts' => $this->posts->forSlideshow($account, SlideshowType::MAX_POSTS, $from, $to),
+            'selection' => null,
+            'from' => $from?->format('Y-m-d') ?? '',
+            'to' => $to?->format('Y-m-d') ?? '',
+        ]);
+    }
+
     /** Ancienne adresse (bouton du profil) : l'écran de réglage est désormais dans Créer › Diaporama. */
     #[Route('/@{username}/diaporama', name: 'app_slideshow_legacy', requirements: ['username' => '[A-Za-z0-9_](?:[A-Za-z0-9_.\-]{0,98}[A-Za-z0-9_])?'], methods: ['GET'])]
     public function legacy(): RedirectResponse
@@ -97,7 +122,7 @@ final class SlideshowController extends AbstractController
         $owner = $slideshow->getOwner();
         $mine = $slideshow->isOwnedBy($viewer);
         $settings = SlideshowSettings::fromSaved($slideshow->getSettings());
-        $slides = $this->data->slides($this->posts->forSlideshow($owner, SlideshowType::MAX_POSTS), $settings);
+        $slides = $this->data->slides($this->posts->chosenForSlideshow($owner, $settings->posts), $settings);
         $this->em->flush();
         if ([] === $slides) {
             if ($mine) {
@@ -134,7 +159,6 @@ final class SlideshowController extends AbstractController
     private function setup(Request $request, Account $account, ?Slideshow $slideshow): Response
     {
         $scope = $slideshow?->getPublicId();
-        $candidates = $this->posts->forSlideshow($account, SlideshowType::MAX_POSTS);
         // Réglages du dernier lancement : en quittant le lecteur, on retrouve l'écran tel qu'on l'avait laissé ; sinon,
         // ceux du diaporama enregistré.
         $initial = $this->memory->recall($account, $scope)
@@ -149,7 +173,7 @@ final class SlideshowController extends AbstractController
             $save = $form->get('save');
             $saving = $save instanceof SubmitButton && $save->isClicked();
             $settings = SlideshowSettings::fromForm($values);
-            $slides = $this->data->slides($candidates, $settings);
+            $slides = $this->data->slides($this->posts->chosenForSlideshow($account, $settings->posts), $settings);
             // Son des vidéos relevé pendant la préparation (vidéos publiées avant ce relevé) : gardé pour la suite.
             $this->em->flush();
             if ([] === $slides) {
@@ -188,6 +212,11 @@ final class SlideshowController extends AbstractController
         // l'envoi.
         $selection = $form->isSubmitted() ? SlideshowSettings::postIds($form->get('posts')->getData()) : (null === $initial ? null : SlideshowSettings::postIds($initial['posts'] ?? null));
 
+        // Grille : publications de la période réglée (toutes, sans période), les plus récentes d'abord.
+        $from = $form->get('from')->getData();
+        $to = $form->get('to')->getData();
+        $candidates = $this->posts->forSlideshow($account, SlideshowType::MAX_POSTS, $from instanceof \DateTimeImmutable ? $from : null, $to instanceof \DateTimeImmutable ? $to : null);
+
         return $this->render('slideshow/settings.html.twig', [
             'account' => $account,
             'slideshow' => $slideshow,
@@ -195,6 +224,8 @@ final class SlideshowController extends AbstractController
             'posts' => $candidates,
             'selection' => $selection,
             'shares' => $slideshow instanceof Slideshow ? $this->shares->of($slideshow) : [],
+            'from' => $from instanceof \DateTimeImmutable ? $from->format('Y-m-d') : '',
+            'to' => $to instanceof \DateTimeImmutable ? $to->format('Y-m-d') : '',
             'videoUrl' => $this->generateUrl('app_slideshow_video_start', null !== $scope ? ['diaporama' => $scope] : []),
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }

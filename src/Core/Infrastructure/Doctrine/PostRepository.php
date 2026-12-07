@@ -17,6 +17,7 @@ use App\Core\Domain\Social\Follow;
 use App\Core\Domain\Social\FollowState;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -164,11 +165,50 @@ final class PostRepository extends ServiceEntityRepository
 
     /**
      * Publications avec photos ou vidéos d'un compte, pour son diaporama (toutes visibilités : il est réservé à son
-     * auteur), de la plus récente à la plus ancienne. Ni archivées, ni en attente de conversion.
+     * auteur), de la plus récente à la plus ancienne. Ni archivées, ni en attente de conversion. Avec une période, les
+     * $limit plus récentes de cette période (un jour de marge de chaque côté pour le fuseau horaire : la période exacte
+     * est appliquée ensuite, au jour près).
      *
      * @return list<Post>
      */
-    public function forSlideshow(Account $account, int $limit): array
+    public function forSlideshow(Account $account, int $limit, ?\DateTimeImmutable $from = null, ?\DateTimeImmutable $to = null): array
+    {
+        $qb = $this->slideshowPosts($account);
+        if ($from instanceof \DateTimeImmutable) {
+            $qb->andWhere('p.publishedAt >= :from')->setParameter('from', $from->setTime(0, 0)->modify('-1 day'), Types::DATETIME_IMMUTABLE);
+        }
+        if ($to instanceof \DateTimeImmutable) {
+            $qb->andWhere('p.publishedAt < :to')->setParameter('to', $to->setTime(0, 0)->modify('+2 days'), Types::DATETIME_IMMUTABLE);
+        }
+
+        /* @var list<Post> */
+        return $qb->setMaxResults($limit)->getQuery()->getResult();
+    }
+
+    /**
+     * Publications choisies pour un diaporama (identifiants publics), parmi celles du compte, de la plus récente à la
+     * plus ancienne : quelle que soit leur ancienneté.
+     *
+     * @param list<string> $publicIds
+     *
+     * @return list<Post>
+     */
+    public function chosenForSlideshow(Account $account, array $publicIds): array
+    {
+        $ids = array_values(array_filter(array_map(PublicId::decode(...), $publicIds)));
+        if ([] === $ids) {
+            return [];
+        }
+
+        /* @var list<Post> */
+        return $this->slideshowPosts($account)
+            ->andWhere('p.id IN (:ids)')
+            ->setParameter('ids', UuidList::of($ids, $this->getEntityManager()->getConnection()->getDatabasePlatform()), ArrayParameterType::STRING)
+            ->getQuery()
+            ->getResult();
+    }
+
+    private function slideshowPosts(Account $account): QueryBuilder
     {
         $qb = $this->base()
             ->where('p.account = :account')
@@ -177,8 +217,7 @@ final class PostRepository extends ServiceEntityRepository
             ->setParameter('account', $account->getId(), UuidType::NAME);
         $this->withMedia($qb, true);
 
-        /* @var list<Post> */
-        return $qb->setMaxResults($limit)->getQuery()->getResult();
+        return $qb;
     }
 
     /**

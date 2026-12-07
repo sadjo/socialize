@@ -5,11 +5,47 @@ import { Controller } from '@hotwired/stimulus';
  * Écran de réglage du diaporama : la grille ne montre que les publications de la période et du type choisis,
  * « Tout cocher » et « Tout décocher » agissent sur celles-là, et le résumé donne le nombre de médias retenus
  * avec la durée estimée. À l'envoi, les publications cochées partent dans le champ caché.
+ *
+ * La grille ne contient que les publications de la période chargée (les plus récentes, au plus 500) : quand la période
+ * change, elle est rechargée (turbo-frame « slideshow-posts »), et les publications décochées le restent.
  */
 export default class extends Controller {
-    static targets = ['post', 'box', 'from', 'to', 'media', 'visibility', 'duration', 'allMedia', 'selection', 'summary', 'submit'];
+    static targets = ['post', 'box', 'from', 'to', 'media', 'visibility', 'duration', 'allMedia', 'selection', 'summary', 'submit', 'grid'];
+    static values = { postsUrl: String };
 
     connect() {
+        this.unchecked = new Set(this.boxTargets.filter((box) => !box.checked).map((box) => box.value));
+        this.filter();
+    }
+
+    disconnect() {
+        clearTimeout(this.timer);
+    }
+
+    /* Case d'une publication : retenue pour les rechargements de la grille. */
+    toggle({ target }) {
+        if (target.checked) this.unchecked.delete(target.value); else this.unchecked.add(target.value);
+        this.estimate();
+    }
+
+    /* Période différente de celle de la grille : grille rechargée, après une courte pause (saisie de la date). */
+    reload(from, to) {
+        if (!this.hasGridTarget || !this.postsUrlValue) return;
+        if ((this.gridTarget.dataset.from || '') === from && (this.gridTarget.dataset.to || '') === to) return;
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => {
+            const frame = this.gridTarget.closest('turbo-frame');
+            if (!frame) return;
+            const url = new URL(this.postsUrlValue, window.location.href);
+            if (from) url.searchParams.set('du', from);
+            if (to) url.searchParams.set('au', to);
+            frame.src = url.toString();
+        }, 400);
+    }
+
+    /* Grille rechargée : les publications décochées le restent, puis filtres et résumé. */
+    loaded() {
+        this.boxTargets.forEach((box) => { box.checked = !this.unchecked.has(box.value); });
         this.filter();
     }
 
@@ -23,6 +59,7 @@ export default class extends Controller {
         const to = this.hasToTarget ? this.toTarget.value : '';
         const media = this.mediaChoice;
         const visibilities = new Set(this.visibilityTargets.filter((input) => input.checked).map((input) => input.value));
+        this.reload(from, to);
         this.postTargets.forEach((post) => {
             const { date } = post.dataset;
             const photos = Number(post.dataset.photos);
@@ -52,7 +89,10 @@ export default class extends Controller {
 
     setAll(checked) {
         this.postTargets.forEach((post) => {
-            if (!post.hidden) post.querySelector('input[type=checkbox]').checked = checked;
+            if (post.hidden) return;
+            const box = post.querySelector('input[type=checkbox]');
+            box.checked = checked;
+            if (checked) this.unchecked.delete(box.value); else this.unchecked.add(box.value);
         });
         this.estimate();
     }

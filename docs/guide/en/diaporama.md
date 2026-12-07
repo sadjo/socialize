@@ -26,6 +26,9 @@ Below the settings, all your posts with a photo or video are checked: uncheck th
 *Tout décocher*, check all and uncheck all, act on the posts of the chosen period, visibilities and type). The number of media and the
 approximate duration are shown above the **Lancer le diaporama** (start the slideshow) button.
 
+The grid offers at most the 500 most recent posts of the chosen period: changing the **Du** (from) and **Au** (to)
+dates reloads it (unchecked posts stay unchecked). To find older posts, choose a period that contains them.
+
 Each thumbnail shows the post date at the bottom left, and its **audience** at the bottom right (*Public*, *Abonnés*
 for followers, *Privé* for private, or the names of its groups). A post with several photos or videos can be browsed
 with the thumbnail arrows, or by swiping left or right; the counter (*1/3*) shows which media is displayed.

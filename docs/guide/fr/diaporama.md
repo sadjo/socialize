@@ -27,6 +27,10 @@ Sous les réglages, toutes vos publications avec photo ou vidéo sont cochées :
 (*Tout cocher* et *Tout décocher* agissent sur celles de la période, des visibilités et du type choisis). Le nombre de médias retenus
 et la durée approximative s'affichent au-dessus du bouton **Lancer le diaporama**.
 
+La grille propose au plus les 500 publications les plus récentes de la période choisie : changer les dates **Du** et
+**Au** la recharge (les publications décochées le restent). Pour retrouver des publications plus anciennes, choisissez
+une période qui les contient.
+
 Chaque vignette montre la date de la publication en bas à gauche, et sa **portée** en bas à droite (*Public*,
 *Abonnés*, *Privé*, ou le nom de ses groupes). Une publication de plusieurs photos ou vidéos se parcourt avec les
 flèches de la vignette, ou d'un glissement du doigt vers la gauche ou la droite ; le compteur (*1/3*) indique le média

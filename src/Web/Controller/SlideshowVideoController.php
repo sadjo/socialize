@@ -55,7 +55,7 @@ final class SlideshowVideoController extends AbstractController
         $values = $form->getData();
         $memory->remember($account, $values, $scope);
         $settings = SlideshowSettings::fromForm($values);
-        $slides = $this->localSlides($data->slides($posts->forSlideshow($account, SlideshowType::MAX_POSTS), $settings));
+        $slides = $this->localSlides($data->slides($posts->chosenForSlideshow($account, $settings->posts), $settings));
         $em->flush();
         if ([] === $slides) {
             return $this->back($scope, 'Aucune photo ni vidéo de cette instance ne correspond à ces réglages.');

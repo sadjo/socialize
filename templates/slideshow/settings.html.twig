@@ -6,7 +6,7 @@
 {% block content %}
 {# Réglages du diaporama : filtres, musique, puis publications cochées (toutes par défaut). Le formulaire part sans Turbo :
    le lecteur est une page entière, ouverte par le toucher « Lancer », qui permet le plein écran et le son. #}
-<div class="page slideshow-setup" data-controller="slideshow-setup">
+<div class="page slideshow-setup" data-controller="slideshow-setup" data-slideshow-setup-posts-url-value="{{ path('app_slideshow_posts') }}" data-action="turbo:frame-load->slideshow-setup#loaded">
     <div class="page-h">
         <div class="grow">
             <h1>{{ slideshow ? slideshow.title : 'Nouveau diaporama' }}{{ ui.help('diaporama', null, 'le diaporama') }}</h1>
@@ -89,48 +89,7 @@
             <button type="button" class="btn sm" data-action="slideshow-setup#uncheckAll">Tout décocher</button>
             <p>Décochez celles à laisser de côté. Seules les publications de la période, des visibilités et du type choisis sont montrées.</p>
         </div>
-        {% if posts is empty %}
-            <p class="small">Aucune publication avec photo ou vidéo pour le moment.</p>
-        {% else %}
-            <div class="grid3 slideshow-grid">
-                {% for post in posts %}
-                    {% set ready = post.media|filter(m => m.ready) %}
-                    {% set videos = ready|filter(m => m.video)|length %}
-                    <label class="gt slideshow-pick" data-slideshow-setup-target="post"{% if ready|length > 1 %} data-controller="carousel" data-carousel-count-value="{{ ready|length }}"{% endif %}
-                           data-date="{{ post.publishedAt|date('Y-m-d') }}" data-visibility="{{ post.visibility.value }}"{% if post.visibility.value == 'groups' %} data-groups="{{ post.audienceGroups|map(g => g.publicId)|join(' ') }}"{% endif %} data-photos="{{ ready|length - videos }}" data-videos="{{ videos }}"
-                           data-first-video="{{ ready is not empty and ready|first.video ? 1 : 0 }}"
-                           data-duration="{{ ready|filter(m => m.video)|reduce((sum, m) => sum + (m.duration ?? 15), 0)|round }}"
-                           data-first-duration="{{ ready is not empty and ready|first.video ? (ready|first.duration ?? 15)|round : 0 }}">
-                        {# Médias de la publication, parcourus avec les flèches ou au doigt (carousel_controller, qui ne
-                           charge que le média affiché et ses voisins). #}
-                        {% if ready is empty %}
-                            <span class="processing skel">{{ ui.icon('reel') }}</span>
-                        {% else %}
-                            <div class="track" data-carousel-target="track">
-                                {% for media in ready %}
-                                    {% set thumb = media_url(media, 'thumb') ?? media_url(media, 'poster') %}
-                                    {% set srcset = media_srcset(media, 'thumb') %}
-                                    <div class="slide">{% if thumb %}<img {{ loop.first ? 'src' : 'data-src' }}="{{ thumb }}"{% if srcset %} {{ loop.first ? 'srcset' : 'data-srcset' }}="{{ srcset }}" sizes="(max-width: 767px) 34vw, 310px"{% endif %} alt="" loading="lazy" decoding="async" draggable="false">{% else %}<span class="processing skel">{{ ui.icon('reel') }}</span>{% endif %}</div>
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-                        {% if ready|length > 1 %}
-                            <span class="cnt num" data-carousel-target="counter">1/{{ ready|length }}</span>
-                            <button type="button" class="nb prev" data-carousel-target="prev" data-action="carousel#prev" aria-label="Média précédent" hidden>{{ ui.icon('left', 'sm') }}</button>
-                            <button type="button" class="nb next" data-carousel-target="next" data-action="carousel#next" aria-label="Média suivant">{{ ui.icon('right', 'sm') }}</button>
-                        {% elseif post.hasVideo %}<span class="gi">{{ ui.icon('reel', 'sm') }}</span>{% endif %}
-                        <span class="story-pick"><input type="checkbox" value="{{ post.publicId }}"{% if selection is null or post.publicId in selection %} checked{% endif %} data-slideshow-setup-target="box" data-action="slideshow-setup#estimate"></span>
-                        {# Date en bas à gauche, portée (publique, abonnés, groupes…) en bas à droite. #}
-                        <span class="slideshow-meta">
-                            <span class="slideshow-date">{{ post.publishedAt|format_date('medium', locale: 'fr') }}</span>
-                            {% set groups = post.visibility.value == 'groups' ? post.audienceGroups|map(g => g.name)|join(', ') : '' %}
-                            <span class="slideshow-vis" title="{{ post.visibility.description }}">{{ ui.icon(post.visibility.value == 'public' ? 'globe' : (post.visibility.value == 'groups' ? 'stack' : 'lock'), 'xs') }}{{ groups ?: post.visibility.label }}</span>
-                        </span>
-                        <span class="sr-only">{{ post.caption ? post.caption|slice(0, 80) : 'Publication du ' ~ post.publishedAt|format_date('long', locale: 'fr') }}</span>
-                    </label>
-                {% endfor %}
-            </div>
-        {% endif %}
+        {{ include('slideshow/_posts.html.twig') }}
     </section>
 
     {% if slideshow %}
