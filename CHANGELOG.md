@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.86] - 2026-12-07
+
+### Fixed
+
+- Notifications: when the instance push keys can no longer be read (APP_SECRET changed, database restored from
+  another instance), new keys replace them instead of breaking the Notifications page; devices subscribed with the
+  old key are forgotten and unsubscribed, and push notifications are turned on again from that page (notifications)
+
 ## [0.9.85] - 2026-12-07
 
 ### Changed
