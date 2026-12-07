@@ -1,0 +1,24 @@
+{# Vignette d'un diaporama (écran Diaporamas) : couverture assombrie (premier média de ses publications), qui lance le
+   diaporama ; en haut à gauche, le bloc « check » (case de sélection, ou avatar de la personne qui l'a partagé) ; en
+   bas, le titre, le bloc « meta » (détails), puis « Lire » et le bloc « actions » (boutons ronds, libellés lisibles par
+   les lecteurs d'écran). Variables : slideshow, cover (média ou null). #}
+{% import '_macros.html.twig' as ui %}
+<li class="ss-tile">
+    {% if cover %}
+        {% set thumb = media_url(cover, 'thumb') ?? media_url(cover, 'poster') %}
+        {% set srcset = media_srcset(cover, 'thumb') %}
+        <img class="ss-tile-cover" src="{{ thumb }}"{% if srcset %} srcset="{{ srcset }}" sizes="(max-width: 767px) 34vw, 310px"{% endif %} alt="" loading="lazy" decoding="async">
+    {% else %}
+        <span class="ss-tile-cover ss-tile-empty">{{ ui.icon('play') }}</span>
+    {% endif %}
+    <a class="ss-tile-link" href="{{ path('app_slideshow_play', {id: slideshow.publicId}) }}" data-turbo="false" tabindex="-1" aria-hidden="true"></a>
+    {% block check %}{% endblock %}
+    <div class="ss-tile-body">
+        <b class="ss-tile-title">{{ slideshow.title }}</b>
+        {% block meta %}{% endblock %}
+        <div class="slideshow-actions">
+            <a class="ss-tile-btn pri" href="{{ path('app_slideshow_play', {id: slideshow.publicId}) }}" data-turbo="false" title="Lire">{{ ui.icon('play', 'sm') }}<span class="sr-only">Lire « {{ slideshow.title }} »</span></a>
+            {% block actions %}{% endblock %}
+        </div>
+    </div>
+</li>

@@ -75,7 +75,10 @@ shared with are listed below that field. The
 **Diaporamas** (slideshows) entry then appears in the menu, below *Créer*; it only shows once you have saved a
 slideshow, or someone has shared one with you.
 
-The *Diaporamas* screen has two tabs, each shown only when it has content:
+The *Diaporamas* screen has two tabs, each shown only when it has content. Slideshows are shown as thumbnails, three
+per row: the first photo of the slideshow as a darkened background, its title, and round buttons at the bottom (their
+name shows on hover). Tapping the thumbnail starts the slideshow; on phones, that is the only way to start it, and only
+the title and the buttons are shown.
 
 - **Mes diaporamas** (my slideshows): your saved slideshows, each with the accounts it is shared with. *Lire* (play) starts them as they are; *Modifier* (edit)
   opens their settings screen again (tap *Enregistrer le diaporama* again to keep the changes); *Partager* (share)
@@ -99,7 +102,7 @@ followers, to a group or private.
 - A fediverse account gets a **private message** with a link that opens the slideshow without signing in. The link is
   theirs alone: do not forward it.
 
-To share **several slideshows at once**, check them in *Mes diaporamas*: the **Partager la sélection** (share the
+To share **several slideshows at once**, check them in *Mes diaporamas* (round box at the top left of each thumbnail): the **Partager la sélection** (share the
 selection) card appears below the list as soon as one slideshow is checked. Enter the accounts there, then tap
 *Partager la sélection*. Each checked slideshow is
 shared with each account; those who already had access are not notified twice.

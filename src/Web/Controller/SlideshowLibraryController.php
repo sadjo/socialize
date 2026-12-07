@@ -6,9 +6,11 @@ namespace App\Web\Controller;
 
 use App\Core\Application\Slideshow\Slideshows;
 use App\Core\Domain\Account\Account;
+use App\Core\Domain\Media\MediaAttachment;
 use App\Core\Domain\PublicId;
 use App\Core\Domain\Slideshow\Slideshow;
 use App\Core\Domain\Slideshow\SlideshowShare;
+use App\Core\Infrastructure\Doctrine\PostRepository;
 use App\Core\Infrastructure\Doctrine\SlideshowRepository;
 use App\Core\Infrastructure\Doctrine\SlideshowShareRepository;
 use App\Web\Form\SlideshowShareType;
@@ -40,6 +42,7 @@ final class SlideshowLibraryController extends AbstractController
         private readonly SlideshowShareRepository $shares,
         private readonly CurrentAccount $currentAccount,
         private readonly ShareRecipients $recipients,
+        private readonly PostRepository $posts,
     ) {
     }
 
@@ -91,6 +94,7 @@ final class SlideshowLibraryController extends AbstractController
             'mine' => $mine,
             'received' => $received,
             'shares' => $this->shares->ofEach($mine),
+            'covers' => $this->covers([...$mine, ...array_map(static fn (SlideshowShare $share): Slideshow => $share->getSlideshow(), $received)]),
             'postCounts' => $postCounts,
             'canCreate' => $account->isLocal(),
             'form' => $form,
@@ -179,6 +183,43 @@ final class SlideshowLibraryController extends AbstractController
         $this->addFlash('success', \sprintf('Diaporama « %s » retiré de votre liste.', $title));
 
         return $this->redirectToRoute('app_slideshows', ['onglet' => self::TAB_SHARED], Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * Image de couverture de chaque diaporama (identifiant public → média) : le premier média prêt de ses premières
+     * publications choisies (une requête par autrice ou auteur). Sans publication restante, pas de couverture.
+     *
+     * @param list<Slideshow> $slideshows
+     *
+     * @return array<string, MediaAttachment>
+     */
+    private function covers(array $slideshows): array
+    {
+        $firsts = [];
+        $byOwner = [];
+        foreach ($slideshows as $slideshow) {
+            $firsts[$slideshow->getPublicId()] = \array_slice(SlideshowSettings::postIds($slideshow->getSettings()['posts'] ?? null), 0, 3);
+            $byOwner[$slideshow->getOwner()->getId()->toRfc4122()] ??= ['owner' => $slideshow->getOwner(), 'ids' => []];
+            array_push($byOwner[$slideshow->getOwner()->getId()->toRfc4122()]['ids'], ...$firsts[$slideshow->getPublicId()]);
+        }
+        $posts = [];
+        foreach ($byOwner as ['owner' => $owner, 'ids' => $ids]) {
+            foreach ($this->posts->chosenForSlideshow($owner, array_values(array_unique($ids))) as $post) {
+                $posts[$post->getPublicId()] = $post;
+            }
+        }
+        $covers = [];
+        foreach ($firsts as $slideshow => $ids) {
+            foreach ($ids as $id) {
+                $ready = isset($posts[$id]) ? $posts[$id]->getMedia()->filter(static fn (MediaAttachment $media): bool => $media->isReady())->first() : false;
+                if ($ready instanceof MediaAttachment) {
+                    $covers[$slideshow] = $ready;
+                    break;
+                }
+            }
+        }
+
+        return $covers;
     }
 
     private function owned(Account $account, string $id): Slideshow

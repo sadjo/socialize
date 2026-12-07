@@ -237,6 +237,11 @@ final class SavedSlideshowTest extends AppWebTestCase
         $summerRow = $rows->reduce(static fn (Crawler $li): bool => str_contains($li->filter('b')->text(), 'Été'));
         self::assertSame(['Leo', 'Hugo'], $summerRow->filter('.slideshow-recipient .name')->each(static fn (Crawler $who): string => $who->text()));
         self::assertSame('@leo', $summerRow->filter('.slideshow-recipient')->first()->attr('title'));
+        // Vignette : couverture (premier média du diaporama) qui le lance, case ronde, boutons d'action.
+        self::assertCount(1, $summerRow->filter('img.ss-tile-cover'));
+        self::assertSame('/diaporamas/'.$summer->getPublicId().'/lecture', $summerRow->filter('a.ss-tile-link')->attr('href'));
+        self::assertCount(1, $summerRow->filter('.ss-tile-check input[type="checkbox"][form="slideshow-bulk"]'));
+        self::assertSame(['Lire', 'Modifier', 'Partager', 'Supprimer'], $summerRow->filter('.slideshow-actions .ss-tile-btn')->each(static fn (Crawler $button): string => (string) $button->attr('title')));
         $winterRow = $rows->reduce(static fn (Crawler $li): bool => str_contains($li->filter('b')->text(), 'Hiver'));
         self::assertCount(0, $winterRow->filter('.slideshow-recipient'));
         self::assertStringContainsString('Pas encore partagé', $winterRow->text());

@@ -79,7 +79,10 @@ les comptes avec qui il est déjà partagé sont rappelés sous ce champ. L'entr
 **Diaporamas** apparaît alors dans le menu, sous *Créer* ; elle n'est visible que si vous avez enregistré un diaporama,
 ou si quelqu'un vous en a partagé un.
 
-L'écran *Diaporamas* a deux onglets, chacun affiché seulement s'il a du contenu :
+L'écran *Diaporamas* a deux onglets, chacun affiché seulement s'il a du contenu. Les diaporamas y sont présentés en
+vignettes, trois par ligne : la première photo du diaporama en fond, assombrie, son titre, et en bas des boutons ronds
+(leur nom s'affiche au survol). Toucher la vignette lance le diaporama ; sur téléphone, c'est la seule façon de le
+lancer, et seuls le titre et les boutons sont affichés.
 
 - **Mes diaporamas** : vos diaporamas enregistrés, chacun avec les comptes avec qui il est partagé. *Lire* les lance tels quels ; *Modifier* rouvre leur écran de
   réglage (touchez de nouveau *Enregistrer le diaporama* pour garder les changements) ; *Partager* choisit qui peut
@@ -103,7 +106,7 @@ abonnés, à un groupe ou privées.
 - Un compte du fédivers reçoit un **message privé** avec un lien qui ouvre le diaporama sans se connecter. Ce lien lui
   est propre : ne le transférez pas.
 
-Pour partager **plusieurs diaporamas d'un coup**, cochez-les dans *Mes diaporamas* : la carte **Partager la sélection**
+Pour partager **plusieurs diaporamas d'un coup**, cochez-les dans *Mes diaporamas* (rond en haut à gauche de chaque vignette) : la carte **Partager la sélection**
 apparaît sous la liste dès le premier diaporama coché. Indiquez-y les comptes, puis touchez *Partager la sélection*. Chaque diaporama coché est
 partagé avec chaque compte ; ceux qui y avaient déjà accès ne sont pas prévenus une seconde fois.
 
