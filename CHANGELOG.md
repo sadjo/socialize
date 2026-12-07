@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.83] - 2026-12-07
+
+### Added
+
+- Administration: a *Delete* button, with a confirmation, on each invitation, whatever its state; a deleted pending
+  invitation no longer works, and the account created with a used invitation is not affected (admin)
+
 ## [0.9.82] - 2026-12-07
 
 ### Added
