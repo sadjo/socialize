@@ -27,6 +27,11 @@ Sous les réglages, toutes vos publications avec photo ou vidéo sont cochées :
 (*Tout cocher* et *Tout décocher* agissent sur celles de la période, des visibilités et du type choisis). Le nombre de médias retenus
 et la durée approximative s'affichent au-dessus du bouton **Lancer le diaporama**.
 
+Chaque vignette montre la date de la publication en bas à gauche, et sa **portée** en bas à droite (*Public*,
+*Abonnés*, *Privé*, ou le nom de ses groupes). Une publication de plusieurs photos ou vidéos se parcourt avec les
+flèches de la vignette, ou d'un glissement du doigt vers la gauche ou la droite ; le compteur (*1/3*) indique le média
+affiché.
+
 ## Musique de fond
 
 Choisissez une musique libre comme pour une publication (recherche, écoute, favoris). Elle démarre en fondu et joue
@@ -56,13 +61,17 @@ laissé : période, visibilités, médias, publications cochées et musique sont
 ## Diaporamas enregistrés
 
 Pour garder un diaporama, donnez-lui un **titre** sous la musique de fond, puis touchez **Enregistrer le diaporama** :
-tous ses réglages sont gardés (période, visibilités, médias, ordre, publications cochées, musique…). L'entrée
+tous ses réglages sont gardés (période, visibilités, médias, ordre, publications cochées, musique…). Pour le partager
+tout de suite, indiquez dans **Partager avec** un ou plusieurs comptes (`@nom` ou `@nom@serveur`, séparés par des
+espaces) : ils le reçoivent dès l'enregistrement (voir [Partager un diaporama](#partager-un-diaporama)). Un compte
+introuvable, et le diaporama n'est pas enregistré : corrigez la liste, puis enregistrez de nouveau. En le modifiant,
+les comptes avec qui il est déjà partagé sont rappelés sous ce champ. L'entrée
 **Diaporamas** apparaît alors dans le menu, sous *Créer* ; elle n'est visible que si vous avez enregistré un diaporama,
 ou si quelqu'un vous en a partagé un.
 
 L'écran *Diaporamas* a deux onglets, chacun affiché seulement s'il a du contenu :
 
-- **Mes diaporamas** : vos diaporamas enregistrés. *Lire* les lance tels quels ; *Modifier* rouvre leur écran de
+- **Mes diaporamas** : vos diaporamas enregistrés, chacun avec les comptes avec qui il est partagé. *Lire* les lance tels quels ; *Modifier* rouvre leur écran de
   réglage (touchez de nouveau *Enregistrer le diaporama* pour garder les changements) ; *Partager* choisit qui peut
   les regarder ; *Supprimer*, après confirmation, efface le diaporama (aussi en bas de son écran de réglage).
 - **Partagés avec moi** : les diaporamas que d'autres comptes vous ont partagés, avec le nom de la personne. *Lire* les
@@ -83,6 +92,13 @@ abonnés, à un groupe ou privées.
   (*Notifications › Sur cet appareil*), et retrouve le diaporama dans *Diaporamas › Partagés avec moi*.
 - Un compte du fédivers reçoit un **message privé** avec un lien qui ouvre le diaporama sans se connecter. Ce lien lui
   est propre : ne le transférez pas.
+
+Pour partager **plusieurs diaporamas d'un coup**, cochez-les dans *Mes diaporamas*, puis indiquez les comptes dans
+la carte **Partager la sélection**, sous la liste, et touchez *Partager la sélection*. Chaque diaporama coché est
+partagé avec chaque compte ; ceux qui y avaient déjà accès ne sont pas prévenus une seconde fois.
+
+Dans tous ces champs, vous pouvez indiquer plusieurs comptes, séparés par des espaces (`@lea @tom@mastodon.social`). Si
+l'un d'eux est introuvable, rien n'est partagé : corrigez la liste et recommencez.
 
 *Retirer* met fin au partage : la personne n'y a plus accès, et le message privé envoyé dans le fédivers est supprimé.
 Supprimer le diaporama retire tous ses partages ; vos publications ne sont pas touchées.

@@ -26,6 +26,10 @@ Below the settings, all your posts with a photo or video are checked: uncheck th
 *Tout décocher*, check all and uncheck all, act on the posts of the chosen period, visibilities and type). The number of media and the
 approximate duration are shown above the **Lancer le diaporama** (start the slideshow) button.
 
+Each thumbnail shows the post date at the bottom left, and its **audience** at the bottom right (*Public*, *Abonnés*
+for followers, *Privé* for private, or the names of its groups). A post with several photos or videos can be browsed
+with the thumbnail arrows, or by swiping left or right; the counter (*1/3*) shows which media is displayed.
+
 ## Background music
 
 Pick free music as for a post (search, preview, favorites). It fades in and plays during photos and videos without
@@ -55,13 +59,17 @@ again.
 ## Saved slideshows
 
 To keep a slideshow, give it a **title** (*Titre*) below the background music, then tap **Enregistrer le diaporama**
-(save the slideshow): all its settings are kept (period, visibilities, media, order, checked posts, music…). The
+(save the slideshow): all its settings are kept (period, visibilities, media, order, checked posts, music…). To share
+it right away, enter one or more accounts in **Partager avec** (share with), as `@name` or `@name@server`, separated
+by spaces: they get it as soon as it is saved (see [Sharing a slideshow](#sharing-a-slideshow)). If an account cannot
+be found, the slideshow is not saved: fix the list, then save again. When you edit it, the accounts it is already
+shared with are listed below that field. The
 **Diaporamas** (slideshows) entry then appears in the menu, below *Créer*; it only shows once you have saved a
 slideshow, or someone has shared one with you.
 
 The *Diaporamas* screen has two tabs, each shown only when it has content:
 
-- **Mes diaporamas** (my slideshows): your saved slideshows. *Lire* (play) starts them as they are; *Modifier* (edit)
+- **Mes diaporamas** (my slideshows): your saved slideshows, each with the accounts it is shared with. *Lire* (play) starts them as they are; *Modifier* (edit)
   opens their settings screen again (tap *Enregistrer le diaporama* again to keep the changes); *Partager* (share)
   chooses who can watch them; *Supprimer* (delete), once confirmed, erases the slideshow (also at the bottom of its
   settings screen).
@@ -82,6 +90,13 @@ followers, to a group or private.
   appareil*, on this device), and finds the slideshow in *Diaporamas › Partagés avec moi*.
 - A fediverse account gets a **private message** with a link that opens the slideshow without signing in. The link is
   theirs alone: do not forward it.
+
+To share **several slideshows at once**, check them in *Mes diaporamas*, enter the accounts in the **Partager la
+sélection** (share the selection) card below the list, and tap *Partager la sélection*. Each checked slideshow is
+shared with each account; those who already had access are not notified twice.
+
+In all these fields, you can enter several accounts separated by spaces (`@lea @tom@mastodon.social`). If one of them
+cannot be found, nothing is shared: fix the list and try again.
 
 *Retirer* (remove) ends the share: the person loses access, and the private message sent to the fediverse is deleted.
 Deleting the slideshow removes all its shares; your posts are not affected.
