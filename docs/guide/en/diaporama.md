@@ -41,7 +41,8 @@ Tapping it again goes back to the automatic choice, the first post kept (as when
 ## Background music
 
 Pick free music as for a post (search, preview, favorites). It fades in and plays during photos and videos without
-sound, without a break. During a video with its own sound, it fades out and comes back afterwards; during the photos of a post that has
+sound, without a break. During a video with its own sound, it keeps playing but fades to a lower volume so the video can be
+heard, then returns to its normal volume with the next photo or silent video; during the photos of a post that has
 its own music, that music takes over, with a crossfade too. The sound button mutes or restores everything.
 
 ## During the slideshow

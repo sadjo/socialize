@@ -10,7 +10,8 @@ import { Controller } from '@hotwired/stimulus';
  *
  * Son : musique de fond, musique propre à une publication et son des vidéos suivent des rampes de volume
  * synchronisées avec les fondus de l'image (voir Mixer : sur iPhone, où le volume d'un lecteur ne se règle pas, les
- * musiques passent par Web Audio). Priorité : son de la vidéo, puis musique de la publication, puis musique de fond.
+ * musiques passent par Web Audio). Musique de la publication, sinon musique de fond ; pendant une vidéo qui a du son,
+ * la musique continue atténuée (DUCK_LEVEL) et reprend son volume ensuite.
  *
  * iOS limite le nombre de lecteurs vidéo et n'autorise le son que sur un lecteur « débloqué » par un toucher :
  * deux lecteurs vidéo et deux lecteurs audio sont créés au toucher « Lancer », puis réutilisés.
@@ -32,6 +33,8 @@ const WARM_UP_TRIES = 8;
 const STALL_RETRY = 2500;
 const STALL_SKIP = 10000;
 const SWIPE = 50;
+/* Volume de la musique pendant une vidéo qui a du son (1 = volume normal) : elle continue, en retrait. */
+const DUCK_LEVEL = 0.25;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function random(min, max) {
@@ -132,6 +135,14 @@ class Mixer {
         if (target === 0 && pauseAtZero) {
             channel.timer = setTimeout(() => { if (channel.target === 0) element.pause(); }, seconds * 1000 + 60);
         }
+    }
+
+    /*
+     * Volume d'une musique atténuée sous le son d'une vidéo. Sur iPhone, une musique qui n'a pas pu passer par Web
+     * Audio ne s'y règle pas : elle se coupe le temps de la vidéo, comme avant.
+     */
+    duckLevel(element) {
+        return this.channel(element).gain || !volumeLocked ? DUCK_LEVEL : 0;
     }
 
     /* Coupe tout de suite (changement de source d'un lecteur réutilisé). */
@@ -699,13 +710,18 @@ export default class extends Controller {
 
     /* ---------- Son ---------- */
 
-    /* Volume de chaque source pour la diapositive : son de la vidéo, sinon musique de la publication, sinon fond. */
+    /*
+     * Volume de chaque source pour la diapositive : la musique (celle de la publication, sinon celle du diaporama)
+     * joue à plein volume, et continue atténuée pendant une vidéo qui a du son ; elle revient à son volume en fondu
+     * à la diapositive suivante sans son.
+     */
     mixFor(slide, seconds) {
         if (!this.mixer) return;
         const video = this.current?.video;
         const videoSound = slide.type === 'video' && slide.sound;
-        const postMusic = !videoSound && slide.music ? slide.music : null;
+        const postMusic = slide.music || null;
         const on = this.muted ? 0 : 1;
+        const musicLevel = (element) => (videoSound ? this.mixer.duckLevel(element) : 1) * on;
 
         this.videos.forEach((element) => {
             if (element === video) this.mixer.ramp(element, videoSound ? on : 0, seconds);
@@ -721,8 +737,9 @@ export default class extends Controller {
                     const start = postMusic.start || 0;
                     this.postAudio.addEventListener('loadedmetadata', () => { this.postAudio.currentTime = start; }, { once: true });
                 }
-                if (!this.muted && !this.paused) this.postAudio.play().catch(() => {});
-                this.mixer.ramp(this.postAudio, on, seconds);
+                const level = musicLevel(this.postAudio);
+                if (level > 0 && !this.paused) this.postAudio.play().catch(() => {});
+                this.mixer.ramp(this.postAudio, level, seconds, { pauseAtZero: true });
             } else {
                 this.mixer.ramp(this.postAudio, 0, seconds, { pauseAtZero: true });
                 // Une autre publication pourra reprendre sa musique depuis le début de son extrait.
@@ -731,12 +748,13 @@ export default class extends Controller {
         }
 
         if (this.background) {
-            const wanted = !videoSound && !postMusic && !this.muted;
-            if (wanted && !this.paused) this.background.play().catch(() => {});
-            this.mixer.ramp(this.background, wanted ? 1 : 0, seconds, { pauseAtZero: true });
+            const level = postMusic ? 0 : musicLevel(this.background);
+            if (level > 0 && !this.paused) this.background.play().catch(() => {});
+            this.mixer.ramp(this.background, level, seconds, { pauseAtZero: true });
         }
 
-        const credit = postMusic?.credit || (this.background && !videoSound ? this.dataValue.music.credit : '');
+        const backgroundHeard = this.background && !postMusic && (!videoSound || this.mixer.duckLevel(this.background) > 0);
+        const credit = postMusic?.credit || (backgroundHeard ? this.dataValue.music.credit : '');
         this.creditTarget.textContent = credit ? `♪ ${credit}` : '';
     }
 

@@ -45,8 +45,8 @@ cas si la publication de la couverture est décochée).
 ## Musique de fond
 
 Choisissez une musique libre comme pour une publication (recherche, écoute, favoris). Elle démarre en fondu et joue
-pendant les photos et les vidéos sans son, sans s'interrompre. Pendant une vidéo qui a son propre son, elle s'efface en fondu puis revient
-ensuite ; pendant les photos d'une publication qui a sa propre musique, celle-ci prend le relais, en fondu elle aussi.
+pendant les photos et les vidéos sans son, sans s'interrompre. Pendant une vidéo qui a son propre son, elle continue mais baisse en fondu,
+pour laisser entendre la vidéo, puis reprend son volume à la photo ou à la vidéo sans son qui suit ; pendant les photos d'une publication qui a sa propre musique, celle-ci prend le relais, en fondu elle aussi.
 Le bouton de son coupe ou rétablit le tout.
 
 ## Pendant le diaporama
