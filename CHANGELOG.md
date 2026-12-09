@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.90] - 2026-12-09
+
+### Changed
+
+- Slideshows: during a video with its own sound, the music keeps playing at a lower volume instead of stopping, and
+  fades back to its normal volume with the next photo or silent video (on iPhone, music that cannot go through Web
+  Audio is still muted during the video) (slideshow)
+
 ## [0.9.89] - 2026-12-07
 
 ### Added
