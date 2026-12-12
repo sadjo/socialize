@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.91] - 2026-12-12
+
 ### Added
 
 - Notifications: people signed in with their Mastodon account can turn on device notifications too (*Notifications ›
