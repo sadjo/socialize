@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.92] - 2026-12-12
+
+### Security
+
+- Dependencies: league/commonmark updated to 2.10.12, fixing three advisories (inefficient regular expressions and
+  other issues reported by `composer audit`)
+
 ## [0.9.91] - 2026-12-12
 
 ### Added
