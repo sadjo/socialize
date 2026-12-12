@@ -23,5 +23,9 @@ its rights, or to the profile of a Mastodon account signing in for the first tim
 
 The choice applies to every enabled device; *Désactiver* stops them on this one.
 
+Signed in with a Mastodon account, you get these device notifications too: the ones born here (the local accounts you
+follow, their likes, comments and mentions…), as long as you stay signed in. Those of your Mastodon server are still
+sent by your Mastodon app.
+
 In Brave on a computer, enabling fails while *Use Google services for push messaging* is off: turn it on in
 `brave://settings/privacy`, restart Brave, then try again.

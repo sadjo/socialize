@@ -25,9 +25,8 @@
         {% endif %}
     </div>
 
-    {# Notifications sur l'appareil (Web Push) et choix de ce qu'on reçoit ; pas pour un compte Mastodon, que son
-       application prévient déjà. #}
-    {% if not is_granted('ROLE_MASTODON') %}
+    {# Notifications sur l'appareil (Web Push) et choix de ce qu'on reçoit, aussi pour un compte Mastodon connecté :
+       celles qui naissent ici (son serveur garde les siennes). #}
     <section class="card stack push-card" data-controller="push"
              data-push-key-value="{{ vapid_key }}" data-push-token-value="{{ csrf_token('push-device') }}"
              data-push-subscribe-url-value="{{ path('app_push_subscribe') }}" data-push-unsubscribe-url-value="{{ path('app_push_unsubscribe') }}">
@@ -46,7 +45,6 @@
             {{ form_end(preferences_form) }}
         </details>
     </section>
-    {% endif %}
 
     {% if notifications is empty %}
         <section class="card empty-notifs">{{ ui.icon('bell') }}<p>Aucune notification. Les « J’aime » et commentaires sur vos publications apparaîtront ici.</p></section>

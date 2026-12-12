@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Notifications: people signed in with their Mastodon account can turn on device notifications too (*Notifications ›
+  Sur cet appareil*, in the app installed on the home screen): new posts and stories of the local accounts they
+  follow, likes, comments, mentions, follow requests and shared slideshows born here, with the same choice of what
+  they receive; nothing is sent once they sign out (notifications)
+
 ## [0.9.90] - 2026-12-09
 
 ### Changed

@@ -21,7 +21,9 @@ The links below the form lead to the chosen server: *Créer un compte Mastodon* 
 - **Followers**: if your Mastodon account approves its followers itself, requests coming from here are accepted or
   refused in *Demandes*, and a follower is removed from your followers list; your Mastodon server takes care of it.
 - **Notifications**: likes, comments, mentions and follow requests coming from here show up in *Notifications*, as for
-  a local account; your Mastodon app notifies you as well. Device notifications remain those of your Mastodon app.
+  a local account; your Mastodon app notifies you as well. In the app installed on the home screen,
+  *Notifications › Sur cet appareil* also sends them to the phone, along with new posts and stories of the local
+  accounts you follow ([details](notifications.md#on-this-device)).
 - **Appearance**: theme and media filter are chosen here, in *Apparence* (menu); the other settings stay on your
   Mastodon server.
 - **Posting**: photos, videos and texts posted from Socialize go to your Mastodon account; the *Texte* tab posts a

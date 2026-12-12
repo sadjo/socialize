@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Application\Notification;
 
+use App\Core\Application\Account\PilotedAccounts;
 use App\Core\Application\Post\PostAccess;
 use App\Core\Application\Story\StoryAccess;
 use App\Core\Domain\Account\Account;
@@ -25,8 +26,10 @@ use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
  * Notifications sur les appareils (Web Push, application ajoutée à l'écran d'accueil) : nouvelles publications et
- * stories des comptes suivis (pour les abonnés de cette instance qui ont le droit de les voir), J'aime et
- * commentaires reçus, mentions, demandes d'abonnement à valider. Chacun choisit ce qu'il reçoit ; l'envoi se fait en tâche de fond.
+ * stories des comptes suivis (pour les abonnés qui ont le droit de les voir), J'aime et commentaires reçus, mentions,
+ * diaporamas partagés, demandes d'abonnement à valider. Pour les comptes de l'instance et les comptes Mastodon qui s'y
+ * connectent (pilotés), tant qu'ils ne se sont pas déconnectés. Chacun choisit ce qu'il reçoit ; l'envoi se fait en
+ * tâche de fond.
  */
 final readonly class PushNotifications
 {
@@ -41,6 +44,7 @@ final readonly class PushNotifications
         private MessageBusInterface $bus,
         private EntityManagerInterface $em,
         private ClockInterface $clock,
+        private PilotedAccounts $piloted,
     ) {
     }
 
@@ -135,8 +139,8 @@ final readonly class PushNotifications
             return;
         }
         $body = $this->excerpt($post->getCaption());
-        foreach ($this->follows->followersOf($author) as $follower) {
-            if ($follower->isLocal() && $this->posts->canView($post, $follower)) {
+        foreach ($this->reachable($this->follows->followersOf($author)) as $follower) {
+            if ($this->posts->canView($post, $follower)) {
                 $this->push($follower, PushKind::Post, 'Nouvelle publication de '.$author->getDisplayName(), '' !== $body ? $body : ($post->hasVideo() ? 'Nouvelle vidéo' : 'Nouvelle photo'), '/p/'.$post->getPublicId(), 'post-'.$post->getPublicId());
             }
         }
@@ -151,16 +155,46 @@ final readonly class PushNotifications
             return;
         }
         $now = $this->clock->now();
-        foreach ($this->follows->followersOf($author) as $follower) {
-            if ($follower->isLocal() && $this->stories->canView($story, $follower, $now)) {
+        foreach ($this->reachable($this->follows->followersOf($author)) as $follower) {
+            if ($this->stories->canView($story, $follower, $now)) {
                 $this->push($follower, PushKind::Story, $author->getDisplayName().' a publié une story', $this->excerpt($story->getText() ?? ''), '/@'.$author->getUsername().'/stories', 'story-'.$author->getUsername());
             }
         }
     }
 
+    /**
+     * Abonnés qu'une notification peut atteindre : ceux d'ici, et ceux d'autres serveurs qui ont abonné un appareil ici
+     * (comptes Mastodon pilotés), sans interroger la base pour chaque abonné distant.
+     *
+     * @param list<Account> $followers
+     *
+     * @return list<Account>
+     */
+    private function reachable(array $followers): array
+    {
+        $subscribed = null;
+
+        return array_values(array_filter($followers, function (Account $follower) use (&$subscribed): bool {
+            if ($follower->isLocal()) {
+                return true;
+            }
+            $subscribed ??= array_flip($this->subscriptions->subscribedAccountIds());
+
+            return isset($subscribed[$follower->getId()->toRfc4122()]);
+        }));
+    }
+
+    /**
+     * Compte qui reçoit ses notifications ici : compte local, ou compte Mastodon connecté (piloté).
+     */
+    private function managedHere(Account $account): bool
+    {
+        return $account->isLocal() || $this->piloted->isPiloted($account);
+    }
+
     private function push(Account $recipient, PushKind $kind, string $title, string $body, string $url, string $tag): void
     {
-        if (!$recipient->isLocal() || !$this->preferences($recipient)->wants($kind) || [] === $this->subscriptions->of($recipient)) {
+        if ([] === $this->subscriptions->of($recipient) || !$this->managedHere($recipient) || !$this->preferences($recipient)->wants($kind)) {
             return;
         }
         $this->bus->dispatch(new SendPush($recipient->getId()->toRfc4122(), ['title' => $title, 'body' => $body, 'url' => $url, 'tag' => $tag]));
