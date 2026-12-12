@@ -23,8 +23,9 @@ oublié ?*.
 - **Abonnés** : si votre compte Mastodon valide lui-même ses abonnés, les demandes venues d'ici s'acceptent ou se
   refusent dans *Demandes*, et un abonné se retire depuis la liste de vos abonnés ; votre serveur Mastodon s'en charge.
 - **Notifications** : « J'aime », commentaires, mentions et demandes d'abonnement venus d'ici apparaissent dans
-  *Notifications*, comme pour un compte d'ici ; votre application Mastodon vous prévient aussi. Les notifications
-  sur l'appareil restent celles de votre application Mastodon.
+  *Notifications*, comme pour un compte d'ici ; votre application Mastodon vous prévient aussi. Dans l'application
+  installée sur l'écran d'accueil, *Notifications › Sur cet appareil* les envoie aussi sur le téléphone, avec les
+  nouvelles publications et stories des comptes d'ici que vous suivez ([détails](notifications.md#sur-cet-appareil)).
 - **Apparence** : thème et filtre des médias se choisissent ici, dans *Apparence* (menu) ; les autres réglages
   restent sur votre serveur Mastodon.
 - **Publier** : les photos, vidéos et textes publiés depuis Socialize partent sur votre compte Mastodon ; l'onglet

@@ -93,11 +93,10 @@ final class MastodonLoginTest extends AppWebTestCase
             $this->client->request('GET', $page);
             self::assertResponseStatusCodeSame(403, $page);
         }
-        // Ses notifications se lisent ici, mais pas de notifications sur l'appareil : son application Mastodon s'en charge.
+        // Ses notifications se lisent ici, et peuvent s'envoyer sur ses appareils (webapp).
         $this->client->request('GET', '/notifications');
         self::assertResponseIsSuccessful();
-        $this->client->request('POST', '/notifications');
-        self::assertResponseStatusCodeSame(403, 'Choix des notifications sur l’appareil fermé.');
+        self::assertSelectorExists('.push-card');
 
         // Une seconde connexion réutilise l'application enregistrée sur le serveur.
         $this->client->request('GET', '/deconnexion');

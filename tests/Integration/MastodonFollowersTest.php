@@ -68,7 +68,7 @@ final class MastodonFollowersTest extends AppWebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.notif.unread', 'demande à s’abonner à votre compte');
         self::assertSelectorExists('nav.side a.notif-link[href="/notifications"] .badge');
-        self::assertSelectorNotExists('.push-card', 'Pas de notifications sur l’appareil : son application Mastodon le prévient.');
+        self::assertSelectorExists('.push-card', 'Notifications sur l’appareil possibles aussi pour un compte Mastodon.');
 
         // Accepter : par son serveur, qui enverra l'Accept ; la notification disparaît.
         $crawler = $this->client->request('GET', '/abonnes/demandes');

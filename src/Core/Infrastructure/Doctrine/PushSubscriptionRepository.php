@@ -42,4 +42,17 @@ final class PushSubscriptionRepository extends ServiceEntityRepository
         // findBy convertit l'identifiant avec le bon type (UUID binaire ou natif selon la base).
         return $this->findBy(['account' => $account]);
     }
+
+    /**
+     * Comptes qui ont au moins un appareil abonné (identifiants RFC 4122).
+     *
+     * @return list<string>
+     */
+    public function subscribedAccountIds(): array
+    {
+        /** @var list<string> $raw identifiants tels que stockés (UUID binaire ou natif selon la base) */
+        $raw = $this->createQueryBuilder('s')->select('IDENTITY(s.account)')->distinct()->getQuery()->getSingleColumnResult();
+
+        return array_map(static fn (string $id): string => \Symfony\Component\Uid\Uuid::fromString($id)->toRfc4122(), $raw);
+    }
 }

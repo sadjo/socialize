@@ -23,5 +23,9 @@ avoir [installé l'application](premiers-pas.md#installer-lapplication)). Chaque
 
 Le réglage vaut pour chaque appareil activé ; *Désactiver* l'arrête sur celui-ci.
 
+Connecté avec un compte Mastodon, vous recevez aussi ces notifications sur l'appareil : celles qui naissent ici (les
+comptes d'ici que vous suivez, leurs « J'aime », commentaires et mentions…), tant que vous restez connecté. Celles de
+votre serveur Mastodon restent envoyées par votre application Mastodon.
+
 Dans Brave sur ordinateur, l'activation échoue tant que *Utiliser les services Google pour la messagerie push* est
 désactivé : activez-le dans `brave://settings/privacy`, redémarrez Brave, puis réessayez.
