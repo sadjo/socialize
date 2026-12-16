@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Post share links: space between the photos or videos and the caption on the read-only page
+
 ## [0.9.98] - 2026-12-16
 
 ### Added
