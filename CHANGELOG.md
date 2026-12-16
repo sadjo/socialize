@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.94] - 2026-12-16
+
+### Security
+
+- Dependencies: Symfony updated to 8.1.15 and Symfony UX to 3.9.1, fixing the advisories reported by
+  `composer audit` (HTTP client, HttpFoundation, HttpKernel, security, serializer, Live Components…)
+
 ## [0.9.93] - 2026-12-16
 
 ### Added
