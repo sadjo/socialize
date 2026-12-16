@@ -854,6 +854,13 @@ dialog:modal{margin:auto}
 .create-menu .opt:hover,.create-menu .opt:focus-visible{background:var(--surface-2)}
 .create-menu .opt span{display:flex;flex-direction:column}
 .create-menu .opt small{color:var(--muted);font-size:.78rem}
+/* Changer de compte : le compte actif (non cliquable), puis les autres avec leur bouton × de déconnexion. */
+.account-menu .opt{width:100%;font:inherit;border:0;cursor:pointer;text-align:left}
+.account-menu .opt.current{cursor:default;background:var(--surface-2)}
+.account-menu .opt .grow{flex:1}
+.account-menu .account-row{display:flex;align-items:center;gap:4px}
+.account-menu .account-row .grow{flex:1;min-width:0}
+.account-menu .help-q{margin-left:6px}
 button.nav{font:inherit;background:none;border:0;cursor:pointer;width:100%;text-align:left}
 /* Personnes qui aiment une publication (popover ouvert par le compteur). */
 .likes-count{font:inherit;color:inherit;cursor:pointer}

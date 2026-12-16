@@ -1,5 +1,5 @@
 {# Entrées de navigation, partagées par le menu de gauche (bureau) et la fenêtre « Menu » (mobile).
-   Variables du layout : me, current_route, visitor_closed, home_login_only, login_url. #}
+   Variables du layout : me, linked (autres comptes connectés), current_route, visitor_closed, home_login_only, login_url. #}
 {% import '_macros.html.twig' as ui %}
     <a class="nav{{ current_route == 'app_home' ? ' on' }}" href="{{ path('app_home') }}"{% if current_route == 'app_home' %} aria-current="page"{% endif %}>{{ ui.icon('image') }}<span class="lbl">Publications</span></a>
     {% if me or not home_login_only %}<a class="nav{{ current_route == 'app_feed_local' ? ' on' }}" href="{{ path('app_feed_local') }}"{% if current_route == 'app_feed_local' %} aria-current="page"{% endif %}>{{ ui.icon('compass') }}<span class="lbl">Local</span></a>{% endif %}
@@ -13,6 +13,8 @@
         {% set unread = unread_notifications() %}
         <a class="nav notif-link{{ current_route == 'app_notifications' ? ' on' }}" href="{{ path('app_notifications') }}"{% if current_route == 'app_notifications' %} aria-current="page"{% endif %}>{{ ui.icon('bell') }}<span class="lbl">Notifications</span>{% if unread %}<span class="badge num" aria-label="{{ unread }} non lue{{ unread > 1 ? 's' }}">{{ unread > 99 ? '99+' : unread }}</span>{% endif %}</a>
         <a class="nav{{ current_route == 'app_profile' and account is defined and account.id == me.id ? ' on' }}" href="{{ path('app_profile', {username: me.acct}) }}">{{ ui.icon('user') }}<span class="lbl">Profil</span></a>
+        {# Plusieurs comptes connectés à la fois : bascule, ajout et retrait (fenêtre « account-menu » du layout). #}
+        <button type="button" class="nav" popovertarget="account-menu" aria-haspopup="dialog">{{ ui.icon('users') }}<span class="lbl">Changer de compte</span></button>
         <div class="sep"></div>
         {% if mastodon %}
             {# Compte Mastodon : il se règle sur son serveur ; seule l'apparence se choisit ici. #}
@@ -31,7 +33,8 @@
     {% endif %}
     <div class="grow"></div>
     {% if me %}
-        <a class="nav" href="{{ path('app_logout') }}">{{ ui.icon('logout') }}<span class="lbl">Déconnexion</span></a>
+        {# Déconnexion de tous les comptes connectés (LinkedAccountsListener). #}
+        <a class="nav" href="{{ path('app_logout') }}">{{ ui.icon('logout') }}<span class="lbl">{{ linked ? 'Tout déconnecter' : 'Déconnexion' }}</span></a>
     {% endif %}
     <a class="side-help{{ (current_route ?? '') starts with 'app_help' ? ' on' }}" href="{{ path('app_help') }}">Aide</a>
     <p class="side-version" title="Version de Socialize">{{ app_version }}</p>

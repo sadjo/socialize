@@ -86,11 +86,14 @@ final class MastodonLoginController extends AbstractController
     }
 
     /**
-     * Retour à l'écran de connexion, onglet Mastodon ouvert.
+     * Retour à l'écran de connexion, onglet Mastodon ouvert (en mode ajout pour qui est déjà connecté).
      */
     private function backToLogin(): RedirectResponse
     {
-        return $this->redirectToRoute('app_login', ['onglet' => 'mastodon'], Response::HTTP_SEE_OTHER);
+        // Ajout d'un compte alors qu'on est déjà connecté : l'écran de connexion reste en mode ajout.
+        $adding = $this->getUser() instanceof \Symfony\Component\Security\Core\User\UserInterface ? ['ajout' => 1] : [];
+
+        return $this->redirectToRoute('app_login', ['onglet' => 'mastodon', ...$adding], Response::HTTP_SEE_OTHER);
     }
 
     private function callbackUrl(): string

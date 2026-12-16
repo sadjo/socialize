@@ -24,6 +24,20 @@ L'écran de connexion a deux onglets quand l'instance accepte les comptes Mastod
 
 L'écran rouvre le dernier onglet choisi sur l'appareil.
 
+## Plusieurs comptes
+
+Vous pouvez rester connecté à plusieurs comptes à la fois (par exemple le vôtre et celui de votre famille, ou un
+compte socialize.example et un compte Mastodon) et passer de l'un à l'autre sans retaper de mot de passe :
+
+- *Changer de compte*, dans le menu, ouvre la liste des comptes connectés sur cet appareil ;
+- *Ajouter un compte* rouvre l'écran de connexion : connectez-vous à l'autre compte, le précédent reste connecté ;
+- touchez un compte de la liste pour l'utiliser ; le × à côté le déconnecte, lui seul ;
+- *Tout déconnecter* (à la place de *Déconnexion* dès que plusieurs comptes sont connectés) les déconnecte tous.
+
+Jusqu'à six comptes peuvent être connectés ensemble. Un compte dont le mot de passe a changé, ou qui s'est déconnecté
+depuis un autre appareil, sort de la liste : il suffit de s'y reconnecter. *Rester connecté* ne vaut que pour le compte
+utilisé : à la fin de la session, seul celui-ci reste connecté.
+
 ## Mot de passe oublié
 
 Dans l'onglet *socialize.example*, *Mot de passe oublié ?* demande l'adresse e-mail ou le nom d'utilisateur du compte,

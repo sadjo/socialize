@@ -31,7 +31,7 @@ final readonly class MastodonAccess
     /**
      * Seules actions permises (routes en POST) : J'aime, commentaires, abonnements et abonnés passent par son serveur ;
      * ses notifications se lisent, se marquent et se suppriment ici, et s'envoient sur ses appareils (abonnement de
-     * l'appareil, choix de ce qu'il reçoit).
+     * l'appareil, choix de ce qu'il reçoit). Il bascule vers ses autres comptes connectés, ou les déconnecte.
      */
     private const array ACTIONS = [
         'app_story_seen', 'app_login', 'app_mastodon_login',
@@ -41,6 +41,7 @@ final readonly class MastodonAccess
         'app_notifications_read_all', 'app_notifications_delete_all',
         'app_notifications', 'app_push_subscribe', 'app_push_unsubscribe',
         'app_mastodon_compose', 'app_post_delete', 'app_settings_appearance',
+        'app_account_switch', 'app_account_forget',
     ];
 
     /** Pages ouvertes malgré leur préfixe fermé : l'apparence se choisit ici. */

@@ -24,6 +24,22 @@ The sign-in screen has two tabs when the instance accepts Mastodon accounts:
 
 The screen reopens the tab last chosen on the device.
 
+## Several accounts
+
+You can stay signed in to several accounts at once (for example yours and your family's, or a socialize.example account
+and a Mastodon account) and switch between them without typing a password again:
+
+- *Changer de compte* (switch account), in the menu, opens the list of accounts signed in on this device;
+- *Ajouter un compte* (add an account) reopens the sign-in screen: sign in to the other account, the previous one
+  stays signed in;
+- tap an account in the list to use it; the × next to it signs out that account only;
+- *Tout déconnecter* (sign out everywhere, replacing *Déconnexion* as soon as several accounts are signed in) signs
+  them all out.
+
+Up to six accounts can be signed in together. An account whose password changed, or that signed out from another
+device, leaves the list: just sign in to it again. *Rester connecté* only applies to the account in use: when the
+session ends, only that one stays signed in.
+
 ## Forgotten password
 
 In the *socialize.example* tab, *Mot de passe oublié ?* asks for the account's email address or username, then emails a
