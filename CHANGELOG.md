@@ -36,7 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Several accounts signed in at once: *Changer de compte* in the menu lists the accounts signed in on the device,
   switches to one without a password, signs one out with its ×, and *Ajouter un compte* signs in to another
-  (socialize.example or Mastodon) while keeping the current one; *Tout déconnecter* signs them all out and revokes the
+  (of this instance or Mastodon) while keeping the current one; *Tout déconnecter* signs them all out and revokes the
   Mastodon tokens. A kept account whose password changed, or whose Mastodon token was revoked, must sign in again
 
 ## [0.9.96] - 2026-12-16
