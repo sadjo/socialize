@@ -13,7 +13,10 @@ use App\Core\Domain\Post\PostLink;
 use App\Core\Domain\PublicId;
 use App\Core\Infrastructure\Doctrine\PostLinkRepository;
 use App\Core\Infrastructure\Doctrine\PostRepository;
+use App\Media\Application\MediaProcessingException;
+use App\Media\Infrastructure\VipsImageProcessor;
 use App\Web\Form\PostLinkType;
+use App\Web\Http\LinkPreviewBots;
 use App\Web\Security\CurrentAccount;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
@@ -26,6 +29,7 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Uid\Uuid;
 
@@ -95,20 +99,42 @@ final class PostLinkController extends AbstractController
      * voir.
      */
     #[Route('/lien/{key}', name: 'app_post_link_show', requirements: ['key' => self::KEY], methods: ['GET'])]
-    public function show(string $key, PostAccess $access): Response
+    public function show(string $key, Request $request, PostAccess $access): Response
     {
         $link = $this->open($key);
         $viewer = $this->currentAccount->get();
-        $this->links->visit($link, $viewer);
+        // Aperçu fabriqué par une messagerie (WhatsApp…) : pas une visite.
+        if (!LinkPreviewBots::matches($request)) {
+            $this->links->visit($link, $viewer);
+        }
         $post = $link->getPost();
 
         $response = $this->render('post/shared_link.html.twig', [
             'link' => $link,
             'post' => $post,
+            'preview_url' => null !== $this->previewPath($post) ? $this->generateUrl('app_post_link_preview', ['key' => $key], UrlGeneratorInterface::ABSOLUTE_URL) : null,
             'app_url' => !$viewer instanceof Account || $access->canView($post, $viewer) ? $this->generateUrl('app_post_show', ['id' => $post->getPublicId()]) : null,
         ]);
 
         return $this->private($response);
+    }
+
+    /**
+     * Image d'aperçu du lien pour les messageries (WhatsApp, iMessage, Telegram…) : vignette 4:5 de 480 px (sous la
+     * limite de poids de WhatsApp) de la première photo, ou de l'affiche de la première vidéo, en JPEG (format lu
+     * partout), tant que le lien est valable.
+     */
+    #[Route('/lien/{key}/apercu.jpg', name: 'app_post_link_preview', requirements: ['key' => self::KEY], methods: ['GET'])]
+    public function preview(string $key, FilesystemOperator $derivativesStorage, VipsImageProcessor $images): Response
+    {
+        $path = $this->previewPath($this->open($key)->getPost()) ?? throw new NotFoundHttpException('Pas d’aperçu.');
+        try {
+            $jpeg = $images->jpeg($derivativesStorage->read($path));
+        } catch (FilesystemException|MediaProcessingException $e) {
+            throw new NotFoundHttpException('Pas d’aperçu.', $e);
+        }
+
+        return $this->private(new Response($jpeg, headers: ['Content-Type' => 'image/jpeg']));
     }
 
     /**
@@ -138,6 +164,28 @@ final class PostLinkController extends AbstractController
         $response->headers->set('Content-Disposition', $response->headers->makeDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $name));
 
         return $this->private($response);
+    }
+
+    /**
+     * Copie locale qui sert d'aperçu : la vignette (480 px) du premier média prêt (null : aucune).
+     */
+    private function previewPath(Post $post): ?string
+    {
+        foreach ($post->getMedia() as $media) {
+            if (!$media->isReady() || $media->isRemote()) {
+                continue;
+            }
+            foreach ([MediaAttachment::DERIVATIVE_THUMB, 'thumb_720', MediaAttachment::DERIVATIVE_POSTER, MediaAttachment::DERIVATIVE_LARGE] as $name) {
+                $path = $media->getDerivative($name);
+                if (null !== $path) {
+                    return $path;
+                }
+            }
+
+            return null;
+        }
+
+        return null;
     }
 
     private function open(string $key): PostLink

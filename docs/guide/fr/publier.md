@@ -62,7 +62,10 @@ Depuis le menu **⋯** d'une publication :
 
 Pour montrer une publication à quelqu'un qui n'a pas de compte, ouvrez son menu **⋯** puis **Partager par lien…**.
 Choisissez la durée du lien (*1 jour*, *7 jours*, *30 jours* ou *90 jours*), puis touchez **Créer le lien** ; touchez
-**Copier** et envoyez le lien comme vous voulez (message, e-mail…).
+**Copier** et envoyez le lien comme vous voulez (message, e-mail…). Dans WhatsApp, iMessage, Telegram, Messenger et
+la plupart des messageries, le lien s'affiche avec un **aperçu** : la première photo (ou l'image de la première vidéo),
+« Publication de » suivi de votre nom, et le début de la légende. Cet aperçu reste dans la conversation, même après
+l'expiration du lien ; la fabrication de l'aperçu ne compte pas comme une visite.
 
 - **Ce que voit la personne** : sans se connecter, la publication en lecture seule (photos et vidéos, légende, date,
   votre nom), même si elle est réservée à vos abonnés, à un groupe ou privée. Elle peut **télécharger** chaque photo

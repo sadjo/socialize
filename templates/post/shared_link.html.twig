@@ -3,10 +3,30 @@
 
 {% block title %}Publication de {{ post.account.displayName }} · Socialize{% endblock %}
 
+{# Aperçu du lien dans WhatsApp, iMessage, Telegram, Messenger… : titre, début de la légende, première image. #}
+{% block meta %}
+    {% set title = 'Publication de ' ~ post.account.displayName %}
+    {% set description = post.caption|striptags|replace({"\r": '', "\n": ' '})|trim %}
+    {% set description = description|length > 200 ? description|slice(0, 200) ~ '…' : description %}
+    <meta name="robots" content="noindex, nofollow">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Socialize">
+    <meta property="og:title" content="{{ title }}">
+    {% if description %}<meta property="og:description" content="{{ description }}"><meta name="description" content="{{ description }}">{% endif %}
+    <meta property="og:url" content="{{ url('app_post_link_show', {key: link.key}) }}">
+    {% if preview_url %}
+        <meta property="og:image" content="{{ preview_url }}">
+        <meta property="og:image:type" content="image/jpeg">
+        <meta property="og:image:alt" content="{{ (post.media|first).altText ?? title }}">
+        <meta name="twitter:card" content="summary_large_image">
+    {% endif %}
+{% endblock %}
+
 {% block body %}
 {# Publication ouverte par un lien secret, sans menu ni compte : auteur, médias, légende, date, téléchargement des
    fichiers d'origine, et « Voir dans Socialize » (app_url, null pour un compte connecté qui ne peut pas la voir).
-   Ni j'aime, ni commentaires, ni lien vers le profil. Variables : link, post, app_url. #}
+   preview_url : image d'aperçu des messageries (null sans photo ni vidéo prête).
+   Ni j'aime, ni commentaires, ni lien vers le profil. Variables : link, post, app_url, preview_url. #}
 <main class="link-page">
     <article class="post" data-controller="like">
         <header class="ph">

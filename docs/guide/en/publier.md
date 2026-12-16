@@ -60,7 +60,10 @@ From the **⋯** menu of a post:
 
 To show a post to someone without an account, open its **⋯** menu, then **Partager par lien…** (share by link).
 Choose how long the link lasts (*1 jour*, *7 jours*, *30 jours* or *90 jours*: 1, 7, 30 or 90 days), then tap
-**Créer le lien** (create the link); tap **Copier** (copy) and send the link any way you like (message, email…).
+**Créer le lien** (create the link); tap **Copier** (copy) and send the link any way you like (message, email…). In WhatsApp, iMessage, Telegram, Messenger
+and most messaging apps, the link shows a **preview**: the first photo (or the image of the first video), “Publication
+de” (post by) followed by your name, and the start of the caption. This preview stays in the conversation, even after
+the link expires; building the preview does not count as a visit.
 
 - **What the person sees**: without signing in, the post in read-only mode (photos and videos, caption, date, your
   name), even if it is for your followers, a group, or private. They can **download** each photo or video as its

@@ -76,6 +76,21 @@ final class PostLinkTest extends AppWebTestCase
         self::assertCount(0, $crawler->filter('.link-page .pmenu'));
         self::assertSelectorExists(\sprintf('a.btn.pri[href="/p/%s"]', $post->getPublicId()));
         self::assertSame(1, $this->link()->getViews());
+
+        // Aperçu des messageries : titre, légende, première photo en JPEG ; le robot de WhatsApp n'est pas une visite.
+        self::assertSame('Publication de Camille', $crawler->filter('meta[property="og:title"]')->attr('content'));
+        self::assertSame('Pique-nique en famille', $crawler->filter('meta[property="og:description"]')->attr('content'));
+        self::assertSame('http://localhost/lien/'.$link->getKey(), $crawler->filter('meta[property="og:url"]')->attr('content'));
+        $image = (string) $crawler->filter('meta[property="og:image"]')->attr('content');
+        self::assertSame('http://localhost/lien/'.$link->getKey().'/apercu.jpg', $image);
+        $this->client->request('GET', $image);
+        self::assertResponseIsSuccessful();
+        self::assertSame('image/jpeg', $this->client->getResponse()->headers->get('Content-Type'));
+        self::assertStringStartsWith("\xFF\xD8", $this->client->getInternalResponse()->getContent());
+        $this->client->request('GET', '/lien/'.$link->getKey(), server: ['HTTP_USER_AGENT' => 'WhatsApp/2.23.20.0 A']);
+        self::assertResponseIsSuccessful();
+        $this->client->request('GET', '/lien/'.$link->getKey(), server: ['HTTP_USER_AGENT' => 'facebookexternalhit/1.1 Facebot Twitterbot/1.0']);
+        self::assertSame(1, $this->link()->getViews(), 'Aperçus WhatsApp et iMessage : pas de visite.');
         $download = (string) $crawler->filter(\sprintf('a[href="/lien/%s/original/0"]', $link->getKey()))->attr('href');
         self::assertNotSame('', $download);
         $this->client->request('GET', $download);
@@ -130,6 +145,8 @@ final class PostLinkTest extends AppWebTestCase
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $em->createQuery('UPDATE '.PostLink::class.' l SET l.expiresAt = :past')->setParameter('past', new \DateTimeImmutable('-1 minute'))->execute();
         $em->clear();
+        $this->client->request('GET', '/lien/'.$key.'/apercu.jpg');
+        self::assertResponseStatusCodeSame(404, 'Plus d’aperçu non plus.');
         $this->client->request('GET', '/lien/'.$key);
         self::assertResponseStatusCodeSame(404);
         self::assertStringContainsString('expiré', (string) $this->client->getResponse()->getContent());
