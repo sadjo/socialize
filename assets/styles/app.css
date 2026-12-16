@@ -1074,6 +1074,9 @@ label.act{cursor:pointer}
 .notif-link{position:relative}
 .notif-link .badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-grad);font-size:.68rem;font-weight:700;display:inline-grid;place-items:center;line-height:1}
 .nav.notif-link .badge{margin-left:auto}
+/* Avatar de la barre du bas : l'appui long change de compte, sans menu ni sélection du navigateur. */
+.tab-avatar{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.tab-avatar img{pointer-events:none;-webkit-user-drag:none}
 .tabbar .notif-link .badge{position:absolute;top:2px;right:4px;box-shadow:0 0 0 2px var(--bg)}
 .notifs{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
 .notif{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:4px 6px 4px 4px}

@@ -29,7 +29,8 @@ The screen reopens the tab last chosen on the device.
 You can stay signed in to several accounts at once (for example yours and your family's, or a socialize.example account
 and a Mastodon account) and switch between them without typing a password again:
 
-- *Changer de compte* (switch account), in the menu, opens the list of accounts signed in on this device;
+- *Changer de compte* (switch account), in the menu, opens the list of accounts signed in on this device; on a
+  phone, a long press on your avatar in the bottom bar opens it too (a short tap still leads to your profile);
 - *Ajouter un compte* (add an account) reopens the sign-in screen: sign in to the other account, the previous one
   stays signed in;
 - tap an account in the list to use it; the × next to it signs out that account only;

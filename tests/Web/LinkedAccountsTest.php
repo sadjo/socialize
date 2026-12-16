@@ -22,6 +22,8 @@ final class LinkedAccountsTest extends AppWebTestCase
         $this->client->request('GET', '/');
         self::assertSelectorExists('nav.side button[popovertarget="account-menu"]');
         self::assertSelectorExists('dialog.mobile-menu button[popovertarget="account-menu"]');
+        // Barre du bas : un appui long sur l'avatar ouvre la même fenêtre ; un toucher bref mène au profil.
+        self::assertSelectorExists('.tabbar a.tab-avatar[href="/@camille"][data-controller="long-press"][data-long-press-popover-value="account-menu"]');
         self::assertSelectorTextContains('#account-menu .opt.current', '@camille');
         self::assertSelectorExists('#account-menu a[href="/connexion?ajout=1"]');
         self::assertSelectorNotExists('#account-menu form[action$="/basculer"]');

@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Multiple accounts: a long press on your avatar in the bottom bar (phone) opens the account switcher; a short tap
+  still opens your profile
+
 ## [0.9.97] - 2026-12-16
 
 ### Added
