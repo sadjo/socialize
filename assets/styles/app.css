@@ -717,6 +717,8 @@ fieldset.field legend{font-weight:600;margin-bottom:6px}
 .post-link-url{width:100%;font-size:.85rem;font-family:ui-monospace,monospace}
 .link-page{max-width:520px;margin:0 auto;padding:24px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:16px}
 .link-page .post{width:100%}
+/* Sans barre d'actions (j'aime, commentaires) entre les médias et la légende : l'espace vient du corps. */
+.link-page .pbody{padding-top:14px}
 .link-downloads{gap:8px;margin-top:10px}
 .link-expiry{color:var(--muted)}
 /* Aide : « ? » discret à côté des titres, et pages du guide (texte long, tableaux, code). */
