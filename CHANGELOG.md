@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.96] - 2026-12-16
+
+### Added
+
+- Post share links: a preview in WhatsApp, iMessage, Telegram, Messenger and other messaging apps (first photo or
+  video image, title, start of the caption), through Open Graph tags and a JPEG preview image served while the link
+  is valid; link preview bots no longer count as visits
+
 ## [0.9.95] - 2026-12-16
 
 ### Added
