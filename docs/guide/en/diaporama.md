@@ -49,7 +49,8 @@ its own music, that music takes over, with a crossfade too. The sound button mut
 
 The start screen shows the slideshow title over a darkened grid of its photos and videos, with the **Lancer** (start)
 and **Projeter** (show on a TV, which unfolds the tips of [Showing it on a TV](#showing-it-on-a-tv)) buttons, and
-below them, for your own slideshows, **Modifier les réglages** (edit the settings).
+below them, for a saved slideshow, **Voir les publications** (see the posts, see [Saved slideshows](#saved-slideshows)),
+then, for your own slideshows, **Modifier les réglages** (edit the settings).
 
 Tap **Lancer** (start): the slideshow opens with a fade from black and ends with a fade to black. Photos move slowly (Ken
 Burns effect); if your device asks for reduced motion, they stay still. The next slide is loaded in advance, videos
@@ -93,6 +94,14 @@ the title and the buttons are shown.
 - **Partagés avec moi** (shared with me): the slideshows other accounts shared with you, with the person's name.
   *Lire* starts them; their settings cannot be changed. *Retirer de ma liste* (remove from my list), once confirmed,
   ends the share: you lose access, unless the person shares it with you again.
+
+The **Voir les publications** (see the posts) button, on each thumbnail and on the start screen of a saved slideshow,
+shows the slideshow's posts as a list, as in the feed: photos and videos, caption, likes and comments, in the
+slideshow's order (newest first if it is in random order). More posts load as you scroll down. At the top,
+**Lancer le diaporama** (start the slideshow) opens it in the player, and for your own slideshows,
+**Modifier les réglages** (edit the settings) opens their settings screen again. In a slideshow shared with you, a
+post you could not see elsewhere (for followers, a group, or private) is shown without likes, comments or a link to its
+page.
 
 ## Sharing a slideshow
 

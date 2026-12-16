@@ -43,12 +43,7 @@ final readonly class SlideshowData
      */
     public function slides(array $candidates, SlideshowSettings $settings): array
     {
-        $chosen = array_flip($settings->posts);
-        $posts = array_values(array_filter(
-            $candidates,
-            static fn (Post $post): bool => isset($chosen[$post->getPublicId()]) && $settings->inPeriod($post->getPublishedAt())
-                && $settings->hasVisibility($post->getVisibility(), Visibility::Groups === $post->getVisibility() ? array_map(static fn (AudienceGroup $g): string => $g->getPublicId(), $post->getAudienceGroups()) : []),
-        ));
+        $posts = $this->chosen($candidates, $settings);
         $posts = match ($settings->order) {
             SlideshowSettings::ORDER_NEWEST => $posts,
             SlideshowSettings::ORDER_RANDOM => $this->shuffled($posts),
@@ -57,14 +52,7 @@ final readonly class SlideshowData
 
         $slides = [];
         foreach ($posts as $post) {
-            $media = array_values(array_filter(
-                $post->getMedia()->toArray(),
-                static fn (MediaAttachment $m): bool => $m->isReady() && match ($settings->media) {
-                    SlideshowSettings::MEDIA_PHOTOS => !$m->isVideo(),
-                    SlideshowSettings::MEDIA_VIDEOS => $m->isVideo(),
-                    default => true,
-                },
-            ));
+            $media = $this->media($post, $settings);
             if (!$settings->allMedia) {
                 $media = \array_slice($media, 0, 1);
             }
@@ -87,6 +75,56 @@ final readonly class SlideshowData
         }
 
         return $slides;
+    }
+
+    /**
+     * Publications du diaporama, pour les voir en liste : celles qui donnent au moins une diapositive, dans l'ordre du
+     * diaporama ; en ordre aléatoire, de la plus récente à la plus ancienne (la liste ne change pas à chaque visite).
+     *
+     * @param list<Post> $candidates publications du compte, de la plus récente à la plus ancienne
+     *
+     * @return list<Post>
+     */
+    public function posts(array $candidates, SlideshowSettings $settings): array
+    {
+        $posts = array_values(array_filter($this->chosen($candidates, $settings), fn (Post $post): bool => [] !== $this->media($post, $settings)));
+
+        return \in_array($settings->order, [SlideshowSettings::ORDER_NEWEST, SlideshowSettings::ORDER_RANDOM], true) ? $posts : array_reverse($posts);
+    }
+
+    /**
+     * Publications cochées, dans la période et de la portée demandées.
+     *
+     * @param list<Post> $candidates
+     *
+     * @return list<Post>
+     */
+    private function chosen(array $candidates, SlideshowSettings $settings): array
+    {
+        $chosen = array_flip($settings->posts);
+
+        return array_values(array_filter(
+            $candidates,
+            static fn (Post $post): bool => isset($chosen[$post->getPublicId()]) && $settings->inPeriod($post->getPublishedAt())
+                && $settings->hasVisibility($post->getVisibility(), Visibility::Groups === $post->getVisibility() ? array_map(static fn (AudienceGroup $g): string => $g->getPublicId(), $post->getAudienceGroups()) : []),
+        ));
+    }
+
+    /**
+     * Photos et vidéos prêtes de la publication, du type demandé.
+     *
+     * @return list<MediaAttachment>
+     */
+    private function media(Post $post, SlideshowSettings $settings): array
+    {
+        return array_values(array_filter(
+            $post->getMedia()->toArray(),
+            static fn (MediaAttachment $m): bool => $m->isReady() && match ($settings->media) {
+                SlideshowSettings::MEDIA_PHOTOS => !$m->isVideo(),
+                SlideshowSettings::MEDIA_VIDEOS => $m->isVideo(),
+                default => true,
+            },
+        ));
     }
 
     /**

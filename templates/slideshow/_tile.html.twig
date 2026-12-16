@@ -1,6 +1,6 @@
 {# Vignette d'un diaporama (écran Diaporamas) : couverture assombrie (premier média de ses publications), qui lance le
    diaporama ; en haut à gauche, le bloc « check » (case de sélection, ou avatar de la personne qui l'a partagé) ; en
-   bas, le titre, le bloc « meta » (détails), puis « Lire » et le bloc « actions » (boutons ronds, libellés lisibles par
+   bas, le titre, le bloc « meta » (détails), puis « Lire », « Voir les publications » (en liste) et le bloc « actions » (boutons ronds, libellés lisibles par
    les lecteurs d'écran). Pas de suppression ici : elle se fait depuis l'écran de modification du diaporama. Variables : slideshow, cover (média ou null). #}
 {% import '_macros.html.twig' as ui %}
 <li class="ss-tile">
@@ -18,6 +18,7 @@
         {% block meta %}{% endblock %}
         <div class="slideshow-actions">
             <a class="ss-tile-btn pri" href="{{ path('app_slideshow_play', {id: slideshow.publicId}) }}" data-turbo="false" title="Lire">{{ ui.icon('play', 'sm') }}<span class="sr-only">Lire « {{ slideshow.title }} »</span></a>
+            <a class="ss-tile-btn" href="{{ path('app_slideshow_list', {id: slideshow.publicId}) }}" title="Voir les publications">{{ ui.icon('list', 'sm') }}<span class="sr-only">Voir les publications de « {{ slideshow.title }} »</span></a>
             {% block actions %}{% endblock %}
         </div>
     </div>

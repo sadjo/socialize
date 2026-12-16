@@ -62,7 +62,7 @@
     {# Écran de lancement : le toucher « Lancer » permet le plein écran, l'écran toujours allumé et le son. En fond, les
        miniatures du diaporama en grille, assombries (répétées pour couvrir l'écran s'il y en a peu). Boutons de même
        taille sur une ligne, « Lancer » et « Projeter » (empilés sur un écran étroit), qui déplie ses conseils pour un
-       téléviseur ; « Modifier les réglages » dessous, plus petit. #}
+       téléviseur ; « Voir les publications » et « Modifier les réglages » dessous, plus petits. #}
     {% set covers = data.slides|map(slide => slide.thumb)|filter(thumb => thumb)|slice(0, 60) %}
     <div class="ss-panel ss-start" data-slideshow-target="start">
         {% if covers is not empty %}
@@ -76,6 +76,9 @@
             <button type="button" class="btn pri ss-action" data-action="slideshow#start" data-slideshow-target="go">{{ ui.icon('play') }}Lancer</button>
             <button type="button" class="btn ss-action" data-action="slideshow#toggleTips" data-slideshow-target="tipsButton" aria-expanded="false" aria-controls="ss-tips" title="Projeter sur un téléviseur">{{ ui.icon('tv') }}Projeter</button>
         </div>
+        {# Diaporama enregistré : ses publications en liste, comme dans un fil (pas pour un diaporama lancé sans être
+           enregistré). #}
+        {% if listUrl|default(null) %}<a class="btn ss-edit ss-list" href="{{ listUrl }}">{{ ui.icon('list', 'xs') }}Voir les publications</a>{% endif %}
         {% if editUrl %}<a class="btn ss-edit" href="{{ editUrl }}">{{ ui.icon('sliders', 'xs') }}Modifier les réglages</a>{% endif %}
         <p class="small ss-ios" data-slideshow-target="iosHint" hidden>Sur iPhone, le plein écran passe par l’app installée sur l’écran d’accueil : <a class="lnk" href="{{ path('app_install') }}" target="_blank" rel="noopener">installer l’app</a>.</p>
         <div class="ss-tips" id="ss-tips" data-slideshow-target="tips" hidden>
