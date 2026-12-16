@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.93] - 2026-12-16
+
+### Added
+
+- Slideshows: a *Voir les publications* (see the posts) button, on each thumbnail of the slideshows screen and on the
+  start screen above *Modifier les réglages*, shows the posts of a saved slideshow as a list, as in the feed, newest
+  first, loading more while scrolling; same access as the player (share key included), and a post the viewer could
+  not see elsewhere is shown without likes, comments or a link to its page
+
 ## [0.9.92] - 2026-12-12
 
 ### Security
