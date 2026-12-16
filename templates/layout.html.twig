@@ -3,6 +3,8 @@
 
 {% set current_route = app.request.attributes.get('_route') %}
 {% set me = app.user ? app.user.account : null %}
+{# Autres comptes connectés dans la session (menu « Changer de compte »). #}
+{% set linked = me ? linked_accounts() : [] %}
 {# Instance réservée aux comptes (temporaire) : pas de menu pour un visiteur sur un profil public ;
    la connexion se fait depuis l'accueil. #}
 {% set visitor_closed = home_login_only and not me %}
@@ -83,6 +85,29 @@
         <a class="opt" href="{{ path('app_compose', {type: 'texte'}) }}">{{ ui.icon('list') }}<span>Texte<small>Une publication sans photo ni vidéo</small></span></a>
         <a class="opt" href="{{ path('app_story_new') }}">{{ ui.icon('reel') }}<span>Story<small>Visible 24 heures</small></span></a>
         <a class="opt" href="{{ path('app_slideshow_new') }}">{{ ui.icon('play') }}<span>Diaporama<small>Vos photos et vidéos en plein écran, à enregistrer et partager</small></span></a>
+    </div>
+</div>
+{% endif %}
+
+{% if me %}
+{# Comptes connectés : le compte actif, les autres (toucher pour basculer, × pour le déconnecter) et l'ajout d'un compte. #}
+<div id="account-menu" class="create-menu account-menu" popover role="dialog" aria-labelledby="account-title">
+    <div class="sheet">
+        <header><b id="account-title">Comptes{{ ui.help('premiers-pas', 'plusieurs-comptes', 'les comptes multiples') }}</b><button type="button" class="ib" popovertarget="account-menu" popovertargetaction="hide" aria-label="Fermer">{{ ui.icon('x') }}</button></header>
+        <div class="opt current" aria-current="true">{{ ui.avatar(me, 36) }}<span class="grow">{{ me.displayName }}<small>@{{ me.acct }} · compte actif</small></span>{{ ui.icon('check', 'sm') }}</div>
+        {% for item in linked %}
+            <div class="account-row">
+                <form method="post" action="{{ path('app_account_switch', {key: item.key}) }}" class="grow">
+                    <input type="hidden" name="_token" value="{{ csrf_token('account-switch') }}">
+                    <button class="opt">{{ ui.avatar(item.account, 36) }}<span>{{ item.account.displayName }}<small>@{{ item.account.acct }}</small></span></button>
+                </form>
+                <form method="post" action="{{ path('app_account_forget', {key: item.key}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('account-switch') }}">
+                    <button class="ib" aria-label="Déconnecter @{{ item.account.acct }}" title="Déconnecter ce compte">{{ ui.icon('x', 'sm') }}</button>
+                </form>
+            </div>
+        {% endfor %}
+        <a class="opt" href="{{ path('app_login', {ajout: 1}) }}">{{ ui.icon('plus') }}<span>Ajouter un compte<small>Restez connecté à plusieurs comptes et passez de l’un à l’autre</small></span></a>
     </div>
 </div>
 {% endif %}

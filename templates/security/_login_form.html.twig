@@ -2,15 +2,23 @@
    Deux onglets quand la connexion Mastodon est ouverte : « Mastodon » (serveur et identifiant, le mot de passe se tape
    sur le serveur) et « socialize.example » (comptes de l'instance). Onglet ouvert : ?onglet=mastodon|socialize (retour
    après une erreur), sinon socialize.example après un échec du formulaire, sinon le dernier choisi (auth_tabs_controller),
-   sinon Mastodon. Sous la connexion : le lien vers l'installation de l'application. #}
+   sinon Mastodon. Sous la connexion : le lien vers l'installation de l'application.
+   adding (facultatif) : déjà connecté, la personne ajoute un autre compte (LinkedAccounts) ; ni création de compte,
+   ni installation, mais un lien pour revenir au compte actif. #}
 {% import '_macros.html.twig' as ui %}
 {% set mastodon = mastodon_login() %}
 {% set forced_tab = app.request.query.get('onglet') in ['mastodon', 'socialize'] ? app.request.query.get('onglet') : (error ? 'socialize' : null) %}
 {% set tab = mastodon ? (forced_tab ?? 'mastodon') : 'socialize' %}
+{% set adding = adding|default(false) %}
 <div class="auth">
     <a class="logo" href="{{ path('app_home') }}"><span class="logo-mark"></span><span>social<b>ize</b></span></a>
     <section class="card auth-card"{% if mastodon %} data-controller="auth-tabs" data-auth-tabs-forced-value="{{ forced_tab ?? '' }}"{% endif %}>
-        <h1>Connexion{{ ui.help('premiers-pas', 'se-connecter', 'la connexion') }}</h1>
+        {% if adding %}
+            <h1>Ajouter un compte{{ ui.help('premiers-pas', 'plusieurs-comptes', 'les comptes multiples') }}</h1>
+            <p class="small muted">Connectez-vous à un autre compte : vous resterez connecté à @{{ app.user.account.acct }} et passerez de l’un à l’autre depuis le menu.</p>
+        {% else %}
+            <h1>Connexion{{ ui.help('premiers-pas', 'se-connecter', 'la connexion') }}</h1>
+        {% endif %}
         {% if mastodon %}
             <div class="seg auth-tabs" role="tablist" aria-label="Type de compte">
                 {% for key, label in {mastodon: 'Mastodon', socialize: 'socialize.example'} %}
@@ -57,7 +65,7 @@
                     <button class="btn pri">Continuer sur Mastodon</button>
                 </form>
                 <p class="auth-links small">
-                    <a class="lnk" data-mastodon-server-target="signup"{% if domain is not null and domain == signup_server %} href="{{ path('app_mastodon_signup') }}"{% elseif domain %} href="https://{{ domain }}/auth/sign_up" target="_blank" rel="noopener"{% endif %}>Créer un compte Mastodon</a>
+                    {% if not adding %}<a class="lnk" data-mastodon-server-target="signup"{% if domain is not null and domain == signup_server %} href="{{ path('app_mastodon_signup') }}"{% elseif domain %} href="https://{{ domain }}/auth/sign_up" target="_blank" rel="noopener"{% endif %}>Créer un compte Mastodon</a>{% endif %}
                     <a class="lnk" data-mastodon-server-target="forgot"{% if domain %} href="https://{{ domain }}/auth/password/new"{% endif %} target="_blank" rel="noopener">Mot de passe Mastodon oublié ?</a>
                 </p>
             </div>
@@ -82,16 +90,17 @@
             </form>
             <p class="auth-links small">
                 <a class="lnk" href="{{ path('app_forgot_password') }}">Mot de passe oublié ?</a>
-                {% if registration_open and not home_login_only %}<a class="lnk" href="{{ path('app_register') }}">Créer un compte</a>{% endif %}
+                {% if registration_open and not home_login_only and not adding %}<a class="lnk" href="{{ path('app_register') }}">Créer un compte</a>{% endif %}
             </p>
         </div>
+        {% if adding %}<p class="auth-links small"><a class="lnk" href="{{ path('app_home') }}">Annuler et rester sur @{{ app.user.account.acct }}</a></p>{% endif %}
     </section>
 
     {# Installation de l'application : la procédure s'ouvre en plein écran (/installer, bouton de retour à la connexion).
        Masqué dans l'application déjà installée (app.css, display-mode standalone ou classe « standalone »). #}
-    <a class="card install-login" href="{{ path('app_install') }}">
+    {% if not adding %}<a class="card install-login" href="{{ path('app_install') }}">
         {{ include('install/_phone_icon.html.twig') }}
         <span class="grow"><b>Installer l’app sur votre téléphone</b><br><small>Sans magasin d’applications, en quelques touchers.</small></span>
         {{ ui.icon('right', 'sm') }}
-    </a>
+    </a>{% endif %}
 </div>
