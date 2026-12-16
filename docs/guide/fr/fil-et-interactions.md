@@ -32,7 +32,8 @@ nombres d'abonnés, d'abonnements et de publications donnés par son instance.
 ## Le menu d'une publication
 
 Le menu **⋯** permet d'ouvrir la publication, de la partager (lien, e-mail, Facebook, Instagram, partage du système),
-de la voir sur son instance d'origine, et pour vos publications de la modifier, l'archiver ou la supprimer.
+de la voir sur son instance d'origine, et pour vos publications de la partager par lien avec expiration (voir
+[Partager par lien](publier.md#partager-par-lien)), de la modifier, l'archiver ou la supprimer.
 
 ## Photos et vidéos
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Core\Application\Post\PurgeExpiredPostLinks;
 use App\Crosspost\Meta\Application\RefreshInstagramTokens;
 use App\Integration\Mastodon\Application\RefreshMastodonAccounts;
 use App\Media\Application\Slideshow\PurgeSlideshowVideos;
@@ -33,6 +34,8 @@ class Schedule implements ScheduleProviderInterface
             ->add(RecurringMessage::every('30 minutes', new RefreshMastodonAccounts()))
             // Vidéos de diaporama pour le téléviseur : supprimées quelques heures après leur fabrication.
             ->add(RecurringMessage::every('1 hour', new PurgeSlideshowVideos()))
+            // Liens de partage de publication expirés : supprimés chaque jour.
+            ->add(RecurringMessage::every('1 day', new PurgeExpiredPostLinks()))
         ;
     }
 }

@@ -7,6 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.95] - 2026-12-16
+
+### Added
+
+- Posts: *Partager par lien…* (share by link) in the menu of your own posts creates a secret link valid for 1, 7, 30
+  or 90 days; people without an account open it on a read-only page (photos, videos, caption) and can download the
+  original files, whatever the post's visibility; *Voir dans Socialize* leads to the post in the app (sign-in
+  first if needed). Active links are listed with their expiry and number of visits, and can be revoked; they close
+  when the post is archived and expired links are erased daily
+
 ## [0.9.94] - 2026-12-16
 
 ### Security

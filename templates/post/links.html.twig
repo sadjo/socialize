@@ -1,0 +1,50 @@
+{% extends 'layout.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}Partager par lien · Socialize{% endblock %}
+
+{% block content %}
+{# Liens secrets d'une publication : création (durée proposée), puis liste des liens valables avec leur adresse à
+   copier, leur expiration, leur nombre de visites et « Révoquer ». Variables : post, form, links. #}
+<div class="page-narrow">
+    <div class="page-h">
+        <div class="grow"><h1>Partager par lien{{ ui.help('publier', 'partager-par-lien', 'le partage par lien') }}</h1>
+            <p>{{ post.caption ? (post.caption|length > 80 ? post.caption|slice(0, 80) ~ '…' : post.caption) : 'Publication du ' ~ post.publishedAt|format_date('long', locale: 'fr') }}</p></div>
+        <a class="btn" href="{{ path('app_post_show', {id: post.publicId}) }}">Retour à la publication</a>
+    </div>
+
+    <section class="card">
+        <h2>Nouveau lien</h2>
+        <p class="small">Toute personne qui a le lien voit cette publication <b>sans se connecter</b>, même si elle est réservée à vos abonnés, à un groupe ou privée : photos et vidéos, légende, et téléchargement des fichiers d’origine. Le lien ne s’ouvre plus après sa date d’expiration, ni une fois révoqué.</p>
+        {{ form_start(form, {attr: {class: 'form'}}) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.days) }}
+            <button class="btn pri">{{ ui.icon('link', 'xs') }}Créer le lien</button>
+        {{ form_end(form) }}
+    </section>
+
+    <section class="card">
+        <h2>Liens actifs</h2>
+        {% if links is empty %}
+            <p class="small">Aucun lien actif pour cette publication.</p>
+        {% else %}
+            <ul class="group-list post-links">
+                {% for link in links %}
+                    {% set address = url('app_post_link_show', {key: link.key}) %}
+                    <li class="row wrap">
+                        <div class="grow">
+                            <input class="post-link-url" type="text" value="{{ address }}" readonly aria-label="Adresse du lien" onfocus="this.select()">
+                            <div class="small">Expire le {{ link.expiresAt|format_datetime('long', 'short', locale: 'fr') }} · {{ link.views }} visite{{ link.views > 1 ? 's' }}{% if link.lastViewedAt %} · dernière le {{ link.lastViewedAt|format_date('medium', locale: 'fr') }}{% endif %}</div>
+                        </div>
+                        <button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ address }}" data-copy-toast-value="Lien copié !" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}Copier</button>
+                        <form method="post" action="{{ path('app_post_link_revoke', {id: post.publicId, link: link.publicId}) }}" data-turbo-confirm="Révoquer ce lien ? Il ne s’ouvrira plus.">
+                            <input type="hidden" name="_token" value="{{ csrf_token('post-link-revoke-' ~ link.publicId) }}">
+                            <button class="btn sm">{{ ui.icon('x', 'xs') }}Révoquer</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

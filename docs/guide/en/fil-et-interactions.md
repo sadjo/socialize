@@ -29,7 +29,8 @@ following and post counts given by its instance.
 ## The post menu
 
 The **⋯** menu opens the post, shares it (link, email, Facebook, Instagram, system share sheet), shows it on its
-original instance, and for your own posts edits, archives or deletes it.
+original instance, and for your own posts shares it by a link that expires (see
+[Sharing by link](publier.md#sharing-by-link)), edits, archives or deletes it.
 
 ## Photos and videos
 

@@ -23,6 +23,9 @@
             {% set can_send = can_send_to_instagram(post) %}
             {% if can_send %}{{ include('post/_instagram_send_form.html.twig', {menuitem: true}) }}{% endif %}
             {% if share_files is not empty %}{{ include('post/_share_instagram.html.twig', {files: share_files, caption: post.caption, label: true, manual: can_send}) }}{% endif %}
+            {% if not post.isFederated() and not post.archived and not post.pending %}
+                <a role="menuitem" href="{{ path('app_post_links', {id: post.publicId}) }}">{{ ui.icon('link', 'sm') }}Partager par lien…</a>
+            {% endif %}
             {% if not post.isFederated() %}
                 <a role="menuitem" href="{{ path('app_post_edit', {id: post.publicId}) }}">{{ ui.icon('sliders', 'sm') }}Modifier</a>
                 <form method="post" action="{{ path(post.archived ? 'app_post_unarchive' : 'app_post_archive', {id: post.publicId}) }}">
