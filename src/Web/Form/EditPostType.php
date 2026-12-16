@@ -113,6 +113,12 @@ final class EditPostType extends AbstractType
         /** @var list<\App\Core\Domain\Social\AudienceGroup> $groups */
         $groups = $options['groups'];
         AudienceGroupChoiceType::addTo($builder, 'visibility', $groups);
+        // Publication avec photos ou vidéos : diaporamas où elle figure.
+        /** @var list<\App\Core\Domain\Slideshow\Slideshow> $slideshows */
+        $slideshows = $options['slideshows'];
+        /** @var list<\App\Core\Domain\Slideshow\Slideshow> $checked */
+        $checked = $options['slideshows_checked'];
+        SlideshowsField::addTo($builder, $text ? [] : $slideshows, $checked);
     }
 
     public function configureOptions(\Symfony\Component\OptionsResolver\OptionsResolver $resolver): void
@@ -121,6 +127,7 @@ final class EditPostType extends AbstractType
         $resolver->setDefaults(['groups' => [], 'can_redate' => false, 'text' => false]);
         $resolver->setAllowedTypes('text', 'bool');
         CrosspostField::configure($resolver);
+        SlideshowsField::configure($resolver);
         $resolver->setAllowedTypes('groups', 'array');
         $resolver->setAllowedTypes('can_redate', 'bool');
     }

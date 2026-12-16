@@ -34,6 +34,7 @@
                 <div class="compose-extras" data-compose-target="mediaOnly"{% if text %} hidden{% endif %}>
                     {{ include('compose/_music.html.twig', {field: form.music}) }}
                     {{ include('compose/_crosspost.html.twig', {visibility_field: 'visibility'}) }}
+                    {{ include('compose/_slideshows.html.twig') }}
                 </div>
                 <button class="btn pri" data-compose-target="submit">Publier</button>
             </section>

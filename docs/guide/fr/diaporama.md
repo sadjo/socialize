@@ -107,6 +107,17 @@ diaporamas, **Modifier les réglages** rouvre leur écran de réglage. Dans un d
 publication que vous ne pourriez pas voir ailleurs (réservée aux abonnés, à un groupe, ou privée) s'affiche sans
 j'aime, commentaires ni lien vers sa page.
 
+## Depuis une publication
+
+Quand vous avez des diaporamas enregistrés, les écrans de création et de modification d'une publication avec photos
+ou vidéos montrent la rubrique **Diaporamas** : cochez ceux où la publication doit figurer, décochez pour l'en
+retirer. Les diaporamas sont mis à jour à l'envoi du formulaire.
+
+Une publication plus ancienne ou plus récente que la période d'un diaporama élargit cette période jusqu'à son jour
+(les autres publications n'y entrent pas : seules celles cochées y figurent). Si le diaporama ne montre que les photos,
+que les vidéos ou certaines visibilités, une publication qui ne leur correspond pas y est gardée sans y paraître : un
+message le signale, comme pour un diaporama déjà plein (500 publications).
+
 ## Partager un diaporama
 
 Dans *Diaporamas › Mes diaporamas*, touchez **Partager**, puis indiquez le compte : `@nom` pour un compte de cette

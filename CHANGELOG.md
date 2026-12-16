@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Posts: when creating or editing a post with photos or videos, a *Diaporamas* section lists your saved slideshows;
+  tick the ones the post should be in, untick to remove it. A slideshow's period widens to include the post; a post
+  hidden by the slideshow's filters (photos or videos only, visibilities), or a full slideshow, is reported
+
 ## [0.9.99] - 2026-12-16
 
 ### Fixed

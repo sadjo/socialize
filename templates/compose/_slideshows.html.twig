@@ -1,0 +1,15 @@
+{# Cases « Diaporamas » (création et modification d'une publication avec photos ou vidéos), si le compte a enregistré
+   des diaporamas (SlideshowsField). Variables : form. #}
+{% import '_macros.html.twig' as ui %}
+{% if form.slideshows is defined %}
+    <fieldset class="field post-slideshows">
+        <legend class="lab">{{ ui.icon('play', 'xs') }} {{ form.slideshows.vars.label }}{{ ui.help('diaporama', 'depuis-une-publication', 'les diaporamas d’une publication') }}</legend>
+        <div class="row wrap">
+            {% for choice in form.slideshows %}
+                <label class="chip-check">{{ form_widget(choice) }}<span>{{ choice.vars.label }}</span></label>
+            {% endfor %}
+        </div>
+        <small>{{ form.slideshows.vars.help }}</small>
+        {{ form_errors(form.slideshows) }}
+    </fieldset>
+{% endif %}
