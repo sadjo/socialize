@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Publishing a post or a story: the back button of the published post no longer returns to the form already sent
+  (the post replaces the form in the history, also on iPhone and iPad where pages load in full)
+
 ## [0.9.98] - 2026-12-16
 
 ### Added

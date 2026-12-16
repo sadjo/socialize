@@ -9,7 +9,9 @@
 <div class="compose{{ text ? ' compose-text' }}">
     <div class="page-h"><div class="grow"><h1>Nouvelle publication{{ ui.help('publier', 'créer-une-publication', 'la publication') }}</h1><p>Jusqu’à 20 photos ou vidéos, ou un texte seul. Les originaux et leurs métadonnées sont conservés ; les copies publiques ne contiennent pas votre position GPS.</p></div></div>
 
-    {{ form_start(form, {attr: {class: 'form', 'data-controller': 'compose', 'data-compose-max-value': 20, 'data-compose-alt-name-value': 'compose_post[altTexts][__key__]'}}) }}
+    {# La page publiée remplace le formulaire dans l'historique : « Retour » ramène à la page d'avant, pas au formulaire
+       déjà envoyé (data-turbo-action). #}
+    {{ form_start(form, {attr: {class: 'form', 'data-turbo-action': 'replace', 'data-controller': 'compose', 'data-compose-max-value': 20, 'data-compose-alt-name-value': 'compose_post[altTexts][__key__]'}}) }}
         {{ form_errors(form) }}
         {{ include('compose/_kind.html.twig', {field: form.kind}) }}
         <div class="compose-grid">
