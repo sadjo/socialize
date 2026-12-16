@@ -96,8 +96,8 @@ the title and the buttons are shown.
   ends the share: you lose access, unless the person shares it with you again.
 
 The **Voir les publications** (see the posts) button, on each thumbnail and on the start screen of a saved slideshow,
-shows the slideshow's posts as a list, as in the feed: photos and videos, caption, likes and comments, in the
-slideshow's order (newest first if it is in random order). More posts load as you scroll down. At the top,
+shows the slideshow's posts as a list, as in the feed: photos and videos, caption, likes and comments,
+newest first, whatever the slideshow's order. More posts load as you scroll down. At the top,
 **Lancer le diaporama** (start the slideshow) opens it in the player, and for your own slideshows,
 **Modifier les réglages** (edit the settings) opens their settings screen again. In a slideshow shared with you, a
 post you could not see elsewhere (for followers, a group, or private) is shown without likes, comments or a link to its

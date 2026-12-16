@@ -152,7 +152,7 @@ final class SlideshowController extends AbstractController
     }
 
     /**
-     * Publications du diaporama en liste, comme dans un fil, dans l'ordre du diaporama : mêmes droits que le lecteur
+     * Publications du diaporama en liste, comme dans un fil, de la plus récente à la plus ancienne : mêmes droits que le lecteur
      * (clé de partage comprise). Une publication que le compte ne pourrait pas voir ailleurs (réservée à des abonnés, à
      * un groupe, privée) s'y montre sans j'aime, commentaires ni lien vers sa page, qui lui resteraient fermés.
      */

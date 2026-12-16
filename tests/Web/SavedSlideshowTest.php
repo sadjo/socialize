@@ -238,12 +238,12 @@ final class SavedSlideshowTest extends AppWebTestCase
         $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/lecture');
         self::assertSame([$list, '/diaporamas/'.$slideshow->getPublicId()], $crawler->filter('.ss-start > a.ss-edit')->each(static fn (Crawler $link): string => (string) $link->attr('href')));
 
-        // Dans l'ordre du diaporama (du plus ancien au plus récent), avec j'aime et commentaires.
+        // Du plus récent au plus ancien, même pour un diaporama du plus ancien au plus récent ; avec j'aime et commentaires.
         $crawler = $this->client->request('GET', $list);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.pf-head h1', 'Été');
         self::assertSelectorTextContains('.pf-head small', '2 publications');
-        self::assertSame(['post-'.$beach->getPublicId(), 'post-'.$private->getPublicId()], $crawler->filter('.feed article.post')->each(static fn (Crawler $post): string => (string) $post->attr('id')));
+        self::assertSame(['post-'.$private->getPublicId(), 'post-'.$beach->getPublicId()], $crawler->filter('.feed article.post')->each(static fn (Crawler $post): string => (string) $post->attr('id')));
         self::assertCount(2, $crawler->filter('.feed form[action$="/aimer"]'));
         self::assertSelectorExists('a.btn.pri[href="/diaporamas/'.$slideshow->getPublicId().'/lecture"]');
         self::assertSelectorExists('a.btn[href="/diaporamas/'.$slideshow->getPublicId().'"]', 'Modifier les réglages.');
@@ -292,7 +292,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         $this->client->request('GET', $more, server: ['HTTP_ACCEPT' => 'text/vnd.turbo-stream.html', 'HTTP_X_SOCIALIZE_NEXT_PAGE' => '1']);
         self::assertResponseIsSuccessful();
         $stream = (string) $this->client->getResponse()->getContent();
-        self::assertStringContainsString('id="post-'.end($posts)->getPublicId().'"', $stream);
+        self::assertStringContainsString('id="post-'.$posts[0]->getPublicId().'"', $stream, 'La plus ancienne en dernier.');
         self::assertStringContainsString('<turbo-stream action="remove" target="feed-more">', $stream);
     }
 

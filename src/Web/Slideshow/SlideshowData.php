@@ -78,8 +78,8 @@ final readonly class SlideshowData
     }
 
     /**
-     * Publications du diaporama, pour les voir en liste : celles qui donnent au moins une diapositive, dans l'ordre du
-     * diaporama ; en ordre aléatoire, de la plus récente à la plus ancienne (la liste ne change pas à chaque visite).
+     * Publications du diaporama, pour les voir en liste : celles qui donnent au moins une diapositive, toujours de la plus
+     * récente à la plus ancienne, comme un fil (quel que soit l'ordre du diaporama).
      *
      * @param list<Post> $candidates publications du compte, de la plus récente à la plus ancienne
      *
@@ -87,9 +87,7 @@ final readonly class SlideshowData
      */
     public function posts(array $candidates, SlideshowSettings $settings): array
     {
-        $posts = array_values(array_filter($this->chosen($candidates, $settings), fn (Post $post): bool => [] !== $this->media($post, $settings)));
-
-        return \in_array($settings->order, [SlideshowSettings::ORDER_NEWEST, SlideshowSettings::ORDER_RANDOM], true) ? $posts : array_reverse($posts);
+        return array_values(array_filter($this->chosen($candidates, $settings), fn (Post $post): bool => [] !== $this->media($post, $settings)));
     }
 
     /**

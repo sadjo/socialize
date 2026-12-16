@@ -101,7 +101,7 @@ lancer, et seuls le titre et les boutons sont affichés.
 
 Le bouton **Voir les publications** (sur chaque vignette, et sur l'écran de lancement d'un diaporama enregistré)
 montre les publications du diaporama en liste, comme dans le fil : photos et vidéos, légende, j'aime et commentaires,
-dans l'ordre du diaporama (de la plus récente à la plus ancienne s'il est en ordre aléatoire). Les suivantes se
+de la plus récente à la plus ancienne, quel que soit l'ordre du diaporama. Les suivantes se
 chargent en faisant défiler la page. En haut, **Lancer le diaporama** le reprend dans le lecteur, et pour vos propres
 diaporamas, **Modifier les réglages** rouvre leur écran de réglage. Dans un diaporama qu'on vous a partagé, une
 publication que vous ne pourriez pas voir ailleurs (réservée aux abonnés, à un groupe, ou privée) s'affiche sans
