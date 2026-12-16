@@ -98,6 +98,9 @@ final class ComposePostType extends AbstractType
         /** @var ?\App\Crosspost\Meta\Domain\InstagramConnection $instagram */
         $instagram = $options['instagram'];
         CrosspostField::addTo($builder, $instagram, story: false);
+        /** @var list<\App\Core\Domain\Slideshow\Slideshow> $slideshows */
+        $slideshows = $options['slideshows'];
+        SlideshowsField::addTo($builder, $slideshows);
     }
 
     public function configureOptions(\Symfony\Component\OptionsResolver\OptionsResolver $resolver): void
@@ -107,5 +110,6 @@ final class ComposePostType extends AbstractType
         $resolver->setAllowedValues('kind', [ComposeKind::MEDIA, ComposeKind::TEXT]);
         $resolver->setAllowedTypes('groups', 'array');
         CrosspostField::configure($resolver);
+        SlideshowsField::configure($resolver);
     }
 }

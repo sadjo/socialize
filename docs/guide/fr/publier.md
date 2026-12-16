@@ -53,7 +53,8 @@ préparation* pendant la conversion, avec sa progression sur votre profil ; elle
 
 Depuis le menu **⋯** d'une publication :
 
-- **Modifier** : légende, lieu, visibilité, avertissement et médias ;
+- **Modifier** : légende, lieu, visibilité, avertissement, médias et diaporamas où elle figure (voir
+  [Depuis une publication](diaporama.md#depuis-une-publication)) ;
 - **Archiver** : la publication quitte le profil et les fils mais reste visible pour vous dans *Archives* ; elle
   revient en la désarchivant ;
 - **Supprimer** : définitivement, ici et dans le fédivers.

@@ -29,7 +29,9 @@ use App\Media\Application\PostComposer;
 use App\Media\Application\PostEditor;
 use App\Web\Form\CrosspostField;
 use App\Web\Form\EditPostType;
+use App\Web\Form\SlideshowsField;
 use App\Web\Security\CurrentAccount;
+use App\Web\Slideshow\PostSlideshows;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -185,7 +187,7 @@ final class PostController extends AbstractController
     }
 
     #[Route('/p/{id}/modifier', name: 'app_post_edit', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['GET', 'POST'])]
-    public function edit(string $id, Request $request, PostEditor $editor, MediaUrls $urls, MusicLibrary $music, AudienceGroups $groups, InstagramPublishing $instagram, InstagramConnections $instagramConnections): Response
+    public function edit(string $id, Request $request, PostEditor $editor, MediaUrls $urls, MusicLibrary $music, AudienceGroups $groups, InstagramPublishing $instagram, InstagramConnections $instagramConnections, PostSlideshows $slideshows): Response
     {
         $post = $this->visiblePost($id);
         if (!$post->isOwnedBy($this->currentAccount->get()) || $post->isFederated()) {
@@ -222,7 +224,8 @@ final class PostController extends AbstractController
             'publishedAt' => $post->getPublishedAt(),
         ], ['groups' => $groups->of($post->getAccount()), 'can_redate' => $this->isGranted('ROLE_ADMIN') && !$post->isPending(), 'text' => $text,
             // Jamais envoyée sur Instagram : la case « Publier aussi sur Instagram » est proposée.
-            'instagram' => $instagram->canSendExisting($post) ? $instagramConnections->usable($post->getAccount()) : null]);
+            'instagram' => $instagram->canSendExisting($post) ? $instagramConnections->usable($post->getAccount()) : null,
+            'slideshows' => $slideshows->ownedBy($post->getAccount()), 'slideshows_checked' => $slideshows->containing($post)]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -248,6 +251,12 @@ final class PostController extends AbstractController
                         $notice .= $instagram->sendExisting($post) instanceof \App\Crosspost\Meta\Domain\InstagramCrosspost ? ' Envoi vers Instagram en cours.' : ' Envoi vers Instagram dès que la vidéo sera prête.';
                     } catch (InstagramException $e) {
                         $this->addFlash('error', $e->getMessage());
+                    }
+                }
+                if ($form->has(SlideshowsField::NAME)) {
+                    $warning = PostSlideshows::warning($slideshows->assign($post, SlideshowsField::chosen($form)));
+                    if (null !== $warning) {
+                        $this->addFlash('error', $warning);
                     }
                 }
                 $this->addFlash('success', $notice);

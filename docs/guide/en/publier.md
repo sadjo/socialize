@@ -51,7 +51,8 @@ Photos are converted to WebP and videos to MP4 in the background. A post with a 
 
 From the **⋯** menu of a post:
 
-- **Modifier** (edit): caption, location, visibility, content warning and media;
+- **Modifier** (edit): caption, location, visibility, content warning, media and the slideshows it is in (see
+  [From a post](diaporama.md#from-a-post));
 - **Archiver** (archive): the post leaves your profile and the feeds but stays visible to you in *Archives*; unarchive
   it to bring it back;
 - **Supprimer** (delete): permanently, here and in the fediverse.

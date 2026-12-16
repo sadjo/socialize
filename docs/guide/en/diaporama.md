@@ -103,6 +103,16 @@ newest first, whatever the slideshow's order. More posts load as you scroll down
 post you could not see elsewhere (for followers, a group, or private) is shown without likes, comments or a link to its
 page.
 
+## From a post
+
+When you have saved slideshows, the screens to create and edit a post with photos or videos show the **Diaporamas**
+(slideshows) section: tick the ones the post should be in, untick to remove it. The slideshows are updated when the
+form is sent.
+
+A post older or newer than a slideshow's period widens that period to its day (no other post comes in: only ticked
+posts are shown). If the slideshow only shows photos, only videos or some visibilities, a post that does not match is
+kept without being shown: a message says so, as for a slideshow already full (500 posts).
+
 ## Sharing a slideshow
 
 In *Diaporamas › Mes diaporamas*, tap **Partager** (share), then enter the account: `@name` for an account on this
