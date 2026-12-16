@@ -1,0 +1,35 @@
+{% extends 'layout.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ slideshow.title }} · Publications · Socialize{% endblock %}
+
+{% block content %}
+{# Publications d'un diaporama enregistré, en liste comme dans un fil, de la plus récente à la plus ancienne ; les suivantes se
+   chargent au défilement. En tête : retour, titre, nombre de publications, « Lancer » et, pour son autrice ou son
+   auteur, « Modifier les réglages ». Variables : slideshow, posts, liked, readonly, next_url, count, playUrl, editUrl,
+   backUrl, backLabel. #}
+<div class="home">
+    <div class="feed-col">
+        <header class="pf-head">
+            <a class="ib" href="{{ backUrl }}" aria-label="Retour : {{ backLabel }}">{{ ui.icon('left') }}</a>
+            <div class="grow"><h1 class="ss-list-title">{{ slideshow.title }}{{ ui.help('diaporama', 'diaporamas-enregistrés', 'les publications du diaporama') }}</h1><small>{{ count }} publication{{ count > 1 ? 's' }}{% if not editUrl %} · diaporama de {{ slideshow.owner.displayName }}{% endif %}</small></div>
+        </header>
+        <div class="row wrap ss-list-actions">
+            <a class="btn pri" href="{{ playUrl }}" data-turbo="false">{{ ui.icon('play', 'xs') }}Lancer le diaporama</a>
+            {% if editUrl %}<a class="btn" href="{{ editUrl }}">{{ ui.icon('sliders', 'xs') }}Modifier les réglages</a>{% endif %}
+        </div>
+        <div class="feed" data-controller="infinite-list">
+            {% if posts is empty %}
+                <div class="empty">
+                    {{ ui.icon('image') }}
+                    <b>Ce diaporama ne contient plus aucune publication</b>
+                    {% if editUrl %}<span>Modifiez ses réglages pour en choisir.</span>{% endif %}
+                </div>
+            {% else %}
+                {% for post in posts %}{{ include('post/_card.html.twig') }}{% endfor %}
+                {{ include('list/_more.html.twig', {list_id: 'feed'}) }}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

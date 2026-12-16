@@ -53,7 +53,8 @@ Le bouton de son coupe ou rétablit le tout.
 
 L'écran de lancement montre le titre du diaporama sur la grille de ses photos et vidéos, assombrie, avec les boutons
 **Lancer** et **Projeter** (qui déplie les conseils de la section
-[Projeter sur un téléviseur](#projeter-sur-un-téléviseur)), et dessous, pour vos propres diaporamas,
+[Projeter sur un téléviseur](#projeter-sur-un-téléviseur)), et dessous, pour un diaporama enregistré,
+**Voir les publications** (voir [Diaporamas enregistrés](#diaporamas-enregistrés)), puis, pour vos propres diaporamas,
 **Modifier les réglages**.
 
 Touchez **Lancer** : le diaporama s'ouvre par un fondu depuis le noir, et se termine par un fondu vers le noir. Les
@@ -97,6 +98,14 @@ lancer, et seuls le titre et les boutons sont affichés.
 - **Partagés avec moi** : les diaporamas que d'autres comptes vous ont partagés, avec le nom de la personne. *Lire* les
   lance ; leurs réglages ne se modifient pas. *Retirer de ma liste*, après confirmation, met fin au partage : vous n'y
   avez plus accès, sauf si la personne vous le partage de nouveau.
+
+Le bouton **Voir les publications** (sur chaque vignette, et sur l'écran de lancement d'un diaporama enregistré)
+montre les publications du diaporama en liste, comme dans le fil : photos et vidéos, légende, j'aime et commentaires,
+de la plus récente à la plus ancienne, quel que soit l'ordre du diaporama. Les suivantes se
+chargent en faisant défiler la page. En haut, **Lancer le diaporama** le reprend dans le lecteur, et pour vos propres
+diaporamas, **Modifier les réglages** rouvre leur écran de réglage. Dans un diaporama qu'on vous a partagé, une
+publication que vous ne pourriez pas voir ailleurs (réservée aux abonnés, à un groupe, ou privée) s'affiche sans
+j'aime, commentaires ni lien vers sa page.
 
 ## Partager un diaporama
 

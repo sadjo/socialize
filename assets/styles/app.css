@@ -705,6 +705,8 @@ fieldset.field legend{font-weight:600;margin-bottom:6px}
 .pf-head{display:flex;align-items:center;gap:10px;padding:2px 0}
 .pf-head b{display:block;font-family:var(--font-display)}
 .pf-head small{color:var(--muted)}
+/* Publications d'un diaporama en liste : titre du diaporama dans l'en-tête. */
+.pf-head .ss-list-title{font-family:var(--font-display);font-size:1.15rem;overflow-wrap:anywhere}
 .post{scroll-margin-top:16px}
 @media (max-width:767px){.post{scroll-margin-top:64px}}
 .processing{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:.9rem;padding:20px}
@@ -1393,6 +1395,7 @@ video.ss-media{transform:none;background:transparent}
 .ss-action{height:64px;padding:0 20px;font-size:clamp(1.15rem,2.2vw,1.45rem);white-space:normal;line-height:1.2}
 .ss-action .i{width:26px;height:26px}
 .ss-start .ss-edit{height:36px;padding:0 14px;font-size:.85rem;color:#fff;background:oklch(0 0 0 / .45);border-color:oklch(1 0 0 / .22)}
+.ss-start .ss-list + .ss-edit{margin-top:-12px}
 .ss-start .btn.ss-action:not(.pri){color:#fff;background:oklch(0 0 0 / .5);border-color:oklch(1 0 0 / .3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .ss-start .btn.ss-action[aria-expanded=true]{background:#fff;color:#000}
 @media (max-width:340px){.ss-actions{grid-auto-flow:row}}

@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace App\Web\Controller;
 
+use App\Core\Application\Post\PostAccess;
 use App\Core\Application\Slideshow\Slideshows;
 use App\Core\Domain\Account\Account;
+use App\Core\Domain\Post\Post;
 use App\Core\Domain\Slideshow\Slideshow;
 use App\Core\Domain\Slideshow\SlideshowShare;
 use App\Core\Infrastructure\Doctrine\AudienceGroupRepository;
+use App\Core\Infrastructure\Doctrine\LikeRepository;
 use App\Core\Infrastructure\Doctrine\PostRepository;
 use App\Core\Infrastructure\Doctrine\SlideshowRepository;
 use App\Core\Infrastructure\Doctrine\SlideshowShareRepository;
 use App\Integration\Openverse\Application\MusicLibrary;
 use App\Integration\Openverse\Application\OpenverseException;
+use App\Web\Feed\CommentPreviews;
+use App\Web\Feed\NextPage;
 use App\Web\Form\SlideshowType;
 use App\Web\Security\CurrentAccount;
 use App\Web\Slideshow\ShareRecipients;
@@ -40,6 +45,9 @@ use Symfony\Component\Routing\Requirement\Requirement;
  */
 final class SlideshowController extends AbstractController
 {
+    /** Publications par page de la vue en liste (les suivantes se chargent au défilement). */
+    public const int LIST_PAGE_SIZE = 12;
+
     public function __construct(
         private readonly CurrentAccount $currentAccount,
         private readonly PostRepository $posts,
@@ -107,17 +115,7 @@ final class SlideshowController extends AbstractController
     #[Route('/diaporamas/{id}/lecture', name: 'app_slideshow_play', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
     public function play(string $id, Request $request, SlideshowRepository $slideshows): Response
     {
-        $viewer = $this->currentAccount->get();
-        $slideshow = $slideshows->findByPublicId($id);
-        $key = $request->query->getString('cle');
-        $allowed = $slideshow instanceof Slideshow && ($this->slideshows->canView($slideshow, $viewer) || ('' !== $key && $this->shares->findByKey($slideshow, $key) instanceof SlideshowShare));
-        if (!$allowed) {
-            // Visiteur sans clé : invité à se connecter ; sinon, rien à voir ici.
-            if (!$viewer instanceof Account && '' === $key) {
-                $this->currentAccount->require();
-            }
-            throw new NotFoundHttpException('Ce diaporama n’existe pas, ou il ne vous est pas partagé.');
-        }
+        [$slideshow, $viewer, $key] = $this->viewable($id, $request, $slideshows);
 
         $owner = $slideshow->getOwner();
         $mine = $slideshow->isOwnedBy($viewer);
@@ -147,9 +145,79 @@ final class SlideshowController extends AbstractController
         return $this->render('slideshow/play.html.twig', [
             'data' => $this->data->build($slides, $settings, $choice, $close, $slideshow->getTitle()),
             'editUrl' => $mine ? $this->generateUrl('app_slideshow_edit', ['id' => $slideshow->getPublicId()]) : null,
+            'listUrl' => $this->generateUrl('app_slideshow_list', ['id' => $slideshow->getPublicId()] + ('' !== $key ? ['cle' => $key] : [])),
             'backUrl' => $close,
             'backLabel' => $viewer instanceof Account ? 'Retour aux diaporamas' : \sprintf('Profil de %s', $owner->getDisplayName()),
         ]);
+    }
+
+    /**
+     * Publications du diaporama en liste, comme dans un fil, de la plus récente à la plus ancienne : mêmes droits que le lecteur
+     * (clé de partage comprise). Une publication que le compte ne pourrait pas voir ailleurs (réservée à des abonnés, à
+     * un groupe, privée) s'y montre sans j'aime, commentaires ni lien vers sa page, qui lui resteraient fermés.
+     */
+    #[Route('/diaporamas/{id}/publications', name: 'app_slideshow_list', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
+    public function list(string $id, Request $request, SlideshowRepository $slideshows, PostAccess $access, LikeRepository $likes, CommentPreviews $previews): Response
+    {
+        [$slideshow, $viewer, $key] = $this->viewable($id, $request, $slideshows);
+        $owner = $slideshow->getOwner();
+        $settings = SlideshowSettings::fromSaved($slideshow->getSettings());
+        $all = $this->data->posts($this->posts->chosenForSlideshow($owner, $settings->posts), $settings);
+        $page = max(1, $request->query->getInt('page', 1));
+        $posts = \array_slice($all, ($page - 1) * self::LIST_PAGE_SIZE, self::LIST_PAGE_SIZE);
+        $previews->prime($posts);
+        $keyParam = '' !== $key ? ['cle' => $key] : [];
+        $parameters = [
+            'slideshow' => $slideshow,
+            'posts' => $posts,
+            'liked' => $likes->likedAmong($viewer, $posts),
+            'readonly' => array_fill_keys(array_map(
+                static fn (Post $post): string => $post->getPublicId(),
+                array_filter($posts, static fn (Post $post): bool => !$access->canView($post, $viewer)),
+            ), true),
+            'next_url' => \count($all) > $page * self::LIST_PAGE_SIZE
+                ? $this->generateUrl('app_slideshow_list', ['id' => $slideshow->getPublicId(), 'page' => $page + 1] + $keyParam)
+                : null,
+        ];
+        if (NextPage::requested($request)) {
+            return $this->render('slideshow/_list_page.stream.html.twig', $parameters);
+        }
+        $mine = $slideshow->isOwnedBy($viewer);
+
+        return $this->render('slideshow/list.html.twig', $parameters + [
+            'count' => \count($all),
+            'playUrl' => $this->generateUrl('app_slideshow_play', ['id' => $slideshow->getPublicId()] + $keyParam),
+            'editUrl' => $mine ? $this->generateUrl('app_slideshow_edit', ['id' => $slideshow->getPublicId()]) : null,
+            'backUrl' => match (true) {
+                $mine => $this->generateUrl('app_slideshows'),
+                $viewer instanceof Account => $this->generateUrl('app_slideshows', ['onglet' => 'partages']),
+                default => $this->generateUrl('app_profile', ['username' => $owner->getAcct()]),
+            },
+            'backLabel' => $viewer instanceof Account ? 'Diaporamas' : \sprintf('Profil de %s', $owner->getDisplayName()),
+        ]);
+    }
+
+    /**
+     * Diaporama enregistré que l'on peut regarder : le sien, un diaporama partagé avec soi, ou celui d'une clé de
+     * partage (lien envoyé à un compte du fédivers), sans se connecter.
+     *
+     * @return array{Slideshow, ?Account, string} diaporama, compte connecté, clé de partage (vide sans clé)
+     */
+    private function viewable(string $id, Request $request, SlideshowRepository $slideshows): array
+    {
+        $viewer = $this->currentAccount->get();
+        $slideshow = $slideshows->findByPublicId($id);
+        $key = $request->query->getString('cle');
+        $allowed = $slideshow instanceof Slideshow && ($this->slideshows->canView($slideshow, $viewer) || ('' !== $key && $this->shares->findByKey($slideshow, $key) instanceof SlideshowShare));
+        if (!$allowed) {
+            // Visiteur sans clé : invité à se connecter ; sinon, rien à voir ici.
+            if (!$viewer instanceof Account && '' === $key) {
+                $this->currentAccount->require();
+            }
+            throw new NotFoundHttpException('Ce diaporama n’existe pas, ou il ne vous est pas partagé.');
+        }
+
+        return [$slideshow, $viewer, $key];
     }
 
     /**
