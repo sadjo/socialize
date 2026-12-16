@@ -29,7 +29,8 @@ L'écran rouvre le dernier onglet choisi sur l'appareil.
 Vous pouvez rester connecté à plusieurs comptes à la fois (par exemple le vôtre et celui de votre famille, ou un
 compte socialize.example et un compte Mastodon) et passer de l'un à l'autre sans retaper de mot de passe :
 
-- *Changer de compte*, dans le menu, ouvre la liste des comptes connectés sur cet appareil ;
+- *Changer de compte*, dans le menu, ouvre la liste des comptes connectés sur cet appareil ; sur téléphone, un
+  appui long sur votre avatar, dans la barre du bas, l'ouvre aussi (un toucher bref mène toujours à votre profil) ;
 - *Ajouter un compte* rouvre l'écran de connexion : connectez-vous à l'autre compte, le précédent reste connecté ;
 - touchez un compte de la liste pour l'utiliser ; le × à côté le déconnecte, lui seul ;
 - *Tout déconnecter* (à la place de *Déconnexion* dès que plusieurs comptes sont connectés) les déconnecte tous.

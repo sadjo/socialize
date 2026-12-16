@@ -121,7 +121,10 @@
         {# Notifications à la place des réglages (toujours dans le menu). #}
         {% set unread = unread_notifications() %}
         <a href="{{ path('app_notifications') }}" class="notif-link{{ current_route == 'app_notifications' ? ' on' }}" aria-label="Notifications{{ unread ? ' (' ~ unread ~ ' non lue' ~ (unread > 1 ? 's') ~ ')' }}">{{ ui.icon('bell') }}{% if unread %}<span class="badge num" aria-hidden="true">{{ unread > 99 ? '99+' : unread }}</span>{% endif %}</a>
-        <a href="{{ path('app_profile', {username: me.acct}) }}" aria-label="Profil">{{ ui.avatar(me, 26) }}</a>
+        {# Appui long sur l'avatar : fenêtre « Comptes » (changer de compte) ; un toucher bref ouvre le profil. #}
+        <a href="{{ path('app_profile', {username: me.acct}) }}" class="tab-avatar" aria-label="Profil (appui long : changer de compte)"
+           data-controller="long-press" data-long-press-popover-value="account-menu"
+           data-action="pointerdown->long-press#start pointermove->long-press#move pointerup->long-press#end pointercancel->long-press#end pointerleave->long-press#end click->long-press#click contextmenu->long-press#contextmenu">{{ ui.avatar(me, 26) }}</a>
     {% else %}
         <a href="{{ login_url }}" class="plus" aria-label="Connexion">{{ ui.icon('login') }}</a>
     {% endif %}
