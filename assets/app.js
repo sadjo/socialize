@@ -16,8 +16,27 @@ for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
  */
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || ('MacIntel' === navigator.platform && navigator.maxTouchPoints > 1);
 if (ios) {
+    // Formulaire marqué data-turbo-action="replace" (publication, story) : la page qui suit l'envoi remplace le
+    // formulaire dans l'historique, comme le ferait Turbo, pour que « Retour » ne ramène pas au formulaire envoyé.
+    let replaceNext = false;
+    document.addEventListener('turbo:submit-start', (event) => {
+        const { formSubmission } = event.detail;
+        const action = formSubmission.submitter?.dataset.turboAction ?? formSubmission.formElement.dataset.turboAction;
+        replaceNext = 'replace' === action;
+    });
+    // Fin de l'envoi, avant la visite qui suit une réussite : seul un échec (formulaire réaffiché) oublie le choix.
+    document.addEventListener('turbo:submit-end', (event) => {
+        if (!event.detail.success) {
+            replaceNext = false;
+        }
+    });
     document.addEventListener('turbo:before-visit', (event) => {
         event.preventDefault();
-        window.location.assign(event.detail.url);
+        if (replaceNext) {
+            replaceNext = false;
+            window.location.replace(event.detail.url);
+        } else {
+            window.location.assign(event.detail.url);
+        }
     });
 }
