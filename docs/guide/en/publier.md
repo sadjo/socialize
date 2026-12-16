@@ -55,3 +55,24 @@ From the **⋯** menu of a post:
 - **Archiver** (archive): the post leaves your profile and the feeds but stays visible to you in *Archives*; unarchive
   it to bring it back;
 - **Supprimer** (delete): permanently, here and in the fediverse.
+
+## Sharing by link
+
+To show a post to someone without an account, open its **⋯** menu, then **Partager par lien…** (share by link).
+Choose how long the link lasts (*1 jour*, *7 jours*, *30 jours* or *90 jours*: 1, 7, 30 or 90 days), then tap
+**Créer le lien** (create the link); tap **Copier** (copy) and send the link any way you like (message, email…).
+
+- **What the person sees**: without signing in, the post in read-only mode (photos and videos, caption, date, your
+  name), even if it is for your followers, a group, or private. They can **download** each photo or video as its
+  original file. No likes or comments.
+- **Voir dans Socialize** (see in Socialize): this button opens the post in the app. Someone without an
+  account, or not signed in yet, goes through the sign-in screen first (where they can also create an account, if
+  sign-ups are open); in the app, the post's usual visibility applies. A signed-in account that cannot see the post
+  does not get this button.
+- **Liens actifs** (active links): the same page lists the links still valid, with their expiry date and number of
+  visits (yours do not count). **Révoquer** (revoke) closes a link right away.
+- **End of the link**: after its expiry date, or if you archive or delete the post, the link no longer opens. Expired
+  links are erased every day.
+
+The photos and videos shown have their own address, long and impossible to guess: someone who copied it while the link
+was valid could still open them afterwards. Downloading the originals, however, stops with the link.

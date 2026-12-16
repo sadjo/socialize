@@ -57,3 +57,25 @@ Depuis le menu **⋯** d'une publication :
 - **Archiver** : la publication quitte le profil et les fils mais reste visible pour vous dans *Archives* ; elle
   revient en la désarchivant ;
 - **Supprimer** : définitivement, ici et dans le fédivers.
+
+## Partager par lien
+
+Pour montrer une publication à quelqu'un qui n'a pas de compte, ouvrez son menu **⋯** puis **Partager par lien…**.
+Choisissez la durée du lien (*1 jour*, *7 jours*, *30 jours* ou *90 jours*), puis touchez **Créer le lien** ; touchez
+**Copier** et envoyez le lien comme vous voulez (message, e-mail…).
+
+- **Ce que voit la personne** : sans se connecter, la publication en lecture seule (photos et vidéos, légende, date,
+  votre nom), même si elle est réservée à vos abonnés, à un groupe ou privée. Elle peut **télécharger** chaque photo
+  ou vidéo dans son fichier d'origine. Ni j'aime ni commentaires.
+- **Voir dans Socialize** : ce bouton ouvre la publication dans l'application. Une personne sans compte, ou pas
+  encore connectée, passe d'abord par l'écran de connexion (où elle peut aussi créer un compte, si les inscriptions
+  sont ouvertes) ; dans l'application, la visibilité habituelle de la publication s'applique. Un compte connecté qui ne
+  peut pas la voir n'a pas ce bouton.
+- **Liens actifs** : la même page liste les liens encore valables, avec leur date d'expiration et leur nombre de
+  visites (les vôtres ne comptent pas). **Révoquer** ferme un lien aussitôt.
+- **Fin du lien** : après sa date d'expiration, ou si vous archivez ou supprimez la publication, le lien ne s'ouvre
+  plus. Les liens expirés sont effacés chaque jour.
+
+Les photos et vidéos affichées ont leur propre adresse, longue et impossible à deviner : une personne qui l'aurait
+copiée pendant la validité du lien pourrait encore les ouvrir ensuite. Le téléchargement des originaux, lui, s'arrête
+avec le lien.
