@@ -26,12 +26,12 @@ MASTODON_SIGNUP=mastodon.social                  # optional: create a Mastodon a
 - **Likes, comments and follows** go through the Mastodon API of their server, which then federates them.
 - **Publishing**: photos and videos posted from Socialize are published **on their Mastodon account**.
 - **Instagram import**: if an administrator grants it, they can import their Instagram archive into their Mastodon
-  account (*Administration › Comptes › Comptes Mastodon*).
+  account (*Administration › Accounts › Mastodon accounts*).
 
 Socialize never signs anything on behalf of a Mastodon account (it does not have its keys): actions are performed by
 their server, with the access token granted at sign-in, encrypted in the database.
 
 ## Administration
 
-Connected Mastodon accounts are listed in *Administration › Comptes*. An administrator can revoke the access of an
+Connected Mastodon accounts are listed in *Administration › Accounts*. An administrator can revoke the access of an
 account (its token is deleted) and can replace its picture or cover on Socialize only.

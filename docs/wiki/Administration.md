@@ -3,7 +3,7 @@
 The first account created on an instance is an administrator. Administrators find **Administration** in the menu
 (`/admin`).
 
-## Accounts (*Comptes*)
+## Accounts
 
 - List of the accounts of the instance, administrators marked.
 - **Create an account** by filling in its e-mail, username, display name and password (no minimum length for
@@ -12,8 +12,8 @@ The first account created on an instance is an administrator. Administrators fin
 
 | Permission | Allows |
 | --- | --- |
-| *Publication* | Posting, stories, publishing from Immich and Synology Photos |
-| *Import Instagram* | Importing an Instagram archive (requires *Publication*) |
+| *Post* | Posting, stories, publishing from Immich and Synology Photos |
+| *Instagram import* | Importing an Instagram archive (requires *Post*) |
 
   New accounts have no permission until an administrator grants it. Administrators always have both.
 - **Change the password** of an account, **change its profile picture or cover**.

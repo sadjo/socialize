@@ -2,19 +2,19 @@
 
 ## The feeds
 
-- **Publications** (home): your posts and those of the accounts you follow, newest first, in three tabs:
-  - **Abonnements** (following): all the accounts you follow;
+- **Posts** (home): your posts and those of the accounts you follow, newest first, in three tabs:
+  - **Following**: all the accounts you follow;
   - **Instance** (the tab shown by default): the accounts of this instance you follow, and your own posts;
-  - **Fédéré** (federated): the fediverse accounts you follow (Mastodon, Pixelfed…);
+  - **Federated**: the fediverse accounts you follow (Mastodon, Pixelfed…);
 - **Local** (menu): all public posts of the accounts of this instance, followed or not, to discover new ones.
 
 ## Text posts
 
 Posts without photo or video, from here or from the fediverse, show in the feed like the others: the text in place of
-the media, cut after six lines (*Afficher plus* expands it), with a preview of their first link. With a content
+the media, cut after six lines (*Show more* expands it), with a preview of their first link. With a content
 warning, the text waits until someone chooses to show it.
 
-On a profile, two tabs: **Photos**, the grid of posts with media, and **Textes**, the list of text posts, each with
+On a profile, two tabs: **Photos**, the grid of posts with media, and **Texts**, the list of text posts, each with
 its count. The profile opens on the one with more posts.
 
 The profile of a fediverse account shows its recent posts, even if nobody follows it here yet, and the follower,

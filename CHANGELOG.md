@@ -23,6 +23,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   French addresses permanently redirect to them, so links already shared keep working. Federation addresses and
   OAuth callbacks are unchanged
 
+### Documentation
+
+- Screenshots and demo video in English; the English user guide and wiki pages name the English interface labels
+  (README, website, docs)
+
 ## [0.9.104] - 2026-12-17
 
 ### Fixed

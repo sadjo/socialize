@@ -7,10 +7,10 @@ here**, from the *Mastodon* tab of the sign-in screen.
 
 1. Choose your **server** (for example mastodon.social) and enter your **username**, without the @: `alice` for
    `@alice@mastodon.social`. A full address `@alice@server` works too.
-2. *Continuer sur Mastodon* opens your server's page: type your password there, then authorize Socialize.
+2. *Continue on Mastodon* opens your server's page: type your password there, then authorize Socialize.
 3. Back here, you are signed in.
 
-The links below the form lead to the chosen server: *Créer un compte Mastodon* and *Mot de passe Mastodon oublié ?*.
+The links below the form lead to the chosen server: *Create a Mastodon account* and *Forgot your Mastodon password?*.
 
 ## What changes with a Mastodon account
 
@@ -19,16 +19,16 @@ The links below the form lead to the chosen server: *Créer un compte Mastodon* 
 - **Stories**: those of the local accounts you follow.
 - **Likes, comments and follows** go through your Mastodon server.
 - **Followers**: if your Mastodon account approves its followers itself, requests coming from here are accepted or
-  refused in *Demandes*, and a follower is removed from your followers list; your Mastodon server takes care of it.
+  refused in *Follow requests*, and a follower is removed from your followers list; your Mastodon server takes care of it.
 - **Notifications**: likes, comments, mentions and follow requests coming from here show up in *Notifications*, as for
   a local account; your Mastodon app notifies you as well. In the app installed on the home screen,
-  *Notifications › Sur cet appareil* also sends them to the phone, along with new posts and stories of the local
+  *Notifications › On this device* also sends them to the phone, along with new posts and stories of the local
   accounts you follow ([details](notifications.md#on-this-device)).
-- **Appearance**: theme and media filter are chosen here, in *Apparence* (menu); the other settings stay on your
+- **Appearance**: theme and media filter are chosen here, in *Appearance* (menu); the other settings stay on your
   Mastodon server.
-- **Posting**: photos, videos and texts posted from Socialize go to your Mastodon account; the *Texte* tab posts a
+- **Posting**: photos, videos and texts posted from Socialize go to your Mastodon account; the *Text* tab posts a
   message without media.
-- **Instagram import**: possible if an administrator allows it, from *Apparence › Instagram*; the archive is posted
+- **Instagram import**: possible if an administrator allows it, from *Appearance › Instagram*; the archive is posted
   to your Mastodon account.
 
 Socialize acts with the authorization granted when signing in, never knowing your Mastodon password.

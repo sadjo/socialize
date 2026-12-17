@@ -15,7 +15,7 @@ With `REGISTRATION=invite`, only invited people can join: create invitations in 
 Use `REGISTRATION=open` for an open instance.
 
 ### A user cannot post
-New accounts have no publishing permission: grant *Publication* in *Administration › Comptes*.
+New accounts have no publishing permission: grant *Post* in *Administration › Accounts*.
 
 ### Videos stay "pending"
 Videos are converted by the background workers. Check that `WORKERS` is not `0` (or that worker containers run) and
@@ -36,7 +36,7 @@ user name or password must be URL-encoded. Invitation links can always be copied
 
 ### Push notifications do not arrive on iPhone
 Add the site to the home screen first (*Share › Add to Home Screen*), open it from there, then enable notifications
-in *Notifications › Sur cet appareil*. HTTPS is required.
+in *Notifications › On this device*. HTTPS is required.
 
 ### My Mastodon friends cannot find my account
 Search for the full address `@you@your-domain`. The instance must be reachable over HTTPS and `DEFAULT_URI` must be

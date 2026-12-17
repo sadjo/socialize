@@ -4,7 +4,7 @@ The first account created on an instance is an administrator. Administrators fin
 
 ## Accounts
 
-*Administration › Comptes* lists the accounts of the instance, administrators flagged, and the signed-in Mastodon
+*Administration › Accounts* lists the accounts of the instance, administrators flagged, and the signed-in Mastodon
 accounts.
 
 - **Create an account**: email, username, display name, password (no minimum length here) and permissions.
@@ -12,8 +12,8 @@ accounts.
 
 | Permission | Allows |
 | --- | --- |
-| *Publication* | Posting, creating stories, posting from Immich and Synology Photos |
-| *Import Instagram* | Importing an Instagram archive (with *Publication*) |
+| *Post* | Posting, creating stories, posting from Immich and Synology Photos |
+| *Instagram import* | Importing an Instagram archive (with *Post*) |
 
 A new account has no permission until an administrator grants it; an administrator has both. You are notified of each
 new account.
@@ -28,7 +28,7 @@ new account.
 *Administration › Invitations* creates a single-use sign-up link, valid for 7 days, sent by email or copied to pass it
 on otherwise. It works even when sign-ups are closed; a pending invitation can be revoked.
 
-**Supprimer** (delete), once confirmed, removes an invitation from the list, whatever its state. A deleted pending
+**Delete**, once confirmed, removes an invitation from the list, whatever its state. A deleted pending
 invitation no longer works; the account created with a used invitation is not affected.
 
 ## Instance block
