@@ -62,8 +62,9 @@ export function newText(overrides = {}) {
     return { type: 'text', content: '', font: 'classic', color: '#ffffff', background: 'none', align: 'center', x: 0.5, y: 0.42, size: DEFAULT_SIZE, rotation: 0, ...overrides };
 }
 
-/* Élément d'un calque texte (créé, ou mis à jour s'il est fourni). Le texte passe par textContent. */
-export function layerElement(layer, element = null) {
+/* Élément d'un calque texte (créé, ou mis à jour s'il est fourni). Le texte passe par textContent ; text: false le
+   laisse tel quel (texte en cours de saisie dans l'éditeur). */
+export function layerElement(layer, element = null, { text = true } = {}) {
     const node = element || document.createElement('div');
     node.className = 'st-layer';
     node.dataset.font = layer.font;
@@ -80,7 +81,7 @@ export function layerElement(layer, element = null) {
         span = document.createElement('span');
         node.appendChild(span);
     }
-    span.textContent = layer.content;
+    if (text && span.textContent !== layer.content) span.textContent = layer.content;
     return node;
 }
 

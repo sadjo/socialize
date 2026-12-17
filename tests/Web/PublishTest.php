@@ -86,7 +86,7 @@ final class PublishTest extends AppWebTestCase
         self::assertSelectorExists('[data-compose-target="counter"]');
         $this->client->request('GET', '/stories/nouvelle');
         self::assertSelectorExists('form[data-controller="compose story-editor"][data-action~="compose:changed->story-editor#media"]');
-        foreach (['field', 'editor', 'stage', 'layers', 'panel', 'input'] as $target) {
+        foreach (['field', 'editor', 'stage', 'layers', 'launch', 'textbar', 'music'] as $target) {
             self::assertSelectorExists(\sprintf('[data-story-editor-target="%s"]', $target));
         }
     }

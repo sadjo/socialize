@@ -24,8 +24,6 @@
                 {{ include('compose/_audience.html.twig', {field: form.audience, groups: form.audienceGroups, legend: 'Visible par', descriptions: {public: 'Tous les visiteurs', followers: 'Seulement vos abonnés', groups: 'Vos groupes d’abonnés'}}) }}
                 {{ form_row(form.highlight) }}
                 {{ form_row(form.highlightTitle) }}
-                {{ include('compose/_music.html.twig', {field: form.music}) }}
-                {{ form_row(form.videoVolume) }}
                 {{ include('compose/_crosspost.html.twig', {visibility_field: 'audience'}) }}
                 <button class="btn pri" data-compose-target="submit">Partager la story</button>
             </section>

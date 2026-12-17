@@ -1,88 +1,118 @@
-{# Éditeur des textes posés sur les stories (story_editor_controller), sous les aperçus des médias choisis. Les
-   erreurs du champ caché remontent en haut du formulaire. #}
-<div class="st-editor" data-story-editor-target="editor" hidden>
+{# Éditeur des stories en plein écran, façon Instagram (story_editor_controller). Dans le formulaire : les stories
+   choisies, à toucher pour les décorer. Fenêtre plein écran (dialog, au-dessus de la page) : la story, et par-dessus
+   la barre d'outils (texte, stickers, musique, filtres) ; le texte s'écrit directement sur la story. Les champs cachés
+   restent dans le formulaire ; leurs erreurs remontent en haut de celui-ci. #}
+{% import '_macros.html.twig' as ui %}
+<div class="st-launch" data-story-editor-target="launch" hidden>
+    <div class="st-thumbs" data-story-editor-target="thumbs"></div>
+    <button type="button" class="btn st-open" data-action="story-editor#open">{{ ui.icon('sparkle', 'xs') }} Textes, stickers, filtres et musique</button>
+    <p class="small">Touchez une story pour la décorer en plein écran.</p>
+</div>
+
+<dialog class="st-editor" data-story-editor-target="editor" data-action="cancel->story-editor#cancel" aria-label="Décorer la story">
     {{ form_widget(form.layers) }}
     {{ form_widget(form.overlays) }}
     {{ form_widget(form.filters) }}
-    <h2 class="st-editor-h">Textes, stickers et filtres</h2>
-    <div class="st-thumbs" data-story-editor-target="thumbs" hidden></div>
-    <div class="st-work">
+    <div class="st-screen" data-story-editor-target="screen">
         <div class="st-stage st-edit" data-story-editor-target="stage"
              data-action="pointerdown->story-editor#down pointermove->story-editor#move pointerup->story-editor#up pointercancel->story-editor#up wheel->story-editor#wheel:!passive keydown->story-editor#key">
             <div class="st-media" data-story-editor-target="media"></div>
             <div class="st-layers" data-story-editor-target="layers"></div>
-            <div class="st-trash" data-story-editor-target="trash" hidden aria-hidden="true"><svg class="i sm"><use href="#i-trash"/></svg></div>
+            <div class="st-trash" data-story-editor-target="trash" hidden aria-hidden="true">{{ ui.icon('trash', 'sm') }}</div>
+            <div class="st-toast" data-story-editor-target="toast" aria-live="polite"></div>
         </div>
-        <div class="st-filters" role="group" aria-label="Filtres" data-story-editor-target="filterStrip" hidden></div>
-        <div class="st-side">
-            <div class="st-bar">
-                <button type="button" class="btn sm st-add" data-story-editor-target="add" data-action="story-editor#add"><span class="st-aa" aria-hidden="true">Aa</span> Texte</button>
-                <button type="button" class="btn sm" data-action="story-editor#openPicker"><span aria-hidden="true">☺</span> Sticker</button>
-                <span class="small" data-story-editor-target="count" aria-live="polite"></span>
+
+        {# Barre du haut : quitter, puis les outils ; en mode texte, le fond, l'alignement et « Terminé ». #}
+        <div class="st-top">
+            <div class="st-tools" data-story-editor-target="tools">
+                <button type="button" class="st-ico" data-action="story-editor#close" aria-label="Revenir au formulaire">{{ ui.icon('left') }}</button>
+                <span class="st-grow"></span>
+                <button type="button" class="st-ico st-aa" data-story-editor-target="add" data-action="story-editor#add" aria-label="Ajouter un texte" title="Texte">Aa</button>
+                <button type="button" class="st-ico" data-action="story-editor#openSheet" data-sheet="picker" aria-label="Ajouter un sticker" title="Stickers"><span aria-hidden="true">☺</span></button>
+                <button type="button" class="st-ico" data-action="story-editor#openSheet" data-sheet="music" aria-label="Musique" title="Musique">{{ ui.icon('music') }}</button>
+                <button type="button" class="st-ico" data-story-editor-target="filterToggle" data-action="story-editor#toggleFilters" aria-label="Filtres" aria-pressed="false" title="Filtres">{{ ui.icon('sparkle') }}</button>
+                <button type="button" class="st-done" data-action="story-editor#close">Terminé</button>
             </div>
-            <p class="small st-hint">Touchez la story pour y écrire, balayez-la pour changer de filtre. Faites glisser un texte ou un sticker pour le placer, pincez-le pour l’agrandir ou le tourner, déposez-le sur la corbeille pour le retirer.</p>
-            <div class="st-picker" data-story-editor-target="picker" hidden>
-                <div class="st-tabs" role="tablist">
-                    <button type="button" class="st-tab on" role="tab" aria-selected="true" data-tab="emoji" data-story-editor-target="pickerTab" data-action="story-editor#pickerTab">Emojis</button>
-                    <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="info" data-story-editor-target="pickerTab" data-action="story-editor#pickerTab">Infos</button>
-                    <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="image" data-story-editor-target="pickerTab" data-action="story-editor#pickerTab">Images et GIF</button>
-                    <button type="button" class="ib st-picker-x" aria-label="Fermer les stickers" data-action="story-editor#closePicker"><svg class="i sm" aria-hidden="true"><use href="#i-x"/></svg></button>
-                </div>
-                <div role="tabpanel" data-tab="emoji" data-story-editor-target="pickerPanel">
-                    <div class="st-emoji-grid" data-story-editor-target="emojis"></div>
-                    <div class="st-line">
-                        <input type="text" class="inp" maxlength="16" placeholder="Autre emoji" aria-label="Autre emoji" data-story-editor-target="emojiInput" data-action="keydown.enter->story-editor#addEmoji:prevent">
-                        <button type="button" class="btn sm" data-action="story-editor#addEmoji">Ajouter</button>
-                    </div>
-                </div>
-                <div role="tabpanel" data-tab="info" data-story-editor-target="pickerPanel" hidden>
-                    <div class="st-line">
-                        <input type="text" class="inp" maxlength="120" placeholder="@compte" aria-label="Compte à mentionner" data-story-editor-target="mentionInput" data-kind="mention" data-action="keydown.enter->story-editor#addInfo:prevent">
-                        <button type="button" class="btn sm" data-kind="mention" data-action="story-editor#addInfo">Mention</button>
-                    </div>
-                    <div class="st-line">
-                        <input type="text" class="inp" maxlength="50" placeholder="#hashtag" aria-label="Hashtag" data-story-editor-target="hashtagInput" data-kind="hashtag" data-action="keydown.enter->story-editor#addInfo:prevent">
-                        <button type="button" class="btn sm" data-kind="hashtag" data-action="story-editor#addInfo">Hashtag</button>
-                    </div>
-                    <div class="st-line">
-                        <input type="text" class="inp" maxlength="60" placeholder="Lieu" aria-label="Lieu" data-story-editor-target="locationInput" data-kind="location" data-action="keydown.enter->story-editor#addInfo:prevent">
-                        <button type="button" class="btn sm" data-kind="location" data-action="story-editor#addInfo">📍 Lieu</button>
-                    </div>
-                    <button type="button" class="btn sm" data-kind="clock" data-action="story-editor#addInfo">🕒 Heure</button>
-                </div>
-                <div role="tabpanel" data-tab="image" data-story-editor-target="pickerPanel" hidden>
-                    <div class="st-line">
-                        <button type="button" class="st-chip on" aria-pressed="true" data-source="openmoji" data-story-editor-target="source" data-action="story-editor#source">OpenMoji</button>
-                        <button type="button" class="st-chip" aria-pressed="false" data-source="openverse" data-story-editor-target="source" data-action="story-editor#source">Images</button>
-                        <button type="button" class="st-chip" aria-pressed="false" data-source="gif" data-story-editor-target="source" data-action="story-editor#source">GIF animés</button>
-                    </div>
-                    <div class="st-line">
-                        <input type="search" class="inp" maxlength="100" placeholder="heart, sun, cat…" aria-label="Chercher un sticker (en anglais)" data-story-editor-target="query" data-action="keydown.enter->story-editor#search:prevent">
-                        <button type="button" class="btn sm" data-action="story-editor#search">Chercher</button>
-                    </div>
-                    <p class="small" data-story-editor-target="searchStatus" aria-live="polite"></p>
-                    <div class="st-results" data-story-editor-target="results"></div>
-                    <p class="small">Images libres d’OpenMoji et d’Openverse, copiées sur ce serveur à la publication ; leur auteur et leur licence s’affichent sur la story.</p>
-                </div>
+            <div class="st-textbar" data-story-editor-target="textbar" hidden>
+                <button type="button" class="st-ico st-cycle" data-story-editor-target="bgToggle" data-action="story-editor#cycle" data-name="background" aria-label="Fond du texte"><span aria-hidden="true">A</span></button>
+                <button type="button" class="st-ico st-cycle" data-story-editor-target="alignToggle" data-action="story-editor#cycle" data-name="align" aria-label="Alignement du texte"></button>
+                <span class="st-grow"></span>
+                <button type="button" class="st-done" data-action="story-editor#finish">Terminé</button>
             </div>
-            <div class="st-panel" data-story-editor-target="panel" hidden>
-                <label class="sr-only" for="story-text-input">Texte</label>
-                <textarea id="story-text-input" class="inp st-input st-text-only" rows="1" maxlength="200" placeholder="Votre texte" data-name="content" data-story-editor-target="input" data-action="input->story-editor#edit"></textarea>
-                <div class="st-row st-scroll st-text-only" role="group" aria-label="Police" data-story-editor-target="fonts"></div>
-                <div class="st-row st-styles st-text-only">
-                    <div class="st-group" role="group" aria-label="Fond" data-story-editor-target="backgrounds"></div>
-                    <div class="st-group" role="group" aria-label="Alignement" data-story-editor-target="aligns"></div>
-                </div>
-                <div class="st-row st-scroll st-colors st-text-only" role="group" aria-label="Couleur" data-story-editor-target="colors"></div>
-                <div class="st-row st-ranges">
-                    <label>Taille <input type="range" min="0.03" max="0.25" step="0.005" data-name="size" data-story-editor-target="size" data-action="input->story-editor#edit"></label>
-                    <label>Rotation <input type="range" min="-180" max="180" step="1" data-name="rotation" data-story-editor-target="rotation" data-action="input->story-editor#edit"></label>
-                </div>
-                <div class="st-row st-actions">
-                    <button type="button" class="btn sm ghost danger" data-action="story-editor#remove">Supprimer</button>
-                    <button type="button" class="btn sm pri" data-action="story-editor#close">Terminé</button>
+        </div>
+
+        {# Taille du calque choisi : curseur vertical à gauche, comme sur Instagram. #}
+        <input type="range" class="st-vsize" min="0.03" max="0.25" step="0.005" data-name="size" data-story-editor-target="size" data-action="input->story-editor#edit" aria-label="Taille" hidden>
+
+        <div class="st-bottom">
+            <div class="st-textrows" data-story-editor-target="textrows" hidden>
+                <div class="st-row st-scroll" role="group" aria-label="Couleur" data-story-editor-target="colors"></div>
+                <div class="st-row st-scroll" role="group" aria-label="Police" data-story-editor-target="fonts"></div>
+            </div>
+            <div class="st-layerbar" data-story-editor-target="layerbar" hidden>
+                <label class="st-rot"><span aria-hidden="true">↻</span><span class="sr-only">Rotation</span>
+                    <input type="range" min="-180" max="180" step="1" data-name="rotation" data-story-editor-target="rotation" data-action="input->story-editor#edit"></label>
+                <button type="button" class="st-ico" data-action="story-editor#remove" aria-label="Supprimer">{{ ui.icon('trash', 'sm') }}</button>
+            </div>
+            <div class="st-filters" role="group" aria-label="Filtres" data-story-editor-target="filterStrip" hidden></div>
+            <div class="st-nav" data-story-editor-target="nav"></div>
+        </div>
+
+        {# Stickers : panneau qui monte par-dessus la story. #}
+        <div class="st-sheet st-picker" data-story-editor-target="picker" hidden>
+            <div class="st-tabs" role="tablist">
+                <button type="button" class="st-tab on" role="tab" aria-selected="true" data-tab="emoji" data-story-editor-target="pickerTab" data-action="story-editor#pickerTab">Emojis</button>
+                <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="info" data-story-editor-target="pickerTab" data-action="story-editor#pickerTab">Infos</button>
+                <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="image" data-story-editor-target="pickerTab" data-action="story-editor#pickerTab">Images et GIF</button>
+                <button type="button" class="ib st-picker-x" aria-label="Fermer les stickers" data-action="story-editor#closeSheets">{{ ui.icon('x', 'sm') }}</button>
+            </div>
+            <div role="tabpanel" data-tab="emoji" data-story-editor-target="pickerPanel">
+                <div class="st-emoji-grid" data-story-editor-target="emojis"></div>
+                <div class="st-line">
+                    <input type="text" class="inp" maxlength="16" placeholder="Autre emoji" aria-label="Autre emoji" data-story-editor-target="emojiInput" data-action="keydown.enter->story-editor#addEmoji:prevent">
+                    <button type="button" class="btn sm" data-action="story-editor#addEmoji">Ajouter</button>
                 </div>
             </div>
+            <div role="tabpanel" data-tab="info" data-story-editor-target="pickerPanel" hidden>
+                <div class="st-line">
+                    <input type="text" class="inp" maxlength="120" placeholder="@compte" aria-label="Compte à mentionner" data-story-editor-target="mentionInput" data-kind="mention" data-action="keydown.enter->story-editor#addInfo:prevent">
+                    <button type="button" class="btn sm" data-kind="mention" data-action="story-editor#addInfo">Mention</button>
+                </div>
+                <div class="st-line">
+                    <input type="text" class="inp" maxlength="50" placeholder="#hashtag" aria-label="Hashtag" data-story-editor-target="hashtagInput" data-kind="hashtag" data-action="keydown.enter->story-editor#addInfo:prevent">
+                    <button type="button" class="btn sm" data-kind="hashtag" data-action="story-editor#addInfo">Hashtag</button>
+                </div>
+                <div class="st-line">
+                    <input type="text" class="inp" maxlength="60" placeholder="Lieu" aria-label="Lieu" data-story-editor-target="locationInput" data-kind="location" data-action="keydown.enter->story-editor#addInfo:prevent">
+                    <button type="button" class="btn sm" data-kind="location" data-action="story-editor#addInfo">📍 Lieu</button>
+                </div>
+                <button type="button" class="btn sm" data-kind="clock" data-action="story-editor#addInfo">🕒 Heure</button>
+            </div>
+            <div role="tabpanel" data-tab="image" data-story-editor-target="pickerPanel" hidden>
+                <div class="st-line">
+                    <button type="button" class="st-chip on" aria-pressed="true" data-source="openmoji" data-story-editor-target="source" data-action="story-editor#source">OpenMoji</button>
+                    <button type="button" class="st-chip" aria-pressed="false" data-source="openverse" data-story-editor-target="source" data-action="story-editor#source">Images</button>
+                    <button type="button" class="st-chip" aria-pressed="false" data-source="gif" data-story-editor-target="source" data-action="story-editor#source">GIF animés</button>
+                </div>
+                <div class="st-line">
+                    <input type="search" class="inp" maxlength="100" placeholder="heart, sun, cat…" aria-label="Chercher un sticker (en anglais)" data-story-editor-target="query" data-action="keydown.enter->story-editor#search:prevent">
+                    <button type="button" class="btn sm" data-action="story-editor#search">Chercher</button>
+                </div>
+                <p class="small" data-story-editor-target="searchStatus" aria-live="polite"></p>
+                <div class="st-results" data-story-editor-target="results"></div>
+                <p class="small">Images libres d’OpenMoji et d’Openverse, copiées sur ce serveur à la publication ; leur auteur et leur licence s’affichent sur la story.</p>
+            </div>
+        </div>
+
+        {# Musique : même panneau ; elle vaut pour toutes les stories publiées ensemble. #}
+        <div class="st-sheet" data-story-editor-target="music" hidden>
+            <div class="st-tabs">
+                <b class="st-sheet-h">Musique</b>
+                <button type="button" class="ib st-picker-x" aria-label="Fermer la musique" data-action="story-editor#closeSheets">{{ ui.icon('x', 'sm') }}</button>
+            </div>
+            <p class="small">Pour toutes les stories publiées ensemble.</p>
+            {{ include('compose/_music.html.twig', {field: form.music}) }}
+            {{ form_row(form.videoVolume) }}
         </div>
     </div>
-</div>
+</dialog>

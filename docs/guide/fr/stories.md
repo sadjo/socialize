@@ -8,26 +8,29 @@ Une story est une photo ou une vidéo visible **24 heures**.
 facultatifs. La visibilité se choisit comme pour une publication : tout le monde, vos abonnés ou des
 [groupes](groupes.md).
 
-### Écrire sur une story
+### Décorer une story en plein écran
 
-Sous les médias choisis, la story s'affiche en grand, au format vertical. Avec plusieurs médias, touchez sa vignette
-pour choisir la story à décorer : chacune a ses propres textes (10 au plus).
+Sous les médias choisis, touchez une story (ou *Textes, stickers, filtres et musique*) : elle s'ouvre en plein écran,
+comme sur Instagram, avec ses outils par-dessus. Chaque story a ses propres textes (10 au plus), stickers (10 au plus)
+et filtre ; les vignettes du bas passent d'une story à l'autre. *Terminé*, la flèche ou le bouton Retour du téléphone
+ramènent au formulaire, sans rien perdre.
 
-- **Ajouter un texte** : bouton *Aa Ajouter un texte*, ou touchez la story à l'endroit voulu, puis écrivez. Le texte
-  peut tenir sur plusieurs lignes.
-- **Style** : choisissez la police (*Classique*, *Élégante*, *Machine à écrire*, *Manuscrite*, *Affiche*, *Néon*), le
-  fond (sans fond, fond plein, fond translucide ou contour), l'alignement et la couleur.
-- **Placer** : faites glisser le texte ; pincez-le à deux doigts pour l'agrandir ou le faire pivoter (sur ordinateur :
-  curseurs *Taille* et *Rotation*, ou la molette sur le texte).
-- **Modifier** : touchez le texte. **Retirer** : faites-le glisser sur la corbeille qui paraît en bas, ou *Supprimer
-  ce texte*.
-- Au clavier : Tab va d'un texte à l'autre, Entrée le modifie, les flèches le déplacent, Suppr le retire.
+- **Texte** : *Aa*, ou touchez la story à l'endroit voulu, et écrivez **directement sur la story** (sur plusieurs
+  lignes si besoin). Au-dessus du clavier, la **couleur** et la **police** (*Classique*, *Élégante*, *Machine à
+  écrire*, *Manuscrite*, *Affiche*, *Néon*) ; en haut, le bouton *A* change le **fond** (aucun, plein, translucide,
+  contour) et le suivant l'**alignement** ; le curseur vertical à gauche règle la **taille**. *Terminé* pose le texte ;
+  touchez-le pour le reprendre.
+- **Placer** : faites glisser un texte ou un sticker ; pincez-le à deux doigts pour l'agrandir ou le faire pivoter
+  (sur ordinateur : la molette, ou les curseurs de taille et de rotation). **Retirer** : faites-le glisser sur la
+  corbeille, ou touchez la corbeille du bas une fois le sticker choisi.
+- Au clavier : Tab va d'un calque à l'autre, Entrée reprend un texte, les flèches déplacent, Suppr retire, Échap
+  termine puis ferme.
 
-Les textes s'affichent à la même place dans la visionneuse, quel que soit l'écran.
+Les textes et stickers s'affichent à la même place dans la visionneuse, quel que soit l'écran.
 
 ### Stickers
 
-*☺ Sticker* ouvre trois onglets :
+*☺* ouvre un panneau à trois onglets :
 
 - **Emojis** : un emoji fréquent, ou n'importe lequel tapé dans *Autre emoji*.
 - **Infos** : une **mention** (@compte, lien vers son profil dans la visionneuse), un **hashtag**, un **lieu** ou
@@ -36,18 +39,16 @@ Les textes s'affichent à la même place dans la visionneuse, quel que soit l'é
   détourées ; *GIF animés*). La recherche se fait en anglais (*heart*, *sun*, *cat*…). L'image choisie est copiée sur
   le serveur à la publication ; son auteur et sa licence s'affichent en haut de la story.
 
-Un sticker se place, se pince et se retire comme un texte (10 stickers au plus par story).
-
 ### Filtres
 
-Sous la story, le bandeau des **filtres** (*Original*, *Lumineux*, *Chaud*, *Froid*, *Vintage*, *Noir et blanc*,
-*Intense*, *Pastel*) en montre l'aperçu ; on peut aussi **balayer** la story de gauche à droite pour passer de l'un à
-l'autre. Chaque story a son filtre.
+*✨* affiche le bandeau des **filtres** (*Original*, *Lumineux*, *Chaud*, *Froid*, *Vintage*, *Noir et blanc*,
+*Intense*, *Pastel*) ; on peut aussi **balayer** la story vers la gauche ou la droite : le nom du filtre s'affiche.
 
 ### Musique et son des vidéos
 
-Avec une musique, *Son des vidéos sous la musique* règle le son d'origine d'une story vidéo : **Coupé** (la musique
-seule), **En fond** ou **Plein**. Pour partager la story sur Instagram, textes et musique sont incrustés dans le
+*♫* ouvre la **musique**, commune à toutes les stories publiées ensemble. Avec une musique, *Son des vidéos sous la
+musique* règle le son d'origine d'une
+story vidéo : **Coupé** (la musique seule), **En fond** ou **Plein**. Pour partager la story sur Instagram, textes et musique sont incrustés dans le
 fichier (voir [Instagram](instagram.md)).
 
 ## Regarder les stories

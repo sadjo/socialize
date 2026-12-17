@@ -7,25 +7,29 @@ A story is a photo or a video visible for **24 hours**.
 *Créer › Story*: up to 10 photos or videos at once, each one becoming a story. Texts and music are optional.
 Visibility is chosen as for a post: everyone, your followers or [groups](groupes.md).
 
-### Writing on a story
+### Decorating a story full screen
 
-Below the chosen media, the story is shown large, in portrait format. With several media, tap a thumbnail to choose the
-story to decorate: each one has its own texts (10 at most).
+Below the chosen media, tap a story (or *Textes, stickers, filtres et musique*): it opens full screen, as on
+Instagram, with its tools on top. Each story has its own texts (10 at most), stickers (10 at most) and filter; the
+thumbnails at the bottom switch from one story to another. *Terminé*, the arrow or the phone's Back button return to
+the form without losing anything.
 
-- **Add a text**: *Aa Ajouter un texte* button, or tap the story where you want it, then type. A text can span several
-  lines.
-- **Style**: choose the font (*Classique*, *Élégante*, *Machine à écrire*, *Manuscrite*, *Affiche*, *Néon*), the
-  background (none, solid, translucent or outline), the alignment and the colour.
-- **Place**: drag the text; pinch it with two fingers to enlarge or rotate it (on a computer: *Taille* and *Rotation*
-  sliders, or the mouse wheel over the text).
-- **Edit**: tap the text. **Remove**: drag it onto the bin that appears at the bottom, or *Supprimer ce texte*.
-- With the keyboard: Tab moves from one text to the next, Enter edits it, the arrow keys move it, Delete removes it.
+- **Text**: *Aa*, or tap the story where you want it, and type **directly on the story** (on several lines if
+  needed). Above the keyboard, the **colour** and the **font** (*Classique*, *Élégante*, *Machine à écrire*,
+  *Manuscrite*, *Affiche*, *Néon*); at the top, the *A* button changes the **background** (none, solid, translucent,
+  outline) and the next one the **alignment**; the vertical slider on the left sets the **size**. *Terminé* places the
+  text; tap it to edit it again.
+- **Place**: drag a text or a sticker; pinch it with two fingers to enlarge or rotate it (on a computer: the mouse
+  wheel, or the size and rotation sliders). **Remove**: drag it onto the bin, or tap the bin at the bottom once the
+  sticker is selected.
+- With the keyboard: Tab moves from one layer to the next, Enter edits a text, the arrow keys move, Delete removes,
+  Escape finishes then closes.
 
-Texts appear at the same place in the viewer, whatever the screen.
+Texts and stickers appear at the same place in the viewer, whatever the screen.
 
 ### Stickers
 
-*☺ Sticker* opens three tabs:
+*☺* opens a panel with three tabs:
 
 - **Emojis**: a frequent emoji, or any emoji typed in *Autre emoji*.
 - **Infos**: a **mention** (@account, a link to its profile in the viewer), a **hashtag**, a **place** or the
@@ -34,17 +38,15 @@ Texts appear at the same place in the viewer, whatever the screen.
   *GIF animés*: animated GIFs). Search in English (*heart*, *sun*, *cat*…). The chosen image is copied to the server
   when publishing; its author and licence are shown at the top of the story.
 
-A sticker is placed, pinched and removed like a text (10 stickers at most per story).
-
 ### Filters
 
-Below the story, the **filters** strip (*Original*, *Lumineux*, *Chaud*, *Froid*, *Vintage*, *Noir et blanc*,
-*Intense*, *Pastel*) previews each of them; you can also **swipe** the story left or right to go from one to the next.
-Each story has its own filter.
+*✨* shows the **filters** strip (*Original*, *Lumineux*, *Chaud*, *Froid*, *Vintage*, *Noir et blanc*, *Intense*,
+*Pastel*); you can also **swipe** the story left or right: the filter's name is shown.
 
 ### Music and video sound
 
-With music, *Son des vidéos sous la musique* sets the original sound of a video story: **Coupé** (music only),
+*♫* opens the **music**, shared by all the stories published together. With music, *Son des vidéos sous la musique*
+sets the original sound of a video story: **Coupé** (music only),
 **En fond** (in the background) or **Plein** (full). To share the story on Instagram, texts and music are burnt into the
 file (see [Instagram](instagram.md)).
 
