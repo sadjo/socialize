@@ -21,6 +21,16 @@ Un nouveau compte n'a pas le droit de publier : accordez *Publication* dans *Adm
 Les vidéos sont converties par les tâches de fond. Vérifiez que `WORKERS` ne vaut pas `0` (ou que les conteneurs de
 workers tournent) et lisez les journaux : `docker compose logs app`. `messenger:stats` montre les messages en attente.
 
+### Une story partagée n'a ni ses textes ni sa musique
+Le fichier envoyé vers Instagram (menu de partage ou publication automatique) est fabriqué par les tâches de fond de
+la file `media`, juste après la publication. Tant qu'il n'est pas prêt, ou si les tâches de fond ne tournent pas, la
+story part telle qu'elle a été envoyée. Vérifiez les workers comme ci-dessus ; `messenger:failed:show` liste les
+rendus en échec.
+
+### La vidéo du diaporama pour la télé ne démarre pas
+Elle est aussi fabriquée par les tâches de fond de la file `media`, avec ffmpeg, pendant la lecture. Vérifiez qu'un
+worker traite `media` (`MESSENGER_TRANSPORTS`) et qu'il reste de la place sur le volume `/media`.
+
 ### Les invitations ne partent pas par e-mail
 Réglez `MAILER_DSN` et `MAILER_FROM` ([Configuration](Configuration-fr#e-mails)) ; encodez les caractères spéciaux de
 l'identifiant et du mot de passe SMTP. Le lien d'invitation peut toujours être copié et transmis à la main.

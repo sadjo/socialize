@@ -63,7 +63,7 @@ services:
     image: ghcr.io/sadjo/socialize:latest
     command: worker
     env_file: [docker.env]
-    environment: { MESSENGER_TRANSPORTS: media, WORKER_ID: 2 }   # video conversion only
+    environment: { MESSENGER_TRANSPORTS: media, WORKER_ID: 2 }   # videos, story rendering, slideshow videos
     volumes: [data:/data, media:/media]
 ```
 
