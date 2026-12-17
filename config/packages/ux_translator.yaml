@@ -1,0 +1,5 @@
+ux_translator:
+    # Traductions exportées pour JavaScript (assets/translator.js), domaine « messages » seulement.
+    dump_directory: '%kernel.project_dir%/var/translations'
+    dump_typescript: false
+    domains: ['messages']

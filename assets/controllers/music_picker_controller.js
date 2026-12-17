@@ -1,5 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
+import { t } from '../lib/i18n.js';
 
 /*
  * Sélecteur de musique des écrans de création : recherche dans Openverse (page de résultats rendue
@@ -31,7 +32,7 @@ export default class extends Controller {
         this.audioTarget.addEventListener('timeupdate', this.onTime);
         this.audioTarget.addEventListener('ended', () => this.stopPreview());
         this.audioTarget.addEventListener('error', () => {
-            if (this.audioTarget.getAttribute('src')) this.showError('Ce morceau ne peut pas être écouté pour le moment.');
+            if (this.audioTarget.getAttribute('src')) this.showError(t('Ce morceau ne peut pas être écouté pour le moment.'));
             this.stopPreview();
         });
 
@@ -48,7 +49,7 @@ export default class extends Controller {
             this.listening?.closest('li')?.classList.add('playing');
         });
         this.listener.addEventListener('error', () => {
-            if (this.listening) this.showError('Ce morceau ne peut pas être écouté pour le moment.');
+            if (this.listening) this.showError(t('Ce morceau ne peut pas être écouté pour le moment.'));
             this.stopListening();
         });
 
@@ -126,9 +127,9 @@ export default class extends Controller {
                 credentials: 'same-origin',
             });
             const data = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(data.error || 'Le favori n’a pas pu être enregistré.');
+            if (!response.ok) throw new Error(data.error || t('Le favori n’a pas pu être enregistré.'));
             currentTarget.setAttribute('aria-pressed', String(data.favorite));
-            currentTarget.setAttribute('aria-label', data.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris');
+            currentTarget.setAttribute('aria-label', data.favorite ? t('Retirer des favoris') : t('Ajouter aux favoris'));
         } catch (error) {
             this.showError(error.message);
         } finally {
@@ -170,7 +171,7 @@ export default class extends Controller {
         if (!query) return this.showFavorites();
         this.showError(null);
         this.stopListening();
-        if (!append) this.resultsTarget.innerHTML = '<p class="small">Recherche…</p>';
+        if (!append) this.resultsTarget.innerHTML = `<p class="small">${t('Recherche…')}</p>`;
         const url = `${this.searchUrlValue}?${new URLSearchParams({ q: query, page })}`;
         // Une recherche Openverse peut prendre plusieurs secondes : si la recherche est effacée
         // ou remplacée entre-temps, sa réponse arrivée en retard est ignorée.
@@ -189,7 +190,7 @@ export default class extends Controller {
         } catch {
             if (request !== this.request) return;
             if (!append) this.resultsTarget.replaceChildren();
-            this.showError('La recherche de musique a échoué. Réessayez dans un instant.');
+            this.showError(t('La recherche de musique a échoué. Réessayez dans un instant.'));
         }
     }
 
@@ -288,7 +289,7 @@ export default class extends Controller {
 
     renderPlay(playing) {
         this.setIcon(this.playTarget, playing);
-        this.playTarget.setAttribute('aria-label', playing ? 'Arrêter l’écoute' : 'Écouter l’extrait');
+        this.playTarget.setAttribute('aria-label', playing ? t('Arrêter l’écoute') : t('Écouter l’extrait'));
     }
 
     setIcon(button, playing) {

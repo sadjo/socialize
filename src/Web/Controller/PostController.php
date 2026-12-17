@@ -39,6 +39,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\Turbo\TurboBundle;
 
 final class PostController extends AbstractController
@@ -248,7 +249,7 @@ final class PostController extends AbstractController
                 $notice = 'Publication modifiée.';
                 if (true === ($data[CrosspostField::NAME] ?? false)) {
                     try {
-                        $notice .= $instagram->sendExisting($post) instanceof \App\Crosspost\Meta\Domain\InstagramCrosspost ? ' Envoi vers Instagram en cours.' : ' Envoi vers Instagram dès que la vidéo sera prête.';
+                        $notice = $instagram->sendExisting($post) instanceof \App\Crosspost\Meta\Domain\InstagramCrosspost ? 'Publication modifiée. Envoi vers Instagram en cours.' : 'Publication modifiée. Envoi vers Instagram dès que la vidéo sera prête.';
                     } catch (InstagramException $e) {
                         $this->addFlash('error', $e->getMessage());
                     }
@@ -286,17 +287,18 @@ final class PostController extends AbstractController
     }
 
     #[Route('/p/{id}/desarchiver', name: 'app_post_unarchive', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
-    public function unarchive(string $id, Request $request, PostArchiver $archiver): \Symfony\Component\HttpFoundation\RedirectResponse
+    public function unarchive(string $id, Request $request, PostArchiver $archiver, TranslatorInterface $translator): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $post = $this->ownPost($id, $request, 'archive-'.$id);
         $archiver->unarchive($post);
-        $this->addFlash('success', 'Publication sortie des archives : elle retrouve sa visibilité « '.$post->getVisibility()->label().' ».');
+        // Libellé de la visibilité traduit ici ; le reste du message l'est à l'affichage (modèle).
+        $this->addFlash('success', \sprintf('Publication sortie des archives : elle retrouve sa visibilité « %s ».', $translator->trans($post->getVisibility()->label())));
 
         return $this->redirect($request->headers->get('referer') ?? $this->generateUrl('app_post_show', ['id' => $id]), Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/p/{id}/supprimer', name: 'app_post_delete', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
-    public function delete(string $id, Request $request, PostComposer $composer, InstagramPublishing $instagramNotice, PilotedActions $piloted): \Symfony\Component\HttpFoundation\RedirectResponse
+    public function delete(string $id, Request $request, PostComposer $composer, InstagramPublishing $instagramNotice, PilotedActions $piloted, TranslatorInterface $translator): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $post = $this->visiblePost($id);
         if (!$post->isOwnedBy($this->currentAccount->get())) {
@@ -317,7 +319,8 @@ final class PostController extends AbstractController
         }
         $instagram = $instagramNotice->forDeletion($post);
         $composer->delete($post);
-        $this->addFlash('success', 'Publication supprimée.'.(null !== $instagram ? ' '.$instagram : ''));
+        // Avertissement Instagram traduit ici ; le reste du message l'est à l'affichage (modèle).
+        $this->addFlash('success', null !== $instagram ? \sprintf('Publication supprimée. %s', $translator->trans($instagram)) : 'Publication supprimée.');
 
         // Depuis un fil, on y reste ; depuis la page de la publication, retour au profil.
         $referer = (string) $request->headers->get('referer');

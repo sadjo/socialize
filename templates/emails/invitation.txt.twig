@@ -1,9 +1,9 @@
-Bonjour,
+{{ 'Bonjour,'|trans }}
 
-{{ inviter.displayName }} (@{{ inviter.username }}) vous invite à créer un compte sur Socialize, son réseau de photos et de vidéos.
+{{ '%name% (@%username%) vous invite à créer un compte sur Socialize, son réseau de photos et de vidéos.'|trans({'%name%': inviter.displayName, '%username%': inviter.username}) }}
 
-Créer mon compte : {{ link }}
+{{ 'Créer mon compte : %link%'|trans({'%link%': link}) }}
 
-Ce lien ne sert qu’une fois et expire le {{ invitation.expiresAt|format_datetime('long', 'short', locale: 'fr') }}.
+{{ 'Ce lien ne sert qu’une fois et expire le %date%.'|trans({'%date%': invitation.expiresAt|format_datetime('long', 'short')}) }}
 
-Si vous ne connaissez pas cette personne, ignorez simplement cet e-mail.
+{{ 'Si vous ne connaissez pas cette personne, ignorez simplement cet e-mail.'|trans }}

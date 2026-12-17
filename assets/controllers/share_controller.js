@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { toast } from '../lib/toast.js';
+import { t } from '../lib/i18n.js';
 
 /*
  * Feuille de partage d'une publication : e-mail, copie du lien, Facebook, Instagram,
@@ -41,7 +42,7 @@ export default class extends Controller {
     async copy() {
         await this.copyLink();
         this.close();
-        toast('Lien copié !');
+        toast(t('Lien copié !'));
     }
 
     // Instagram ne propose pas de lien de partage pour le web : on transmet le média lui-même
@@ -57,14 +58,14 @@ export default class extends Controller {
         }
         await this.copyLink();
         this.close();
-        toast('Lien copié : collez-le dans un message ou une story Instagram.');
+        toast(t('Lien copié : collez-le dans un message ou une story Instagram.'));
     }
 
     async copyLink() {
         try {
             await navigator.clipboard.writeText(this.shared.url);
         } catch {
-            window.prompt('Copiez ce lien :', this.shared.url);
+            window.prompt(t('Copiez ce lien :'), this.shared.url);
         }
     }
 

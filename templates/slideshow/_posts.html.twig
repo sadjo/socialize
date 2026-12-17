@@ -7,7 +7,7 @@
 <turbo-frame id="slideshow-posts">
 <div data-slideshow-setup-target="grid" data-from="{{ from }}" data-to="{{ to }}">
     {% if posts is empty %}
-        <p class="small">{{ from or to ? 'Aucune publication avec photo ou vidéo sur cette période.' : 'Aucune publication avec photo ou vidéo pour le moment.' }}</p>
+        <p class="small">{{ (from or to ? 'Aucune publication avec photo ou vidéo sur cette période.' : 'Aucune publication avec photo ou vidéo pour le moment.')|trans }}</p>
     {% else %}
         <div class="grid3 slideshow-grid">
             {% for post in posts %}
@@ -36,25 +36,25 @@
                     {% endif %}
                     {% if ready|length > 1 %}
                         <span class="cnt num" data-carousel-target="counter">1/{{ ready|length }}</span>
-                        <button type="button" class="nb prev" data-carousel-target="prev" data-action="carousel#prev" aria-label="Média précédent" hidden>{{ ui.icon('left', 'sm') }}</button>
-                        <button type="button" class="nb next" data-carousel-target="next" data-action="carousel#next" aria-label="Média suivant">{{ ui.icon('right', 'sm') }}</button>
+                        <button type="button" class="nb prev" data-carousel-target="prev" data-action="carousel#prev" aria-label="{{ 'Média précédent'|trans }}" hidden>{{ ui.icon('left', 'sm') }}</button>
+                        <button type="button" class="nb next" data-carousel-target="next" data-action="carousel#next" aria-label="{{ 'Média suivant'|trans }}">{{ ui.icon('right', 'sm') }}</button>
                     {% elseif post.hasVideo %}<span class="gi">{{ ui.icon('reel', 'sm') }}</span>{% endif %}
                     {# Couverture du diaporama : le média affiché de cette publication (slideshow-setup#chooseCover). #}
-                    {% if ready is not empty %}<button type="button" class="slideshow-cover-btn" data-action="slideshow-setup#chooseCover" aria-pressed="false" title="Choisir la photo affichée comme couverture du diaporama">{{ ui.icon('image', 'xs') }}<span class="sr-only">Couverture</span></button>{% endif %}
+                    {% if ready is not empty %}<button type="button" class="slideshow-cover-btn" data-action="slideshow-setup#chooseCover" aria-pressed="false" title="{{ 'Choisir la photo affichée comme couverture du diaporama'|trans }}">{{ ui.icon('image', 'xs') }}<span class="sr-only">{{ 'Couverture'|trans }}</span></button>{% endif %}
                     <span class="story-pick"><input type="checkbox" id="pick-{{ post.publicId }}" value="{{ post.publicId }}"{% if selection is null or post.publicId in selection %} checked{% endif %} data-slideshow-setup-target="box" data-action="slideshow-setup#toggle"></span>
                     {# Date en bas à gauche, portée (publique, abonnés, groupes…) en bas à droite. #}
                     <span class="slideshow-meta">
-                        <span class="slideshow-date">{{ post.publishedAt|format_date('medium', locale: 'fr') }}</span>
+                        <span class="slideshow-date">{{ post.publishedAt|format_date('medium') }}</span>
                         {% set groups = post.visibility.value == 'groups' ? post.audienceGroups|map(g => g.name)|join(', ') : '' %}
-                        <span class="slideshow-vis" title="{{ post.visibility.description }}">{{ ui.icon(post.visibility.value == 'public' ? 'globe' : (post.visibility.value == 'groups' ? 'stack' : 'lock'), 'xs') }}{{ groups ?: post.visibility.label }}</span>
+                        <span class="slideshow-vis" title="{{ post.visibility.description|trans }}">{{ ui.icon(post.visibility.value == 'public' ? 'globe' : (post.visibility.value == 'groups' ? 'stack' : 'lock'), 'xs') }}{{ groups ?: post.visibility.label|trans }}</span>
                     </span>
-                    <span class="sr-only">{{ post.caption ? post.caption|slice(0, 80) : 'Publication du ' ~ post.publishedAt|format_date('long', locale: 'fr') }}</span>
+                    <span class="sr-only">{{ post.caption ? post.caption|slice(0, 80) : 'Publication du %date%'|trans({'%date%': post.publishedAt|format_date('long')}) }}</span>
                 </label>
             {% endfor %}
         </div>
     {% endif %}
     {% if posts|length >= max %}
-        <p class="small slideshow-hint slideshow-limit">Seules les {{ max }} publications les plus récentes{{ from or to ? ' de cette période' }} sont proposées : choisissez une période plus courte (champs <b>Du</b> et <b>Au</b>) pour voir les plus anciennes.</p>
+        <p class="small slideshow-hint slideshow-limit">{{ (from or to ? 'Seules les %max% publications les plus récentes de cette période sont proposées : choisissez une période plus courte (champs <b>Du</b> et <b>Au</b>) pour voir les plus anciennes.' : 'Seules les %max% publications les plus récentes sont proposées : choisissez une période plus courte (champs <b>Du</b> et <b>Au</b>) pour voir les plus anciennes.')|trans({'%max%': max})|raw }}</p>
     {% endif %}
 </div>
 </turbo-frame>

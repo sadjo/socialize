@@ -10,6 +10,6 @@
         {{ include('_flashes.html.twig') }}
         {{ include('security/_login_form.html.twig') }}
     </div>
-    <p class="auth-version" title="Version de Socialize">{{ app_version }}</p>
+    <p class="auth-version" title="{{ 'Version de Socialize'|trans }}">{{ app_version }}</p>
 </main>
 {% endblock %}

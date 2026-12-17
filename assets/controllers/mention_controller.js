@@ -1,5 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
+import { t } from '../lib/i18n.js';
 
 /* Mentions, comme côté serveur (Mentions::PATTERN) : « ig: » éventuel, nom, domaine éventuel. */
 const MENTION = /(?<![\w/])(?:(ig:)|(?<!ig:))@([a-z0-9_.]{1,30})(@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})?/gi;
@@ -25,7 +26,7 @@ export default class extends Controller {
         this.list.className = 'mention-list';
         this.list.id = `${this.element.id || 'caption'}-mentions`;
         this.list.setAttribute('role', 'listbox');
-        this.list.setAttribute('aria-label', 'Comptes à mentionner');
+        this.list.setAttribute('aria-label', t('Comptes à mentionner'));
         this.list.hidden = true;
         this.element.parentElement.classList.add('mention-host');
         this.element.insertAdjacentElement('afterend', this.list);
@@ -84,7 +85,7 @@ export default class extends Controller {
         }
         this.current = token;
         if (token.instagram) {
-            this.show([{ mention: `ig:@${token.name}`, name: `@${token.name}`, handle: 'Compte Instagram', network: 'ig' }]);
+            this.show([{ mention: `ig:@${token.name}`, name: `@${token.name}`, handle: t('Compte Instagram'), network: 'ig' }]);
             return;
         }
         this.timer = setTimeout(async () => {
@@ -114,16 +115,16 @@ export default class extends Controller {
         if (token.name === '') return [];
         if (!token.fediverse) {
             return [
-                { insert: `@${token.name}@`, name: `@${token.name}@…`, handle: 'Compte Mastodon : tapez ensuite l’instance', network: 'fedi' },
-                ...(this.instagramValue ? [{ mention: `ig:@${token.name}`, name: `@${token.name}`, handle: 'Compte Instagram', network: 'ig' }] : []),
+                { insert: `@${token.name}@`, name: `@${token.name}@…`, handle: t('Compte Mastodon : tapez ensuite l’instance'), network: 'fedi' },
+                ...(this.instagramValue ? [{ mention: `ig:@${token.name}`, name: `@${token.name}`, handle: t('Compte Instagram'), network: 'ig' }] : []),
             ];
         }
         const address = `@${token.name}@${token.domain}`.toLowerCase();
         if (!/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i.test(token.domain)) {
-            return [{ hint: true, name: `${address}…`, handle: 'Compte Mastodon : tapez l’instance (ex. mastodon.social)', network: 'fedi' }];
+            return [{ hint: true, name: `${address}…`, handle: t('Compte Mastodon : tapez l’instance (ex. mastodon.social)'), network: 'fedi' }];
         }
         if (accounts.some((account) => account.handle?.toLowerCase() === address)) return [];
-        return [{ mention: address, name: address, handle: 'Compte Mastodon', network: 'fedi' }];
+        return [{ mention: address, name: address, handle: t('Compte Mastodon'), network: 'fedi' }];
     }
 
     show(items) {

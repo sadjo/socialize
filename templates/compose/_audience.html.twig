@@ -7,7 +7,7 @@
         {% for choice in field %}
             {% set is_groups = choice.vars.value == 'groups' %}
             {{ form_widget(choice, {attr: {'data-action': 'change->audience#toggle'}|merge(is_groups and not has_groups ? {disabled: 'disabled'} : {})}) }}
-            <label for="{{ choice.vars.id }}"{{ is_groups and not has_groups ? ' class="off"' }}>{{ choice.vars.label }}<small>{{ descriptions[choice.vars.value] ?? '' }}</small></label>
+            <label for="{{ choice.vars.id }}"{{ is_groups and not has_groups ? ' class="off"' }}>{{ choice.vars.label|trans }}<small>{{ descriptions[choice.vars.value] ?? '' }}</small></label>
         {% endfor %}
     </div>
     {% if has_groups %}
@@ -18,10 +18,10 @@
                 {% endfor %}
             </div>
             {{ form_errors(groups) }}
-            <a class="small lnk" href="{{ path('app_settings_groups') }}">Gérer mes groupes</a>
+            <a class="small lnk" href="{{ path('app_settings_groups') }}">{{ 'Gérer mes groupes'|trans }}</a>
         </div>
     {% else %}
-        <p class="small">Pour réserver à la famille ou aux amis, <a class="lnk" href="{{ path('app_settings_groups') }}">créez un groupe d’abonnés</a>.</p>
+        <p class="small">{{ 'Pour réserver à la famille ou aux amis, <a class="lnk" href="%url%">créez un groupe d’abonnés</a>.'|trans({'%url%': path('app_settings_groups')})|raw }}</p>
         {% do groups.setRendered %}
     {% endif %}
 </fieldset>

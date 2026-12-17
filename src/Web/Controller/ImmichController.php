@@ -24,6 +24,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Immich : connexion du compte (réglages), photothèque et vignettes pour choisir des médias à publier.
@@ -40,7 +41,7 @@ final class ImmichController extends AbstractController
     }
 
     #[Route('/reglages/immich', name: 'app_settings_immich', methods: ['GET', 'POST'])]
-    public function settings(Request $request): Response
+    public function settings(Request $request, TranslatorInterface $translator): Response
     {
         $account = $this->currentAccount->require();
         $connection = $this->connections->of($account);
@@ -55,13 +56,15 @@ final class ImmichController extends AbstractController
             $data = $form->getData();
             try {
                 $check = $this->connections->connect($account, $data['serverUrl'], $data['apiKey'], $data['addToAlbum']);
-                $this->addFlash('success', \sprintf(
-                    'Immich connecté (%s, version %s) : %s photo%s, %s vidéo%s, %d album%s.',
-                    $check['user'], $check['version'],
-                    number_format($check['images'], 0, ',', ' '), $check['images'] > 1 ? 's' : '',
-                    number_format($check['videos'], 0, ',', ' '), $check['videos'] > 1 ? 's' : '',
-                    $check['albums'], $check['albums'] > 1 ? 's' : '',
-                ));
+                // Message traduit ici : ses nombres accordent les mots (« 1 photo », « 3 photos »).
+                $count = static fn (int $n, string $shown, string $one, string $many): string => $translator->trans($n > 1 ? $many : $one, ['%n%' => $shown]);
+                $this->addFlash('success', $translator->trans('Immich connecté (%user%, version %version%) : %photos%, %videos%, %albums%.', [
+                    '%user%' => $check['user'],
+                    '%version%' => $check['version'],
+                    '%photos%' => $count($check['images'], number_format($check['images'], 0, ',', ' '), '%n% photo', '%n% photos'),
+                    '%videos%' => $count($check['videos'], number_format($check['videos'], 0, ',', ' '), '%n% vidéo', '%n% vidéos'),
+                    '%albums%' => $count($check['albums'], (string) $check['albums'], '%n% album', '%n% albums'),
+                ]));
 
                 return $this->redirectToRoute('app_settings_immich', status: Response::HTTP_SEE_OTHER);
             } catch (ImmichException $e) {

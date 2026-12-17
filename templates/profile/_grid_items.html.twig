@@ -2,7 +2,7 @@
 {# Vignettes d'une page de la grille. Variables : account, page ; open_post en option. #}
 {% for post in page.posts %}
     {% set cover = post.cover %}
-    <a class="gt" href="{{ open_post|default(false) ? path('app_post_show', {id: post.publicId}) : path('app_profile_feed', {username: account.acct, depuis: post.publicId, _fragment: 'post-' ~ post.publicId}) }}" aria-label="Ouvrir la publication{{ post.caption ? ' : ' ~ post.caption|slice(0, 80) }}">
+    <a class="gt" href="{{ open_post|default(false) ? path('app_post_show', {id: post.publicId}) : path('app_profile_feed', {username: account.acct, depuis: post.publicId, _fragment: 'post-' ~ post.publicId}) }}" aria-label="{{ post.caption ? 'Ouvrir la publication : %caption%'|trans({'%caption%': post.caption|slice(0, 80)}) : 'Ouvrir la publication'|trans }}">
         {% set thumb = cover and cover.ready ? media_url(cover, 'thumb') : null %}
         {% if post.media is empty %}
             {# Publication texte (archives) : le début du texte en guise de vignette. #}

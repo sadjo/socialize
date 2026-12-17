@@ -1,7 +1,7 @@
 {% import '_macros.html.twig' as ui %}
 {# Publications texte d'une page de l'onglet « Textes » : cartes compactes, menant à la publication. Variables : page. #}
 {% for post in page.posts %}
-    <a class="tcard" href="{{ path('app_post_show', {id: post.publicId}) }}" aria-label="Ouvrir la publication : {{ post.caption|slice(0, 80) }}">
+    <a class="tcard" href="{{ path('app_post_show', {id: post.publicId}) }}" aria-label="{{ 'Ouvrir la publication : %caption%'|trans({'%caption%': post.caption|slice(0, 80)}) }}">
         {% if post.sensitive %}
             <p class="tcard-cw">{{ ui.icon('eye', 'xs') }}{{ post.contentWarning }}</p>
         {% else %}

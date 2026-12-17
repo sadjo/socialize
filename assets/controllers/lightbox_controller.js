@@ -2,6 +2,7 @@ import { Controller } from '@hotwired/stimulus';
 import { setSound, soundOn } from '../lib/sound.js';
 import { DOUBLE_TAP_DELAY } from '../lib/double_tap.js';
 import { ZoomPan } from '../lib/zoom_pan.js';
+import { t } from '../lib/i18n.js';
 
 /*
  * Visionneuse des médias d'une publication : un clic sur une photo ou une vidéo l'ouvre en plein écran, dans
@@ -51,10 +52,10 @@ export default class extends Controller {
         dialog.className = 'lightbox';
         dialog.innerHTML = `
             <div class="lb-stage"></div>
-            <button type="button" class="ib lb-close" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+            <button type="button" class="ib lb-close" aria-label="${t('Fermer')}"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
             <span class="lb-count num" aria-live="polite"></span>
-            <button type="button" class="ib lb-prev" aria-label="Média précédent"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
-            <button type="button" class="ib lb-next" aria-label="Média suivant"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>`;
+            <button type="button" class="ib lb-prev" aria-label="${t('Média précédent')}"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
+            <button type="button" class="ib lb-next" aria-label="${t('Média suivant')}"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>`;
         const multiple = this.itemTargets.length > 1;
         dialog.querySelector('.lb-prev').hidden = !multiple;
         dialog.querySelector('.lb-next').hidden = !multiple;
@@ -133,7 +134,7 @@ export default class extends Controller {
         this.zoom.attach(element);
 
         const count = this.itemTargets.length;
-        this.dialog.setAttribute('aria-label', `${data.lightboxType === 'video' ? 'Vidéo' : 'Photo'} ${this.index + 1} sur ${count}`);
+        this.dialog.setAttribute('aria-label', (data.lightboxType === 'video' ? t('Vidéo %i% sur %n%', { '%i%': this.index + 1, '%n%': count }) : t('Photo %i% sur %n%', { '%i%': this.index + 1, '%n%': count })));
         this.dialog.querySelector('.lb-count').textContent = `${this.index + 1}/${count}`;
 
         // Préchargement de la photo suivante.

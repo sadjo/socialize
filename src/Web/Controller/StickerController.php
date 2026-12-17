@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Stickers des bibliothèques libres (OpenMoji, Openverse) pour l'éditeur de stories : recherche et images relayées
@@ -27,15 +28,15 @@ final class StickerController extends AbstractController
     private const string REF = '[0-9A-Za-z-]{1,64}';
 
     #[Route('/stories/stickers/recherche', name: 'app_sticker_search', methods: ['GET'])]
-    public function search(StickerLibrary $library, #[MapQueryParameter] string $source = 'openmoji', #[MapQueryParameter] string $q = ''): JsonResponse
+    public function search(StickerLibrary $library, TranslatorInterface $translator, #[MapQueryParameter] string $source = 'openmoji', #[MapQueryParameter] string $q = ''): JsonResponse
     {
         if (!\in_array($source, ['openmoji', 'openverse', 'gif'], true)) {
-            return $this->json(['error' => 'Bibliothèque inconnue.'], Response::HTTP_BAD_REQUEST);
+            return $this->json(['error' => $translator->trans('Bibliothèque inconnue.')], Response::HTTP_BAD_REQUEST);
         }
         try {
             $results = $library->search($source, mb_substr($q, 0, 100));
         } catch (StickerUnavailable $e) {
-            return $this->json(['results' => [], 'error' => $e->getMessage()]);
+            return $this->json(['results' => [], 'error' => $translator->trans($e->getMessage())]);
         }
 
         // src : aperçu léger du sélecteur ; file : le sticker lui-même, posé sur la story.

@@ -1,31 +1,31 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Nouvelle story · Socialize{% endblock %}
+{% block title %}{{ 'Nouvelle story'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="compose">
-    <div class="page-h"><div class="grow"><h1>Nouvelle story{{ ui.help('stories', 'publier-une-story', 'les stories') }}</h1><p>Visible 24 h, puis rangée dans vos archives. Vous pouvez la mettre à la une pour la garder sur votre profil.</p></div></div>
+    <div class="page-h"><div class="grow"><h1>{{ 'Nouvelle story'|trans }}{{ ui.help('stories', 'publier-une-story', 'les stories'|trans) }}</h1><p>{{ 'Visible 24 h, puis rangée dans vos archives. Vous pouvez la mettre à la une pour la garder sur votre profil.'|trans }}</p></div></div>
     {# La page publiée remplace le formulaire dans l'historique : « Retour » ramène à la page d'avant, pas au formulaire
        déjà envoyé (data-turbo-action). #}
     {{ form_start(form, {attr: {class: 'form', 'data-turbo-action': 'replace', 'data-controller': 'compose story-editor', 'data-compose-max-value': 10, 'data-action': 'compose:changed->story-editor#media submit->story-editor#submit', 'data-story-editor-filter-list-value': story_filters|json_encode, 'data-story-editor-search-url-value': path('app_sticker_search')}}) }}
         {{ form_errors(form) }}
         <div class="compose-grid">
             <section class="card picker">
-                {{ include('compose/_sources.html.twig', {drop_label: 'Choisissez des photos ou des vidéos', drop_hint: form.media.vars.help ~ ' Format vertical conseillé (9:16).'}) }}
+                {{ include('compose/_sources.html.twig', {drop_label: 'Choisissez des photos ou des vidéos'|trans, drop_hint: form.media.vars.help|trans ~ ' ' ~ 'Format vertical conseillé (9:16).'|trans}) }}
                 {{ form_widget(form.media) }}
                 {{ form_widget(form.order) }}
                 {{ form_errors(form.media) }}
-                <p class="small">Les stories sont lues dans l’ordre des aperçus : faites-les glisser, ou utilisez ◀ ▶.</p>
+                <p class="small">{{ 'Les stories sont lues dans l’ordre des aperçus : faites-les glisser, ou utilisez ◀ ▶.'|trans }}</p>
                 <div class="previews" data-compose-target="previews" aria-live="polite"></div>
                 {{ include('story/_editor.html.twig') }}
             </section>
             <section class="card">
-                {{ include('compose/_audience.html.twig', {field: form.audience, groups: form.audienceGroups, legend: 'Visible par', descriptions: {public: 'Tous les visiteurs', followers: 'Seulement vos abonnés', groups: 'Vos groupes d’abonnés'}}) }}
+                {{ include('compose/_audience.html.twig', {field: form.audience, groups: form.audienceGroups, legend: 'Visible par'|trans, descriptions: {public: 'Tous les visiteurs'|trans, followers: 'Seulement vos abonnés'|trans, groups: 'Vos groupes d’abonnés'|trans}}) }}
                 {{ form_row(form.highlight) }}
                 {{ form_row(form.highlightTitle) }}
                 {{ include('compose/_crosspost.html.twig', {visibility_field: 'audience'}) }}
-                <button class="btn pri" data-compose-target="submit">Partager la story</button>
+                <button class="btn pri" data-compose-target="submit">{{ 'Partager la story'|trans }}</button>
             </section>
         </div>
     {{ form_end(form) }}

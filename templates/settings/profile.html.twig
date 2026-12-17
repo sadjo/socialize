@@ -1,24 +1,24 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Réglages · Socialize{% endblock %}
+{% block title %}{{ 'Réglages'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="page-narrow">
-    <div class="page-h"><div class="grow"><h1>Réglages{{ ui.help('compte-et-reglages', 'profil', 'le profil') }}</h1><p>Compte {{ handle(account, local_domain) }}</p></div></div>
+    <div class="page-h"><div class="grow"><h1>{{ 'Réglages'|trans }}{{ ui.help('compte-et-reglages', 'profil', 'le profil'|trans) }}</h1><p>{{ 'Compte %handle%'|trans({'%handle%': handle(account, local_domain)}) }}</p></div></div>
     {{ include('settings/_tabs.html.twig', {current: 'profile'}) }}
     <section class="card">
-        <h2>Profil public</h2>
+        <h2>{{ 'Profil public'|trans }}</h2>
         {{ form_start(form, {attr: {class: 'form'}}) }}
             {{ form_errors(form) }}
             {{ include('profile/_images_picker.html.twig', {account: account, avatar: form.avatar, avatar_crop: form.avatarCrop, cover: form.cover, cover_crop: form.coverCrop, remove_cover: form.removeCover}) }}
             {{ form_row(form.displayName) }}
             {{ form_row(form.bio) }}
-            <label class="chk">{{ form_widget(form.hideNetwork) }}<span>{{ form.hideNetwork.vars.label }}<br><small>Les autres visiteurs verront seulement le nombre d’abonnés et d’abonnements.</small></span></label>
-            <label class="chk">{{ form_widget(form.approveFollowers) }}<span>{{ form.approveFollowers.vars.label }}<br><small>Chaque nouvel abonné, d’ici ou du fédivers, attend votre accord avant de voir vos publications réservées aux abonnés. En décochant, les demandes en attente sont acceptées.{% if pending_requests %} <a class="lnk" href="{{ path('app_follow_requests') }}">{{ pending_requests }} demande{{ pending_requests > 1 ? 's' }} en attente</a>{% endif %}</small></span></label>
-            <div><button class="btn pri">Enregistrer</button></div>
+            <label class="chk">{{ form_widget(form.hideNetwork) }}<span>{{ form.hideNetwork.vars.label|trans }}<br><small>{{ 'Les autres visiteurs verront seulement le nombre d’abonnés et d’abonnements.'|trans }}</small></span></label>
+            <label class="chk">{{ form_widget(form.approveFollowers) }}<span>{{ form.approveFollowers.vars.label|trans }}<br><small>{{ 'Chaque nouvel abonné, d’ici ou du fédivers, attend votre accord avant de voir vos publications réservées aux abonnés. En décochant, les demandes en attente sont acceptées.'|trans }}{% if pending_requests %} <a class="lnk" href="{{ path('app_follow_requests') }}">{{ pending_requests > 1 ? '%count% demandes en attente'|trans({'%count%': pending_requests}) : '%count% demande en attente'|trans({'%count%': pending_requests}) }}</a>{% endif %}</small></span></label>
+            <div><button class="btn pri">{{ 'Enregistrer'|trans }}</button></div>
         {{ form_end(form) }}
     </section>
-    <p class="small">Le crosspost Facebook, les jetons API et le serveur MCP arriveront dans les prochaines versions.</p>
+    <p class="small">{{ 'Le crosspost Facebook, les jetons API et le serveur MCP arriveront dans les prochaines versions.'|trans }}</p>
 </div>
 {% endblock %}

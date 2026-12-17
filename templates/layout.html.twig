@@ -17,33 +17,33 @@
 {% if not public_profile %}
 <header class="mtop">
     {# Application ouverte depuis l'écran d'accueil : pas de barre du navigateur, donc un bouton Retour. #}
-    {% if current_route != 'app_home' %}<button type="button" class="ib back-btn" data-controller="history" data-action="history#back" aria-label="Retour">{{ ui.icon('left') }}</button>{% endif %}
+    {% if current_route != 'app_home' %}<button type="button" class="ib back-btn" data-controller="history" data-action="history#back" aria-label="{{ 'Retour'|trans }}">{{ ui.icon('left') }}</button>{% endif %}
     <a class="logo" href="{{ path('app_home') }}"><span class="logo-mark"></span><span>social<b>ize</b></span></a>
     {% if me %}
-        {% if is_granted('ROLE_PUBLISHER') %}<button type="button" class="ib" popovertarget="create-menu" aria-haspopup="dialog" aria-label="Créer">{{ ui.icon('plus') }}</button>{% elseif is_granted('ROLE_MASTODON') %}<a class="ib" href="{{ path('app_mastodon_compose') }}" aria-label="Publier">{{ ui.icon('plus') }}</a>{% endif %}
+        {% if is_granted('ROLE_PUBLISHER') %}<button type="button" class="ib" popovertarget="create-menu" aria-haspopup="dialog" aria-label="{{ 'Créer'|trans }}">{{ ui.icon('plus') }}</button>{% elseif is_granted('ROLE_MASTODON') %}<a class="ib" href="{{ path('app_mastodon_compose') }}" aria-label="{{ 'Publier'|trans }}">{{ ui.icon('plus') }}</a>{% endif %}
         <span data-controller="mobile-menu">
-            <button type="button" class="ib" data-action="mobile-menu#open" aria-label="Menu" aria-haspopup="dialog">{{ ui.icon('menu') }}</button>
-            <dialog class="mobile-menu" data-mobile-menu-target="dialog" data-action="click->mobile-menu#backdrop" aria-label="Menu">
+            <button type="button" class="ib" data-action="mobile-menu#open" aria-label="{{ 'Menu'|trans }}" aria-haspopup="dialog">{{ ui.icon('menu') }}</button>
+            <dialog class="mobile-menu" data-mobile-menu-target="dialog" data-action="click->mobile-menu#backdrop" aria-label="{{ 'Menu'|trans }}">
                 <div class="sheet">
-                    <header><b>Menu</b><button type="button" class="ib" data-action="mobile-menu#close" aria-label="Fermer">{{ ui.icon('x', 'sm') }}</button></header>
-                    <nav aria-label="Navigation (menu mobile)" data-action="click->mobile-menu#followed">
+                    <header><b>{{ 'Menu'|trans }}</b><button type="button" class="ib" data-action="mobile-menu#close" aria-label="{{ 'Fermer'|trans }}">{{ ui.icon('x', 'sm') }}</button></header>
+                    <nav aria-label="{{ 'Navigation (menu mobile)'|trans }}" data-action="click->mobile-menu#followed">
                         {{ include('_nav.html.twig') }}
                     </nav>
                 </div>
             </dialog>
         </span>
     {% else %}
-        <a class="btn sm pri" href="{{ login_url }}">Connexion</a>
+        <a class="btn sm pri" href="{{ login_url }}">{{ 'Connexion'|trans }}</a>
     {% endif %}
 </header>
 {% endif %}
 
 <div class="app{{ show_menu ? '' : ' no-menu' }}">
     {% if show_menu %}
-    <nav class="side" aria-label="Navigation principale">
+    <nav class="side" aria-label="{{ 'Navigation principale'|trans }}">
         {# Réduire (à droite du logo) ou agrandir (sous le logo) le menu ; masqué sur tablette en portrait, où il est
            toujours étroit. Choix mémorisé par l'appareil (cookie « menu »). #}
-        {% set menu_size_label = app.request.cookies.get('menu') == 'reduit' ? 'Agrandir le menu' : 'Réduire le menu' %}
+        {% set menu_size_label = (app.request.cookies.get('menu') == 'reduit' ? 'Agrandir le menu' : 'Réduire le menu')|trans %}
         <div class="side-head" data-controller="menu-size">
             <a class="logo" href="{{ path('app_home') }}"><span class="logo-mark"></span><span>social<b>ize</b></span></a>
             <button type="button" class="ib menu-size" data-menu-size-target="button" data-action="menu-size#toggle" aria-label="{{ menu_size_label }}" title="{{ menu_size_label }}">
@@ -60,19 +60,19 @@
         {{ include('_flashes.html.twig') }}
         <div class="view">{% block content %}{% endblock %}</div>
         {% if public_profile %}
-            <footer class="powered">Propulsé par <a href="https://sadjo.github.io/socialize/" rel="noopener" target="_blank">socialize</a> · <a href="{{ path('app_help') }}">Aide</a> · Version {{ app_version|trim('v', 'left') }}</footer>
+            <footer class="powered">{{ 'Propulsé par'|trans }} <a href="https://sadjo.github.io/socialize/" rel="noopener" target="_blank">socialize</a> · <a href="{{ path('app_help') }}">{{ 'Aide'|trans }}</a> · Version {{ app_version|trim('v', 'left') }}</footer>
         {% endif %}
     </main>
 </div>
 
 <dialog class="share-sheet" data-controller="share" data-action="socialize:share@window->share#open click->share#backdrop" aria-labelledby="share-title">
     <div class="sheet">
-        <header><b id="share-title">Partager</b><button type="button" class="ib" data-action="share#close" aria-label="Fermer">{{ ui.icon('x') }}</button></header>
-        <button type="button" class="opt" data-share-target="native" data-action="share#native" hidden>{{ ui.icon('send') }}<span>Partager via…<small>Applications de votre appareil</small></span></button>
-        <a class="opt" data-share-target="mail" href="mailto:">{{ ui.icon('send') }}<span>E-mail</span></a>
-        <button type="button" class="opt" data-action="share#copy">{{ ui.icon('link') }}<span>Copier le lien</span></button>
+        <header><b id="share-title">{{ 'Partager'|trans }}</b><button type="button" class="ib" data-action="share#close" aria-label="{{ 'Fermer'|trans }}">{{ ui.icon('x') }}</button></header>
+        <button type="button" class="opt" data-share-target="native" data-action="share#native" hidden>{{ ui.icon('send') }}<span>{{ 'Partager via…'|trans }}<small>{{ 'Applications de votre appareil'|trans }}</small></span></button>
+        <a class="opt" data-share-target="mail" href="mailto:">{{ ui.icon('send') }}<span>{{ 'E-mail'|trans }}</span></a>
+        <button type="button" class="opt" data-action="share#copy">{{ ui.icon('link') }}<span>{{ 'Copier le lien'|trans }}</span></button>
         <a class="opt" data-share-target="facebook" href="https://www.facebook.com/" target="_blank" rel="noopener" data-action="share#close">{{ ui.icon('globe') }}<span>Facebook</span></a>
-        <button type="button" class="opt" data-action="share#instagram">{{ ui.icon('image') }}<span>Instagram<small>Envoie la photo ou la vidéo à l’application, sinon copie le lien</small></span></button>
+        <button type="button" class="opt" data-action="share#instagram">{{ ui.icon('image') }}<span>Instagram<small>{{ 'Envoie la photo ou la vidéo à l’application, sinon copie le lien'|trans }}</small></span></button>
     </div>
 </dialog>
 
@@ -80,11 +80,11 @@
 {# Choix offert par les boutons « Créer » (menu, barre du haut et du bas) : publication, texte, story ou diaporama. #}
 <div id="create-menu" class="create-menu" popover role="dialog" aria-labelledby="create-title">
     <div class="sheet">
-        <header><b id="create-title">Créer</b><button type="button" class="ib" popovertarget="create-menu" popovertargetaction="hide" aria-label="Fermer">{{ ui.icon('x') }}</button></header>
-        <a class="opt" href="{{ path('app_compose') }}">{{ ui.icon('image') }}<span>Publication<small>Photos et vidéos, dans le fil et sur votre profil</small></span></a>
-        <a class="opt" href="{{ path('app_compose', {type: 'texte'}) }}">{{ ui.icon('list') }}<span>Texte<small>Une publication sans photo ni vidéo</small></span></a>
-        <a class="opt" href="{{ path('app_story_new') }}">{{ ui.icon('reel') }}<span>Story<small>Visible 24 heures</small></span></a>
-        <a class="opt" href="{{ path('app_slideshow_new') }}">{{ ui.icon('play') }}<span>Diaporama<small>Vos photos et vidéos en plein écran, à enregistrer et partager</small></span></a>
+        <header><b id="create-title">{{ 'Créer'|trans }}</b><button type="button" class="ib" popovertarget="create-menu" popovertargetaction="hide" aria-label="{{ 'Fermer'|trans }}">{{ ui.icon('x') }}</button></header>
+        <a class="opt" href="{{ path('app_compose') }}">{{ ui.icon('image') }}<span>{{ 'Publication'|trans }}<small>{{ 'Photos et vidéos, dans le fil et sur votre profil'|trans }}</small></span></a>
+        <a class="opt" href="{{ path('app_compose', {type: 'texte'}) }}">{{ ui.icon('list') }}<span>{{ 'Texte'|trans }}<small>{{ 'Une publication sans photo ni vidéo'|trans }}</small></span></a>
+        <a class="opt" href="{{ path('app_story_new') }}">{{ ui.icon('reel') }}<span>{{ 'Story'|trans }}<small>{{ 'Visible 24 heures'|trans }}</small></span></a>
+        <a class="opt" href="{{ path('app_slideshow_new') }}">{{ ui.icon('play') }}<span>{{ 'Diaporama'|trans }}<small>{{ 'Vos photos et vidéos en plein écran, à enregistrer et partager'|trans }}</small></span></a>
     </div>
 </div>
 {% endif %}
@@ -93,8 +93,8 @@
 {# Comptes connectés : le compte actif, les autres (toucher pour basculer, × pour le déconnecter) et l'ajout d'un compte. #}
 <div id="account-menu" class="create-menu account-menu" popover role="dialog" aria-labelledby="account-title">
     <div class="sheet">
-        <header><b id="account-title">Comptes{{ ui.help('premiers-pas', 'plusieurs-comptes', 'les comptes multiples') }}</b><button type="button" class="ib" popovertarget="account-menu" popovertargetaction="hide" aria-label="Fermer">{{ ui.icon('x') }}</button></header>
-        <div class="opt current" aria-current="true">{{ ui.avatar(me, 36) }}<span class="grow">{{ me.displayName }}<small>@{{ me.acct }} · compte actif</small></span>{{ ui.icon('check', 'sm') }}</div>
+        <header><b id="account-title">{{ 'Comptes'|trans }}{{ ui.help('premiers-pas', 'plusieurs-comptes', 'les comptes multiples') }}</b><button type="button" class="ib" popovertarget="account-menu" popovertargetaction="hide" aria-label="{{ 'Fermer'|trans }}">{{ ui.icon('x') }}</button></header>
+        <div class="opt current" aria-current="true">{{ ui.avatar(me, 36) }}<span class="grow">{{ me.displayName }}<small>@{{ me.acct }} · {{ 'compte actif'|trans }}</small></span>{{ ui.icon('check', 'sm') }}</div>
         {% for item in linked %}
             <div class="account-row">
                 <form method="post" action="{{ path('app_account_switch', {key: item.key}) }}" class="grow">
@@ -103,30 +103,30 @@
                 </form>
                 <form method="post" action="{{ path('app_account_forget', {key: item.key}) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('account-switch') }}">
-                    <button class="ib" aria-label="Déconnecter @{{ item.account.acct }}" title="Déconnecter ce compte">{{ ui.icon('x', 'sm') }}</button>
+                    <button class="ib" aria-label="{{ 'Déconnecter @%acct%'|trans({'%acct%': item.account.acct}) }}" title="{{ 'Déconnecter ce compte'|trans }}">{{ ui.icon('x', 'sm') }}</button>
                 </form>
             </div>
         {% endfor %}
-        <a class="opt" href="{{ path('app_login', {ajout: 1}) }}">{{ ui.icon('plus') }}<span>Ajouter un compte<small>Restez connecté à plusieurs comptes et passez de l’un à l’autre</small></span></a>
+        <a class="opt" href="{{ path('app_login', {ajout: 1}) }}">{{ ui.icon('plus') }}<span>{{ 'Ajouter un compte'|trans }}<small>{{ 'Restez connecté à plusieurs comptes et passez de l’un à l’autre'|trans }}</small></span></a>
     </div>
 </div>
 {% endif %}
 
 {% if show_menu %}
-<nav class="tabbar" aria-label="Navigation mobile">
-    <a href="{{ path('app_home') }}" class="{{ current_route == 'app_home' ? 'on' }}" aria-label="Publications">{{ ui.icon('image') }}</a>
-    {% if me or not home_login_only %}<a href="{{ path('app_feed_local') }}" class="{{ current_route == 'app_feed_local' ? 'on' }}" aria-label="Fil local">{{ ui.icon('compass') }}</a>{% endif %}
+<nav class="tabbar" aria-label="{{ 'Navigation mobile'|trans }}">
+    <a href="{{ path('app_home') }}" class="{{ current_route == 'app_home' ? 'on' }}" aria-label="{{ 'Publications'|trans }}">{{ ui.icon('image') }}</a>
+    {% if me or not home_login_only %}<a href="{{ path('app_feed_local') }}" class="{{ current_route == 'app_feed_local' ? 'on' }}" aria-label="{{ 'Fil local'|trans }}">{{ ui.icon('compass') }}</a>{% endif %}
     {% if me %}
-        {% if is_granted('ROLE_PUBLISHER') %}<button type="button" class="plus" popovertarget="create-menu" aria-haspopup="dialog" aria-label="Créer">{{ ui.icon('plus') }}</button>{% elseif is_granted('ROLE_MASTODON') %}<a class="plus" href="{{ path('app_mastodon_compose') }}" aria-label="Publier">{{ ui.icon('plus') }}</a>{% endif %}
+        {% if is_granted('ROLE_PUBLISHER') %}<button type="button" class="plus" popovertarget="create-menu" aria-haspopup="dialog" aria-label="{{ 'Créer'|trans }}">{{ ui.icon('plus') }}</button>{% elseif is_granted('ROLE_MASTODON') %}<a class="plus" href="{{ path('app_mastodon_compose') }}" aria-label="{{ 'Publier'|trans }}">{{ ui.icon('plus') }}</a>{% endif %}
         {# Notifications à la place des réglages (toujours dans le menu). #}
         {% set unread = unread_notifications() %}
-        <a href="{{ path('app_notifications') }}" class="notif-link{{ current_route == 'app_notifications' ? ' on' }}" aria-label="Notifications{{ unread ? ' (' ~ unread ~ ' non lue' ~ (unread > 1 ? 's') ~ ')' }}">{{ ui.icon('bell') }}{% if unread %}<span class="badge num" aria-hidden="true">{{ unread > 99 ? '99+' : unread }}</span>{% endif %}</a>
+        <a href="{{ path('app_notifications') }}" class="notif-link{{ current_route == 'app_notifications' ? ' on' }}" aria-label="{{ 'Notifications'|trans }}{{ unread ? ' (' ~ (unread > 1 ? '%count% non lues' : '%count% non lue')|trans({'%count%': unread}) ~ ')' }}">{{ ui.icon('bell') }}{% if unread %}<span class="badge num" aria-hidden="true">{{ unread > 99 ? '99+' : unread }}</span>{% endif %}</a>
         {# Appui long sur l'avatar : fenêtre « Comptes » (changer de compte) ; un toucher bref ouvre le profil. #}
-        <a href="{{ path('app_profile', {username: me.acct}) }}" class="tab-avatar" aria-label="Profil (appui long : changer de compte)"
+        <a href="{{ path('app_profile', {username: me.acct}) }}" class="tab-avatar" aria-label="{{ 'Profil (appui long : changer de compte)'|trans }}"
            data-controller="long-press" data-long-press-popover-value="account-menu"
            data-action="pointerdown->long-press#start pointermove->long-press#move pointerup->long-press#end pointercancel->long-press#end pointerleave->long-press#end click->long-press#click contextmenu->long-press#contextmenu">{{ ui.avatar(me, 26) }}</a>
     {% else %}
-        <a href="{{ login_url }}" class="plus" aria-label="Connexion">{{ ui.icon('login') }}</a>
+        <a href="{{ login_url }}" class="plus" aria-label="{{ 'Connexion'|trans }}">{{ ui.icon('login') }}</a>
     {% endif %}
 </nav>
 {% endif %}

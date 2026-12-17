@@ -3,14 +3,14 @@
 {% import 'install/_svg.html.twig' as s %}
 {# Brave sur iPhone : la page « Installer l'app » et son bouton « Copier l'adresse ». #}
 {{ s.address(40) }}
-<text class="tb" x="26" y="88">Installer l’app</text>
+<text class="tb" x="26" y="88">{{ 'Installer l’app'|trans }}</text>
 <rect class="b" x="26" y="98" width="150" height="6" rx="3"/>
 <rect class="b" x="26" y="110" width="120" height="6" rx="3"/>
 <rect class="u" x="26" y="128" width="168" height="84" rx="12"/>
 <text class="t" x="38" y="150">iPhone · Brave</text>
 <rect class="b" x="38" y="158" width="130" height="5" rx="2.5"/>
 <rect class="on" x="38" y="174" width="96" height="26" rx="13"/>
-<text class="tw" x="86" y="191" text-anchor="middle">Copier l’adresse</text>
+<text class="tw" x="86" y="191" text-anchor="middle">{{ 'Copier l’adresse'|trans }}</text>
 {{ s.hl(35, 171, 102, 32, 15) }}
 <rect class="b" x="26" y="226" width="168" height="90" rx="12"/>
 {{ s.arrows(362) }}

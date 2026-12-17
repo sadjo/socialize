@@ -1,5 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
+import { t } from '../lib/i18n.js';
 
 /*
  * Publication texte dans un fil : coupée après six lignes (CSS), avec « Afficher plus » seulement si le texte dépasse.
@@ -18,6 +19,6 @@ export default class extends Controller {
 
     toggle() {
         const open = this.element.classList.toggle('open');
-        this.toggleTarget.textContent = open ? 'Afficher moins' : this.more;
+        this.toggleTarget.textContent = open ? t('Afficher moins') : this.more;
     }
 }

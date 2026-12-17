@@ -14,6 +14,7 @@ use App\Media\Application\MediaIngestor;
 use App\Media\Application\MediaProcessingException;
 use App\Media\Application\MediaUrls;
 use League\Flysystem\FilesystemException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Données JSON du lecteur de diaporama : une diapositive par photo ou vidéo des publications choisies, dans l'ordre
@@ -31,6 +32,7 @@ final readonly class SlideshowData
     public function __construct(
         private MediaUrls $urls,
         private MediaIngestor $ingestor,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -204,7 +206,7 @@ final readonly class SlideshowData
         return [
             'src' => $this->urls->path($track->getPath()),
             'start' => $choice->start,
-            'credit' => \sprintf('%s · %s · %s', $track->getTitle(), $track->getArtist(), $track->getLicenseLabel()),
+            'credit' => \sprintf('%s · %s · %s', $track->getTitle(), $track->getArtist(), $this->translator->trans($track->getLicenseLabel())),
         ];
     }
 

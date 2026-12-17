@@ -17,8 +17,8 @@
         <b class="ss-tile-title">{{ slideshow.title }}</b>
         {% block meta %}{% endblock %}
         <div class="slideshow-actions">
-            <a class="ss-tile-btn pri" href="{{ path('app_slideshow_play', {id: slideshow.publicId}) }}" data-turbo="false" title="Lire">{{ ui.icon('play', 'sm') }}<span class="sr-only">Lire « {{ slideshow.title }} »</span></a>
-            <a class="ss-tile-btn" href="{{ path('app_slideshow_list', {id: slideshow.publicId}) }}" title="Voir les publications">{{ ui.icon('list', 'sm') }}<span class="sr-only">Voir les publications de « {{ slideshow.title }} »</span></a>
+            <a class="ss-tile-btn pri" href="{{ path('app_slideshow_play', {id: slideshow.publicId}) }}" data-turbo="false" title="{{ 'Lire'|trans }}">{{ ui.icon('play', 'sm') }}<span class="sr-only">{{ 'Lire « %title% »'|trans({'%title%': slideshow.title}) }}</span></a>
+            <a class="ss-tile-btn" href="{{ path('app_slideshow_list', {id: slideshow.publicId}) }}" title="{{ 'Voir les publications'|trans }}">{{ ui.icon('list', 'sm') }}<span class="sr-only">{{ 'Voir les publications de « %title% »'|trans({'%title%': slideshow.title}) }}</span></a>
             {% block actions %}{% endblock %}
         </div>
     </div>

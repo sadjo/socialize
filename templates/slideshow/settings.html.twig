@@ -1,7 +1,7 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}{{ slideshow ? slideshow.title : 'Nouveau diaporama' }} · Socialize{% endblock %}
+{% block title %}{{ slideshow ? slideshow.title : 'Nouveau diaporama'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 {# Réglages du diaporama : filtres, musique, puis publications cochées (toutes par défaut). Le formulaire part sans Turbo :
@@ -9,51 +9,51 @@
 <div class="page slideshow-setup" data-controller="slideshow-setup" data-slideshow-setup-posts-url-value="{{ path('app_slideshow_posts') }}" data-action="turbo:frame-load->slideshow-setup#loaded pageshow@window->slideshow-setup#ready">
     <div class="page-h">
         <div class="grow">
-            <h1>{{ slideshow ? slideshow.title : 'Nouveau diaporama' }}{{ ui.help('diaporama', null, 'le diaporama') }}</h1>
-            <p>Vos photos et vidéos en plein écran, avec fondus enchaînés et légendes. Branchez votre téléphone sur un téléviseur (HDMI) ou recopiez son écran (AirPlay, Cast) pour le projeter. Enregistrez vos réglages pour le relancer plus tard ou le partager.</p>
+            <h1>{{ slideshow ? slideshow.title : 'Nouveau diaporama'|trans }}{{ ui.help('diaporama', null, 'le diaporama') }}</h1>
+            <p>{{ 'Vos photos et vidéos en plein écran, avec fondus enchaînés et légendes. Branchez votre téléphone sur un téléviseur (HDMI) ou recopiez son écran (AirPlay, Cast) pour le projeter. Enregistrez vos réglages pour le relancer plus tard ou le partager.'|trans }}</p>
         </div>
-        {% if slideshow %}<a class="btn" href="{{ path('app_slideshow_share', {id: slideshow.publicId}) }}">{{ ui.icon('send', 'xs') }}Partager</a>{% endif %}
-        {% if has_slideshows() %}<a class="btn" href="{{ path('app_slideshows') }}">Diaporamas</a>{% endif %}
+        {% if slideshow %}<a class="btn" href="{{ path('app_slideshow_share', {id: slideshow.publicId}) }}">{{ ui.icon('send', 'xs') }}{{ 'Partager'|trans }}</a>{% endif %}
+        {% if has_slideshows() %}<a class="btn" href="{{ path('app_slideshows') }}">{{ 'Diaporamas'|trans }}</a>{% endif %}
     </div>
 
     {{ form_start(form, {attr: {class: 'form', 'data-turbo': 'false', 'data-action': 'submit->slideshow-setup#submit'}}) }}
         {{ form_errors(form) }}
         <div class="compose-grid">
             <section class="card">
-                <h2>Réglages</h2>
+                <h2>{{ 'Réglages'|trans }}</h2>
                 <div class="slideshow-dates">
                     {{ form_row(form.from) }}
                     {{ form_row(form.to) }}
                 </div>
-                <p class="small slideshow-hint">Période facultative : laissez vide pour prendre toutes les dates.</p>
+                <p class="small slideshow-hint">{{ 'Période facultative : laissez vide pour prendre toutes les dates.'|trans }}</p>
                 <fieldset class="field">
-                    <legend class="lab">{{ form.visibility.vars.label }}</legend>
+                    <legend class="lab">{{ form.visibility.vars.label|trans }}</legend>
                     <div class="row wrap">
                         {% for choice in form.visibility %}
-                            <label class="chip-check" title="{{ choice.vars.attr.title }}">{{ form_widget(choice) }}<span>{{ choice.vars.label }}</span></label>
+                            <label class="chip-check" title="{{ choice.vars.attr.title|trans }}">{{ form_widget(choice) }}<span>{{ choice.vars.label|trans }}</span></label>
                         {% endfor %}
                     </div>
                 </fieldset>
                 <fieldset class="field">
-                    <legend class="lab">{{ form.media.vars.label }}</legend>
+                    <legend class="lab">{{ form.media.vars.label|trans }}</legend>
                     <div class="choices slideshow-media">
                         {% for choice in form.media %}
-                            {{ form_widget(choice) }}<label for="{{ choice.vars.id }}">{{ choice.vars.label }}</label>
+                            {{ form_widget(choice) }}<label for="{{ choice.vars.id }}">{{ choice.vars.label|trans }}</label>
                         {% endfor %}
                     </div>
                 </fieldset>
                 <fieldset class="field">
-                    <legend class="lab">{{ form.framing.vars.label }}</legend>
+                    <legend class="lab">{{ form.framing.vars.label|trans }}</legend>
                     <div class="choices">
                         {% for choice in form.framing %}
-                            {{ form_widget(choice) }}<label for="{{ choice.vars.id }}">{{ choice.vars.label }}<small>{{ choice.vars.value == 'fill' ? 'Recadrée pour couvrir tout l’écran' : 'Sans recadrage, sur fond flou' }}</small></label>
+                            {{ form_widget(choice) }}<label for="{{ choice.vars.id }}">{{ choice.vars.label|trans }}<small>{{ (choice.vars.value == 'fill' ? 'Recadrée pour couvrir tout l’écran' : 'Sans recadrage, sur fond flou')|trans }}</small></label>
                         {% endfor %}
                     </div>
                 </fieldset>
                 {{ form_row(form.order) }}
                 {{ form_row(form.photoDuration) }}
                 {% for option in [form.allMedia, form.captions, form.postMusic, form.loop] %}
-                    <label class="chk">{{ form_widget(option) }}<span>{{ option.vars.label }}</span></label>
+                    <label class="chk">{{ form_widget(option) }}<span>{{ option.vars.label|trans }}</span></label>
                 {% endfor %}
             </section>
             {# Colonne de droite : musique, puis « Visualiser » (lecteur, vidéo pour le téléviseur) et « Enregistrer »
@@ -61,27 +61,27 @@
                touche Entrée d'un champ lance le diaporama. #}
             <div class="slideshow-side">
                 <section class="card">
-                    <h2>Musique de fond</h2>
-                    <p class="small">Jouée en fondu pendant les photos et les vidéos sans son. Elle s’efface pendant une vidéo qui a son propre son, et pendant une publication qui a sa propre musique.</p>
+                    <h2>{{ 'Musique de fond'|trans }}</h2>
+                    <p class="small">{{ 'Jouée en fondu pendant les photos et les vidéos sans son. Elle s’efface pendant une vidéo qui a son propre son, et pendant une publication qui a sa propre musique.'|trans }}</p>
                     {{ include('compose/_music.html.twig', {field: form.music}) }}
                 </section>
                 <section class="card slideshow-view">
-                    <h2>Visualiser</h2>
+                    <h2>{{ 'Visualiser'|trans }}</h2>
                     {{ form_widget(form.posts) }}{{ form_widget(form.cover) }}
                     <p class="slideshow-count" data-slideshow-setup-target="summary" aria-live="polite"></p>
-                    <button class="btn pri" data-slideshow-setup-target="submit">{{ ui.icon('play', 'sm') }}Lancer le diaporama</button>
+                    <button class="btn pri" data-slideshow-setup-target="submit">{{ ui.icon('play', 'sm') }}{{ 'Lancer le diaporama'|trans }}</button>
                     {# Prototype : vidéo fabriquée par le serveur, envoyée au téléviseur en AirPlay (vidéo) ou en HDMI. #}
-                    <button class="btn" formaction="{{ videoUrl }}" data-slideshow-setup-target="submit">{{ ui.icon('reel', 'sm') }}Vidéo pour le téléviseur (AirPlay, HDMI)</button>
-                    <p class="small slideshow-hint">Vidéo plein écran fabriquée par le serveur : envoyez-la en AirPlay (sans recopier l’écran) ou en HDMI, et pilotez-la depuis le téléphone. Cadrage (photo entière ou écran rempli) et légendes repris des réglages ci-dessus ; sans le son des vidéos.</p>
+                    <button class="btn" formaction="{{ videoUrl }}" data-slideshow-setup-target="submit">{{ ui.icon('reel', 'sm') }}{{ 'Vidéo pour le téléviseur (AirPlay, HDMI)'|trans }}</button>
+                    <p class="small slideshow-hint">{{ 'Vidéo plein écran fabriquée par le serveur : envoyez-la en AirPlay (sans recopier l’écran) ou en HDMI, et pilotez-la depuis le téléphone. Cadrage (photo entière ou écran rempli) et légendes repris des réglages ci-dessus ; sans le son des vidéos.'|trans }}</p>
                 </section>
                 {# Enregistrement : titre demandé, comptes avec qui le partager (facultatif), puis le diaporama rejoint
                    l'écran Diaporamas (à relancer, à partager). #}
                 <section class="card slideshow-save">
-                    <h2>Enregistrer</h2>
+                    <h2>{{ 'Enregistrer'|trans }}</h2>
                     {{ form_row(form.title) }}
                     <div class="slideshow-share-account">{{ form_row(form.share) }}</div>
                     {% if shares is not empty %}
-                        <p class="small slideshow-recipients"><span>Déjà partagé avec</span>
+                        <p class="small slideshow-recipients"><span>{{ 'Déjà partagé avec'|trans }}</span>
                             {% for share in shares %}<span class="slideshow-recipient" title="@{{ share.recipient.acct }}">{{ ui.avatar(share.recipient, 20) }}<span class="name">{{ share.recipient.displayName }}</span></span>{% endfor %}
                         </p>
                     {% endif %}
@@ -93,21 +93,21 @@
 
     <section class="card">
         <div class="card-h">
-            <h2 class="grow">Publications</h2>
-            <button type="button" class="btn sm" data-action="slideshow-setup#checkAll">Tout cocher</button>
-            <button type="button" class="btn sm" data-action="slideshow-setup#uncheckAll">Tout décocher</button>
-            <p>Décochez celles à laisser de côté. Seules les publications de la période, des visibilités et du type choisis sont montrées.</p>
+            <h2 class="grow">{{ 'Publications'|trans }}</h2>
+            <button type="button" class="btn sm" data-action="slideshow-setup#checkAll">{{ 'Tout cocher'|trans }}</button>
+            <button type="button" class="btn sm" data-action="slideshow-setup#uncheckAll">{{ 'Tout décocher'|trans }}</button>
+            <p>{{ 'Décochez celles à laisser de côté. Seules les publications de la période, des visibilités et du type choisis sont montrées.'|trans }}</p>
         </div>
         {{ include('slideshow/_posts.html.twig') }}
     </section>
 
     {% if slideshow %}
         <section class="card">
-            <h2>Supprimer le diaporama</h2>
-            <p class="small">Vos publications ne sont pas touchées ; les comptes avec qui il est partagé n’y ont plus accès.</p>
-            <form method="post" action="{{ path('app_slideshow_delete', {id: slideshow.publicId}) }}" data-turbo-confirm="Supprimer le diaporama « {{ slideshow.title }} » ? Vos publications ne sont pas touchées ; les comptes avec qui il est partagé n’y auront plus accès.">
+            <h2>{{ 'Supprimer le diaporama'|trans }}</h2>
+            <p class="small">{{ 'Vos publications ne sont pas touchées ; les comptes avec qui il est partagé n’y ont plus accès.'|trans }}</p>
+            <form method="post" action="{{ path('app_slideshow_delete', {id: slideshow.publicId}) }}" data-turbo-confirm="{{ 'Supprimer le diaporama « %title% » ? Vos publications ne sont pas touchées ; les comptes avec qui il est partagé n’y auront plus accès.'|trans({'%title%': slideshow.title}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('slideshow-delete-' ~ slideshow.publicId) }}">
-                <button class="btn danger">{{ ui.icon('trash', 'xs') }}Supprimer</button>
+                <button class="btn danger">{{ ui.icon('trash', 'xs') }}{{ 'Supprimer'|trans }}</button>
             </form>
         </section>
     {% endif %}

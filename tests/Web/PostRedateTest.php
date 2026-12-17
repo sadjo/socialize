@@ -29,7 +29,7 @@ final class PostRedateTest extends AppWebTestCase
         $form['edit_post[publishedAt]'] = '2099-01-01T10:00';
         $this->client->submit($form);
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('form', 'ne peut pas être dans le futur');
+        self::assertSelectorTextContains('main form', 'ne peut pas être dans le futur');
 
         // Heure de Paris dans le formulaire (14 juillet, UTC+2).
         $form['edit_post[publishedAt]'] = '2025-07-14T20:30';

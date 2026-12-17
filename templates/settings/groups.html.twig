@@ -1,25 +1,25 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Groupes · Réglages · Socialize{% endblock %}
+{% block title %}{{ 'Groupes'|trans }} · {{ 'Réglages'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="page-narrow">
-    <div class="page-h"><div class="grow"><h1>Réglages{{ ui.help('groupes', 'créer-un-groupe', 'les groupes') }}</h1><p>Compte {{ handle(account, local_domain) }}</p></div></div>
+    <div class="page-h"><div class="grow"><h1>{{ 'Réglages'|trans }}{{ ui.help('groupes', 'créer-un-groupe', 'les groupes'|trans) }}</h1><p>{{ 'Compte %handle%'|trans({'%handle%': handle(account, local_domain)}) }}</p></div></div>
     {{ include('settings/_tabs.html.twig', {current: 'groups'}) }}
 
     <section class="card">
-        <h2>Groupes d’abonnés</h2>
-        <p class="small">Réunissez des abonnés (famille, amis…) pour leur réserver une publication ou une story : choisissez « Groupes » au moment de publier. Seuls les membres encore abonnés y ont accès, y compris sur Mastodon.</p>
+        <h2>{{ 'Groupes d’abonnés'|trans }}</h2>
+        <p class="small">{{ 'Réunissez des abonnés (famille, amis…) pour leur réserver une publication ou une story : choisissez « Groupes » au moment de publier. Seuls les membres encore abonnés y ont accès, y compris sur Mastodon.'|trans }}</p>
         {% if groups is empty %}
-            <p class="small">Aucun groupe pour l’instant.</p>
+            <p class="small">{{ 'Aucun groupe pour l’instant.'|trans }}</p>
         {% else %}
             <ul class="group-list">
                 {% for group in groups %}
                     <li class="row">
                         <span class="group-icon">{{ ui.icon('stack', 'sm') }}</span>
-                        <div class="grow"><b>{{ group.name }}</b><div class="small">{{ group.members|length }} membre{{ group.members|length > 1 ? 's' }}</div></div>
-                        <a class="btn sm" href="{{ path('app_settings_group', {id: group.publicId}) }}">Modifier</a>
+                        <div class="grow"><b>{{ group.name }}</b><div class="small">{{ group.members|length > 1 ? '%count% membres'|trans({'%count%': group.members|length}) : '%count% membre'|trans({'%count%': group.members|length}) }}</div></div>
+                        <a class="btn sm" href="{{ path('app_settings_group', {id: group.publicId}) }}">{{ 'Modifier'|trans }}</a>
                     </li>
                 {% endfor %}
             </ul>
@@ -27,12 +27,12 @@
     </section>
 
     <section class="card">
-        <h2>Nouveau groupe</h2>
-        {% if followers == 0 %}<p class="small">Vous n’avez pas encore d’abonnés : vous pourrez ajouter des membres dès que des comptes vous suivront.</p>{% endif %}
+        <h2>{{ 'Nouveau groupe'|trans }}</h2>
+        {% if followers == 0 %}<p class="small">{{ 'Vous n’avez pas encore d’abonnés : vous pourrez ajouter des membres dès que des comptes vous suivront.'|trans }}</p>{% endif %}
         {{ form_start(form, {attr: {class: 'form'}}) }}
             {{ form_errors(form) }}
             {{ form_row(form.name) }}
-            <button class="btn pri">{{ ui.icon('plus', 'xs') }}Créer le groupe</button>
+            <button class="btn pri">{{ ui.icon('plus', 'xs') }}{{ 'Créer le groupe'|trans }}</button>
         {{ form_end(form) }}
     </section>
 </div>

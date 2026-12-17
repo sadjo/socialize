@@ -1,5 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
+import { t } from '../lib/i18n.js';
 
 const MAX_ZOOM = 4;
 
@@ -51,7 +52,7 @@ export default class extends Controller {
         image.onerror = () => {
             // Format que le navigateur ne sait pas afficher (HEIC…) : le serveur cadrera l'image tout seul.
             this.panelTarget.hidden = true;
-            this.say(this.fileUrl ? 'Aperçu impossible pour ce format : l’image sera cadrée automatiquement. Enregistrez pour la publier.' : 'Cette image ne peut pas être recadrée ici.');
+            this.say(this.fileUrl ? t('Aperçu impossible pour ce format : l’image sera cadrée automatiquement. Enregistrez pour la publier.') : t('Cette image ne peut pas être recadrée ici.'));
         };
         image.src = url;
     }
@@ -161,7 +162,7 @@ export default class extends Controller {
         this.previewTarget.replaceChildren(preview);
         this.panelTarget.hidden = true;
         this.element.classList.add('picked');
-        this.say(this.fileUrl ? 'Image prête : enregistrez pour la publier.' : 'Cadrage prêt : enregistrez pour le publier.');
+        this.say(this.fileUrl ? t('Image prête : enregistrez pour la publier.') : t('Cadrage prêt : enregistrez pour le publier.'));
     }
 
     /* Annuler : nouveau fichier abandonné et cadre d'origine rétabli. */

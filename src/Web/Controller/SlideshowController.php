@@ -36,6 +36,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Diaporama des publications de son propre compte : écran de réglage (période, type, ordre, publications cochées,
@@ -59,6 +60,7 @@ final class SlideshowController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly ShareRecipients $recipients,
         private readonly SlideshowShareRepository $shares,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -262,7 +264,7 @@ final class SlideshowController extends AbstractController
                 $this->memory->remember($account, $values, $scope);
                 try {
                     $choice = $this->music->choice($values['music']['track'], (int) $values['music']['start']);
-                    $title = $slideshow?->getTitle() ?? (null !== $values['title'] && '' !== trim($values['title']) ? trim($values['title']) : \sprintf('Diaporama de %s', $account->getDisplayName()));
+                    $title = $slideshow?->getTitle() ?? (null !== $values['title'] && '' !== trim($values['title']) ? trim($values['title']) : $this->translator->trans(\sprintf('Diaporama de %s', $account->getDisplayName())));
                     $any = $this->slideshows->hasAny($account);
 
                     return $this->render('slideshow/play.html.twig', [

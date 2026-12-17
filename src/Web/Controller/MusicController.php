@@ -22,6 +22,7 @@ use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Sélecteur de musique libre (Openverse) des écrans de création et de modification.
@@ -87,15 +88,15 @@ final class MusicController extends AbstractController
      * Ajout aux favoris, ou retrait s'il y est déjà.
      */
     #[Route('/musique/favoris/{openverseId}', name: 'app_music_favorite', requirements: ['openverseId' => self::OPENVERSE_ID], methods: ['POST'])]
-    public function favorite(string $openverseId, Request $request): JsonResponse
+    public function favorite(string $openverseId, Request $request, TranslatorInterface $translator): JsonResponse
     {
         if (!$this->isCsrfTokenValid(self::FAVORITE_TOKEN, (string) $request->headers->get('X-CSRF-Token'))) {
-            return $this->json(['error' => 'Jeton de sécurité invalide. Rechargez la page et réessayez.'], Response::HTTP_FORBIDDEN);
+            return $this->json(['error' => $translator->trans('Jeton de sécurité invalide. Rechargez la page et réessayez.')], Response::HTTP_FORBIDDEN);
         }
         try {
             return $this->json(['favorite' => $this->favorites->toggle($this->currentAccount->require(), $openverseId)]);
         } catch (OpenverseException $e) {
-            return $this->json(['error' => $e->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->json(['error' => $translator->trans($e->getMessage())], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
     }
 

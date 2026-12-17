@@ -2,12 +2,12 @@
    Variables : query, page, tracks, next, error, favorites (identifiants en favori), favorites_view #}
 {% import '_macros.html.twig' as ui %}
 {% if favorites_view %}
-    <p class="lab music-fav-title">{{ ui.icon('heart', 'xs') }} Vos favoris</p>
-    {% if tracks is empty %}<p class="small">Aucun favori pour l’instant. Touchez {{ ui.icon('heart', 'xs') }} sur un résultat de recherche pour le retrouver ici.</p>{% endif %}
+    <p class="lab music-fav-title">{{ ui.icon('heart', 'xs') }} {{ 'Vos favoris'|trans }}</p>
+    {% if tracks is empty %}<p class="small">{{ 'Aucun favori pour l’instant. Touchez %icon% sur un résultat de recherche pour le retrouver ici.'|trans({'%icon%': ui.icon('heart', 'xs')})|raw }}</p>{% endif %}
 {% elseif error %}
-    <p class="field-errors">{{ error }}</p>
+    <p class="field-errors">{{ error|trans }}</p>
 {% elseif tracks is empty and page == 1 %}
-    <p class="small">{{ query ? 'Aucune musique trouvée pour « ' ~ query ~ ' ». Essayez un autre mot, en anglais de préférence.' : 'Saisissez une ambiance, un genre ou un artiste.' }}</p>
+    <p class="small">{{ query ? 'Aucune musique trouvée pour « %query% ». Essayez un autre mot, en anglais de préférence.'|trans({'%query%': query}) : 'Saisissez une ambiance, un genre ou un artiste.'|trans }}</p>
 {% endif %}
 <ul class="music-list">
     {% for track in tracks %}
@@ -16,20 +16,20 @@
                 {%- if track.hasThumbnail %}<img src="{{ path('app_music_thumbnail', {openverseId: track.id}) }}" alt="" width="48" height="48" loading="lazy" decoding="async" data-action="error->music-picker#thumbnailMissing">{% endif -%}
                 <span class="music-eq"><i></i><i></i><i></i></span>
             </span>
-            <button type="button" class="ib music-play" data-action="music-picker#listen" data-music-picker-id-param="{{ track.id }}" aria-label="Écouter « {{ track.title }} »">{{ ui.icon('play', 'sm') }}</button>
+            <button type="button" class="ib music-play" data-action="music-picker#listen" data-music-picker-id-param="{{ track.id }}" aria-label="{{ 'Écouter « %title% »'|trans({'%title%': track.title}) }}">{{ ui.icon('play', 'sm') }}</button>
             <div class="grow">
                 <b>{{ track.title }}</b>
                 <div class="small">{{ track.artist }} · {{ '%d:%02d'|format(track.duration // 60, track.duration % 60) }} · {{ track.licenseLabel }}{% if track.genres %} · {{ track.genres|slice(0, 3)|join(', ') }}{% endif %}</div>
             </div>
             {% set favorite = favorites[track.id] ?? false %}
             <button type="button" class="ib music-fav" data-action="music-picker#favorite" data-music-picker-id-param="{{ track.id }}"
-                    aria-pressed="{{ favorite ? 'true' : 'false' }}" aria-label="{{ favorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}">{{ ui.icon('heart', 'sm') }}</button>
+                    aria-pressed="{{ favorite ? 'true' : 'false' }}" aria-label="{{ (favorite ? 'Retirer des favoris' : 'Ajouter aux favoris')|trans }}">{{ ui.icon('heart', 'sm') }}</button>
             <button type="button" class="btn sm" data-action="music-picker#choose"
                     data-music-picker-id-param="{{ track.id }}" data-music-picker-title-param="{{ track.title }}" data-music-picker-artist-param="{{ track.artist }}"
-                    data-music-picker-license-param="{{ track.licenseLabel }}" data-music-picker-duration-param="{{ track.duration }}">Choisir</button>
+                    data-music-picker-license-param="{{ track.licenseLabel }}" data-music-picker-duration-param="{{ track.duration }}">{{ 'Choisir'|trans }}</button>
         </li>
     {% endfor %}
 </ul>
 {% if next %}
-    <button type="button" class="btn sm ghost" data-action="music-picker#more" data-music-picker-page-param="{{ next }}">Plus de résultats</button>
+    <button type="button" class="btn sm ghost" data-action="music-picker#more" data-music-picker-page-param="{{ next }}">{{ 'Plus de résultats'|trans }}</button>
 {% endif %}

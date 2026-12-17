@@ -1,14 +1,14 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Modifier la publication · Socialize{% endblock %}
+{% block title %}{{ 'Modifier la publication'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 {# Publication texte : le texte seul, comme à sa création (onglet « Texte »), sans médias ni musique. #}
 <div class="compose{{ text ? ' compose-text' }}">
     <div class="page-h">
-        <div class="grow"><h1>Modifier la publication</h1><p>{{ text ? 'Changez le texte, le lieu ou la visibilité.' : 'Ajoutez, retirez ou réordonnez les médias, et changez le texte ou la visibilité.' }} Vos abonnés du fédivers reçoivent la modification.</p></div>
-        <a class="btn" href="{{ path('app_post_show', {id: post.publicId}) }}">Annuler</a>
+        <div class="grow"><h1>{{ 'Modifier la publication'|trans }}</h1><p>{{ (text ? 'Changez le texte, le lieu ou la visibilité.' : 'Ajoutez, retirez ou réordonnez les médias, et changez le texte ou la visibilité.')|trans }} {{ 'Vos abonnés du fédivers reçoivent la modification.'|trans }}</p></div>
+        <a class="btn" href="{{ path('app_post_show', {id: post.publicId}) }}">{{ 'Annuler'|trans }}</a>
     </div>
 
     {{ form_start(form, {attr: {class: 'form', 'data-controller': 'compose', 'data-compose-max-value': 20, 'data-compose-alt-name-value': 'edit_post[altTexts][__key__]', 'data-compose-existing-value': existing|json_encode}}) }}
@@ -19,11 +19,11 @@
             {% do form.altTexts.setRendered %}
             <section class="card picker">
                 <div class="previews" data-compose-target="previews" aria-live="polite"></div>
-                <p class="field-errors" data-compose-target="empty" hidden>Une publication garde au moins une photo ou une vidéo.</p>
+                <p class="field-errors" data-compose-target="empty" hidden>{{ 'Une publication garde au moins une photo ou une vidéo.'|trans }}</p>
                 <label class="drop" for="{{ form.media.vars.id }}" data-compose-target="drop" style="padding-block:24px">
                     {{ ui.icon('plus', 'big') }}
-                    <b>Ajouter des photos ou des vidéos</b>
-                    <span class="small">Elles s’ajoutent à la suite. Faites glisser les aperçus, ou utilisez ◀ ▶, pour changer l’ordre.</span>
+                    <b>{{ 'Ajouter des photos ou des vidéos'|trans }}</b>
+                    <span class="small">{{ 'Elles s’ajoutent à la suite. Faites glisser les aperçus, ou utilisez ◀ ▶, pour changer l’ordre.'|trans }}</span>
                 </label>
                 {{ form_widget(form.media) }}
                 {{ form_errors(form.media) }}
@@ -34,7 +34,7 @@
                 {{ form_row(form.caption) }}
                 <div class="counter num" data-compose-target="counter"></div>
                 {{ form_row(form.location) }}
-                {{ include('compose/_audience.html.twig', {field: form.visibility, groups: form.audienceGroups, legend: 'Visibilité', descriptions: {public: 'Fils publics et fédivers', unlisted: 'Avec le lien, ici seulement', followers: 'Vos abonnés, ici et dans le fédivers', groups: 'Vos groupes d’abonnés, ici seulement', private: 'Vous seulement'}}) }}
+                {{ include('compose/_audience.html.twig', {field: form.visibility, groups: form.audienceGroups, legend: 'Visibilité'|trans, descriptions: {public: 'Fils publics et fédivers'|trans, unlisted: 'Avec le lien, ici seulement'|trans, followers: 'Vos abonnés, ici et dans le fédivers'|trans, groups: 'Vos groupes d’abonnés, ici seulement'|trans, private: 'Vous seulement'|trans}}) }}
                 {{ form_row(form.contentWarning) }}
                 {% if not text %}
                     <div class="compose-extras">
@@ -45,7 +45,7 @@
                     </div>
                 {% endif %}
                 {% if form.publishedAt is defined %}{{ form_row(form.publishedAt) }}{% endif %}
-                <button class="btn pri" data-compose-target="submit">Enregistrer les modifications</button>
+                <button class="btn pri" data-compose-target="submit">{{ 'Enregistrer les modifications'|trans }}</button>
             </section>
         </div>
     {{ form_end(form) }}

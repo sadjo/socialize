@@ -11,9 +11,9 @@
             <small>
                 <time datetime="{{ comment.createdAt|date('c') }}">{{ comment.createdAt|ago }}</time>
                 {% if comment.isDeletableBy(me) %}
-                    <form method="post" action="{{ path('app_comment_delete', {id: comment.publicId}) }}" data-turbo-confirm="Supprimer ce commentaire ?">
+                    <form method="post" action="{{ path('app_comment_delete', {id: comment.publicId}) }}" data-turbo-confirm="{{ 'Supprimer ce commentaire ?'|trans }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('delete-comment-' ~ comment.publicId) }}">
-                        <button class="lnk del">Supprimer</button>
+                        <button class="lnk del">{{ 'Supprimer'|trans }}</button>
                     </form>
                 {% endif %}
             </small>

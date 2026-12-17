@@ -1,18 +1,18 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}{{ tab == 'home' ? 'Publications' : 'Fil local' }} · Socialize{% endblock %}
+{% block title %}{{ (tab == 'home' ? 'Publications' : 'Fil local')|trans }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="home">
     <div class="feed-col">
         {% if tab == 'welcome' %}
             <section class="welcome">
-                <h1>Partagez vos photos, chez vous</h1>
-                <p class="small">Socialize est un réseau photo auto-hébergé. Voici les dernières publications publiques de {{ local_domain }}.</p>
+                <h1>{{ 'Partagez vos photos, chez vous'|trans }}</h1>
+                <p class="small">{{ 'Socialize est un réseau photo auto-hébergé. Voici les dernières publications publiques de %domain%.'|trans({'%domain%': local_domain}) }}</p>
                 <div class="row">
-                    <a class="btn pri" href="{{ path('app_login') }}">Se connecter</a>
-                    {% if registration_open %}<a class="btn" href="{{ path('app_register') }}">Créer un compte</a>{% endif %}
+                    <a class="btn pri" href="{{ path('app_login') }}">{{ 'Se connecter'|trans }}</a>
+                    {% if registration_open %}<a class="btn" href="{{ path('app_register') }}">{{ 'Créer un compte'|trans }}</a>{% endif %}
                 </div>
             </section>
         {% endif %}
@@ -27,18 +27,18 @@
                 <div class="empty">
                     {{ ui.icon('image') }}
                     {% if tab == 'home' and subtab == 'local' %}
-                        <b>Aucune publication des comptes d’ici que vous suivez</b>
-                        <span>Découvrez les comptes de l’instance depuis le fil local.</span>
-                        <div class="row"><a class="btn" href="{{ path('app_feed_local') }}">Voir le fil local</a></div>
+                        <b>{{ 'Aucune publication des comptes d’ici que vous suivez'|trans }}</b>
+                        <span>{{ 'Découvrez les comptes de l’instance depuis le fil local.'|trans }}</span>
+                        <div class="row"><a class="btn" href="{{ path('app_feed_local') }}">{{ 'Voir le fil local'|trans }}</a></div>
                     {% elseif tab == 'home' and subtab == 'federated' %}
-                        <b>Aucune publication du fédivers pour l’instant</b>
-                        <span>Suivez des comptes Mastodon ou Pixelfed : leurs publications apparaîtront ici. Cherchez-les avec leur adresse, par exemple @nom@pixelfed.social.</span>
+                        <b>{{ 'Aucune publication du fédivers pour l’instant'|trans }}</b>
+                        <span>{{ 'Suivez des comptes Mastodon ou Pixelfed : leurs publications apparaîtront ici. Cherchez-les avec leur adresse, par exemple @nom@pixelfed.social.'|trans }}</span>
                     {% elseif tab == 'home' %}
-                        <b>Votre fil est vide pour l’instant</b>
-                        <span>Publiez votre première photo, ou suivez des comptes depuis le fil local.</span>
-                        <div class="row">{% if is_granted('ROLE_PUBLISHER') %}<a class="btn pri" href="{{ path('app_compose') }}">Publier</a>{% endif %}<a class="btn" href="{{ path('app_feed_local') }}">Voir le fil local</a></div>
+                        <b>{{ 'Votre fil est vide pour l’instant'|trans }}</b>
+                        <span>{{ 'Publiez votre première photo, ou suivez des comptes depuis le fil local.'|trans }}</span>
+                        <div class="row">{% if is_granted('ROLE_PUBLISHER') %}<a class="btn pri" href="{{ path('app_compose') }}">{{ 'Publier'|trans }}</a>{% endif %}<a class="btn" href="{{ path('app_feed_local') }}">{{ 'Voir le fil local'|trans }}</a></div>
                     {% else %}
-                        <b>Aucune publication publique pour l’instant</b>
+                        <b>{{ 'Aucune publication publique pour l’instant'|trans }}</b>
                     {% endif %}
                 </div>
             {% else %}

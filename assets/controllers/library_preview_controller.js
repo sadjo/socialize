@@ -1,6 +1,7 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
 import { MediaViewer, tileEntry } from '../lib/media_viewer.js';
+import { t } from '../lib/i18n.js';
 
 /*
  * Aperçu d'une photothèque (Immich, Synology Photos) à la création d'une publication ou d'une story :
@@ -33,7 +34,7 @@ export default class extends Controller {
             index,
             select: {
                 // Photo live : deux versions au choix, la photo fixe ou la live (bouton caché .imm-pick-live).
-                choices: (i) => (this.pick(i, 'live') ? [{ key: 'still', label: 'Photo fixe' }, { key: 'live', label: 'Live' }] : null),
+                choices: (i) => (this.pick(i, 'live') ? [{ key: 'still', label: t('Photo fixe') }, { key: 'live', label: 'Live' }] : null),
                 chosen: (i, choice) => this.chosen(this.pick(i, choice)),
                 // Même effet qu'un toucher sur la vignette (contrôleur compose) : la sélection reste unique, et une
                 // seule version d'une photo live est choisie (choisir l'autre remplace la première).
@@ -47,7 +48,7 @@ export default class extends Controller {
                     const other = choice ? this.pick(i, choice === 'live' ? 'still' : 'live') : null;
                     if (this.chosen(other)) other.click();
                     pick.click();
-                    return this.chosen(pick) ? '' : 'Le nombre maximal de médias est atteint : retirez-en un pour en choisir un autre.';
+                    return this.chosen(pick) ? '' : t('Le nombre maximal de médias est atteint : retirez-en un pour en choisir un autre.');
                 },
             },
             onShow: (i) => this.reveal(this.tileTargets[i]),

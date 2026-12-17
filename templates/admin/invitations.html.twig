@@ -1,60 +1,60 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Invitations · Administration · Socialize{% endblock %}
+{% block title %}{{ 'Invitations'|trans }} · {{ 'Administration'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="page-narrow admin">
-    <div class="page-h"><div class="grow"><h1>Administration{{ ui.help('administration', 'invitations', 'les invitations') }}</h1><p>Invitez une personne à créer un compte, même lorsque les inscriptions sont fermées. Une invitation sert une seule fois et expire au bout de 7 jours.</p></div></div>
+    <div class="page-h"><div class="grow"><h1>{{ 'Administration'|trans }}{{ ui.help('administration', 'invitations', 'les invitations'|trans) }}</h1><p>{{ 'Invitez une personne à créer un compte, même lorsque les inscriptions sont fermées. Une invitation sert une seule fois et expire au bout de 7 jours.'|trans }}</p></div></div>
     {{ include('admin/_tabs.html.twig', {current: 'invitations'}) }}
 
     {% for link in app.flashes('invitation_link') %}
         <section class="card invite-link" aria-live="polite">
-            <p><b>Lien d’invitation</b> · affiché une seule fois, copiez-le maintenant.</p>
+            <p><b>{{ 'Lien d’invitation'|trans }}</b> · {{ 'affiché une seule fois, copiez-le maintenant.'|trans }}</p>
             <div class="row">
-                <input class="inp grow" type="text" value="{{ link }}" readonly aria-label="Lien d’invitation" onfocus="this.select()">
-                <button type="button" class="btn pri" data-controller="copy" data-copy-text-value="{{ link }}" data-copy-toast-value="Lien d’invitation copié" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}Copier</button>
+                <input class="inp grow" type="text" value="{{ link }}" readonly aria-label="{{ 'Lien d’invitation'|trans }}" onfocus="this.select()">
+                <button type="button" class="btn pri" data-controller="copy" data-copy-text-value="{{ link }}" data-copy-toast-value="{{ 'Lien d’invitation copié'|trans }}" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}{{ 'Copier'|trans }}</button>
             </div>
         </section>
     {% endfor %}
 
     <section class="card">
-        <h2>Nouvelle invitation</h2>
+        <h2>{{ 'Nouvelle invitation'|trans }}</h2>
         {{ form_start(form, {attr: {class: 'form'}}) }}
             {{ form_errors(form) }}
             {{ form_row(form.email) }}
-            <button class="btn pri">{{ ui.icon('send', 'xs') }}Inviter</button>
+            <button class="btn pri">{{ ui.icon('send', 'xs') }}{{ 'Inviter'|trans }}</button>
         {{ form_end(form) }}
     </section>
 
     <section class="card">
-        <h2>Invitations</h2>
+        <h2>{{ 'Invitations'|trans }}</h2>
         {% if invitations is empty %}
-            <p class="small">Aucune invitation pour l’instant.</p>
+            <p class="small">{{ 'Aucune invitation pour l’instant.'|trans }}</p>
         {% else %}
             <table class="invitations">
-                <thead><tr><th>Destinataire</th><th>État</th><th>Créée</th><th>Compte</th><th></th></tr></thead>
+                <thead><tr><th>{{ 'Destinataire'|trans }}</th><th>{{ 'État'|trans }}</th><th>{{ 'Créée'|trans }}</th><th>{{ 'Compte'|trans }}</th><th></th></tr></thead>
                 <tbody>
                 {% for invitation in invitations %}
                     {% set status = invitation.status(now) %}
                     <tr>
-                        <td>{{ invitation.email ?? 'Lien à copier' }}</td>
-                        <td><span class="chip invite-{{ status.value }}">{{ status.label }}</span>{% if status.value == 'pending' %}<div class="small">jusqu’au {{ invitation.expiresAt|format_datetime('short', 'short', locale: 'fr') }}</div>{% endif %}</td>
-                        <td><time datetime="{{ invitation.createdAt|date('c') }}">{{ invitation.createdAt|format_datetime('short', 'short', locale: 'fr') }}</time></td>
+                        <td>{{ invitation.email ?? 'Lien à copier'|trans }}</td>
+                        <td><span class="chip invite-{{ status.value }}">{{ status.label|trans }}</span>{% if status.value == 'pending' %}<div class="small">{{ 'jusqu’au %date%'|trans({'%date%': invitation.expiresAt|format_datetime('short', 'short')}) }}</div>{% endif %}</td>
+                        <td><time datetime="{{ invitation.createdAt|date('c') }}">{{ invitation.createdAt|format_datetime('short', 'short') }}</time></td>
                         <td>{% if invitation.usedBy %}<a class="lnk" href="{{ path('app_profile', {username: invitation.usedBy.username}) }}">@{{ invitation.usedBy.username }}</a>{% endif %}</td>
                         <td>
                             <div class="invite-actions">
                                 {% if status.value == 'pending' %}
                                     <form method="post" action="{{ path('admin_invitation_revoke', {id: invitation.publicId}) }}">
                                         <input type="hidden" name="_token" value="{{ csrf_token('invitation-revoke-' ~ invitation.publicId) }}">
-                                        <button class="btn sm ghost">Révoquer</button>
+                                        <button class="btn sm ghost">{{ 'Révoquer'|trans }}</button>
                                     </form>
                                 {% endif %}
                                 {# Supprimer : retire l'invitation de la liste (en attente, son lien cesse de fonctionner) ; un compte
                                    créé avec elle reste. #}
-                                <form method="post" action="{{ path('admin_invitation_delete', {id: invitation.publicId}) }}" data-turbo-confirm="Supprimer l’invitation {{ invitation.email ? 'de ' ~ invitation.email : 'par lien' }} ?{{ status.value == 'pending' ? ' Son lien ne permettra plus de créer un compte.' : (status.value == 'used' ? ' Le compte créé avec elle n’est pas touché.' : '') }}">
+                                <form method="post" action="{{ path('admin_invitation_delete', {id: invitation.publicId}) }}" data-turbo-confirm="{{ invitation.email ? 'Supprimer l’invitation de %email% ?'|trans({'%email%': invitation.email}) : 'Supprimer l’invitation par lien ?'|trans }}{{ status.value == 'pending' ? ' ' ~ 'Son lien ne permettra plus de créer un compte.'|trans : (status.value == 'used' ? ' ' ~ 'Le compte créé avec elle n’est pas touché.'|trans : '') }}">
                                     <input type="hidden" name="_token" value="{{ csrf_token('invitation-delete-' ~ invitation.publicId) }}">
-                                    <button class="btn sm ghost danger" aria-label="Supprimer l’invitation">{{ ui.icon('trash', 'xs') }}Supprimer</button>
+                                    <button class="btn sm ghost danger" aria-label="{{ 'Supprimer l’invitation'|trans }}">{{ ui.icon('trash', 'xs') }}{{ 'Supprimer'|trans }}</button>
                                 </form>
                             </div>
                         </td>

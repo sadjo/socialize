@@ -1,6 +1,7 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
 import { toast } from '../lib/toast.js';
+import { t } from '../lib/i18n.js';
 
 /*
  * « Partager vers Instagram » (tout compte Instagram, personnel compris) : les photos (JPEG) et vidéos de la
@@ -46,15 +47,15 @@ export default class extends Controller {
         await this.copyCaption();
         if (this.files === null) {
             if (typeof navigator.canShare !== 'function') { this.fallback(); return; }
-            toast('Préparation des fichiers…');
+            toast(t('Préparation des fichiers…'));
             try {
                 await this.prepare();
             } catch {
-                toast('Les fichiers n’ont pas pu être préparés. Réessayez.');
+                toast(t('Les fichiers n’ont pas pu être préparés. Réessayez.'));
                 return;
             }
             // Le toucher qui a lancé la préparation est consommé : Safari en demande un nouveau.
-            toast('Prêt : touchez de nouveau « Partager vers Instagram ».');
+            toast(t('Prêt : touchez de nouveau « Partager vers Instagram ».'));
             return;
         }
         if (!this.canShareFiles) { this.fallback(); return; }
@@ -69,7 +70,7 @@ export default class extends Controller {
         if (!this.captionValue) return;
         try {
             await navigator.clipboard.writeText(this.captionValue);
-            toast('Légende copiée : collez-la dans Instagram.');
+            toast(t('Légende copiée : collez-la dans Instagram.'));
         } catch {
             // Presse-papiers refusé : la légende reste proposée dans la fenêtre de repli.
         }
@@ -82,11 +83,11 @@ export default class extends Controller {
         const links = this.filesValue.map(({ url, name }) => `<li><a class="lnk" href="${url}" download="${name}">${name}</a></li>`).join('');
         dialog.innerHTML = `
             <div class="sheet">
-                <header><b>Partager vers Instagram</b><button type="button" class="ib" data-close aria-label="Fermer"><svg class="i sm" aria-hidden="true"><use href="#i-x"/></svg></button></header>
-                <p class="small">Ce navigateur ne peut pas envoyer les fichiers directement à Instagram. Téléchargez-les, puis publiez-les depuis l’application Instagram (ou instagram.com) et collez la légende.</p>
+                <header><b>${t('Partager vers Instagram')}</b><button type="button" class="ib" data-close aria-label="${t('Fermer')}"><svg class="i sm" aria-hidden="true"><use href="#i-x"/></svg></button></header>
+                <p class="small">${t('Ce navigateur ne peut pas envoyer les fichiers directement à Instagram. Téléchargez-les, puis publiez-les depuis l’application Instagram (ou instagram.com) et collez la légende.')}</p>
                 <ul class="share-ig-files">${links}</ul>
-                <label class="field"><span class="lab">Légende</span><textarea class="inp" rows="4" readonly></textarea></label>
-                <div class="navbtns"><span></span><button type="button" class="btn pri" data-copy>Copier la légende</button></div>
+                <label class="field"><span class="lab">${t('Légende')}</span><textarea class="inp" rows="4" readonly></textarea></label>
+                <div class="navbtns"><span></span><button type="button" class="btn pri" data-copy>${t('Copier la légende')}</button></div>
             </div>`;
         dialog.querySelector('textarea').value = this.captionValue;
         dialog.querySelector('[data-copy]').hidden = !this.captionValue;

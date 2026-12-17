@@ -1,42 +1,42 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Import Instagram · Socialize{% endblock %}
+{% block title %}{{ 'Import Instagram'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="page-narrow">
-    <div class="page-h"><div class="grow"><h1>Import Instagram{{ ui.help('import-instagram', null, 'l’import Instagram') }}</h1><p>Récupérez votre historique : publications, carrousels, vidéos, publications archivées et stories, avec leurs dates et leurs métadonnées.</p></div>
-        <a class="btn" href="{{ path('app_settings_instagram') }}">Retour aux réglages</a></div>
+    <div class="page-h"><div class="grow"><h1>{{ 'Import Instagram'|trans }}{{ ui.help('import-instagram', null, 'l’import Instagram'|trans) }}</h1><p>{{ 'Récupérez votre historique : publications, carrousels, vidéos, publications archivées et stories, avec leurs dates et leurs métadonnées.'|trans }}</p></div>
+        <a class="btn" href="{{ path('app_settings_instagram') }}">{{ 'Retour aux réglages'|trans }}</a></div>
     {{ include('import/_steps.html.twig', {step: 1}) }}
 
     <section class="card stack">
-        <h2>Déposez votre archive Instagram</h2>
-        <p class="small">Dans Instagram : <b>Paramètres › Espace comptes › Vos informations et autorisations › Exporter vos informations</b>. Choisissez le format <b>JSON</b> et la qualité <b>élevée</b> pour récupérer les fichiers d’origine.</p>
+        <h2>{{ 'Déposez votre archive Instagram'|trans }}</h2>
+        <p class="small">{{ 'Dans Instagram : <b>Paramètres › Espace comptes › Vos informations et autorisations › Exporter vos informations</b>. Choisissez le format <b>JSON</b> et la qualité <b>élevée</b> pour récupérer les fichiers d’origine.'|trans|raw }}</p>
         {% if resume %}
-            <div class="note">{{ ui.icon('upload', 'sm') }}<span>Envoi interrompu de <b>{{ resume.parts|map(p => p.name)|join(', ') }}</b> : {{ (resume.received / 1048576)|round|format_number(locale: 'fr') }} Mo reçus sur {{ (resume.size / 1048576)|round|format_number(locale: 'fr') }} Mo. Choisissez à nouveau {{ resume.parts|length > 1 ? 'les mêmes fichiers' : 'le même fichier' }} pour reprendre là où il s’est arrêté.</span></div>
+            <div class="note">{{ ui.icon('upload', 'sm') }}<span>{{ 'Envoi interrompu de <b>%files%</b> : %received% Mo reçus sur %size% Mo.'|trans({'%files%': resume.parts|map(p => p.name)|join(', ')|e, '%received%': (resume.received / 1048576)|round|format_number(), '%size%': (resume.size / 1048576)|round|format_number()})|raw }} {{ resume.parts|length > 1 ? 'Choisissez à nouveau les mêmes fichiers pour reprendre là où il s’est arrêté.'|trans : 'Choisissez à nouveau le même fichier pour reprendre là où il s’est arrêté.'|trans }}</span></div>
         {% endif %}
         {{ include('import/_dropzone.html.twig') }}
         {% if resume %}
-            <form method="post" action="{{ path('app_import_cancel', {id: resume.publicId}) }}" data-turbo-confirm="Abandonner cet envoi ? Les morceaux déjà reçus seront supprimés.">
+            <form method="post" action="{{ path('app_import_cancel', {id: resume.publicId}) }}" data-turbo-confirm="{{ 'Abandonner cet envoi ? Les morceaux déjà reçus seront supprimés.'|trans }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('import-cancel-' ~ resume.publicId) }}">
-                <button class="btn sm">Abandonner cet envoi</button>
+                <button class="btn sm">{{ 'Abandonner cet envoi'|trans }}</button>
             </form>
         {% endif %}
-        <div class="note">{{ ui.icon('shield', 'sm') }}<span>L’archive est traitée sur votre serveur et n’est jamais envoyée ailleurs. Seuls les publications et les stories sont lus : vos messages privés et le reste de l’archive sont ignorés. L’archive est supprimée à la fin de l’import ; le JSON d’origine de chaque élément est conservé.</span></div>
+        <div class="note">{{ ui.icon('shield', 'sm') }}<span>{{ 'L’archive est traitée sur votre serveur et n’est jamais envoyée ailleurs. Seuls les publications et les stories sont lus : vos messages privés et le reste de l’archive sont ignorés. L’archive est supprimée à la fin de l’import ; le JSON d’origine de chaque élément est conservé.'|trans }}</span></div>
     </section>
 
     {% if finished is not empty %}
         <section class="card stack">
-            <h2>Historique des imports</h2>
+            <h2>{{ 'Historique des imports'|trans }}</h2>
             {% for past in finished %}
                 {% set c = past.counts %}
                 <a class="zip" href="{{ path('app_import_show', {id: past.publicId}) }}">
                     <span class="ico">{{ ui.icon(past.status.value == 'completed' ? 'check' : 'flag') }}</span>
                     <span class="grow">
-                        <b>{{ past.status.value == 'completed' ? 'Import' : 'Import en échec' }} du {{ (past.finishedAt ?? past.createdAt)|format_datetime('long', 'short', locale: 'fr') }}</b><br>
-                        <small>{{ past.parts|map(p => p.name)|join(', ') }}{% if c.imported is defined %} · {{ c.imported|format_number(locale: 'fr') }} importé{{ c.imported > 1 ? 's' }}{% if c.skipped %}, {{ c.skipped }} non importé{{ c.skipped > 1 ? 's' }}{% endif %}{% if c.duplicate %}, {{ c.duplicate }} déjà présent{{ c.duplicate > 1 ? 's' }}{% endif %}{% if c.failed %}, {{ c.failed }} en échec{% endif %}{% endif %}</small>
+                        <b>{{ past.status.value == 'completed' ? 'Import du %date%'|trans({'%date%': (past.finishedAt ?? past.createdAt)|format_datetime('long', 'short')}) : 'Import en échec du %date%'|trans({'%date%': (past.finishedAt ?? past.createdAt)|format_datetime('long', 'short')}) }}</b><br>
+                        <small>{{ past.parts|map(p => p.name)|join(', ') }}{% if c.imported is defined %} · {{ c.imported > 1 ? '%count% importés'|trans({'%count%': c.imported|format_number()}) : '%count% importé'|trans({'%count%': c.imported|format_number()}) }}{% if c.skipped %}, {{ c.skipped > 1 ? '%count% non importés'|trans({'%count%': c.skipped}) : '%count% non importé'|trans({'%count%': c.skipped}) }}{% endif %}{% if c.duplicate %}, {{ c.duplicate > 1 ? '%count% déjà présents'|trans({'%count%': c.duplicate}) : '%count% déjà présent'|trans({'%count%': c.duplicate}) }}{% endif %}{% if c.failed %}, {{ '%count% en échec'|trans({'%count%': c.failed}) }}{% endif %}{% endif %}</small>
                     </span>
-                    <span class="btn sm">Détails</span>
+                    <span class="btn sm">{{ 'Détails'|trans }}</span>
                 </a>
             {% endfor %}
         </section>

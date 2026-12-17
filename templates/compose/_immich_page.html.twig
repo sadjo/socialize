@@ -3,14 +3,14 @@
    (contrôleur library-more), ou par le lien « Voir la suite ». #}
 {% import '_macros.html.twig' as ui %}
 <turbo-frame id="{{ page == 1 ? 'immich-library' : 'immich-page-' ~ page }}">
-    {% if error %}<p class="field-errors">{{ error }}</p>{% endif %}
+    {% if error %}<p class="field-errors">{{ error|trans }}</p>{% endif %}
     {% for day, assets in days %}
         {% set place = assets|map(a => a.place)|filter(p => p)|first %}
-        <h3 class="imm-day">{{ day|format_date('full', locale: 'fr')|capitalize }}{{ place ? ' · ' ~ place }}</h3>
+        <h3 class="imm-day">{{ day|format_date('full')|capitalize }}{{ place ? ' · ' ~ place }}</h3>
         <div class="imm-grid">
             {% for asset in assets %}
                 {% set thumb = path('app_immich_thumbnail', {asset: asset.id}) %}
-                {% set label = (asset.video ? 'Vidéo' : (asset.live ? 'Photo live' : 'Photo')) ~ ' du ' ~ asset.takenAt|format_datetime('long', 'short', locale: 'fr') %}
+                {% set label = (asset.video ? 'Vidéo du %date%' : (asset.live ? 'Photo live du %date%' : 'Photo du %date%'))|trans({'%date%': asset.takenAt|format_datetime('long', 'short')}) %}
                 {# Toucher la vignette la choisit (ou la retire) ; la loupe l'ouvre en grand (library-preview).
                    Photo live : la vignette montre la photo fixe (choisie d'un toucher), l'aperçu aussi, animée au survol ou à l'appui long,
                    et propose de choisir la photo fixe ou la version live (bouton caché .imm-pick-live). #}
@@ -19,7 +19,7 @@
                      {%- if asset.video %} data-preview-video="{{ path('app_immich_video', {asset: asset.id}) }}"{% endif %}
                      {%- if asset.live %} data-preview-live="{{ path('app_immich_video', {asset: asset.liveVideoId}) }}"{% endif %}
                      data-preview-label="{{ label }}" data-preview-details="{{ [asset.place, asset.description]|filter(v => v)|join(' · ') }}">
-                    <button type="button" class="imm-pick" aria-pressed="false" aria-label="Choisir : {{ label }}{{ asset.description ? ' : ' ~ asset.description }}"
+                    <button type="button" class="imm-pick" aria-pressed="false" aria-label="{{ 'Choisir : %label%'|trans({'%label%': label}) }}{{ asset.description ? ' : ' ~ asset.description }}"
                             data-action="compose#toggleLibrary"
                             data-compose-token-param="i-{{ asset.id }}" data-compose-label-param="Immich" data-compose-src-param="{{ thumb }}" data-compose-video-param="{{ asset.video ? 'true' : 'false' }}"
                             data-compose-description-param="{{ asset.description }}" data-compose-place-param="{{ asset.place }}">
@@ -29,22 +29,22 @@
                         <span class="sel" aria-hidden="true">{{ ui.icon('check', 'xs') }}</span>
                     </button>
                     {% if asset.live %}
-                        <button type="button" class="imm-pick-live" hidden aria-pressed="false" aria-label="Choisir la version live : {{ label }}"
+                        <button type="button" class="imm-pick-live" hidden aria-pressed="false" aria-label="{{ 'Choisir la version live : %label%'|trans({'%label%': label}) }}"
                                 data-action="compose#toggleLibrary"
                                 data-compose-token-param="i-{{ asset.id }}-live" data-compose-label-param="Immich · live" data-compose-src-param="{{ thumb }}" data-compose-video-param="true"
                                 data-compose-description-param="{{ asset.description }}" data-compose-place-param="{{ asset.place }}"></button>
                     {% endif %}
-                    <button type="button" class="imm-zoom" data-action="library-preview#open" aria-label="Voir en grand : {{ label }}">{{ ui.icon('zoom', 'xs') }}</button>
+                    <button type="button" class="imm-zoom" data-action="library-preview#open" aria-label="{{ 'Voir en grand : %label%'|trans({'%label%': label}) }}">{{ ui.icon('zoom', 'xs') }}</button>
                 </div>
             {% endfor %}
         </div>
     {% else %}
-        {% if page == 1 and not error %}<p class="small">Aucune photo ni vidéo {{ album ? 'dans cet album' : 'dans votre photothèque Immich' }}{{ date ? ' jusqu’au ' ~ date|format_date('long', locale: 'fr') }}.</p>{% endif %}
+        {% if page == 1 and not error %}<p class="small">{{ (date ? 'Aucune photo ni vidéo %where% jusqu’au %date%.' : 'Aucune photo ni vidéo %where%.')|trans({'%where%': (album ? 'dans cet album' : 'dans votre photothèque Immich')|trans, '%date%': date ? date|format_date('long')}) }}</p>{% endif %}
     {% endfor %}
     {% if next %}
         {% set next_url = path('app_immich_library', {page: next, album: album, date: date ? date|date('Y-m-d') : null}) %}
         <turbo-frame id="immich-page-{{ next }}" src="{{ next_url }}" loading="lazy" data-controller="library-more">
-            <div class="imm-more"><a class="btn sm" href="{{ next_url }}">Voir la suite</a></div>
+            <div class="imm-more"><a class="btn sm" href="{{ next_url }}">{{ 'Voir la suite'|trans }}</a></div>
         </turbo-frame>
     {% endif %}
 </turbo-frame>

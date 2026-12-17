@@ -5,16 +5,16 @@
 {% import '_macros.html.twig' as ui %}
 <turbo-frame id="{{ page == 1 ? 'synology-library' : 'synology-page-' ~ page }}">
     {% if error %}
-        <p class="field-errors">{{ error }}</p>
-        {% if expired %}<p><a class="btn sm pri" href="{{ path('app_settings_synology_photos') }}" data-turbo-frame="_top">Se reconnecter à Synology Photos</a></p>{% endif %}
+        <p class="field-errors">{{ error|trans }}</p>
+        {% if expired %}<p><a class="btn sm pri" href="{{ path('app_settings_synology_photos') }}" data-turbo-frame="_top">{{ 'Se reconnecter à Synology Photos'|trans }}</a></p>{% endif %}
     {% endif %}
     {% for day, items in days %}
         {% set place = items|map(i => i.place)|filter(p => p)|first %}
-        <h3 class="imm-day">{{ day|format_date('full', locale: 'fr', timezone: 'UTC')|capitalize }}{{ place ? ' · ' ~ place }}</h3>
+        <h3 class="imm-day">{{ day|format_date('full', timezone: 'UTC')|capitalize }}{{ place ? ' · ' ~ place }}</h3>
         <div class="imm-grid">
             {% for item in items %}
                 {% set thumb = item.cacheKey ? path('app_synology_photos_thumbnail', {space: item.space, cacheKey: item.cacheKey}) : null %}
-                {% set label = (item.video ? 'Vidéo' : (item.live ? 'Photo live' : 'Photo')) ~ ' du ' ~ item.takenAt|format_datetime('long', 'short', locale: 'fr', timezone: 'UTC') %}
+                {% set label = (item.video ? 'Vidéo du %date%' : (item.live ? 'Photo live du %date%' : 'Photo du %date%'))|trans({'%date%': item.takenAt|format_datetime('long', 'short', timezone: 'UTC')}) %}
                 {# Toucher la vignette la choisit (ou la retire) ; la loupe l'ouvre en grand (library-preview).
                    Photo live : comme pour Immich, photo fixe d'un toucher, version live par l'aperçu (.imm-pick-live). #}
                 <div class="imm-tile" data-library-preview-target="tile" data-preview-thumb="{{ thumb }}"
@@ -22,7 +22,7 @@
                      {%- if item.video %} data-preview-kind="video"{% if item.streamQuality %} data-preview-video="{{ path('app_synology_photos_video', {space: item.space, id: item.id, quality: item.streamQuality}) }}"{% endif %}{% endif %}
                      {%- if item.live %} data-preview-live="{{ path('app_synology_photos_live', {space: item.space, id: item.id}) }}"{% endif %}
                      data-preview-label="{{ label }}" data-preview-details="{{ item.place }}">
-                    <button type="button" class="imm-pick" aria-pressed="false" aria-label="Choisir : {{ label }}"
+                    <button type="button" class="imm-pick" aria-pressed="false" aria-label="{{ 'Choisir : %label%'|trans({'%label%': label}) }}"
                             data-action="compose#toggleLibrary"
                             data-compose-token-param="s-{{ item.reference }}" data-compose-label-param="Synology" data-compose-src-param="{{ thumb }}" data-compose-video-param="{{ item.video ? 'true' : 'false' }}"
                             data-compose-place-param="{{ item.place }}">
@@ -32,22 +32,22 @@
                         <span class="sel" aria-hidden="true">{{ ui.icon('check', 'xs') }}</span>
                     </button>
                     {% if item.live %}
-                        <button type="button" class="imm-pick-live" hidden aria-pressed="false" aria-label="Choisir la version live : {{ label }}"
+                        <button type="button" class="imm-pick-live" hidden aria-pressed="false" aria-label="{{ 'Choisir la version live : %label%'|trans({'%label%': label}) }}"
                                 data-action="compose#toggleLibrary"
                                 data-compose-token-param="s-{{ item.reference }}-live" data-compose-label-param="Synology · live" data-compose-src-param="{{ thumb }}" data-compose-video-param="true"
                                 data-compose-place-param="{{ item.place }}"></button>
                     {% endif %}
-                    <button type="button" class="imm-zoom" data-action="library-preview#open" aria-label="Voir en grand : {{ label }}">{{ ui.icon('zoom', 'xs') }}</button>
+                    <button type="button" class="imm-zoom" data-action="library-preview#open" aria-label="{{ 'Voir en grand : %label%'|trans({'%label%': label}) }}">{{ ui.icon('zoom', 'xs') }}</button>
                 </div>
             {% endfor %}
         </div>
     {% else %}
-        {% if page == 1 and not error %}<p class="small">Aucune photo ni vidéo {{ album ? 'dans cet album' : (space == 't' ? 'dans l’espace partagé' : 'dans votre espace personnel') }}{{ date ? ' jusqu’au ' ~ date|format_date('long', locale: 'fr', timezone: 'UTC') }}.</p>{% endif %}
+        {% if page == 1 and not error %}<p class="small">{{ (date ? 'Aucune photo ni vidéo %where% jusqu’au %date%.' : 'Aucune photo ni vidéo %where%.')|trans({'%where%': (album ? 'dans cet album' : (space == 't' ? 'dans l’espace partagé' : 'dans votre espace personnel'))|trans, '%date%': date ? date|format_date('long', timezone: 'UTC')}) }}</p>{% endif %}
     {% endfor %}
     {% if next %}
         {% set next_url = path('app_synology_photos_library', {page: next, espace: album ? null : space, album: album, date: date ? date|date('Y-m-d', 'UTC') : null}) %}
         <turbo-frame id="synology-page-{{ next }}" src="{{ next_url }}" loading="lazy" data-controller="library-more">
-            <div class="imm-more"><a class="btn sm" href="{{ next_url }}">Voir la suite</a></div>
+            <div class="imm-more"><a class="btn sm" href="{{ next_url }}">{{ 'Voir la suite'|trans }}</a></div>
         </turbo-frame>
     {% endif %}
 </turbo-frame>

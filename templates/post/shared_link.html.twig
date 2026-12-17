@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Publication de {{ post.account.displayName }} · Socialize{% endblock %}
+{% block title %}{{ 'Publication de %name%'|trans({'%name%': post.account.displayName}) }} · Socialize{% endblock %}
 
 {# Aperçu du lien dans WhatsApp, iMessage, Telegram, Messenger… : titre, début de la légende, première image. #}
 {% block meta %}
-    {% set title = 'Publication de ' ~ post.account.displayName %}
+    {% set title = 'Publication de %name%'|trans({'%name%': post.account.displayName}) %}
     {% set description = post.caption|striptags|replace({"\r": '', "\n": ' '})|trim %}
     {% set description = description|length > 200 ? description|slice(0, 200) ~ '…' : description %}
     <meta name="robots" content="noindex, nofollow">
@@ -39,20 +39,20 @@
         {{ include(post.media is empty ? 'post/_text.html.twig' : 'post/_media.html.twig') }}
         <div class="pbody">
             {% if post.caption and post.media is not empty %}<div>{{ post.caption|rich_text(post.isImported()) }}</div>{% endif %}
-            <div class="ago"><time datetime="{{ post.publishedAt|date('c') }}">{{ post.publishedAt|format_date('long', locale: 'fr') }}</time></div>
+            <div class="ago"><time datetime="{{ post.publishedAt|date('c') }}">{{ post.publishedAt|format_date('long') }}</time></div>
             {% set files = post.media|filter(m => m.ready and not m.isRemote()) %}
             {% if files is not empty %}
                 <div class="row wrap link-downloads">
                     {% for media in post.media %}
                         {% if media.ready and not media.isRemote() %}
-                            <a class="btn sm" href="{{ path('app_post_link_original', {key: link.key, position: loop.index0}) }}" download>{{ ui.icon('download', 'xs') }}Télécharger {{ media.video ? 'la vidéo' : 'la photo' }}{% if post.media|length > 1 %} {{ loop.index }}{% endif %}</a>
+                            <a class="btn sm" href="{{ path('app_post_link_original', {key: link.key, position: loop.index0}) }}" download>{{ ui.icon('download', 'xs') }}{{ (media.video ? 'Télécharger la vidéo' : 'Télécharger la photo')|trans }}{% if post.media|length > 1 %} {{ loop.index }}{% endif %}</a>
                         {% endif %}
                     {% endfor %}
                 </div>
             {% endif %}
         </div>
     </article>
-    <p class="small link-expiry">Lien valable jusqu’au {{ link.expiresAt|format_datetime('long', 'short', locale: 'fr') }}.</p>
-    {% if app_url %}<a class="btn pri" href="{{ app_url }}">{{ ui.icon('image', 'xs') }}Voir dans Socialize</a>{% endif %}
+    <p class="small link-expiry">{{ 'Lien valable jusqu’au %date%.'|trans({'%date%': link.expiresAt|format_datetime('long', 'short')}) }}</p>
+    {% if app_url %}<a class="btn pri" href="{{ app_url }}">{{ ui.icon('image', 'xs') }}{{ 'Voir dans Socialize'|trans }}</a>{% endif %}
 </main>
 {% endblock %}

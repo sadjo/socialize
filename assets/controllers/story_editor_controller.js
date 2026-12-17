@@ -1,6 +1,7 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
 import { ALIGNS, BACKGROUNDS, COLORS, EMOJIS, FONTS, MAX_LAYERS, MAX_LENGTH, MAX_SIZE, MAX_STICKERS, MIN_SIZE, clamp, layerElement, newSticker, newText, rasterize, stickerElement } from '../lib/story_layers.js';
+import { t } from '../lib/i18n.js';
 
 // Taille d'un sticker (part de la largeur du cadre) : bornes de StorySticker.
 const STICKER_MIN = 0.03;
@@ -194,7 +195,7 @@ export default class extends Controller {
         if (this.current === null) return;
         this.prune();
         if (this.layers.filter((l) => l.type === 'text').length >= MAX_LAYERS) {
-            this.toast(`${MAX_LAYERS} textes au plus par story`);
+            this.toast(t('%n% textes au plus par story', { '%n%': MAX_LAYERS }));
             return;
         }
         // Mêmes police, fond et couleur que le texte précédent, pour enchaîner plusieurs textes du même style.
@@ -529,7 +530,9 @@ export default class extends Controller {
             button.dataset.action = `story-editor#${action}`;
             const count = (this.texts.get(item.uid) || []).filter(visible).length;
             const filtered = (this.filterOf.get(item.uid) || 'original') !== 'original';
-            button.setAttribute('aria-label', `${action === 'open' ? 'Décorer la story' : 'Story'} ${index + 1}${count ? ` (${count} élément${count > 1 ? 's' : ''})` : ''}`);
+            const name = action === 'open' ? t('Décorer la story %n%', { '%n%': index + 1 }) : t('Story %n%', { '%n%': index + 1 });
+            const elements = count > 1 ? t('%count% éléments', { '%count%': count }) : t('%count% élément', { '%count%': count });
+            button.setAttribute('aria-label', count ? `${name} (${elements})` : name);
             button.setAttribute('aria-pressed', String(item.uid === this.current));
             const media = document.createElement(item.video ? 'video' : 'img');
             if (item.src) media.src = item.src;
@@ -573,7 +576,9 @@ export default class extends Controller {
             sticker.classList.toggle('on', index === this.selected);
             sticker.tabIndex = 0;
             sticker.setAttribute('role', 'button');
-            sticker.setAttribute('aria-label', `Sticker ${layer.kind === 'image' ? 'image' : `« ${layer.content} »`} : flèches pour le déplacer, Suppr pour le retirer`);
+            sticker.setAttribute('aria-label', layer.kind === 'image'
+                ? t('Sticker image : flèches pour le déplacer, Suppr pour le retirer')
+                : t('Sticker « %content% » : flèches pour le déplacer, Suppr pour le retirer', { '%content%': layer.content }));
             return sticker;
         }
         const editing = this.editing && index === this.selected;
@@ -585,7 +590,7 @@ export default class extends Controller {
         element.tabIndex = editing ? -1 : 0;
         element.setAttribute('role', editing ? 'presentation' : 'button');
         if (editing) element.removeAttribute('aria-label');
-        else element.setAttribute('aria-label', `Texte « ${layer.content} » : Entrée pour le modifier, flèches pour le déplacer`);
+        else element.setAttribute('aria-label', t('Texte « %content% » : Entrée pour le modifier, flèches pour le déplacer', { '%content%': layer.content }));
         const span = element.firstElementChild;
         if (editing && !span.isContentEditable) {
             try {
@@ -594,7 +599,7 @@ export default class extends Controller {
                 span.contentEditable = 'true';
             }
             span.setAttribute('role', 'textbox');
-            span.setAttribute('aria-label', 'Texte de la story');
+            span.setAttribute('aria-label', t('Texte de la story'));
             span.spellcheck = false;
             span.dataset.action = 'input->story-editor#typed';
         } else if (!editing && span.isContentEditable) {
@@ -636,8 +641,8 @@ export default class extends Controller {
         if (sticker) return;
         this.bgToggleTarget.dataset.bg = layer.background;
         this.bgToggleTarget.style.setProperty('--c', layer.color);
-        this.bgToggleTarget.title = BACKGROUNDS.find((b) => b.value === layer.background)?.label || '';
-        this.alignToggleTarget.title = ALIGNS.find((a) => a.value === layer.align)?.label || '';
+        this.bgToggleTarget.title = t(BACKGROUNDS.find((b) => b.value === layer.background)?.label || '');
+        this.alignToggleTarget.title = t(ALIGNS.find((a) => a.value === layer.align)?.label || '');
         this.alignToggleTarget.innerHTML = `<svg class="i sm" aria-hidden="true" viewBox="0 0 16 16"><path d="${ALIGN_ICONS[layer.align]}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>`;
         const mark = (container, value) => container.querySelectorAll('button').forEach((button) => {
             const on = button.dataset.value === value;
@@ -692,7 +697,7 @@ export default class extends Controller {
             if (item.video) { preview.muted = true; preview.preload = 'metadata'; } else { preview.alt = ''; }
             preview.style.filter = filter.css;
             const label = document.createElement('span');
-            label.textContent = filter.label;
+            label.textContent = t(filter.label);
             button.append(preview, label);
             return button;
         }));
@@ -716,7 +721,7 @@ export default class extends Controller {
         this.renderFilters();
         this.renderThumbs();
         this.save();
-        this.toast(this.filterListValue.find((f) => f.value === this.filterOf.get(this.current))?.label || '');
+        this.toast(this.filterListValue.find((f) => f.value === this.filterOf.get(this.current))?.label ? t(this.filterListValue.find((f) => f.value === this.filterOf.get(this.current)).label) : '');
     }
 
     applyFilter() {
@@ -745,7 +750,7 @@ export default class extends Controller {
             button.textContent = emoji;
             button.dataset.emoji = emoji;
             button.dataset.action = 'story-editor#addEmoji';
-            button.setAttribute('aria-label', `Sticker ${emoji}`);
+            button.setAttribute('aria-label', t('Sticker %name%', { '%name%': emoji }));
             return button;
         }));
     }
@@ -793,13 +798,13 @@ export default class extends Controller {
         const url = new URL(this.searchUrlValue, window.location.href);
         url.searchParams.set('source', this.library);
         url.searchParams.set('q', this.queryTarget.value.trim());
-        this.searchStatusTarget.textContent = 'Recherche…';
+        this.searchStatusTarget.textContent = t('Recherche…');
         try {
             const response = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
             const data = await response.json();
             if (token !== this.searchToken) return;
             const results = data.results || [];
-            this.searchStatusTarget.textContent = data.error || (results.length === 0 ? (this.queryTarget.value.trim() ? 'Aucun résultat : essayez un mot en anglais.' : 'Cherchez un mot (en anglais : heart, sun, cat…).') : '');
+            this.searchStatusTarget.textContent = data.error || (results.length === 0 ? (this.queryTarget.value.trim() ? t('Aucun résultat : essayez un mot en anglais.') : t('Cherchez un mot (en anglais : heart, sun, cat…).')) : '');
             this.resultsTarget.replaceChildren(...results.map((result) => {
                 const button = document.createElement('button');
                 button.type = 'button';
@@ -810,7 +815,7 @@ export default class extends Controller {
                 button.dataset.file = result.file;
                 button.dataset.animated = result.animated ? '1' : '';
                 button.title = result.title;
-                button.setAttribute('aria-label', `Sticker ${result.title}${result.animated ? ' (animé)' : ''}`);
+                button.setAttribute('aria-label', result.animated ? t('Sticker %name% (animé)', { '%name%': result.title }) : t('Sticker %name%', { '%name%': result.title }));
                 const img = document.createElement('img');
                 img.loading = 'lazy';
                 img.alt = '';
@@ -824,7 +829,7 @@ export default class extends Controller {
                 return button;
             }));
         } catch {
-            if (token === this.searchToken) this.searchStatusTarget.textContent = 'La bibliothèque est injoignable pour le moment.';
+            if (token === this.searchToken) this.searchStatusTarget.textContent = t('La bibliothèque est injoignable pour le moment.');
         }
     }
 
@@ -837,7 +842,7 @@ export default class extends Controller {
         if (this.current === null) return;
         this.prune();
         if (this.layers.filter((l) => l.type === 'sticker').length >= MAX_STICKERS) {
-            this.toast(`${MAX_STICKERS} stickers au plus par story`);
+            this.toast(t('%n% stickers au plus par story', { '%n%': MAX_STICKERS }));
             return;
         }
         this.layers.push(sticker);
@@ -863,12 +868,12 @@ export default class extends Controller {
             build(element);
             return element;
         };
-        this.fontsTarget.replaceChildren(...FONTS.map((font) => button('font', font.value, `Police ${font.label}`, (element) => {
+        this.fontsTarget.replaceChildren(...FONTS.map((font) => button('font', font.value, t('Police %name%', { '%name%': t(font.label) }), (element) => {
             element.className = 'st-chip';
-            element.textContent = font.label;
+            element.textContent = t(font.label);
             element.style.fontFamily = font.family;
         })));
-        this.colorsTarget.replaceChildren(...COLORS.map((color) => button('color', color, `Couleur ${color}`, (element) => {
+        this.colorsTarget.replaceChildren(...COLORS.map((color) => button('color', color, t('Couleur %color%', { '%color%': color }), (element) => {
             element.className = 'st-color';
             element.style.setProperty('--c', color);
         })));

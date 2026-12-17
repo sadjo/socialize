@@ -1,18 +1,18 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Publications de {{ account.displayName }} · Socialize{% endblock %}
+{% block title %}{{ 'Publications de %name%'|trans({'%name%': account.displayName}) }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="home">
     <div class="feed-col">
         <header class="pf-head">
-            <a class="ib" href="{{ path('app_profile', {username: account.acct}) }}" aria-label="Retour au profil">{{ ui.icon('left') }}</a>
-            <div><b>Publications</b><small>@{{ account.acct }}</small></div>
+            <a class="ib" href="{{ path('app_profile', {username: account.acct}) }}" aria-label="{{ 'Retour au profil'|trans }}">{{ ui.icon('left') }}</a>
+            <div><b>{{ 'Publications'|trans }}</b><small>@{{ account.acct }}</small></div>
         </header>
         <div class="feed" data-controller="infinite-list">
             {% if has_more_newer %}
-                <div class="more"><a class="btn" href="{{ path('app_profile_feed', {username: account.acct, depuis: (newer|first).publicId, _fragment: 'post-' ~ (newer|first).publicId}) }}">Voir les publications plus récentes</a></div>
+                <div class="more"><a class="btn" href="{{ path('app_profile_feed', {username: account.acct, depuis: (newer|first).publicId, _fragment: 'post-' ~ (newer|first).publicId}) }}">{{ 'Voir les publications plus récentes'|trans }}</a></div>
             {% endif %}
             {% for post in newer %}
                 {{ include('post/_card.html.twig') }}

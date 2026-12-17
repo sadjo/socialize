@@ -183,7 +183,7 @@ final class SlideshowVideoController extends AbstractController
      */
     private function localSlides(array $slides): array
     {
-        $dates = new \IntlDateFormatter('fr_FR', \IntlDateFormatter::LONG, \IntlDateFormatter::NONE);
+        $dates = new \IntlDateFormatter(\Locale::getDefault(), \IntlDateFormatter::LONG, \IntlDateFormatter::NONE);
         $local = [];
         foreach ($slides as $slide) {
             $src = $slide['src'] ?? null;

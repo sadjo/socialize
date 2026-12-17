@@ -21,6 +21,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Notifications du compte : J'aime et commentaires reçus, lus ou non lus, supprimés un à un ou tous ensemble.
@@ -70,11 +71,11 @@ final class NotificationController extends AbstractController
      * Appareil abonné aux notifications (envoyé par le navigateur après l'accord de la personne).
      */
     #[Route('/notifications/appareils', name: 'app_push_subscribe', methods: ['POST'])]
-    public function subscribe(#[MapRequestPayload] PushDevice $device, Request $request): JsonResponse
+    public function subscribe(#[MapRequestPayload] PushDevice $device, Request $request, TranslatorInterface $translator): JsonResponse
     {
         $this->checkDeviceToken($request);
         if (!$device->keys instanceof Payload\PushDeviceKeys) {
-            return $this->json(['error' => 'Clés de chiffrement manquantes.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->json(['error' => $translator->trans('Clés de chiffrement manquantes.')], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
         $this->push->subscribe($this->currentAccount->require(), $device->endpoint, $device->keys->p256dh, $device->keys->auth);
 

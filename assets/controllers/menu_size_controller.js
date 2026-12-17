@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { t } from '../lib/i18n.js';
 
 /*
  * Bouton du logo du menu de gauche (« Réduire le menu » à droite du logo, « Agrandir le menu » dessous) : bascule
@@ -23,7 +24,7 @@ export default class extends Controller {
 
     sync() {
         const reduced = document.documentElement.dataset.menu === 'reduit';
-        const label = reduced ? 'Agrandir le menu' : 'Réduire le menu';
+        const label = reduced ? t('Agrandir le menu') : t('Réduire le menu');
         this.buttonTarget.setAttribute('aria-label', label);
         this.buttonTarget.title = label;
         for (const entry of this.element.closest('nav')?.querySelectorAll('.nav') ?? []) {

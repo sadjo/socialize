@@ -21,6 +21,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Espace Administration : invitations à créer un compte, par e-mail ou par un lien à copier ; révocation d'une
@@ -38,7 +39,7 @@ final class InvitationController extends AbstractController
     }
 
     #[Route('/admin/invitations', name: 'admin_invitations', methods: ['GET', 'POST'])]
-    public function index(Request $request): Response
+    public function index(Request $request, TranslatorInterface $translator): Response
     {
         $form = $this->createForm(InvitationType::class);
         $form->handleRequest($request);
@@ -53,9 +54,11 @@ final class InvitationController extends AbstractController
 
             if (null !== $invitation->getEmail()) {
                 try {
+                    // Dans la langue de l'interface de l'administrateur (celle de la personne invitée est inconnue).
                     $this->mailer->send(new TemplatedEmail()
+                        ->locale($request->getLocale())
                         ->to(new Address($invitation->getEmail()))
-                        ->subject(\sprintf('%s vous invite sur Socialize', $admin->getAccount()->getDisplayName()))
+                        ->subject($translator->trans('%name% vous invite sur Socialize', ['%name%' => $admin->getAccount()->getDisplayName()]))
                         ->htmlTemplate('emails/invitation.html.twig')
                         ->textTemplate('emails/invitation.txt.twig')
                         ->context(['invitation' => $invitation, 'link' => $link, 'inviter' => $admin->getAccount()]));

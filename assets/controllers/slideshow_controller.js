@@ -1,5 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
+import { t } from '../lib/i18n.js';
 
 /*
  * Lecteur du diaporama, pensé pour être projeté (HDMI, recopie AirPlay ou Cast).
@@ -845,7 +846,7 @@ export default class extends Controller {
     formatDate(iso) {
         if (!iso) return '';
         try {
-            return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+            return new Date(iso).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long', year: 'numeric' });
         } catch {
             return '';
         }
@@ -858,9 +859,9 @@ export default class extends Controller {
 
     updateButtons() {
         this.pauseTarget.querySelector('use').setAttribute('href', this.paused ? '#i-play' : '#i-pause');
-        this.pauseTarget.setAttribute('aria-label', this.paused ? 'Reprendre' : 'Mettre en pause');
+        this.pauseTarget.setAttribute('aria-label', this.paused ? t('Reprendre') : t('Mettre en pause'));
         this.muteTarget.querySelector('use').setAttribute('href', this.muted ? '#i-mute' : '#i-volume');
-        this.muteTarget.setAttribute('aria-label', this.muted ? 'Activer le son' : 'Couper le son');
+        this.muteTarget.setAttribute('aria-label', this.muted ? t('Activer le son') : t('Couper le son'));
     }
 
     /* ---------- Commandes : affichage, clavier, gestes ---------- */
@@ -949,7 +950,7 @@ export default class extends Controller {
     setFill(fill) {
         this.element.classList.toggle('fill', fill);
         this.fillTarget.querySelector('use').setAttribute('href', fill ? '#i-fit' : '#i-fill');
-        this.fillTarget.setAttribute('aria-label', fill ? 'Afficher les photos entières' : 'Remplir l’écran');
+        this.fillTarget.setAttribute('aria-label', fill ? t('Afficher les photos entières') : t('Remplir l’écran'));
         this.fillTarget.title = this.fillTarget.getAttribute('aria-label');
     }
 
@@ -980,7 +981,7 @@ export default class extends Controller {
         const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
         this.element.classList.toggle('fullscreen', on);
         this.fullscreenTarget.querySelector('use').setAttribute('href', on ? '#i-shrink' : '#i-expand');
-        this.fullscreenTarget.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran');
+        this.fullscreenTarget.setAttribute('aria-label', on ? t('Quitter le plein écran') : t('Plein écran'));
     }
 
     /* iPhone : explication (app installée), diaporama en pause le temps de la lire. */

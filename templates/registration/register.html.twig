@@ -1,17 +1,17 @@
 {% extends 'layout.html.twig' %}
 
-{% block title %}Créer un compte · Socialize{% endblock %}
+{% block title %}{{ 'Créer un compte'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="auth">
     <a class="logo" href="{{ path('app_home') }}"><span class="logo-mark"></span><span>social<b>ize</b></span></a>
     <section class="card">
-        <h1>Créer un compte</h1>
+        <h1>{{ 'Créer un compte'|trans }}</h1>
         {% if invitation is defined and invitation.invitedBy %}
-            <div class="note">{{ invitation.invitedBy.displayName }} vous invite à rejoindre Socialize. Invitation valable jusqu’au {{ invitation.expiresAt|format_datetime('long', 'short', locale: 'fr') }}.</div>
+            <div class="note">{{ '%name% vous invite à rejoindre Socialize. Invitation valable jusqu’au %date%.'|trans({'%name%': invitation.invitedBy.displayName, '%date%': invitation.expiresAt|format_datetime('long', 'short')}) }}</div>
         {% endif %}
         {% if first_account %}
-            <div class="note">Vous êtes la première personne à s’inscrire : ce compte administrera l’instance.</div>
+            <div class="note">{{ 'Vous êtes la première personne à s’inscrire : ce compte administrera l’instance.'|trans }}</div>
         {% endif %}
         {{ form_start(form, {attr: {class: 'form'}}) }}
             {{ form_errors(form) }}
@@ -20,9 +20,9 @@
             {{ form_row(form.displayName) }}
             {{ form_row(form.password.first) }}
             {{ form_row(form.password.second) }}
-            <button class="btn pri">Créer mon compte</button>
+            <button class="btn pri">{{ 'Créer mon compte'|trans }}</button>
         {{ form_end(form) }}
     </section>
-    <p class="alt">Déjà inscrit ? <a class="lnk" href="{{ login_url ?? path('app_login') }}">Se connecter</a></p>
+    <p class="alt">{{ 'Déjà inscrit ?'|trans }} <a class="lnk" href="{{ login_url ?? path('app_login') }}">{{ 'Se connecter'|trans }}</a></p>
 </div>
 {% endblock %}

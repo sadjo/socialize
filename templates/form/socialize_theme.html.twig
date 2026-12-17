@@ -28,13 +28,13 @@
 {% block form_errors -%}
     {%- if errors|length > 0 -%}
         <ul class="{{ form.parent ? 'field-errors' : 'form-errors' }}">
-            {%- for error in errors -%}<li>{{ error.message }}</li>{%- endfor -%}
+            {%- for error in errors -%}<li>{{ error.message|trans }}</li>{%- endfor -%}
         </ul>
     {%- endif -%}
 {%- endblock form_errors %}
 
 {% block form_help -%}
     {%- if help is not empty -%}
-        <p id="{{ id }}_help" class="help">{{ help }}</p>
+        <p id="{{ id }}_help" class="help">{{ translation_domain is same as(false) ? help : help|trans(help_translation_parameters, translation_domain) }}</p>
     {%- endif -%}
 {%- endblock form_help %}

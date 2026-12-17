@@ -14,13 +14,13 @@
     <a class="logo" href="{{ path('app_home') }}"><span class="logo-mark"></span><span>social<b>ize</b></span></a>
     <section class="card auth-card"{% if mastodon %} data-controller="auth-tabs" data-auth-tabs-forced-value="{{ forced_tab ?? '' }}"{% endif %}>
         {% if adding %}
-            <h1>Ajouter un compte{{ ui.help('premiers-pas', 'plusieurs-comptes', 'les comptes multiples') }}</h1>
-            <p class="small muted">Connectez-vous à un autre compte : vous resterez connecté à @{{ app.user.account.acct }} et passerez de l’un à l’autre depuis le menu.</p>
+            <h1>{{ 'Ajouter un compte'|trans }}{{ ui.help('premiers-pas', 'plusieurs-comptes', 'les comptes multiples'|trans) }}</h1>
+            <p class="small muted">{{ 'Connectez-vous à un autre compte : vous resterez connecté à @%acct% et passerez de l’un à l’autre depuis le menu.'|trans({'%acct%': app.user.account.acct}) }}</p>
         {% else %}
-            <h1>Connexion{{ ui.help('premiers-pas', 'se-connecter', 'la connexion') }}</h1>
+            <h1>{{ 'Connexion'|trans }}{{ ui.help('premiers-pas', 'se-connecter', 'la connexion'|trans) }}</h1>
         {% endif %}
         {% if mastodon %}
-            <div class="seg auth-tabs" role="tablist" aria-label="Type de compte">
+            <div class="seg auth-tabs" role="tablist" aria-label="{{ 'Type de compte'|trans }}">
                 {% for key, label in {mastodon: 'Mastodon', socialize: 'socialize.example'} %}
                     <button type="button" role="tab" id="auth-tab-{{ key }}" aria-controls="auth-panel-{{ key }}" aria-selected="{{ tab == key ? 'true' : 'false' }}"{% if tab != key %} tabindex="-1"{% endif %}
                             data-auth-tabs-target="tab" data-tab="{{ key }}" data-action="auth-tabs#select keydown->auth-tabs#key">{{ label }}</button>
@@ -41,12 +41,12 @@
                  data-controller="mastodon-server" data-mastodon-server-signup-server-value="{{ signup_server }}" data-mastodon-server-signup-url-value="{{ path('app_mastodon_signup') }}">
                 <form method="post" action="{{ path('app_mastodon_login') }}" class="form" data-turbo="false">
                     <div class="field">
-                        <label for="mastodon-server">Serveur Mastodon</label>
+                        <label for="mastodon-server">{{ 'Serveur Mastodon'|trans }}</label>
                         {% if any_server %}
                             <input class="inp" type="text" id="mastodon-server" name="server" value="{{ server }}" list="mastodon-servers" autocapitalize="none" spellcheck="false" required
                                    data-mastodon-server-target="server" data-action="mastodon-server#update">
                             <datalist id="mastodon-servers">{% for item in servers %}<option value="{{ item }}">{% endfor %}</datalist>
-                            <small>Par exemple mastodon.social ou piaille.fr</small>
+                            <small>{{ 'Par exemple mastodon.social ou piaille.fr'|trans }}</small>
                         {% elseif servers|length == 1 %}
                             <input type="hidden" id="mastodon-server" name="server" value="{{ servers|first }}" data-mastodon-server-target="server">
                             <p class="auth-server">{{ servers|first }}</p>
@@ -57,16 +57,16 @@
                         {% endif %}
                     </div>
                     <div class="field">
-                        <label for="mastodon-username">Identifiant</label>
-                        <div class="inp-prefix"><span aria-hidden="true">@</span><input class="inp" type="text" id="mastodon-username" name="username" value="{{ input.username|default('') }}" placeholder="nom" autocomplete="username" autocapitalize="none" spellcheck="false" required{% if tab == 'mastodon' %} autofocus{% endif %}></div>
-                        <small>Votre nom d’utilisateur, sans le @. Le mot de passe se tape ensuite sur la page de votre serveur.</small>
+                        <label for="mastodon-username">{{ 'Identifiant'|trans }}</label>
+                        <div class="inp-prefix"><span aria-hidden="true">@</span><input class="inp" type="text" id="mastodon-username" name="username" value="{{ input.username|default('') }}" placeholder="{{ 'nom'|trans }}" autocomplete="username" autocapitalize="none" spellcheck="false" required{% if tab == 'mastodon' %} autofocus{% endif %}></div>
+                        <small>{{ 'Votre nom d’utilisateur, sans le @. Le mot de passe se tape ensuite sur la page de votre serveur.'|trans }}</small>
                     </div>
                     <input type="hidden" name="_token" value="{{ csrf_token('mastodon-login') }}">
-                    <button class="btn pri">Continuer sur Mastodon</button>
+                    <button class="btn pri">{{ 'Continuer sur Mastodon'|trans }}</button>
                 </form>
                 <p class="auth-links small">
-                    {% if not adding %}<a class="lnk" data-mastodon-server-target="signup"{% if domain is not null and domain == signup_server %} href="{{ path('app_mastodon_signup') }}"{% elseif domain %} href="https://{{ domain }}/auth/sign_up" target="_blank" rel="noopener"{% endif %}>Créer un compte Mastodon</a>{% endif %}
-                    <a class="lnk" data-mastodon-server-target="forgot"{% if domain %} href="https://{{ domain }}/auth/password/new"{% endif %} target="_blank" rel="noopener">Mot de passe Mastodon oublié ?</a>
+                    {% if not adding %}<a class="lnk" data-mastodon-server-target="signup"{% if domain is not null and domain == signup_server %} href="{{ path('app_mastodon_signup') }}"{% elseif domain %} href="https://{{ domain }}/auth/sign_up" target="_blank" rel="noopener"{% endif %}>{{ 'Créer un compte Mastodon'|trans }}</a>{% endif %}
+                    <a class="lnk" data-mastodon-server-target="forgot"{% if domain %} href="https://{{ domain }}/auth/password/new"{% endif %} target="_blank" rel="noopener">{{ 'Mot de passe Mastodon oublié ?'|trans }}</a>
                 </p>
             </div>
         {% endif %}
@@ -77,30 +77,31 @@
                     <ul class="form-errors"><li>{{ error.messageKey|trans(error.messageData, 'security') }}</li></ul>
                 {% endif %}
                 <div class="field">
-                    <label for="identifier">Adresse e-mail ou nom d’utilisateur</label>
+                    <label for="identifier">{{ 'Adresse e-mail ou nom d’utilisateur'|trans }}</label>
                     <input class="inp" type="text" id="identifier" name="identifier" value="{{ last_email }}" autocomplete="username" autocapitalize="none" spellcheck="false" required{% if tab == 'socialize' %} autofocus{% endif %}>
                 </div>
                 <div class="field">
-                    <label for="password">Mot de passe</label>
+                    <label for="password">{{ 'Mot de passe'|trans }}</label>
                     <input class="inp" type="password" id="password" name="password" autocomplete="current-password" required>
                 </div>
-                <label class="row" for="remember_me"><input type="checkbox" class="sw" id="remember_me" name="_remember_me" checked> <span>Rester connecté 30 jours</span></label>
+                <label class="row" for="remember_me"><input type="checkbox" class="sw" id="remember_me" name="_remember_me" checked> <span>{{ 'Rester connecté 30 jours'|trans }}</span></label>
                 <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
-                <button class="btn pri">Se connecter</button>
+                <button class="btn pri">{{ 'Se connecter'|trans }}</button>
             </form>
             <p class="auth-links small">
-                <a class="lnk" href="{{ path('app_forgot_password') }}">Mot de passe oublié ?</a>
-                {% if registration_open and not home_login_only and not adding %}<a class="lnk" href="{{ path('app_register') }}">Créer un compte</a>{% endif %}
+                <a class="lnk" href="{{ path('app_forgot_password') }}">{{ 'Mot de passe oublié ?'|trans }}</a>
+                {% if registration_open and not home_login_only and not adding %}<a class="lnk" href="{{ path('app_register') }}">{{ 'Créer un compte'|trans }}</a>{% endif %}
             </p>
         </div>
-        {% if adding %}<p class="auth-links small"><a class="lnk" href="{{ path('app_home') }}">Annuler et rester sur @{{ app.user.account.acct }}</a></p>{% endif %}
+        {% if adding %}<p class="auth-links small"><a class="lnk" href="{{ path('app_home') }}">{{ 'Annuler et rester sur @%acct%'|trans({'%acct%': app.user.account.acct}) }}</a></p>{% endif %}
+        {{ include('_language.html.twig') }}
     </section>
 
     {# Installation de l'application : la procédure s'ouvre en plein écran (/installer, bouton de retour à la connexion).
        Masqué dans l'application déjà installée (app.css, display-mode standalone ou classe « standalone »). #}
     {% if not adding %}<a class="card install-login" href="{{ path('app_install') }}">
         {{ include('install/_phone_icon.html.twig') }}
-        <span class="grow"><b>Installer l’app sur votre téléphone</b><br><small>Sans magasin d’applications, en quelques touchers.</small></span>
+        <span class="grow"><b>{{ 'Installer l’app sur votre téléphone'|trans }}</b><br><small>{{ 'Sans magasin d’applications, en quelques touchers.'|trans }}</small></span>
         {{ ui.icon('right', 'sm') }}
     </a>{% endif %}
 </div>

@@ -7,6 +7,7 @@ namespace App\Web\Form;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Onglets « Photos et vidéos » / « Texte » d'une nouvelle publication (ici ou sur Mastodon) : champ caché « kind »,
@@ -48,17 +49,20 @@ final class ComposeKind
     }
 
     /**
+     * Le libellé et l'exemple sont traduits à l'affichage par le formulaire ; les attributs data-… (échangés par
+     * compose_controller), eux, sont traduits ici.
+     *
      * @return array<string, string|int>
      */
-    public static function captionAttr(string $kind, string $mediaLabel, string $mediaPlaceholder): array
+    public static function captionAttr(string $kind, string $mediaLabel, string $mediaPlaceholder, TranslatorInterface $translator): array
     {
         return [
             'rows' => self::TEXT === $kind ? 8 : 5,
             'placeholder' => self::TEXT === $kind ? self::TEXT_PLACEHOLDER : $mediaPlaceholder,
-            'data-media-label' => $mediaLabel,
-            'data-text-label' => self::TEXT_LABEL,
-            'data-media-placeholder' => $mediaPlaceholder,
-            'data-text-placeholder' => self::TEXT_PLACEHOLDER,
+            'data-media-label' => $translator->trans($mediaLabel),
+            'data-text-label' => $translator->trans(self::TEXT_LABEL),
+            'data-media-placeholder' => $translator->trans($mediaPlaceholder),
+            'data-text-placeholder' => $translator->trans(self::TEXT_PLACEHOLDER),
         ];
     }
 }

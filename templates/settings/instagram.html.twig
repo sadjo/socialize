@@ -1,49 +1,49 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Instagram · Réglages · Socialize{% endblock %}
+{% block title %}Instagram · {{ 'Réglages'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="page-narrow">
-    <div class="page-h"><div class="grow"><h1>Réglages{{ crosspost ? ui.help('instagram', 'publier-aussi-sur-instagram', 'Instagram') : ui.help('import-instagram', null, 'l’import Instagram') }}</h1><p>Compte {{ handle(account, local_domain) }}</p></div></div>
+    <div class="page-h"><div class="grow"><h1>{{ 'Réglages'|trans }}{{ crosspost ? ui.help('instagram', 'publier-aussi-sur-instagram', 'Instagram') : ui.help('import-instagram', null, 'l’import Instagram'|trans) }}</h1><p>{{ 'Compte %handle%'|trans({'%handle%': handle(account, local_domain)}) }}</p></div></div>
     {{ include('settings/_tabs.html.twig', {current: 'instagram'}) }}
 
     {% if crosspost %}
     <section class="card stack">
-        <h2>Publier aussi sur Instagram</h2>
-        <p class="small">Vos publications et stories peuvent partir aussi sur votre compte Instagram <b>professionnel</b> (Créateur ou Entreprise), au moment de les publier. Instagram ne permet pas de modifier ni de supprimer ces copies depuis Socialize : cela se fait dans l’application Instagram.</p>
+        <h2>{{ 'Publier aussi sur Instagram'|trans }}</h2>
+        <p class="small">{{ 'Vos publications et stories peuvent partir aussi sur votre compte Instagram <b>professionnel</b> (Créateur ou Entreprise), au moment de les publier. Instagram ne permet pas de modifier ni de supprimer ces copies depuis Socialize : cela se fait dans l’application Instagram.'|trans|raw }}</p>
 
         {% if not available and not connection %}
-            <div class="note">{{ ui.icon('plug', 'sm') }}<span>Pour publier automatiquement, réglez ci-dessous l’application Meta à utiliser. En attendant, le bouton « Partager vers Instagram » des publications reste disponible, pour tout compte Instagram.</span></div>
+            <div class="note">{{ ui.icon('plug', 'sm') }}<span>{{ 'Pour publier automatiquement, réglez ci-dessous l’application Meta à utiliser. En attendant, le bouton « Partager vers Instagram » des publications reste disponible, pour tout compte Instagram.'|trans }}</span></div>
         {% elseif connection %}
             <div class="zip">
                 <span class="ico">{{ ui.icon('image') }}</span>
                 <span class="grow">
                     <b>@{{ connection.username }}</b><br>
-                    <small>connecté le {{ connection.connectedAt|format_datetime('long', 'short', locale: 'fr') }}{% if connection.unifiedLogin %} · connexion unifiée · {{ connection.canDelete ? 'publications supprimées aussi sur Instagram quand vous les supprimez ici' : 'suppression sur Instagram impossible : ajoutez le droit instagram_manage_contents à la configuration, puis reconnectez' }}{% else %} · autorisation valable jusqu’au {{ connection.tokenExpiresAt|format_date('long', locale: 'fr') }}, renouvelée automatiquement{% endif %}</small>
+                    <small>{{ 'connecté le %date%'|trans({'%date%': connection.connectedAt|format_datetime('long', 'short')}) }}{% if connection.unifiedLogin %} · {{ 'connexion unifiée'|trans }} · {{ connection.canDelete ? 'publications supprimées aussi sur Instagram quand vous les supprimez ici'|trans : 'suppression sur Instagram impossible : ajoutez le droit instagram_manage_contents à la configuration, puis reconnectez'|trans }}{% else %} · {{ 'autorisation valable jusqu’au %date%, renouvelée automatiquement'|trans({'%date%': connection.tokenExpiresAt|format_date('long')}) }}{% endif %}</small>
                 </span>
                 {% if expired %}
-                    <span class="chip">{{ ui.icon('flag', 'xs') }}À reconnecter</span>
+                    <span class="chip">{{ ui.icon('flag', 'xs') }}{{ 'À reconnecter'|trans }}</span>
                 {% else %}
-                    <span class="chip on">{{ ui.icon('check', 'xs') }}Connecté</span>
+                    <span class="chip on">{{ ui.icon('check', 'xs') }}{{ 'Connecté'|trans }}</span>
                 {% endif %}
             </div>
-            {% if expired %}<p class="field-errors">Instagram n’accepte plus l’autorisation : reconnectez votre compte.</p>{% endif %}
+            {% if expired %}<p class="field-errors">{{ 'Instagram n’accepte plus l’autorisation : reconnectez votre compte.'|trans }}</p>{% endif %}
 
             {% if form %}
                 {{ form_start(form, {attr: {class: 'form'}}) }}
                     <fieldset class="field">
-                        <legend class="lab">{{ form.visibilities.vars.label }}</legend>
+                        <legend class="lab">{{ form.visibilities.vars.label|trans }}</legend>
                         <div class="choices">
                             {% for box in form.visibilities %}
                                 {# Case puis étiquette : la pastille cochée est surlignée (.choices input:checked + label). #}
-                                {{ form_widget(box) }}<label for="{{ box.vars.id }}">{{ box.vars.label }}</label>
+                                {{ form_widget(box) }}<label for="{{ box.vars.id }}">{{ box.vars.label|trans }}</label>
                             {% endfor %}
                         </div>
-                        <p class="help">La case reste modifiable à chaque publication. Sur Instagram, un compte professionnel est public : une publication réservée à vos abonnés y sera visible de tous.</p>
+                        <p class="help">{{ 'La case reste modifiable à chaque publication. Sur Instagram, un compte professionnel est public : une publication réservée à vos abonnés y sera visible de tous.'|trans }}</p>
                     </fieldset>
-                    <label class="chk">{{ form_widget(form.stories) }}<span>{{ form.stories.vars.label }}</span></label>
-                    <div class="navbtns"><span></span><button class="btn pri">Enregistrer les règles</button></div>
+                    <label class="chk">{{ form_widget(form.stories) }}<span>{{ form.stories.vars.label|trans }}</span></label>
+                    <div class="navbtns"><span></span><button class="btn pri">{{ 'Enregistrer les règles'|trans }}</button></div>
                 {{ form_end(form) }}
             {% endif %}
         {% endif %}
@@ -52,52 +52,52 @@
             <div class="row wrap">
                 <form method="post" action="{{ path('app_settings_instagram_connect') }}" data-turbo="false">
                     <input type="hidden" name="_token" value="{{ csrf_token('instagram-connect') }}">
-                    <button class="btn {{ connection ? '' : 'pri' }}">{{ ui.icon('image', 'xs') }}{{ connection ? 'Reconnecter Instagram' : 'Se connecter à Instagram' }}</button>
+                    <button class="btn {{ connection ? '' : 'pri' }}">{{ ui.icon('image', 'xs') }}{{ connection ? 'Reconnecter Instagram'|trans : 'Se connecter à Instagram'|trans }}</button>
                 </form>
                 {% if connection %}
-                    <form method="post" action="{{ path('app_settings_instagram_disconnect') }}" data-turbo-confirm="Déconnecter Instagram ? Les publications déjà envoyées restent sur Instagram.">
+                    <form method="post" action="{{ path('app_settings_instagram_disconnect') }}" data-turbo-confirm="{{ 'Déconnecter Instagram ? Les publications déjà envoyées restent sur Instagram.'|trans }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('instagram-disconnect') }}">
-                        <button class="btn ghost danger">Déconnecter</button>
+                        <button class="btn ghost danger">{{ 'Déconnecter'|trans }}</button>
                     </form>
                 {% endif %}
             </div>
-            <p class="small">{{ own_app ? 'Connexion avec votre application Meta.' : 'Connexion avec l’application Meta de l’instance.' }} Tant qu’elle n’est pas validée par Meta, seuls les comptes Instagram ajoutés comme testeurs de l’application peuvent se connecter.</p>
+            <p class="small">{{ own_app ? 'Connexion avec votre application Meta.'|trans : 'Connexion avec l’application Meta de l’instance.'|trans }} {{ 'Tant qu’elle n’est pas validée par Meta, seuls les comptes Instagram ajoutés comme testeurs de l’application peuvent se connecter.'|trans }}</p>
         {% endif %}
     </section>
     {% endif %}
 
     {% if import is not null %}
     <section class="card stack" id="import">
-        <h2>Importer mon archive Instagram</h2>
-        <p class="small">Récupérez votre historique Instagram : publications, carrousels, vidéos, publications archivées et stories, avec leurs dates d’origine{{ is_granted('ROLE_MASTODON') ? ', publiés sur votre compte Mastodon' }}.</p>
+        <h2>{{ 'Importer mon archive Instagram'|trans }}</h2>
+        <p class="small">{{ is_granted('ROLE_MASTODON') ? 'Récupérez votre historique Instagram : publications, carrousels, vidéos, publications archivées et stories, avec leurs dates d’origine, publiés sur votre compte Mastodon.'|trans : 'Récupérez votre historique Instagram : publications, carrousels, vidéos, publications archivées et stories, avec leurs dates d’origine.'|trans }}</p>
         {% if import.active %}
-            <div class="note">{{ ui.icon('download', 'sm') }}<span>Un import est en cours.</span></div>
-            <div class="navbtns"><span></span><a class="btn pri" href="{{ path('app_import') }}">Reprendre l’import{{ ui.icon('right', 'sm') }}</a></div>
+            <div class="note">{{ ui.icon('download', 'sm') }}<span>{{ 'Un import est en cours.'|trans }}</span></div>
+            <div class="navbtns"><span></span><a class="btn pri" href="{{ path('app_import') }}">{{ 'Reprendre l’import'|trans }}{{ ui.icon('right', 'sm') }}</a></div>
         {% else %}
-            <div class="navbtns"><span></span><a class="btn pri" href="{{ path('app_import') }}">{{ ui.icon('download', 'sm') }}Importer mon archive</a></div>
+            <div class="navbtns"><span></span><a class="btn pri" href="{{ path('app_import') }}">{{ ui.icon('download', 'sm') }}{{ 'Importer mon archive'|trans }}</a></div>
         {% endif %}
     </section>
     {% endif %}
 
     {% if crosspost %}
     <section class="card stack" id="application-meta">
-        <h2>Application Meta</h2>
-        <p class="small">La connexion à Instagram passe par une application Meta (developers.facebook.com, cas d’utilisation « Gérer les messages et le contenu sur Instagram »). Vous pouvez utiliser la vôtre{{ instance_app ? ' à la place de celle de l’instance' }}. Déclarez-y l’adresse de retour <code>{{ redirect_uri }}</code> : pour une application récente (connexion unifiée), dans la configuration et dans Facebook Login for Business › Paramètres › URI de redirection OAuth valides ; pour une application plus ancienne, dans la configuration de l’API avec connexion Instagram.</p>
+        <h2>{{ 'Application Meta'|trans }}</h2>
+        <p class="small">{{ 'La connexion à Instagram passe par une application Meta (developers.facebook.com, cas d’utilisation « Gérer les messages et le contenu sur Instagram »).'|trans }} {{ instance_app ? 'Vous pouvez utiliser la vôtre à la place de celle de l’instance.'|trans : 'Vous pouvez utiliser la vôtre.'|trans }} {{ 'Déclarez-y l’adresse de retour <code>%uri%</code> : pour une application récente (connexion unifiée), dans la configuration et dans Facebook Login for Business › Paramètres › URI de redirection OAuth valides ; pour une application plus ancienne, dans la configuration de l’API avec connexion Instagram.'|trans({'%uri%': redirect_uri|e})|raw }}</p>
         {% if own_app %}
-            <p class="small">{{ ui.icon('check', 'xs') }} Votre application <b>{{ own_app.appId }}</b>{{ own_app.configId ? ' (connexion unifiée, configuration ' ~ own_app.configId ~ ')' }}, enregistrée le {{ own_app.updatedAt|format_datetime('long', 'short', locale: 'fr') }}.</p>
+            <p class="small">{{ ui.icon('check', 'xs') }} {{ own_app.configId ? 'Votre application <b>%app%</b> (connexion unifiée, configuration %config%), enregistrée le %date%.'|trans({'%app%': own_app.appId|e, '%config%': own_app.configId|e, '%date%': own_app.updatedAt|format_datetime('long', 'short')|e})|raw : 'Votre application <b>%app%</b>, enregistrée le %date%.'|trans({'%app%': own_app.appId|e, '%date%': own_app.updatedAt|format_datetime('long', 'short')|e})|raw }}</p>
         {% elseif instance_app %}
-            <p class="small">Aucune application à vous : celle de l’instance est utilisée.</p>
+            <p class="small">{{ 'Aucune application à vous : celle de l’instance est utilisée.'|trans }}</p>
         {% endif %}
         {{ form_start(app_form, {attr: {class: 'form'}}) }}
             {{ form_row(app_form.appId) }}
             {{ form_row(app_form.secret) }}
             {{ form_row(app_form.configId) }}
-            <div class="navbtns"><span></span><button class="btn pri">Enregistrer l’application</button></div>
+            <div class="navbtns"><span></span><button class="btn pri">{{ 'Enregistrer l’application'|trans }}</button></div>
         {{ form_end(app_form) }}
         {% if own_app %}
-            <form method="post" action="{{ path('app_settings_instagram_app_remove') }}" data-turbo-confirm="Retirer votre application Meta ? Votre connexion Instagram actuelle reste valable{{ instance_app ? ' ; une nouvelle connexion utilisera l’application de l’instance' }}.">
+            <form method="post" action="{{ path('app_settings_instagram_app_remove') }}" data-turbo-confirm="{{ instance_app ? 'Retirer votre application Meta ? Votre connexion Instagram actuelle reste valable ; une nouvelle connexion utilisera l’application de l’instance.'|trans : 'Retirer votre application Meta ? Votre connexion Instagram actuelle reste valable.'|trans }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('instagram-app-remove') }}">
-                <button class="btn ghost danger">Retirer mon application</button>
+                <button class="btn ghost danger">{{ 'Retirer mon application'|trans }}</button>
             </form>
         {% endif %}
     </section>

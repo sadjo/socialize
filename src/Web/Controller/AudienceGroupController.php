@@ -82,7 +82,8 @@ final class AudienceGroupController extends AbstractController
             $data = $form->getData();
             $this->groups->rename($group, $data['name']);
             $this->groups->setMembers($group, $data['members']);
-            $this->addFlash('success', \sprintf('Groupe « %s » enregistré (%d membre%s).', $group->getName(), \count($group->getMembers()), \count($group->getMembers()) > 1 ? 's' : ''));
+            $members = \count($group->getMembers());
+            $this->addFlash('success', \sprintf($members > 1 ? 'Groupe « %s » enregistré (%d membres).' : 'Groupe « %s » enregistré (%d membre).', $group->getName(), $members));
 
             return $this->redirectToRoute('app_settings_groups', status: Response::HTTP_SEE_OTHER);
         }

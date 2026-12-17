@@ -41,6 +41,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class StoryController extends AbstractController
 {
@@ -161,7 +162,7 @@ final class StoryController extends AbstractController
      * et passe aux autres dans l'ordre de la page « Mes stories ».
      */
     #[Route('/stories/archives/{id}', name: 'app_story_archive', requirements: ['id' => self::ID], methods: ['GET'])]
-    public function archive(string $id): Response
+    public function archive(string $id, TranslatorInterface $translator): Response
     {
         $account = $this->currentAccount->require();
         $story = $this->stories->findByPublicId($id);
@@ -175,8 +176,8 @@ final class StoryController extends AbstractController
         }
 
         return $this->render('story/viewer.html.twig', [
-            'data' => $this->viewerData->build([new StoryGroup($account, $stories)], 0, $this->generateUrl('app_story_manage'), $account, startStory: $id, label: 'Archives'),
-            'title' => 'Archives',
+            'data' => $this->viewerData->build([new StoryGroup($account, $stories)], 0, $this->generateUrl('app_story_manage'), $account, startStory: $id, label: $translator->trans('Archives')),
+            'title' => $translator->trans('Archives'),
         ]);
     }
 

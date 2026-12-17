@@ -3,6 +3,8 @@ framework:
         # The paths to make available to the asset mapper.
         paths:
             - assets/
+            # Traductions pour JavaScript, exportées par ux-translator au réchauffage du cache.
+            - var/translations/
         missing_import_mode: strict
 
 when@prod:

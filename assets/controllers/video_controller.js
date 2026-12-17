@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { SOUND_EVENT, playAlone, setSound, soundOn } from '../lib/sound.js';
+import { t } from '../lib/i18n.js';
 
 /*
  * Vidéo dans un fil, comme sur Instagram : l'affiche d'abord, lecture dès que la vidéo est bien
@@ -236,6 +237,6 @@ export default class extends Controller {
         const muted = this.video ? this.video.muted : (this.silent || !soundOn());
         this.element.classList.toggle('muted', muted);
         this.soundTarget.setAttribute('aria-pressed', String(!muted));
-        this.soundTarget.setAttribute('aria-label', muted ? 'Activer le son' : 'Couper le son');
+        this.soundTarget.setAttribute('aria-label', muted ? t('Activer le son') : t('Couper le son'));
     }
 }

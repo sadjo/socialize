@@ -7,11 +7,11 @@
 <rect class="sh" x="42" y="38" width="162" height="188" rx="10"/>
 <rect class="u" x="40" y="36" width="162" height="188" rx="10"/>
 {% for x in [60, 90, 120, 150, 180] %}<circle class="b" cx="{{ x }}" cy="52" r="6"/>{% endfor %}
-{{ s.row(40, 66, 162, 'Nouvel onglet') }}
-{{ s.row(40, 90, 162, 'Onglet privé') }}
-{{ s.row(40, 114, 162, 'Historique') }}
-{{ s.row(40, 138, 162, 'Téléchargements') }}
-{{ s.row(40, 162, 162, 'Favoris') }}
-{{ s.row(40, 192, 162, 'Ajouter à l’écran d’accueil', true) }}
+{{ s.row(40, 66, 162, 'Nouvel onglet'|trans) }}
+{{ s.row(40, 90, 162, 'Onglet privé'|trans) }}
+{{ s.row(40, 114, 162, 'Historique'|trans) }}
+{{ s.row(40, 138, 162, 'Téléchargements'|trans) }}
+{{ s.row(40, 162, 162, 'Favoris'|trans) }}
+{{ s.row(40, 192, 162, 'Ajouter à l’écran d’accueil'|trans, true) }}
 <rect class="b" x="80" y="374" width="60" height="4" rx="2"/>
 {% endblock %}

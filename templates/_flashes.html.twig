@@ -1,11 +1,12 @@
-{# Messages d'information seulement : les autres (lien d'invitation…) sont affichés par leur page. #}
+{# Messages d'information seulement : les autres (lien d'invitation…) sont affichés par leur page. Messages en
+   français, traduits ici (catalogues et modèles, voir App\Web\I18n\PatternTranslator). #}
 {% import '_macros.html.twig' as ui %}
 {% set flashes = app.flashes(['success', 'error']) %}
 {% if flashes is not empty %}
     <div class="flashes" role="status">
         {% for type, messages in flashes %}
             {% for message in messages %}
-                <div class="flash {{ type }}">{{ ui.icon(type == 'error' ? 'flag' : 'check', 'sm') }}<span>{{ message }}</span></div>
+                <div class="flash {{ type }}">{{ ui.icon(type == 'error' ? 'flag' : 'check', 'sm') }}<span>{{ message|trans }}</span></div>
             {% endfor %}
         {% endfor %}
     </div>
