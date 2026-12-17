@@ -7,10 +7,13 @@ namespace App\Media\Application\Story;
 use App\Core\Domain\Media\MediaAttachment;
 use App\Core\Domain\Music\MusicTrack;
 use App\Core\Domain\Story\Story;
+use App\Core\Domain\Story\StoryLayers;
+use App\Core\Domain\Story\StorySticker;
 use App\Media\Application\MediaProcessingException;
 use App\Media\Infrastructure\StoryCompositor;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 
@@ -26,8 +29,36 @@ final readonly class StoryRenderer
     public function __construct(
         private FilesystemOperator $derivativesStorage,
         private StoryCompositor $compositor,
+        private StickerLibrary $stickers,
+        private LoggerInterface $logger,
         private Filesystem $filesystem = new Filesystem(),
     ) {
+    }
+
+    /**
+     * Copie sur l'instance les images des stickers (bibliothèques libres), avec les copies du média ; une image
+     * introuvable est retirée de la story.
+     */
+    public function storeStickers(MediaAttachment $media, StoryLayers $layers): StoryLayers
+    {
+        $count = 0;
+        foreach ($layers->layers as $index => $layer) {
+            if (!$layer instanceof StorySticker || !$layer->needsFile()) {
+                continue;
+            }
+            try {
+                $file = $this->stickers->file((string) $layer->source, (string) $layer->ref);
+                $name = MediaAttachment::DERIVATIVE_STICKER.$count++;
+                $path = $this->path($media, $name, $file->extension());
+                $this->derivativesStorage->write($path, $file->bytes);
+                $media->addDerivatives([$name => $path]);
+                $layers = $layers->replace($index, $layer->stored($path, $file->credit, $file->height / max(1, $file->width), $file->animated));
+            } catch (StickerUnavailable|FilesystemException $e) {
+                $this->logger->warning('Sticker non copié', ['source' => $layer->source, 'ref' => $layer->ref, 'exception' => $e]);
+            }
+        }
+
+        return $layers->withoutMissingFiles();
     }
 
     /**
@@ -52,7 +83,10 @@ final readonly class StoryRenderer
      */
     public function needed(Story $story): bool
     {
-        return null !== $story->getMedia()?->getDerivative(MediaAttachment::DERIVATIVE_OVERLAY) || $story->getMusic() instanceof MusicTrack;
+        return null !== $story->getMedia()?->getDerivative(MediaAttachment::DERIVATIVE_OVERLAY)
+            || $story->getMusic() instanceof MusicTrack
+            || !$story->getFilter()->isOriginal()
+            || [] !== array_filter($story->getLayers()->stickers(), static fn (StorySticker $s): bool => $s->animated);
     }
 
     /**
@@ -72,19 +106,28 @@ final readonly class StoryRenderer
             $overlay = $this->local($media->getDerivative(MediaAttachment::DERIVATIVE_OVERLAY), $dir.'/overlay.png');
             $track = $story->getMusic();
             $music = $track instanceof MusicTrack ? ['path' => (string) $this->local($track->getPath(), $dir.'/music.m4a'), 'start' => $story->getMusicStart()] : null;
+            $filter = $story->getFilter()->isOriginal() ? null : $story->getFilter()->transform();
+            // GIF animés : incrustés par le serveur (le calque du navigateur n'en garde qu'une image).
+            $animated = [];
+            foreach ($story->getLayers()->stickers() as $i => $sticker) {
+                if ($sticker->animated && null !== $sticker->path) {
+                    $animated[] = ['file' => (string) $this->local($sticker->path, \sprintf('%s/sticker-%d.gif', $dir, $i)), 'x' => $sticker->x, 'y' => $sticker->y, 'size' => $sticker->size, 'rotation' => $sticker->rotation];
+                }
+            }
 
             if ($media->isVideo()) {
                 $input = (string) $this->local($media->getDerivative(MediaAttachment::DERIVATIVE_VIDEO), $dir.'/input.mp4');
                 $output = $dir.'/story.mp4';
-                $this->compositor->video($input, $overlay, $music, $media->getDuration() ?? 0.0, $story->getVideoVolume(), false !== $media->hasAudio(), $output);
+                $this->compositor->video($input, $overlay, $music, $media->getDuration() ?? 0.0, $story->getVideoVolume(), false !== $media->hasAudio(), $output, $filter, $animated);
             } else {
                 $input = (string) $this->local($media->getDerivative(MediaAttachment::DERIVATIVE_LARGE), $dir.'/input.webp');
                 $output = $dir.'/story.jpg';
-                $this->compositor->still($input, $overlay, $output);
+                // Avec musique, les GIF animés sont incrustés dans la vidéo, pas dans l'image fixe.
+                $this->compositor->still($input, $overlay, $output, $filter, null === $music ? $animated : []);
                 if (null !== $music) {
                     $still = $output;
                     $output = $dir.'/story.mp4';
-                    $this->compositor->stillWithMusic($still, $music, self::PHOTO_WITH_MUSIC, $output);
+                    $this->compositor->stillWithMusic($still, $music, self::PHOTO_WITH_MUSIC, $output, $animated);
                 }
             }
 

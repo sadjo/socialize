@@ -31,6 +31,8 @@ final readonly class OpenverseClient
         #[Autowire(service: 'openverse.http_client')]
         private HttpClientInterface $client,
         private CacheInterface $openverseCache,
+        #[Autowire(env: 'DEFAULT_URI')]
+        private string $instanceUrl = 'http://localhost',
     ) {
     }
 
@@ -181,6 +183,95 @@ final readonly class OpenverseClient
         } finally {
             fclose($out);
         }
+    }
+
+    /**
+     * Images libres (licences CC0, CC BY, CC BY-SA, domaine public) pour les stickers : illustrations PNG et GIF
+     * (souvent détourées), ou seulement des GIF ($gif).
+     *
+     * @return list<array<mixed>>
+     */
+    public function images(string $query, bool $gif = false): array
+    {
+        $query = trim($query);
+        if ('' === $query) {
+            return [];
+        }
+
+        /** @var list<array<mixed>> $results */
+        $results = $this->openverseCache->get('openverse.images.'.($gif ? 'gif.' : '').hash('xxh128', mb_strtolower($query)), function (ItemInterface $item) use ($query, $gif): array {
+            $item->expiresAfter(3600);
+            $filters = $gif ? ['extension' => 'gif'] : ['extension' => 'png,gif', 'category' => 'illustration'];
+            $data = $this->json('images/', ['q' => $query, 'license' => 'cc0,pdm,by,by-sa', 'mature' => 'false', 'page_size' => self::PAGE_SIZE] + $filters);
+
+            return array_values(array_filter(\is_array($data['results'] ?? null) ? $data['results'] : [], \is_array(...)));
+        });
+
+        return $results;
+    }
+
+    /**
+     * Fiche d'une image.
+     *
+     * @return array<mixed>
+     */
+    public function image(string $id): array
+    {
+        if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) {
+            throw new OpenverseException('Image introuvable sur Openverse.');
+        }
+
+        /** @var array<mixed> $data */
+        $data = $this->openverseCache->get('openverse.image.'.strtolower($id), function (ItemInterface $item) use ($id): array {
+            $item->expiresAfter(self::TRACK_TTL);
+
+            return $this->json('images/'.strtolower($id).'/');
+        });
+
+        return $data;
+    }
+
+    /**
+     * Vignette d'une image (petite, mise à l'échelle par Openverse).
+     */
+    public function thumbnailBytes(string $id): string
+    {
+        if (!preg_match('/^[0-9a-f-]{36}$/i', $id)) {
+            throw new OpenverseException('Vignette introuvable.');
+        }
+
+        return $this->fetch(self::API.'images/'.strtolower($id).'/thumb/', 2 * 1024 * 1024);
+    }
+
+    /**
+     * Télécharge un fichier en mémoire (image d'un sticker), dans la limite de $max octets.
+     */
+    public function fetch(string $url, int $max): string
+    {
+        if (!\in_array(parse_url($url, \PHP_URL_SCHEME), ['http', 'https'], true)) {
+            throw new OpenverseException('Fichier introuvable.');
+        }
+        try {
+            // Wikimedia (source de beaucoup d'images d'Openverse) refuse les clients sans User-Agent descriptif, avec une
+            // adresse : celle de l'instance, comme le font les serveurs du fédivers.
+            $response = $this->client->request('GET', $url, ['timeout' => 20, 'max_duration' => 60, 'max_redirects' => 5, 'headers' => ['User-Agent' => \sprintf('Socialize/1.0 (+%s) symfony-http-client', rtrim($this->instanceUrl, '/').'/')]]);
+            if (200 !== $response->getStatusCode()) {
+                $response->cancel();
+                throw new OpenverseException(\sprintf('Le fichier n’a pas pu être téléchargé (%d).', $response->getStatusCode()));
+            }
+            $bytes = '';
+            foreach ($this->client->stream($response) as $chunk) {
+                $bytes .= $chunk->getContent();
+                if (\strlen($bytes) > $max) {
+                    $response->cancel();
+                    throw new OpenverseException('Ce fichier est trop volumineux.');
+                }
+            }
+        } catch (ExceptionInterface $e) {
+            throw new OpenverseException('Le fichier n’a pas pu être téléchargé.', $e->getCode(), previous: $e);
+        }
+
+        return $bytes;
     }
 
     private function trackKey(string $id): string

@@ -10,6 +10,8 @@ use App\Core\Domain\Media\MediaAttachment;
 use App\Core\Domain\Music\MusicChoice;
 use App\Core\Domain\Music\MusicTrack;
 use App\Core\Domain\Story\Highlight;
+use App\Core\Domain\Story\Story;
+use App\Core\Domain\Story\StorySticker;
 use App\Crosspost\Meta\Domain\InstagramCrosspost;
 use App\Crosspost\Meta\Infrastructure\Doctrine\InstagramCrosspostRepository;
 use App\Media\Application\MediaUrls;
@@ -73,7 +75,10 @@ final readonly class StoryViewerData
                     ] : null,
                     'text' => $story->getText(),
                     // Textes posés dans l'éditeur, placés dans le cadre 9:16 (assets/lib/story_layers.js).
-                    'layers' => $story->getLayers()->toArray(),
+                    'layers' => $this->layers($story),
+                    // Filtre de couleur (propriété CSS filter) et crédits des images des stickers.
+                    'filter' => $story->getFilter()->css(),
+                    'credits' => array_values(array_unique(array_filter(array_map(static fn (StorySticker $s): ?string => $s->credit, $story->getLayers()->stickers())))),
                     'ago' => $this->twig->ago($story->getCreatedAt()),
                     'seen' => isset($group->seen[$story->getPublicId()]),
                     'seenUrl' => null !== $viewToken && !$own ? $this->router->generate('app_story_seen', ['id' => $story->getPublicId()]) : null,
@@ -112,9 +117,26 @@ final readonly class StoryViewerData
     }
 
     /**
+     * Calques de la visionneuse : l'adresse publique de l'image de chaque sticker remplace son chemin.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function layers(Story $story): array
+    {
+        return array_map(function (array $layer): array {
+            if (isset($layer['path']) && \is_string($layer['path'])) {
+                $layer['src'] = $this->urls->path($layer['path']);
+            }
+            unset($layer['path'], $layer['source'], $layer['ref']);
+
+            return $layer;
+        }, $story->getLayers()->toArray());
+    }
+
+    /**
      * @return array{status: string, permalink: ?string}|null
      */
-    private function instagram(\App\Core\Domain\Story\Story $story): ?array
+    private function instagram(Story $story): ?array
     {
         $crosspost = $this->crossposts->forStory($story);
 

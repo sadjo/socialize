@@ -71,6 +71,10 @@ class Story
     #[ORM\Column(options: ['default' => 0])]
     private int $musicStart = 0;
 
+    /** Filtre de couleur du média. */
+    #[ORM\Column(length: 20, enumType: StoryFilter::class, options: ['default' => 'original'])]
+    private StoryFilter $filter = StoryFilter::Original;
+
     /**
      * Story vidéo avec musique : volume du son d'origine sous la musique, en pour cent (0 : coupé).
      */
@@ -137,7 +141,7 @@ class Story
 
     public function getLayers(): StoryLayers
     {
-        return StoryLayers::fromArray($this->layers ?? []);
+        return StoryLayers::fromArray($this->layers ?? [], trusted: true);
     }
 
     /**
@@ -253,6 +257,16 @@ class Story
         $this->music = $choice?->track;
         $this->musicStart = $choice->start ?? 0;
         $this->videoVolume = \in_array($videoVolume, self::VIDEO_VOLUMES, true) ? $videoVolume : 0;
+    }
+
+    public function getFilter(): StoryFilter
+    {
+        return $this->filter;
+    }
+
+    public function applyFilter(StoryFilter $filter): void
+    {
+        $this->filter = $filter;
     }
 
     public function getVideoVolume(): int

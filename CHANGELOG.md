@@ -16,6 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Stories: sharing to Instagram (share sheet or automatic posting) sends the story as you see it, texts burnt in and
   music mixed into the sound; a photo with music becomes a 15-second video, a video is cut at 60 seconds. With music,
   a video story's own sound can be muted, kept in the background or at full volume
+- Stories: stickers (emojis, mention linking to the profile, hashtag, place, time, and free images and animated GIFs
+  from OpenMoji and Openverse, searched and relayed by the server, copied when publishing, credited in the viewer)
+  and eight colour filters, chosen from a preview strip or by swiping the story; both are burnt into the shared file
 
 ## [0.9.100] - 2026-12-17
 

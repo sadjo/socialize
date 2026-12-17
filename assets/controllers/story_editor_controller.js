@@ -1,6 +1,15 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
-import { ALIGNS, BACKGROUNDS, COLORS, FONTS, MAX_LAYERS, MAX_LENGTH, MAX_SIZE, MIN_SIZE, clamp, layerElement, newText, rasterize } from '../lib/story_layers.js';
+import { ALIGNS, BACKGROUNDS, COLORS, EMOJIS, FONTS, MAX_LAYERS, MAX_LENGTH, MAX_SIZE, MAX_STICKERS, MIN_SIZE, clamp, layerElement, newSticker, newText, rasterize, stickerElement } from '../lib/story_layers.js';
+
+// Taille d'un sticker (part de la largeur du cadre) : bornes de StorySticker.
+const STICKER_MIN = 0.03;
+const STICKER_MAX = 0.9;
+// Balayage horizontal du cadre (pixels) qui change de filtre.
+const SWIPE = 50;
+
+// Calque à garder : un sticker, ou un texte non vide.
+const visible = (layer) => layer.type === 'sticker' || layer.content.trim() !== '';
 
 // Déplacement (en pixels) au-delà duquel un appui sur un texte devient un glissement.
 const DRAG_THRESHOLD = 6;
@@ -14,21 +23,28 @@ const KEY_STEP = 0.01;
  *   sur un texte le modifie, on le fait glisser pour le déplacer, on le pince à deux doigts pour l'agrandir ou le
  *   faire pivoter (ou curseurs Taille et Rotation), on le dépose sur la corbeille pour le retirer.
  * - Panneau du texte sélectionné : contenu, police, fond, alignement, couleur.
+ * - Stickers : emojis, mention, hashtag, heure, lieu, images et GIF des bibliothèques libres (OpenMoji, Openverse),
+ *   cherchés et relayés par le serveur ; placés comme les textes.
+ * - Filtres : bandeau d'aperçus sous la story, ou balayage horizontal du cadre ; un champ caché les envoie.
  * - Les textes partent en JSON dans un champ caché : une liste par story, dans l'ordre des médias (StoryLayersType).
  * - À l'envoi, les textes de chaque story sont aussi dessinés en PNG 1080×1920 (« overlay-<position>.png »), que le
  *   serveur incruste dans la story à partager (avec la musique).
  */
 export default class extends Controller {
-    static targets = ['field', 'overlays', 'editor', 'thumbs', 'stage', 'media', 'layers', 'trash', 'panel', 'input', 'fonts', 'backgrounds', 'aligns', 'colors', 'size', 'rotation', 'add', 'count'];
+    static targets = ['field', 'overlays', 'filters', 'editor', 'thumbs', 'stage', 'media', 'layers', 'trash', 'panel', 'input', 'fonts', 'backgrounds', 'aligns', 'colors', 'size', 'rotation', 'add', 'count', 'filterStrip', 'picker', 'pickerTab', 'pickerPanel', 'emojis', 'emojiInput', 'mentionInput', 'hashtagInput', 'locationInput', 'query', 'source', 'results', 'searchStatus'];
+    static values = { filterList: { type: Array, default: [] }, searchUrl: String };
 
     connect() {
         this.items = [];
         this.texts = new Map(); // uid du média → liste de calques
+        this.filterOf = new Map(); // uid du média → filtre
+        this.library = 'openmoji'; // bibliothèque de stickers choisie
         this.current = null; // uid du média affiché
         this.selected = -1; // calque sélectionné
         this.pointers = new Map();
         this.gesture = null;
         this.buildTools();
+        this.buildEmojis();
         this.renderEditor();
     }
 
@@ -51,6 +67,7 @@ export default class extends Controller {
         this.items = items;
         const uids = new Set(items.map((item) => item.uid));
         [...this.texts.keys()].forEach((uid) => { if (!uids.has(uid)) this.texts.delete(uid); });
+        [...this.filterOf.keys()].forEach((uid) => { if (!uids.has(uid)) this.filterOf.delete(uid); });
         if (!uids.has(this.current)) {
             this.current = items[0]?.uid ?? null;
             this.selected = -1;
@@ -74,12 +91,12 @@ export default class extends Controller {
     create(layer) {
         if (this.current === null) return;
         this.prune();
-        if (this.layers.length >= MAX_LAYERS) {
+        if (this.layers.filter((l) => l.type === 'text').length >= MAX_LAYERS) {
             this.countTarget.textContent = `${MAX_LAYERS} textes au plus par story.`;
             return;
         }
         // Mêmes police, fond et couleur que le texte précédent, pour enchaîner plusieurs textes du même style.
-        const last = this.layers.at(-1);
+        const last = this.layers.filter((l) => l.type === 'text').at(-1);
         this.layers.push(last ? { ...layer, font: last.font, background: last.background, color: last.color, align: last.align } : layer);
         this.select(this.layers.length - 1, true);
     }
@@ -108,7 +125,7 @@ export default class extends Controller {
 
     prune() {
         if (this.current === null) return;
-        const kept = this.layers.filter((layer, index) => layer.content.trim() !== '' || index === this.selected);
+        const kept = this.layers.filter((layer, index) => visible(layer) || index === this.selected);
         this.texts.set(this.current, kept);
         if (this.selected >= kept.length) this.selected = -1;
         this.save();
@@ -123,7 +140,7 @@ export default class extends Controller {
         const name = element.dataset.name;
         const value = element.dataset.value ?? element.value;
         if (name === 'content') layer.content = value.slice(0, MAX_LENGTH);
-        else if (name === 'size') layer.size = clamp(Number(value), MIN_SIZE, MAX_SIZE);
+        else if (name === 'size') layer.size = this.clampSize(layer, Number(value));
         else if (name === 'rotation') layer.rotation = clamp(Number(value), -180, 180);
         else layer[name] = value;
         this.updateLayer();
@@ -164,7 +181,7 @@ export default class extends Controller {
             const [a, b] = [...this.pointers.values()];
             const scale = Math.hypot(a.x - b.x, a.y - b.y) / (gesture.distance || 1);
             const turn = ((Math.atan2(b.y - a.y, b.x - a.x) - gesture.angle) * 180) / Math.PI;
-            this.layer.size = clamp(gesture.size * scale, MIN_SIZE, MAX_SIZE);
+            this.layer.size = this.clampSize(this.layer, gesture.size * scale);
             this.layer.rotation = Math.round(((((gesture.rotation + turn) % 360) + 540) % 360) - 180);
             this.updateLayer();
             return;
@@ -206,6 +223,9 @@ export default class extends Controller {
             }
             // Simple appui sur un texte : on le modifie.
             if (!gesture.moved) this.select(gesture.index, true);
+        } else if (gesture.type === 'stage' && event.type === 'pointerup' && Math.abs(event.clientX - gesture.startX) > SWIPE && Math.abs(event.clientX - gesture.startX) > 1.5 * Math.abs(event.clientY - gesture.startY)) {
+            // Balayage horizontal : filtre suivant ou précédent, comme sur Instagram.
+            this.shiftFilter(event.clientX < gesture.startX ? 1 : -1);
         } else if (gesture.type === 'stage' && event.type === 'pointerup') {
             // Appui sur la story : ferme le texte en cours, sinon en ajoute un à cet endroit.
             if (this.selected >= 0) {
@@ -227,7 +247,7 @@ export default class extends Controller {
         const index = [...this.layersTarget.children].indexOf(node);
         const layer = this.layers[index];
         if (!layer) return;
-        layer.size = clamp(layer.size * (event.deltaY < 0 ? 1.06 : 1 / 1.06), MIN_SIZE, MAX_SIZE);
+        layer.size = this.clampSize(layer, layer.size * (event.deltaY < 0 ? 1.06 : 1 / 1.06));
         if (index !== this.selected) this.select(index);
         this.updateLayer();
         this.renderPanel();
@@ -271,7 +291,7 @@ export default class extends Controller {
      */
     async submit(event) {
         if (this.rasterized || !this.hasOverlaysTarget) return;
-        const stories = this.items.map((item) => (this.texts.get(item.uid) || []).filter((layer) => layer.content.trim() !== ''));
+        const stories = this.items.map((item) => (this.texts.get(item.uid) || []).filter(visible));
         if (!stories.some((layers) => layers.length > 0)) return;
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -292,8 +312,13 @@ export default class extends Controller {
 
     /* Champ caché : une liste de textes (non vides) par story, dans l'ordre des médias. */
     save() {
-        const value = this.items.map((item) => (this.texts.get(item.uid) || []).filter((layer) => layer.content.trim() !== '').map((layer) => ({ ...layer, content: layer.content.trim() })));
+        // Le navigateur n'envoie que la référence des images (source, ref) : le serveur les copie lui-même.
+        const value = this.items.map((item) => (this.texts.get(item.uid) || []).filter(visible).map(({ src, animated, ...layer }) => ({ ...layer, content: layer.content.trim() })));
         this.fieldTarget.value = value.some((layers) => layers.length > 0) ? JSON.stringify(value) : '';
+        if (this.hasFiltersTarget) {
+            const filters = this.items.map((item) => this.filterOf.get(item.uid) || 'original');
+            this.filtersTarget.value = filters.some((f) => f !== 'original') ? filters.join(',') : '';
+        }
     }
 
     renderEditor() {
@@ -307,6 +332,7 @@ export default class extends Controller {
         }
         this.renderThumbs();
         this.renderMedia();
+        this.renderFilters();
         this.renderLayers();
         this.renderPanel();
     }
@@ -320,8 +346,8 @@ export default class extends Controller {
             button.className = `st-thumb${item.uid === this.current ? ' on' : ''}`;
             button.dataset.uid = item.uid;
             button.dataset.action = 'story-editor#choose';
-            const count = (this.texts.get(item.uid) || []).filter((layer) => layer.content.trim() !== '').length;
-            button.setAttribute('aria-label', `Story ${index + 1}${count ? ` (${count} texte${count > 1 ? 's' : ''})` : ''}`);
+            const count = (this.texts.get(item.uid) || []).filter(visible).length;
+            button.setAttribute('aria-label', `Story ${index + 1}${count ? ` (${count} élément${count > 1 ? 's' : ''})` : ''}`);
             button.setAttribute('aria-pressed', String(item.uid === this.current));
             const media = document.createElement(item.video ? 'video' : 'img');
             if (item.src) media.src = item.src;
@@ -347,15 +373,24 @@ export default class extends Controller {
         }
         media.draggable = false;
         this.mediaTarget.replaceChildren(media);
+        this.applyFilter();
     }
 
     renderLayers() {
         const layers = this.layers;
         this.layersTarget.replaceChildren(...layers.map((layer, index) => this.layerNode(layer, index)));
-        this.addTarget.disabled = this.current === null || layers.length >= MAX_LAYERS;
+        this.addTarget.disabled = this.current === null || layers.filter((l) => l.type === 'text').length >= MAX_LAYERS;
     }
 
     layerNode(layer, index, node = null) {
+        if (layer.type === 'sticker') {
+            const sticker = stickerElement(layer, node);
+            sticker.classList.toggle('on', index === this.selected);
+            sticker.tabIndex = 0;
+            sticker.setAttribute('role', 'button');
+            sticker.setAttribute('aria-label', `Sticker ${layer.kind === 'image' ? 'image' : `« ${layer.content} »`} : flèches pour le déplacer, Suppr pour le retirer`);
+            return sticker;
+        }
         const element = layerElement(layer, node);
         element.classList.toggle('on', index === this.selected);
         element.classList.toggle('empty', layer.content === '');
@@ -374,9 +409,17 @@ export default class extends Controller {
     renderPanel() {
         const layer = this.layer;
         this.panelTarget.hidden = !layer;
-        const count = this.layers.filter((l) => l.content.trim() !== '').length;
-        this.countTarget.textContent = this.current === null ? '' : `${count} texte${count > 1 ? 's' : ''} sur cette story`;
+        const texts = this.layers.filter((l) => l.type === 'text' && l.content.trim() !== '').length;
+        const stickers = this.layers.filter((l) => l.type === 'sticker').length;
+        this.countTarget.textContent = this.current === null ? '' : `${texts} texte${texts > 1 ? 's' : ''}, ${stickers} sticker${stickers > 1 ? 's' : ''}`;
         if (!layer) return;
+        const sticker = layer.type === 'sticker';
+        this.panelTarget.classList.toggle('is-sticker', sticker);
+        this.sizeTarget.min = sticker ? STICKER_MIN : MIN_SIZE;
+        this.sizeTarget.max = sticker ? STICKER_MAX : MAX_SIZE;
+        this.sizeTarget.value = layer.size;
+        this.rotationTarget.value = layer.rotation;
+        if (sticker) return;
         if (this.inputTarget.value !== layer.content) this.inputTarget.value = layer.content;
         this.sizeTarget.value = layer.size;
         this.rotationTarget.value = layer.rotation;
@@ -389,6 +432,196 @@ export default class extends Controller {
         mark(this.backgroundsTarget, layer.background);
         mark(this.alignsTarget, layer.align);
         mark(this.colorsTarget, layer.color);
+    }
+
+    clampSize(layer, size) {
+        return layer.type === 'sticker' ? clamp(size, STICKER_MIN, STICKER_MAX) : clamp(size, MIN_SIZE, MAX_SIZE);
+    }
+
+    /* Filtres : aperçus de la story choisie, chacun avec son filtre. */
+    renderFilters() {
+        if (!this.hasFilterStripTarget) return;
+        const item = this.items.find((i) => i.uid === this.current);
+        const chosen = this.filterOf.get(this.current) || 'original';
+        this.filterStripTarget.hidden = !item;
+        if (!item) return;
+        this.filterStripTarget.replaceChildren(...this.filterListValue.map((filter) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = `st-filter${filter.value === chosen ? ' on' : ''}`;
+            button.dataset.value = filter.value;
+            button.dataset.action = 'story-editor#chooseFilter';
+            button.setAttribute('aria-pressed', String(filter.value === chosen));
+            const preview = document.createElement(item.video ? 'video' : 'img');
+            if (item.src) preview.src = item.src;
+            if (item.video) { preview.muted = true; preview.preload = 'metadata'; } else { preview.alt = ''; }
+            preview.style.filter = filter.css;
+            const label = document.createElement('span');
+            label.textContent = filter.label;
+            button.append(preview, label);
+            return button;
+        }));
+    }
+
+    chooseFilter({ currentTarget }) {
+        if (this.current === null) return;
+        this.filterOf.set(this.current, currentTarget.dataset.value);
+        this.applyFilter();
+        this.renderFilters();
+        this.save();
+    }
+
+    shiftFilter(step) {
+        const values = this.filterListValue.map((f) => f.value);
+        if (this.current === null || values.length === 0) return;
+        const index = values.indexOf(this.filterOf.get(this.current) || 'original');
+        this.filterOf.set(this.current, values[(index + step + values.length) % values.length]);
+        this.applyFilter();
+        this.renderFilters();
+        this.save();
+        const filter = this.filterListValue.find((f) => f.value === this.filterOf.get(this.current));
+        this.countTarget.textContent = `Filtre : ${filter?.label || ''}`;
+    }
+
+    applyFilter() {
+        const filter = this.filterListValue.find((f) => f.value === (this.filterOf.get(this.current) || 'original'));
+        const media = this.mediaTarget.firstElementChild;
+        if (media) media.style.filter = filter && filter.css !== 'none' ? filter.css : '';
+    }
+
+    /* Stickers : panneau de choix (emojis, infos, images). */
+    openPicker() {
+        if (this.current === null) return;
+        this.close();
+        this.pickerTarget.hidden = false;
+        this.pickerTarget.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    closePicker() {
+        this.pickerTarget.hidden = true;
+    }
+
+    pickerTab({ currentTarget }) {
+        const tab = currentTarget.dataset.tab;
+        this.pickerTabTargets.forEach((button) => {
+            const on = button.dataset.tab === tab;
+            button.classList.toggle('on', on);
+            button.setAttribute('aria-selected', String(on));
+        });
+        this.pickerPanelTargets.forEach((panel) => { panel.hidden = panel.dataset.tab !== tab; });
+        if (tab === 'image' && this.resultsTarget.childElementCount === 0) this.search();
+    }
+
+    buildEmojis() {
+        if (!this.hasEmojisTarget) return;
+        this.emojisTarget.replaceChildren(...EMOJIS.map((emoji) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'st-emoji';
+            button.textContent = emoji;
+            button.dataset.emoji = emoji;
+            button.dataset.action = 'story-editor#addEmoji';
+            button.setAttribute('aria-label', `Sticker ${emoji}`);
+            return button;
+        }));
+    }
+
+    addEmoji({ currentTarget }) {
+        const emoji = currentTarget.dataset.emoji || this.emojiInputTarget.value.trim();
+        if (!emoji) return;
+        this.emojiInputTarget.value = '';
+        this.addSticker(newSticker('emoji', { content: emoji }));
+    }
+
+    addInfo({ currentTarget }) {
+        const kind = currentTarget.dataset.kind;
+        let content = '';
+        if (kind === 'clock') {
+            const now = new Date();
+            content = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        } else {
+            const input = this[`${kind}InputTarget`];
+            content = input.value.trim().replace(/^[@#]/, '');
+            if (!content) {
+                input.focus();
+                return;
+            }
+            if (kind === 'mention') content = `@${content}`;
+            if (kind === 'hashtag') content = `#${content.replace(/\s+/g, '')}`;
+            input.value = '';
+        }
+        this.addSticker(newSticker(kind, { content }));
+    }
+
+    source({ currentTarget }) {
+        this.library = currentTarget.dataset.source;
+        this.sourceTargets.forEach((button) => {
+            const on = button.dataset.source === this.library;
+            button.classList.toggle('on', on);
+            button.setAttribute('aria-pressed', String(on));
+        });
+        this.search();
+    }
+
+    /* Recherche dans la bibliothèque choisie (relayée par le serveur). */
+    async search() {
+        const token = (this.searchToken = (this.searchToken || 0) + 1);
+        const url = new URL(this.searchUrlValue, window.location.href);
+        url.searchParams.set('source', this.library);
+        url.searchParams.set('q', this.queryTarget.value.trim());
+        this.searchStatusTarget.textContent = 'Recherche…';
+        try {
+            const response = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+            const data = await response.json();
+            if (token !== this.searchToken) return;
+            const results = data.results || [];
+            this.searchStatusTarget.textContent = data.error || (results.length === 0 ? (this.queryTarget.value.trim() ? 'Aucun résultat : essayez un mot en anglais.' : 'Cherchez un mot (en anglais : heart, sun, cat…).') : '');
+            this.resultsTarget.replaceChildren(...results.map((result) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'st-result';
+                button.dataset.action = 'story-editor#addImage';
+                button.dataset.source = result.source;
+                button.dataset.ref = result.ref;
+                button.dataset.file = result.file;
+                button.dataset.animated = result.animated ? '1' : '';
+                button.title = result.title;
+                button.setAttribute('aria-label', `Sticker ${result.title}${result.animated ? ' (animé)' : ''}`);
+                const img = document.createElement('img');
+                img.loading = 'lazy';
+                img.alt = '';
+                img.src = result.src;
+                button.appendChild(img);
+                if (result.animated) {
+                    const badge = document.createElement('span');
+                    badge.textContent = 'GIF';
+                    button.appendChild(badge);
+                }
+                return button;
+            }));
+        } catch {
+            if (token === this.searchToken) this.searchStatusTarget.textContent = 'La bibliothèque est injoignable pour le moment.';
+        }
+    }
+
+    addImage({ currentTarget }) {
+        const { source, ref, file, animated } = currentTarget.dataset;
+        this.addSticker(newSticker('image', { source, ref, src: file, animated: animated === '1' }));
+    }
+
+    addSticker(sticker) {
+        if (this.current === null) return;
+        this.prune();
+        if (this.layers.filter((l) => l.type === 'sticker').length >= MAX_STICKERS) {
+            this.countTarget.textContent = `${MAX_STICKERS} stickers au plus par story.`;
+            return;
+        }
+        this.layers.push(sticker);
+        this.closePicker();
+        this.select(this.layers.length - 1);
+        this.save();
+        this.renderThumbs();
+        this.stageTarget.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 
     /* Boutons de police, de fond, d'alignement et de couleur. */

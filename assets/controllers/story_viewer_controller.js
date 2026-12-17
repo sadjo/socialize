@@ -10,7 +10,7 @@ const HOLD_DELAY = 250;
  * seule l'image (préchargée avant l'échange) ou la vidéo change, sans scintillement.
  */
 export default class extends Controller {
-    static targets = ['frame', 'media', 'bars', 'author', 'name', 'meta', 'text', 'layers', 'own', 'pause', 'mute', 'close', 'music'];
+    static targets = ['frame', 'media', 'bars', 'author', 'name', 'meta', 'text', 'layers', 'credits', 'own', 'pause', 'mute', 'close', 'music'];
     static values = { data: Object };
 
     connect() {
@@ -49,6 +49,8 @@ export default class extends Controller {
         const swap = (element) => {
             if (token !== this.token || swapped) return;
             swapped = true;
+            // Filtre de couleur choisi dans l'éditeur.
+            element.style.filter = story.filter && story.filter !== 'none' ? story.filter : '';
             this.mediaTarget.replaceChildren(element);
             this.markSeen(story);
             this.preloadNext();
@@ -115,7 +117,10 @@ export default class extends Controller {
 
         // Textes posés dans l'éditeur ; sinon le texte brut des anciennes stories, à sa place d'origine.
         const layers = story.layers || [];
-        renderLayers(this.layersTarget, layers);
+        renderLayers(this.layersTarget, layers, { link: true });
+        // Crédits des images des stickers (bibliothèques libres).
+        this.creditsTarget.hidden = !(story.credits || []).length;
+        this.creditsTarget.textContent = (story.credits || []).map((credit) => `Sticker : ${credit}`).join(' · ');
         this.textTarget.hidden = layers.length > 0 || !story.text;
         this.textTarget.textContent = layers.length > 0 ? '' : story.text || '';
 

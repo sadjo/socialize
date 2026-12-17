@@ -23,6 +23,25 @@ story to decorate: each one has its own texts (10 at most).
 
 Texts appear at the same place in the viewer, whatever the screen.
 
+### Stickers
+
+*☺ Sticker* opens three tabs:
+
+- **Emojis**: a frequent emoji, or any emoji typed in *Autre emoji*.
+- **Infos**: a **mention** (@account, a link to its profile in the viewer), a **hashtag**, a **place** or the
+  **time**.
+- **Images et GIF**: free images from **OpenMoji** (drawn emojis) and **Openverse** (*Images*: cut-out illustrations;
+  *GIF animés*: animated GIFs). Search in English (*heart*, *sun*, *cat*…). The chosen image is copied to the server
+  when publishing; its author and licence are shown at the top of the story.
+
+A sticker is placed, pinched and removed like a text (10 stickers at most per story).
+
+### Filters
+
+Below the story, the **filters** strip (*Original*, *Lumineux*, *Chaud*, *Froid*, *Vintage*, *Noir et blanc*,
+*Intense*, *Pastel*) previews each of them; you can also **swipe** the story left or right to go from one to the next.
+Each story has its own filter.
+
 ### Music and video sound
 
 With music, *Son des vidéos sous la musique* sets the original sound of a video story: **Coupé** (music only),
