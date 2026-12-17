@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.104] - 2026-12-17
+
+### Fixed
+
+- Website: the GitHub button of the top bar has the same height as the language and theme buttons, with the GitHub
+  logo (website)
+
 ## [0.9.103] - 2026-12-17
 
 ### Documentation
