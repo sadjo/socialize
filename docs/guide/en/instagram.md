@@ -19,6 +19,10 @@ Without a professional account, **Partager vers Instagram** (**⋯** menu of a p
 share sheet with the photos and videos and copies the caption: paste it in Instagram. On a computer, the files are
 downloaded.
 
+A story with texts or music is sent **as you see it**: texts burnt in, music mixed into the sound (a photo with music
+becomes a 15-second video; a video is cut at 60 seconds, Instagram's limit). The same goes for *Publier aussi sur
+Instagram*.
+
 ## Mentioning an Instagram account
 
 `ig:@name` in a caption becomes a link to that Instagram account, and a real mention in the copy sent to Instagram

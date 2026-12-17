@@ -20,6 +20,10 @@ Sans compte professionnel, **Partager vers Instagram** (menu **⋯** d'une publi
 partage du téléphone avec les photos et les vidéos, et copie la légende : il reste à la coller dans Instagram. Sur
 ordinateur, les fichiers se téléchargent.
 
+Une story avec des textes ou une musique part **telle que vous la voyez** : textes incrustés, musique intégrée au
+son (une photo avec musique devient une vidéo de 15 secondes ; une vidéo est coupée à 60 secondes, la limite
+d'Instagram). Il en va de même pour *Publier aussi sur Instagram*.
+
 ## Mentionner un compte Instagram
 
 `ig:@nom` dans une légende devient un lien vers ce compte Instagram, et une vraie mention dans la copie envoyée sur

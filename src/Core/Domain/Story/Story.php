@@ -31,6 +31,8 @@ class Story
     public const string LIFETIME = '+24 hours';
     public const int MAX_TEXT_LENGTH = 200;
     public const int MAX_PER_UPLOAD = 10;
+    /** Volumes proposés pour le son d'une vidéo sous la musique : coupé, en fond, plein. */
+    public const array VIDEO_VOLUMES = [0, 30, 100];
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]
@@ -68,6 +70,12 @@ class Story
     /** Début de l'extrait joué, en secondes. */
     #[ORM\Column(options: ['default' => 0])]
     private int $musicStart = 0;
+
+    /**
+     * Story vidéo avec musique : volume du son d'origine sous la musique, en pour cent (0 : coupé).
+     */
+    #[ORM\Column(type: Types::SMALLINT, options: ['default' => 0])]
+    private int $videoVolume = 0;
 
     /**
      * Réseaux vers lesquels l'auteur a demandé de l'envoyer aussi (valeurs de CrosspostTarget) ; null : aucun.
@@ -240,10 +248,16 @@ class Story
         return $this->musicStart;
     }
 
-    public function chooseMusic(?MusicChoice $choice): void
+    public function chooseMusic(?MusicChoice $choice, int $videoVolume = 0): void
     {
         $this->music = $choice?->track;
         $this->musicStart = $choice->start ?? 0;
+        $this->videoVolume = \in_array($videoVolume, self::VIDEO_VOLUMES, true) ? $videoVolume : 0;
+    }
+
+    public function getVideoVolume(): int
+    {
+        return $this->videoVolume;
     }
 
     /**

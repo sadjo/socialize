@@ -24,6 +24,10 @@ class MediaAttachment
     public const string DERIVATIVE_THUMB = 'thumb';
     public const string DERIVATIVE_VIDEO = 'video';
     public const string DERIVATIVE_POSTER = 'poster';
+    /** Story : textes posés dans l'éditeur, rastérisés en PNG transparent 1080×1920 par le navigateur. */
+    public const string DERIVATIVE_OVERLAY = 'overlay';
+    /** Story : rendu final pour le partage (textes et musique incrustés), en MP4, ou en JPEG pour une photo sans musique. */
+    public const string DERIVATIVE_STORY = 'story';
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]
@@ -329,13 +333,24 @@ class MediaAttachment
     {
         $this->width = $width;
         $this->height = $height;
-        $this->derivatives = $derivatives;
+        // Les textes d'une story, posés avant la conversion de sa vidéo, sont gardés.
+        $this->derivatives = $derivatives + array_intersect_key($this->derivatives, [self::DERIVATIVE_OVERLAY => true]);
         $this->exif = $exif;
         $this->blurhash = $blurhash;
         $this->duration = $duration;
         $this->status = MediaStatus::Ready;
         $this->failureReason = null;
         $this->progress = null;
+    }
+
+    /**
+     * Story partagée en vidéo (sa vidéo, ou le rendu MP4 d'une photo avec musique) plutôt qu'en photo ?
+     */
+    public function sharesAsVideo(): bool
+    {
+        $rendered = $this->derivatives[self::DERIVATIVE_STORY] ?? null;
+
+        return null !== $rendered ? str_ends_with($rendered, '.mp4') : $this->isVideo();
     }
 
     /**

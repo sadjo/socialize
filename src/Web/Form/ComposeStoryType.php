@@ -52,6 +52,18 @@ final class ComposeStoryType extends AbstractType
             ])
             // Textes posés sur chaque story par l'éditeur (story-editor), en JSON.
             ->add('layers', StoryLayersType::class, ['attr' => ['data-story-editor-target' => 'field']])
+            // Les mêmes textes rastérisés par le navigateur (PNG 1080×1920, « overlay-<position>.png »), pour le rendu
+            // de la story à partager (textes et musique incrustés).
+            ->add('overlays', FileType::class, [
+                'multiple' => true,
+                'required' => false,
+                'label' => false,
+                'attr' => ['accept' => 'image/png', 'hidden' => true, 'data-story-editor-target' => 'overlays'],
+                'constraints' => [
+                    new Assert\Count(max: Story::MAX_PER_UPLOAD),
+                    new Assert\All([new Assert\File(maxSize: '8M', mimeTypes: ['image/png'])]),
+                ],
+            ])
             ->add('audience', ChoiceType::class, [
                 'label' => 'Visible par',
                 'expanded' => true,
@@ -70,7 +82,14 @@ final class ComposeStoryType extends AbstractType
                 'attr' => ['maxlength' => Highlight::MAX_TITLE_LENGTH, 'placeholder' => 'Montagne'],
                 'constraints' => [new Assert\Length(max: Highlight::MAX_TITLE_LENGTH)],
             ])
-            ->add('music', MusicChoiceType::class);
+            ->add('music', MusicChoiceType::class)
+            ->add('videoVolume', ChoiceType::class, [
+                'label' => 'Son des vidéos sous la musique',
+                'expanded' => true,
+                'choices' => ['Coupé' => 0, 'En fond' => 30, 'Plein' => 100],
+                'data' => 0,
+                'help' => 'Pour une story vidéo avec une musique.',
+            ]);
         /** @var list<\App\Core\Domain\Social\AudienceGroup> $groups */
         $groups = $options['groups'];
         AudienceGroupChoiceType::addTo($builder, 'audience', $groups);

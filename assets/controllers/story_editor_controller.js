@@ -1,6 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
-import { ALIGNS, BACKGROUNDS, COLORS, FONTS, MAX_LAYERS, MAX_LENGTH, MAX_SIZE, MIN_SIZE, clamp, layerElement, newText } from '../lib/story_layers.js';
+import { ALIGNS, BACKGROUNDS, COLORS, FONTS, MAX_LAYERS, MAX_LENGTH, MAX_SIZE, MIN_SIZE, clamp, layerElement, newText, rasterize } from '../lib/story_layers.js';
 
 // Déplacement (en pixels) au-delà duquel un appui sur un texte devient un glissement.
 const DRAG_THRESHOLD = 6;
@@ -15,9 +15,11 @@ const KEY_STEP = 0.01;
  *   faire pivoter (ou curseurs Taille et Rotation), on le dépose sur la corbeille pour le retirer.
  * - Panneau du texte sélectionné : contenu, police, fond, alignement, couleur.
  * - Les textes partent en JSON dans un champ caché : une liste par story, dans l'ordre des médias (StoryLayersType).
+ * - À l'envoi, les textes de chaque story sont aussi dessinés en PNG 1080×1920 (« overlay-<position>.png »), que le
+ *   serveur incruste dans la story à partager (avec la musique).
  */
 export default class extends Controller {
-    static targets = ['field', 'editor', 'thumbs', 'stage', 'media', 'layers', 'trash', 'panel', 'input', 'fonts', 'backgrounds', 'aligns', 'colors', 'size', 'rotation', 'add', 'count'];
+    static targets = ['field', 'overlays', 'editor', 'thumbs', 'stage', 'media', 'layers', 'trash', 'panel', 'input', 'fonts', 'backgrounds', 'aligns', 'colors', 'size', 'rotation', 'add', 'count'];
 
     connect() {
         this.items = [];
@@ -261,6 +263,31 @@ export default class extends Controller {
         const rect = this.trashTarget.getBoundingClientRect();
         const margin = 24;
         return event.clientX > rect.left - margin && event.clientX < rect.right + margin && event.clientY > rect.top - margin && event.clientY < rect.bottom + margin;
+    }
+
+    /*
+     * Envoi du formulaire : les textes sont d'abord rastérisés (asynchrone), puis le formulaire repart. En cas
+     * d'échec, la story part sans rendu (le serveur garde les textes, affichés par la visionneuse).
+     */
+    async submit(event) {
+        if (this.rasterized || !this.hasOverlaysTarget) return;
+        const stories = this.items.map((item) => (this.texts.get(item.uid) || []).filter((layer) => layer.content.trim() !== ''));
+        if (!stories.some((layers) => layers.length > 0)) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        this.rasterized = true;
+        try {
+            const transfer = new DataTransfer();
+            for (const [position, layers] of stories.entries()) {
+                if (layers.length === 0) continue;
+                const blob = await rasterize(layers);
+                transfer.items.add(new File([blob], `overlay-${position}.png`, { type: 'image/png' }));
+            }
+            this.overlaysTarget.files = transfer.files;
+        } catch {
+            this.overlaysTarget.value = '';
+        }
+        this.element.requestSubmit();
     }
 
     /* Champ caché : une liste de textes (non vides) par story, dans l'ordre des médias. */

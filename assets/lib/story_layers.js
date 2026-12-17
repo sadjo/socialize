@@ -78,3 +78,146 @@ export function layerElement(layer, element = null) {
 export function renderLayers(container, layers) {
     container.replaceChildren(...(layers || []).filter((layer) => layer.type === 'text' && layer.content).map((layer) => layerElement(layer)));
 }
+
+/*
+ * Rastérisation (lot « rendu à plat ») : les textes dessinés dans un canevas transparent de la taille du rendu final
+ * (1080×1920), envoyés avec le formulaire et incrustés par le serveur dans l'image ou la vidéo partagée. Le dessin
+ * reprend les règles du CSS (.st-layer) : mêmes polices, retour à la ligne à 88 % de la largeur, fond par ligne
+ * arrondi, ombre, contour, lueur du néon.
+ */
+export const RENDER_WIDTH = 1080;
+export const RENDER_HEIGHT = 1920;
+
+const METRICS = {
+    classic: { weight: 700, line: 1.25 },
+    serif: { weight: 700, line: 1.25 },
+    typewriter: { weight: 700, line: 1.25 },
+    handwriting: { weight: 700, line: 1.15 },
+    strong: { weight: 400, line: 1.1, spacing: 0.02 },
+    neon: { weight: 400, line: 1.4 },
+};
+const PAD_X = 0.3;
+const PAD_Y = 0.06;
+const RADIUS = 0.24;
+
+function fontOf(layer, px) {
+    const family = FONTS.find((f) => f.value === layer.font) || FONTS[0];
+    return `${METRICS[layer.font]?.weight ?? 700} ${px}px ${family.family}, sans-serif`;
+}
+
+/* Lignes du texte, coupées comme le navigateur (mots entiers, mot trop long coupé n'importe où). */
+function wrap(ctx, text, max) {
+    const lines = [];
+    for (const paragraph of text.split('\n')) {
+        let line = '';
+        for (const word of paragraph.split(/(\s+)/)) {
+            const candidate = line + word;
+            if (line === '' || ctx.measureText(candidate.trimEnd()).width <= max) {
+                line = candidate;
+                continue;
+            }
+            lines.push(line.trimEnd());
+            line = word.trimStart();
+            // Mot plus large que la ligne : coupé lettre par lettre.
+            while (ctx.measureText(line).width > max && line.length > 1) {
+                let cut = line.length - 1;
+                while (cut > 1 && ctx.measureText(line.slice(0, cut)).width > max) cut--;
+                lines.push(line.slice(0, cut));
+                line = line.slice(cut);
+            }
+        }
+        lines.push(line.trimEnd());
+    }
+    return lines;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+    else ctx.rect(x, y, w, h);
+    ctx.fill();
+}
+
+export function drawLayer(ctx, layer, width = RENDER_WIDTH, height = RENDER_HEIGHT) {
+    const metrics = METRICS[layer.font] || METRICS.classic;
+    const px = layer.size * width;
+    ctx.save();
+    ctx.font = fontOf(layer, px);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = `${(metrics.spacing || 0) * px}px`;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    const pad = PAD_X * px;
+    const lines = wrap(ctx, layer.content, 0.88 * width - 2 * pad);
+    const widths = lines.map((line) => ctx.measureText(line).width);
+    const lineHeight = metrics.line * px;
+    const blockWidth = Math.max(...widths) + 2 * pad;
+    const blockHeight = lines.length * lineHeight;
+
+    ctx.translate(layer.x * width, layer.y * height);
+    ctx.rotate((layer.rotation * Math.PI) / 180);
+    ctx.translate(-blockWidth / 2, -blockHeight / 2);
+
+    const boxHeight = Math.min(metrics.line, 1.2) * px + 2 * PAD_Y * px;
+    lines.forEach((line, i) => {
+        if (line === '') return;
+        const w = widths[i] + 2 * pad;
+        const left = layer.align === 'left' ? 0 : layer.align === 'right' ? blockWidth - w : (blockWidth - w) / 2;
+        const middle = i * lineHeight + lineHeight / 2;
+        if (layer.background === 'solid' || layer.background === 'translucent') {
+            ctx.fillStyle = layer.background === 'solid' ? layer.color : 'rgba(0, 0, 0, 0.55)';
+            roundRect(ctx, left, middle - boxHeight / 2, w, boxHeight, RADIUS * px);
+        }
+        const x = left + pad;
+        if (layer.background === 'outline') {
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 0.09 * px;
+            ctx.strokeStyle = layer.color;
+            ctx.strokeText(line, x, middle);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(line, x, middle);
+        } else if (layer.background === 'solid') {
+            ctx.fillStyle = textColorOn(layer.color);
+            ctx.fillText(line, x, middle);
+        } else if (layer.background === 'none' && layer.font === 'neon') {
+            // Lueur : le texte redessiné avec des halos de sa couleur, puis éclairci au centre.
+            ctx.fillStyle = layer.color;
+            for (const blur of [0.4, 0.12]) {
+                ctx.shadowColor = layer.color;
+                ctx.shadowBlur = blur * px;
+                ctx.fillText(line, x, middle);
+            }
+            ctx.shadowColor = 'transparent';
+            ctx.fillStyle = mix(layer.color, 0.3);
+            ctx.fillText(line, x, middle);
+        } else {
+            if (layer.background === 'none') {
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+                ctx.shadowBlur = 0.22 * px;
+                ctx.shadowOffsetY = 0.03 * px;
+            }
+            ctx.fillStyle = layer.color;
+            ctx.fillText(line, x, middle);
+            ctx.shadowColor = 'transparent';
+        }
+    });
+    ctx.restore();
+}
+
+/* Couleur #rrggbb mêlée de blanc (part de la couleur : share). */
+function mix(hex, share) {
+    const n = parseInt(hex.slice(1), 16);
+    const channel = (c) => Math.round(c * share + 255 * (1 - share));
+    return `rgb(${channel((n >> 16) & 255)}, ${channel((n >> 8) & 255)}, ${channel(n & 255)})`;
+}
+
+/* Textes d'une story en PNG transparent 1080×1920 (polices chargées d'abord). */
+export async function rasterize(layers) {
+    const texts = layers.filter((layer) => layer.type === 'text' && layer.content.trim() !== '');
+    await Promise.all([...new Set(texts.map((layer) => layer.font))].map((font) => document.fonts.load(fontOf({ font }, 40), 'Aa').catch(() => {})));
+    const canvas = document.createElement('canvas');
+    canvas.width = RENDER_WIDTH;
+    canvas.height = RENDER_HEIGHT;
+    const ctx = canvas.getContext('2d');
+    texts.forEach((layer) => drawLayer(ctx, { ...layer, content: layer.content.trim() }));
+    return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG'))), 'image/png'));
+}

@@ -52,17 +52,21 @@ final class ShareFileController extends AbstractController
             throw new NotFoundHttpException();
         }
 
-        return $this->mediaFile($story->getMedia(), 'socialize-story-'.$id);
+        // Rendu « à plat » s'il existe : textes et musique incrustés, tel qu'on le veut sur Instagram.
+        return $this->mediaFile($story->getMedia(), 'socialize-story-'.$id, $story->getMedia()?->getDerivative(MediaAttachment::DERIVATIVE_STORY));
     }
 
-    private function mediaFile(?MediaAttachment $media, string $name): Response
+    private function mediaFile(?MediaAttachment $media, string $name, ?string $rendered = null): Response
     {
-        $path = $media?->getDerivative($media->isVideo() ? MediaAttachment::DERIVATIVE_VIDEO : MediaAttachment::DERIVATIVE_LARGE);
+        $path = $rendered ?? $media?->getDerivative($media->isVideo() ? MediaAttachment::DERIVATIVE_VIDEO : MediaAttachment::DERIVATIVE_LARGE);
         if (!$media instanceof MediaAttachment || !$media->isReady() || null === $path) {
             throw new NotFoundHttpException('Média pas encore prêt.');
         }
         try {
-            if ($media->isVideo()) {
+            if (str_ends_with($path, '.jpg')) {
+                $response = new Response($this->derivativesStorage->read($path), headers: ['Content-Type' => 'image/jpeg']);
+                $name .= '.jpg';
+            } elseif (str_ends_with($path, '.mp4')) {
                 $stream = $this->derivativesStorage->readStream($path);
                 $response = new StreamedResponse(static function () use ($stream): void {
                     fpassthru($stream);

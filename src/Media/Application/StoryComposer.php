@@ -12,6 +12,8 @@ use App\Core\Domain\Post\Visibility;
 use App\Core\Domain\Social\AudienceGroup;
 use App\Core\Domain\Story\Story;
 use App\Core\Domain\Story\StoryLayers;
+use App\Media\Application\Story\RenderStory;
+use App\Media\Application\Story\StoryRenderer;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -29,6 +31,7 @@ final readonly class StoryComposer
         private MessageBusInterface $bus,
         private ClockInterface $clock,
         private EventDispatcherInterface $events,
+        private StoryRenderer $renderer,
     ) {
     }
 
@@ -38,10 +41,12 @@ final readonly class StoryComposer
      * @param list<AudienceGroup>   $audienceGroups groupes d'abonnés (public « Groupes »)
      * @param list<CrosspostTarget> $crosspost      réseaux où envoyer aussi chaque story (Instagram…)
      * @param list<StoryLayers>     $layers         textes posés sur chaque story, dans l'ordre des fichiers
+     * @param array<int, File>      $overlays       ces textes rastérisés (PNG 1080×1920), par position du fichier
+     * @param int                   $videoVolume    son d'une vidéo sous la musique, en %
      *
      * @return list<Story>
      */
-    public function publish(Account $author, array $files, ?string $text = null, Visibility $audience = Visibility::Public, ?MusicChoice $music = null, array $audienceGroups = [], array $crosspost = [], array $layers = []): array
+    public function publish(Account $author, array $files, ?string $text = null, Visibility $audience = Visibility::Public, ?MusicChoice $music = null, array $audienceGroups = [], array $crosspost = [], array $layers = [], array $overlays = [], int $videoVolume = 0): array
     {
         if ([] === $files) {
             throw new MediaProcessingException('Ajoutez au moins une photo ou une vidéo.');
@@ -59,11 +64,14 @@ final readonly class StoryComposer
                 if (isset($layers[$i]) && !$layers[$i]->isEmpty()) {
                     $story->decorate($layers[$i]);
                 }
-                $story->chooseMusic($music);
+                $story->chooseMusic($music, $videoVolume);
                 $story->restrictTo($audienceGroups);
                 $story->requestCrosspost($crosspost);
-                $this->ingestor->attach($story, $file, null, 0);
+                $media = $this->ingestor->attach($story, $file, null, 0);
                 $stories[] = $story;
+                if (isset($overlays[$i]) && !$story->getLayers()->isEmpty()) {
+                    $this->renderer->storeOverlay($media, $overlays[$i]);
+                }
             }
         } catch (MediaProcessingException $e) {
             foreach ($stories as $story) {
@@ -83,6 +91,9 @@ final readonly class StoryComposer
             $media = $story->getMedia();
             if ($media instanceof \App\Core\Domain\Media\MediaAttachment && $media->isVideo()) {
                 $this->bus->dispatch(new ProcessVideo($media->getId()->toRfc4122()));
+            } elseif ($this->renderer->needed($story)) {
+                // Textes ou musique : la story est annoncée une fois son rendu pour le partage fait (RenderStoryHandler).
+                $this->bus->dispatch(new RenderStory($story->getId()->toRfc4122()));
             } else {
                 // Avec une vidéo, la story est annoncée une fois la vidéo prête (ProcessVideoHandler).
                 $this->events->dispatch(new StoryPublished($story));

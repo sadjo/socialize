@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   choice of six free fonts, four backgrounds (none, solid, translucent, outline), alignment and colour; drag a text to
   place it, pinch it to resize or rotate it, drop it on the bin to remove it. The viewer shows the texts at the same
   place on every screen, the story fitting entirely on screen
+- Stories: sharing to Instagram (share sheet or automatic posting) sends the story as you see it, texts burnt in and
+  music mixed into the sound; a photo with music becomes a 15-second video, a video is cut at 60 seconds. With music,
+  a video story's own sound can be muted, kept in the background or at full volume
 
 ## [0.9.100] - 2026-12-17
 

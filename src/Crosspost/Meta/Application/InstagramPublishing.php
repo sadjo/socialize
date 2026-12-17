@@ -295,11 +295,15 @@ final readonly class InstagramPublishing
             if ($story instanceof \App\Core\Domain\Story\Story) {
                 $media = $story->getMedia() ?? throw new InstagramException('Cette story n’a pas de média.');
                 $params = ['media_type' => 'STORIES'];
-                if ($media->isVideo()) {
+                // Rendu « à plat » s'il existe (textes et musique incrustés, déjà coupé à 60 s) ; sinon le média.
+                $rendered = $media->getDerivative(MediaAttachment::DERIVATIVE_STORY);
+                if (null !== $rendered && $media->sharesAsVideo()) {
+                    $params['video_url'] = $this->files->videoUrl($media, MediaAttachment::DERIVATIVE_STORY);
+                } elseif ($media->isVideo() && null === $rendered) {
                     $this->checkDuration($media, 3, 60, 'Une story Instagram dure de 3 à 60 secondes.');
                     $params['video_url'] = $this->files->videoUrl($media);
                 } else {
-                    $copy = $this->files->jpeg($media, $folder, 0, InstagramMediaFiles::STORY_RATIO);
+                    $copy = $this->files->jpeg($media, $folder, 0, InstagramMediaFiles::STORY_RATIO, $rendered);
                     $files[] = $copy['path'];
                     $params['image_url'] = $copy['url'];
                 }

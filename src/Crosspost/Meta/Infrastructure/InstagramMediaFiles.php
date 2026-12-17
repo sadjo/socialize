@@ -53,13 +53,14 @@ final readonly class InstagramMediaFiles
     }
 
     /**
-     * Copie JPEG de la photo (sa copie publique en grand), complétée de bandes noires jusqu'aux proportions $ratio.
+     * Copie JPEG de la photo (sa copie publique en grand, ou le fichier $source donné), complétée de bandes noires
+     * jusqu'aux proportions $ratio.
      *
      * @return array{url: string, path: string}
      */
-    public function jpeg(MediaAttachment $media, string $folder, int $position, float $ratio): array
+    public function jpeg(MediaAttachment $media, string $folder, int $position, float $ratio, ?string $source = null): array
     {
-        $source = $media->getDerivative(MediaAttachment::DERIVATIVE_LARGE) ?? throw new InstagramException('Une photo n’a pas de copie prête à envoyer.');
+        $source ??= $media->getDerivative(MediaAttachment::DERIVATIVE_LARGE) ?? throw new InstagramException('Une photo n’a pas de copie prête à envoyer.');
         try {
             $image = Image::newFromBuffer($this->derivativesStorage->read($source));
             if ($image->hasAlpha()) {
@@ -89,11 +90,12 @@ final readonly class InstagramMediaFiles
     }
 
     /**
-     * Adresse publique absolue de la vidéo MP4 (H.264, AAC, index en tête de fichier).
+     * Adresse publique absolue de la vidéo MP4 (H.264, AAC, index en tête de fichier) : la vidéo, ou le rendu d'une
+     * story (dérivé « story »).
      */
-    public function videoUrl(MediaAttachment $media): string
+    public function videoUrl(MediaAttachment $media, string $derivative = MediaAttachment::DERIVATIVE_VIDEO): string
     {
-        $path = $this->urls->derivative($media, MediaAttachment::DERIVATIVE_VIDEO) ?? throw new InstagramException('Une vidéo n’est pas encore prête à envoyer.');
+        $path = $this->urls->derivative($media, $derivative) ?? throw new InstagramException('Une vidéo n’est pas encore prête à envoyer.');
 
         return $this->absolute($path);
     }
