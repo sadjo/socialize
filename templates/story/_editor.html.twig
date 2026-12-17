@@ -25,19 +25,19 @@
         {# Barre du haut : quitter, puis les outils ; en mode texte, le fond, l'alignement et « Terminé ». #}
         <div class="st-top">
             <div class="st-tools" data-story-editor-target="tools">
-                <button type="button" class="st-ico" data-action="story-editor#close" aria-label="Revenir au formulaire">{{ ui.icon('left') }}</button>
+                <button type="button" class="st-ico" data-action="story-editor#close" aria-label="Revenir au formulaire" title="Revenir au formulaire"><svg class="st-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
                 <span class="st-grow"></span>
-                <button type="button" class="st-ico st-aa" data-story-editor-target="add" data-action="story-editor#add" aria-label="Ajouter un texte" title="Texte">Aa</button>
-                <button type="button" class="st-ico" data-action="story-editor#openSheet" data-sheet="picker" aria-label="Ajouter un sticker" title="Stickers"><span aria-hidden="true">☺</span></button>
-                <button type="button" class="st-ico" data-action="story-editor#openSheet" data-sheet="music" aria-label="Musique" title="Musique">{{ ui.icon('music') }}</button>
-                <button type="button" class="st-ico" data-story-editor-target="filterToggle" data-action="story-editor#toggleFilters" aria-label="Filtres" aria-pressed="false" title="Filtres">{{ ui.icon('sparkle') }}</button>
-                <button type="button" class="st-done" data-action="story-editor#close">Terminé</button>
+                <button type="button" class="st-ico st-aa" data-story-editor-target="add" data-action="story-editor#add" aria-label="Ajouter un texte" title="Texte"><svg class="st-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 8.5 5h1L15 19M5.2 14h7.6"/><path d="M21 19v-5.5a2.75 2.75 0 0 0-5.5 0M21 16.6c-.6 1.6-1.8 2.4-3.1 2.4-1.4 0-2.4-.8-2.4-2.1 0-1.4 1.2-2.2 3.2-2.2H21"/></svg></button>
+                <button type="button" class="st-ico" data-action="story-editor#openSheet" data-sheet="picker" aria-label="Ajouter un sticker" title="Stickers"><svg class="st-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3H7.5A4.5 4.5 0 0 0 3 7.5v9A4.5 4.5 0 0 0 7.5 21h6.4L21 13.9V7.5A4.5 4.5 0 0 0 16.5 3h-2"/><path d="M13.9 21v-2.6a4.5 4.5 0 0 1 4.5-4.5H21"/><path d="M8.5 13.6c.9 1.3 2.1 1.9 3.5 1.9"/><circle cx="9" cy="9.5" r=".6" class="st-dot"/><circle cx="15" cy="9.5" r=".6" class="st-dot"/></svg></button>
+                <button type="button" class="st-ico" data-action="story-editor#openSheet" data-sheet="music" aria-label="Musique" title="Musique"><svg class="st-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V5.5l11-2.5v13"/><circle cx="6.5" cy="18.5" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button>
+                <button type="button" class="st-ico" data-story-editor-target="filterToggle" data-action="story-editor#toggleFilters" aria-label="Filtres" aria-pressed="false" title="Filtres"><svg class="st-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="5"/><circle cx="8.5" cy="14.5" r="5"/><circle cx="15.5" cy="14.5" r="5"/></svg></button>
+                <button type="button" class="st-done" data-action="story-editor#close"><svg class="st-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Terminé</button>
             </div>
             <div class="st-textbar" data-story-editor-target="textbar" hidden>
                 <button type="button" class="st-ico st-cycle" data-story-editor-target="bgToggle" data-action="story-editor#cycle" data-name="background" aria-label="Fond du texte"><span aria-hidden="true">A</span></button>
                 <button type="button" class="st-ico st-cycle" data-story-editor-target="alignToggle" data-action="story-editor#cycle" data-name="align" aria-label="Alignement du texte"></button>
                 <span class="st-grow"></span>
-                <button type="button" class="st-done" data-action="story-editor#finish">Terminé</button>
+                <button type="button" class="st-done" data-action="story-editor#finish"><svg class="st-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Terminé</button>
             </div>
         </div>
 
@@ -52,7 +52,7 @@
             <div class="st-layerbar" data-story-editor-target="layerbar" hidden>
                 <label class="st-rot"><span aria-hidden="true">↻</span><span class="sr-only">Rotation</span>
                     <input type="range" min="-180" max="180" step="1" data-name="rotation" data-story-editor-target="rotation" data-action="input->story-editor#edit"></label>
-                <button type="button" class="st-ico" data-action="story-editor#remove" aria-label="Supprimer">{{ ui.icon('trash', 'sm') }}</button>
+                <button type="button" class="st-ico" data-action="story-editor#remove" aria-label="Supprimer" title="Supprimer"><svg class="st-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.2a1.5 1.5 0 0 0 1.5 1.3h6.2a1.5 1.5 0 0 0 1.5-1.3L17.5 7M10 11v6M14 11v6"/></svg></button>
             </div>
             <div class="st-filters" role="group" aria-label="Filtres" data-story-editor-target="filterStrip" hidden></div>
             <div class="st-nav" data-story-editor-target="nav"></div>
