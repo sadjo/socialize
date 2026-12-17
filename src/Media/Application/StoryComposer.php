@@ -11,6 +11,7 @@ use App\Core\Domain\Post\CrosspostTarget;
 use App\Core\Domain\Post\Visibility;
 use App\Core\Domain\Social\AudienceGroup;
 use App\Core\Domain\Story\Story;
+use App\Core\Domain\Story\StoryFilter;
 use App\Core\Domain\Story\StoryLayers;
 use App\Media\Application\Story\RenderStory;
 use App\Media\Application\Story\StoryRenderer;
@@ -43,10 +44,11 @@ final readonly class StoryComposer
      * @param list<StoryLayers>     $layers         textes posés sur chaque story, dans l'ordre des fichiers
      * @param array<int, File>      $overlays       ces textes rastérisés (PNG 1080×1920), par position du fichier
      * @param int                   $videoVolume    son d'une vidéo sous la musique, en %
+     * @param list<StoryFilter>     $filters        filtre de chaque story, dans l'ordre des fichiers
      *
      * @return list<Story>
      */
-    public function publish(Account $author, array $files, ?string $text = null, Visibility $audience = Visibility::Public, ?MusicChoice $music = null, array $audienceGroups = [], array $crosspost = [], array $layers = [], array $overlays = [], int $videoVolume = 0): array
+    public function publish(Account $author, array $files, ?string $text = null, Visibility $audience = Visibility::Public, ?MusicChoice $music = null, array $audienceGroups = [], array $crosspost = [], array $layers = [], array $overlays = [], int $videoVolume = 0, array $filters = []): array
     {
         if ([] === $files) {
             throw new MediaProcessingException('Ajoutez au moins une photo ou une vidéo.');
@@ -61,16 +63,18 @@ final readonly class StoryComposer
             foreach ($files as $i => $file) {
                 // Le texte va sur la première story ; chaque story suivante a une seconde de plus pour garder l'ordre.
                 $story = new Story($author, $now->modify(\sprintf('+%d seconds', $i)), 0 === $i ? $text : null, $audience);
-                if (isset($layers[$i]) && !$layers[$i]->isEmpty()) {
-                    $story->decorate($layers[$i]);
-                }
                 $story->chooseMusic($music, $videoVolume);
+                $story->applyFilter($filters[$i] ?? StoryFilter::Original);
                 $story->restrictTo($audienceGroups);
                 $story->requestCrosspost($crosspost);
                 $media = $this->ingestor->attach($story, $file, null, 0);
                 $stories[] = $story;
-                if (isset($overlays[$i]) && !$story->getLayers()->isEmpty()) {
-                    $this->renderer->storeOverlay($media, $overlays[$i]);
+                if (isset($layers[$i]) && !$layers[$i]->isEmpty()) {
+                    // Images des stickers copiées sur l'instance, puis textes et stickers posés sur la story.
+                    $story->decorate($this->renderer->storeStickers($media, $layers[$i]));
+                    if (isset($overlays[$i])) {
+                        $this->renderer->storeOverlay($media, $overlays[$i]);
+                    }
                 }
             }
         } catch (MediaProcessingException $e) {

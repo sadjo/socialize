@@ -92,3 +92,12 @@ Music search uses the public [Openverse](https://openverse.org) API — no confi
 by your server (the browser never contacts the provider) and nothing is stored until you publish: the chosen track
 is then copied once to the instance as AAC and shared by every post that uses it. Credits (title, artist, license,
 source) are shown under the author and included in the ActivityPub note.
+
+## Story stickers (OpenMoji, Openverse)
+
+Image stickers in the story editor come from [OpenMoji](https://openmoji.org) (catalogue and SVG drawings read from
+the jsDelivr CDN) and from Openverse images under a free licence (CC0, public domain, CC BY, CC BY-SA) — no
+configuration needed. Search, previews and files go through your server, which re-encodes every image (PNG, or
+animated GIF); the chosen sticker is copied to the instance when publishing, with its credit. To download images from
+Wikimedia Commons, the server identifies itself with a User-Agent containing the instance address (`DEFAULT_URI`), as
+Wikimedia requires.

@@ -94,3 +94,12 @@ sont relayées par votre serveur (le navigateur ne contacte jamais le fournisseu
 publication : le morceau choisi est alors copié une fois sur l'instance en AAC et partagé par toutes les publications
 qui l'utilisent. Les crédits (titre, artiste, licence, source) s'affichent sous l'auteur et figurent dans la note
 ActivityPub.
+
+## Stickers des stories (OpenMoji, Openverse)
+
+Les stickers images de l'éditeur de stories viennent d'[OpenMoji](https://openmoji.org) (catalogue et dessins SVG
+lus sur le CDN jsDelivr) et des images d'Openverse sous licence libre (CC0, domaine public, CC BY, CC BY-SA), sans
+réglage. Recherche, aperçus et fichiers passent par votre serveur, qui réécrit chaque image (PNG, ou GIF animé) ; le
+sticker choisi est copié sur l'instance à la publication, avec son crédit. Pour télécharger les images de Wikimedia
+Commons, le serveur s'annonce avec un User-Agent contenant l'adresse de l'instance (`DEFAULT_URI`), comme l'exige
+Wikimedia.

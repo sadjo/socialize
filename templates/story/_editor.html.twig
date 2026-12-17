@@ -3,7 +3,8 @@
 <div class="st-editor" data-story-editor-target="editor" hidden>
     {{ form_widget(form.layers) }}
     {{ form_widget(form.overlays) }}
-    <h2 class="st-editor-h">Textes sur la story</h2>
+    {{ form_widget(form.filters) }}
+    <h2 class="st-editor-h">Textes, stickers et filtres</h2>
     <div class="st-thumbs" data-story-editor-target="thumbs" hidden></div>
     <div class="st-work">
         <div class="st-stage st-edit" data-story-editor-target="stage"
@@ -12,27 +13,73 @@
             <div class="st-layers" data-story-editor-target="layers"></div>
             <div class="st-trash" data-story-editor-target="trash" hidden aria-hidden="true"><svg class="i sm"><use href="#i-trash"/></svg></div>
         </div>
+        <div class="st-filters" role="group" aria-label="Filtres" data-story-editor-target="filterStrip" hidden></div>
         <div class="st-side">
             <div class="st-bar">
-                <button type="button" class="btn sm st-add" data-story-editor-target="add" data-action="story-editor#add"><span class="st-aa" aria-hidden="true">Aa</span> Ajouter un texte</button>
+                <button type="button" class="btn sm st-add" data-story-editor-target="add" data-action="story-editor#add"><span class="st-aa" aria-hidden="true">Aa</span> Texte</button>
+                <button type="button" class="btn sm" data-action="story-editor#openPicker"><span aria-hidden="true">☺</span> Sticker</button>
                 <span class="small" data-story-editor-target="count" aria-live="polite"></span>
             </div>
-            <p class="small st-hint">Touchez la story pour y écrire. Faites glisser un texte pour le placer, pincez-le pour l’agrandir ou le tourner, déposez-le sur la corbeille pour le retirer.</p>
+            <p class="small st-hint">Touchez la story pour y écrire, balayez-la pour changer de filtre. Faites glisser un texte ou un sticker pour le placer, pincez-le pour l’agrandir ou le tourner, déposez-le sur la corbeille pour le retirer.</p>
+            <div class="st-picker" data-story-editor-target="picker" hidden>
+                <div class="st-tabs" role="tablist">
+                    <button type="button" class="st-tab on" role="tab" aria-selected="true" data-tab="emoji" data-story-editor-target="pickerTab" data-action="story-editor#pickerTab">Emojis</button>
+                    <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="info" data-story-editor-target="pickerTab" data-action="story-editor#pickerTab">Infos</button>
+                    <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="image" data-story-editor-target="pickerTab" data-action="story-editor#pickerTab">Images et GIF</button>
+                    <button type="button" class="ib st-picker-x" aria-label="Fermer les stickers" data-action="story-editor#closePicker"><svg class="i sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+                </div>
+                <div role="tabpanel" data-tab="emoji" data-story-editor-target="pickerPanel">
+                    <div class="st-emoji-grid" data-story-editor-target="emojis"></div>
+                    <div class="st-line">
+                        <input type="text" class="inp" maxlength="16" placeholder="Autre emoji" aria-label="Autre emoji" data-story-editor-target="emojiInput" data-action="keydown.enter->story-editor#addEmoji:prevent">
+                        <button type="button" class="btn sm" data-action="story-editor#addEmoji">Ajouter</button>
+                    </div>
+                </div>
+                <div role="tabpanel" data-tab="info" data-story-editor-target="pickerPanel" hidden>
+                    <div class="st-line">
+                        <input type="text" class="inp" maxlength="120" placeholder="@compte" aria-label="Compte à mentionner" data-story-editor-target="mentionInput" data-kind="mention" data-action="keydown.enter->story-editor#addInfo:prevent">
+                        <button type="button" class="btn sm" data-kind="mention" data-action="story-editor#addInfo">Mention</button>
+                    </div>
+                    <div class="st-line">
+                        <input type="text" class="inp" maxlength="50" placeholder="#hashtag" aria-label="Hashtag" data-story-editor-target="hashtagInput" data-kind="hashtag" data-action="keydown.enter->story-editor#addInfo:prevent">
+                        <button type="button" class="btn sm" data-kind="hashtag" data-action="story-editor#addInfo">Hashtag</button>
+                    </div>
+                    <div class="st-line">
+                        <input type="text" class="inp" maxlength="60" placeholder="Lieu" aria-label="Lieu" data-story-editor-target="locationInput" data-kind="location" data-action="keydown.enter->story-editor#addInfo:prevent">
+                        <button type="button" class="btn sm" data-kind="location" data-action="story-editor#addInfo">📍 Lieu</button>
+                    </div>
+                    <button type="button" class="btn sm" data-kind="clock" data-action="story-editor#addInfo">🕒 Heure</button>
+                </div>
+                <div role="tabpanel" data-tab="image" data-story-editor-target="pickerPanel" hidden>
+                    <div class="st-line">
+                        <button type="button" class="st-chip on" aria-pressed="true" data-source="openmoji" data-story-editor-target="source" data-action="story-editor#source">OpenMoji</button>
+                        <button type="button" class="st-chip" aria-pressed="false" data-source="openverse" data-story-editor-target="source" data-action="story-editor#source">Images</button>
+                        <button type="button" class="st-chip" aria-pressed="false" data-source="gif" data-story-editor-target="source" data-action="story-editor#source">GIF animés</button>
+                    </div>
+                    <div class="st-line">
+                        <input type="search" class="inp" maxlength="100" placeholder="heart, sun, cat…" aria-label="Chercher un sticker (en anglais)" data-story-editor-target="query" data-action="keydown.enter->story-editor#search:prevent">
+                        <button type="button" class="btn sm" data-action="story-editor#search">Chercher</button>
+                    </div>
+                    <p class="small" data-story-editor-target="searchStatus" aria-live="polite"></p>
+                    <div class="st-results" data-story-editor-target="results"></div>
+                    <p class="small">Images libres d’OpenMoji et d’Openverse, copiées sur ce serveur à la publication ; leur auteur et leur licence s’affichent sur la story.</p>
+                </div>
+            </div>
             <div class="st-panel" data-story-editor-target="panel" hidden>
                 <label class="sr-only" for="story-text-input">Texte</label>
-                <textarea id="story-text-input" class="inp st-input" rows="1" maxlength="200" placeholder="Votre texte" data-name="content" data-story-editor-target="input" data-action="input->story-editor#edit"></textarea>
-                <div class="st-row st-scroll" role="group" aria-label="Police" data-story-editor-target="fonts"></div>
-                <div class="st-row st-styles">
+                <textarea id="story-text-input" class="inp st-input st-text-only" rows="1" maxlength="200" placeholder="Votre texte" data-name="content" data-story-editor-target="input" data-action="input->story-editor#edit"></textarea>
+                <div class="st-row st-scroll st-text-only" role="group" aria-label="Police" data-story-editor-target="fonts"></div>
+                <div class="st-row st-styles st-text-only">
                     <div class="st-group" role="group" aria-label="Fond" data-story-editor-target="backgrounds"></div>
                     <div class="st-group" role="group" aria-label="Alignement" data-story-editor-target="aligns"></div>
                 </div>
-                <div class="st-row st-scroll st-colors" role="group" aria-label="Couleur" data-story-editor-target="colors"></div>
+                <div class="st-row st-scroll st-colors st-text-only" role="group" aria-label="Couleur" data-story-editor-target="colors"></div>
                 <div class="st-row st-ranges">
                     <label>Taille <input type="range" min="0.03" max="0.25" step="0.005" data-name="size" data-story-editor-target="size" data-action="input->story-editor#edit"></label>
                     <label>Rotation <input type="range" min="-180" max="180" step="1" data-name="rotation" data-story-editor-target="rotation" data-action="input->story-editor#edit"></label>
                 </div>
                 <div class="st-row st-actions">
-                    <button type="button" class="btn sm ghost danger" data-action="story-editor#remove">Supprimer ce texte</button>
+                    <button type="button" class="btn sm ghost danger" data-action="story-editor#remove">Supprimer</button>
                     <button type="button" class="btn sm pri" data-action="story-editor#close">Terminé</button>
                 </div>
             </div>

@@ -25,6 +25,25 @@ pour choisir la story à décorer : chacune a ses propres textes (10 au plus).
 
 Les textes s'affichent à la même place dans la visionneuse, quel que soit l'écran.
 
+### Stickers
+
+*☺ Sticker* ouvre trois onglets :
+
+- **Emojis** : un emoji fréquent, ou n'importe lequel tapé dans *Autre emoji*.
+- **Infos** : une **mention** (@compte, lien vers son profil dans la visionneuse), un **hashtag**, un **lieu** ou
+  l'**heure**.
+- **Images et GIF** : des images libres d'**OpenMoji** (emojis dessinés), d'**Openverse** (*Images* : illustrations
+  détourées ; *GIF animés*). La recherche se fait en anglais (*heart*, *sun*, *cat*…). L'image choisie est copiée sur
+  le serveur à la publication ; son auteur et sa licence s'affichent en haut de la story.
+
+Un sticker se place, se pince et se retire comme un texte (10 stickers au plus par story).
+
+### Filtres
+
+Sous la story, le bandeau des **filtres** (*Original*, *Lumineux*, *Chaud*, *Froid*, *Vintage*, *Noir et blanc*,
+*Intense*, *Pastel*) en montre l'aperçu ; on peut aussi **balayer** la story de gauche à droite pour passer de l'un à
+l'autre. Chaque story a son filtre.
+
 ### Musique et son des vidéos
 
 Avec une musique, *Son des vidéos sous la musique* règle le son d'origine d'une story vidéo : **Coupé** (la musique

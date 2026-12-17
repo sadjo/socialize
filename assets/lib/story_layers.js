@@ -31,6 +31,16 @@ export const ALIGNS = [
 export const COLORS = ['#ffffff', '#000000', '#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#00c7be', '#007aff', '#5856d6', '#af52de', '#ff2d55', '#a2845e'];
 
 export const MAX_LAYERS = 10;
+export const MAX_STICKERS = 10;
+
+// Stickers de texte : couleur du texte sur la pastille blanche, préfixe affiché.
+export const STICKER_STYLES = {
+    mention: { color: '#e1306c', prefix: '' },
+    hashtag: { color: '#8a3ab9', prefix: '' },
+    location: { color: '#5851db', prefix: '📍 ' },
+    clock: { color: '#111111', prefix: '' },
+};
+export const EMOJIS = ['😀', '😂', '🥰', '😍', '😎', '🤩', '😇', '🥳', '😴', '🤔', '😮', '😢', '😡', '🙏', '👍', '👏', '🙌', '💪', '❤️', '🧡', '💛', '💚', '💙', '💜', '🔥', '✨', '⭐', '🌈', '☀️', '🌙', '⛰️', '🏔️', '🏖️', '🌊', '🌸', '🌻', '🍀', '🍂', '❄️', '☕', '🍕', '🍰', '🥂', '🎉', '🎶', '📸', '✈️', '🚲'];
 export const MAX_LENGTH = 200;
 export const MIN_SIZE = 0.03;
 export const MAX_SIZE = 0.25;
@@ -74,9 +84,54 @@ export function layerElement(layer, element = null) {
     return node;
 }
 
-/* Remplace les calques affichés dans le conteneur. */
-export function renderLayers(container, layers) {
-    container.replaceChildren(...(layers || []).filter((layer) => layer.type === 'text' && layer.content).map((layer) => layerElement(layer)));
+export function newSticker(kind, overrides = {}) {
+    const size = kind === 'image' ? 0.35 : kind === 'emoji' ? 0.18 : 0.055;
+    return { type: 'sticker', kind, content: '', x: 0.5, y: 0.5, size, rotation: 0, ...overrides };
+}
+
+/* Texte affiché par un sticker de texte (préfixe compris, en majuscules sauf l'heure). */
+export function stickerLabel(layer) {
+    const style = STICKER_STYLES[layer.kind];
+    const text = `${style?.prefix || ''}${layer.content}`;
+    return layer.kind === 'clock' ? text : text.toUpperCase();
+}
+
+/* Élément d'un sticker (créé, ou mis à jour). Une mention devient un lien vers le profil si link est vrai. */
+export function stickerElement(layer, element = null, { link = false } = {}) {
+    let node = element;
+    const tag = link && layer.kind === 'mention' ? 'A' : 'DIV';
+    if (!node || node.tagName !== tag) node = document.createElement(tag);
+    node.className = 'st-layer st-sticker';
+    node.dataset.kind = layer.kind;
+    node.style.setProperty('--x', layer.x);
+    node.style.setProperty('--y', layer.y);
+    node.style.setProperty('--s', layer.size);
+    node.style.setProperty('--r', layer.rotation);
+    if (STICKER_STYLES[layer.kind]) node.style.setProperty('--c', STICKER_STYLES[layer.kind].color);
+    if (tag === 'A') node.href = `/${layer.content}`;
+    if (layer.kind === 'image') {
+        let img = node.querySelector('img');
+        if (!img) {
+            img = document.createElement('img');
+            img.alt = '';
+            img.draggable = false;
+            node.replaceChildren(img);
+        }
+        if (layer.src && img.getAttribute('src') !== layer.src) img.src = layer.src;
+    } else {
+        let span = node.firstElementChild;
+        if (!span || span.tagName !== 'SPAN') {
+            span = document.createElement('span');
+            node.replaceChildren(span);
+        }
+        span.textContent = layer.kind === 'emoji' ? layer.content : stickerLabel(layer);
+    }
+    return node;
+}
+
+/* Remplace les calques affichés dans le conteneur (visionneuse : mentions cliquables). */
+export function renderLayers(container, layers, options = {}) {
+    container.replaceChildren(...(layers || []).filter((layer) => (layer.type === 'text' && layer.content) || (layer.type === 'sticker' && (layer.content || layer.src))).map((layer) => (layer.type === 'sticker' ? stickerElement(layer, null, options) : layerElement(layer))));
 }
 
 /*
@@ -210,14 +265,68 @@ function mix(hex, share) {
     return `rgb(${channel((n >> 16) & 255)}, ${channel((n >> 8) & 255)}, ${channel(n & 255)})`;
 }
 
-/* Textes d'une story en PNG transparent 1080×1920 (polices chargées d'abord). */
+/* Sticker dessiné dans le canevas (image : déjà chargée, passée dans images). */
+export function drawSticker(ctx, layer, image = null, width = RENDER_WIDTH, height = RENDER_HEIGHT) {
+    ctx.save();
+    ctx.translate(layer.x * width, layer.y * height);
+    ctx.rotate((layer.rotation * Math.PI) / 180);
+    if (layer.kind === 'image') {
+        if (image) {
+            const w = layer.size * width;
+            const h = w * (image.naturalHeight / image.naturalWidth || 1);
+            ctx.drawImage(image, -w / 2, -h / 2, w, h);
+        }
+    } else if (layer.kind === 'emoji') {
+        const px = layer.size * width;
+        ctx.font = `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(layer.content, 0, 0);
+    } else {
+        const px = layer.size * width;
+        const clock = layer.kind === 'clock';
+        ctx.font = clock ? `400 ${px * 1.3}px "Story Strong", sans-serif` : `700 ${px}px "Story Classic", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const label = stickerLabel(layer);
+        const w = ctx.measureText(label).width + px;
+        const h = px * (clock ? 1.9 : 1.6);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+        ctx.shadowBlur = 0.3 * px;
+        ctx.shadowOffsetY = 0.08 * px;
+        ctx.fillStyle = '#ffffff';
+        roundRect(ctx, -w / 2, -h / 2, w, h, 0.4 * px);
+        ctx.shadowColor = 'transparent';
+        ctx.fillStyle = STICKER_STYLES[layer.kind]?.color || '#111111';
+        ctx.fillText(label, 0, px * 0.04);
+    }
+    ctx.restore();
+}
+
+function loadImage(src) {
+    return new Promise((resolve) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => resolve(null);
+        image.src = src;
+    });
+}
+
+/* Textes et stickers d'une story en PNG transparent 1080×1920 (polices et images chargées d'abord). Les GIF animés
+   sont incrustés par le serveur : ils ne sont pas dessinés ici. */
 export async function rasterize(layers) {
-    const texts = layers.filter((layer) => layer.type === 'text' && layer.content.trim() !== '');
-    await Promise.all([...new Set(texts.map((layer) => layer.font))].map((font) => document.fonts.load(fontOf({ font }, 40), 'Aa').catch(() => {})));
+    const drawn = layers.filter((layer) => (layer.type === 'text' && layer.content.trim() !== '') || (layer.type === 'sticker' && !(layer.kind === 'image' && layer.animated)));
+    const fonts = new Set(drawn.filter((layer) => layer.type === 'text').map((layer) => layer.font));
+    if (drawn.some((layer) => layer.type === 'sticker' && layer.kind !== 'image' && layer.kind !== 'emoji')) fonts.add('classic').add('strong');
+    await Promise.all([...fonts].map((font) => document.fonts.load(fontOf({ font }, 40), 'Aa').catch(() => {})));
+    const images = await Promise.all(drawn.map((layer) => (layer.type === 'sticker' && layer.kind === 'image' && layer.src ? loadImage(layer.src) : null)));
     const canvas = document.createElement('canvas');
     canvas.width = RENDER_WIDTH;
     canvas.height = RENDER_HEIGHT;
     const ctx = canvas.getContext('2d');
-    texts.forEach((layer) => drawLayer(ctx, { ...layer, content: layer.content.trim() }));
+    drawn.forEach((layer, i) => {
+        if (layer.type === 'sticker') drawSticker(ctx, layer, images[i]);
+        else drawLayer(ctx, { ...layer, content: layer.content.trim() });
+    });
     return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG'))), 'image/png'));
 }

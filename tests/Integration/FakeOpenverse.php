@@ -20,6 +20,13 @@ final class FakeOpenverse
     /** Résultat sans fichier téléchargeable : jamais proposé. */
     public const string NO_FILE = '5a5a5a5a-0000-4000-8000-000000000003';
     public const string FILES = 'https://files.fournisseur.test/';
+    /** Images pour les stickers : un GIF animé (rouge) et un PNG (vert), sous licence libre ; une image non libre. */
+    public const string GIF = 'a1a1a1a1-0000-4000-8000-000000000001';
+    public const string PNG = 'a1a1a1a1-0000-4000-8000-000000000002';
+    public const string NON_FREE = 'a1a1a1a1-0000-4000-8000-000000000003';
+    public const string IMAGES = 'https://images.fournisseur.test/';
+    /** Emoji d'OpenMoji du faux catalogue (cœur rouge). */
+    public const string HEART = '2764';
 
     /** Openverse injoignable (erreur réseau). */
     public static bool $down = false;
@@ -53,6 +60,17 @@ final class FakeOpenverse
 
         return match (true) {
             str_starts_with($url, self::FILES) => $this->file($this->header($options, 'range')),
+            self::IMAGES.'heart.gif' === $url => new MockResponse($this->gif(), ['response_headers' => ['content-type' => 'image/gif']]),
+            self::IMAGES.'leaf.png' === $url => new MockResponse(Image::black(80, 40, ['bands' => 3])->add([0, 200, 0])->cast('uchar')->bandjoin(255)->writeToBuffer('.png'), ['response_headers' => ['content-type' => 'image/png']]),
+            str_starts_with($url, 'https://cdn.jsdelivr.net/npm/openmoji@') && str_ends_with($path, '/data/openmoji.json') => $this->json([
+                ['emoji' => '😀', 'hexcode' => '1F600', 'group' => 'smileys-emotion', 'annotation' => 'grinning face', 'tags' => 'face, grin', 'openmoji_tags' => '', 'skintone' => ''],
+                ['emoji' => '❤️', 'hexcode' => self::HEART, 'group' => 'smileys-emotion', 'annotation' => 'red heart', 'tags' => 'heart, love', 'openmoji_tags' => '', 'skintone' => ''],
+                ['emoji' => '👍🏽', 'hexcode' => '1F44D-1F3FD', 'group' => 'people-body', 'annotation' => 'thumbs up: medium skin tone', 'tags' => '', 'openmoji_tags' => '', 'skintone' => '3'],
+            ]),
+            str_starts_with($url, 'https://cdn.jsdelivr.net/npm/openmoji@') && str_ends_with($path, '/color/svg/'.self::HEART.'.svg') => new MockResponse('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><path fill="#d22f27" d="M36 62 10 36a14 14 0 0 1 26-18 14 14 0 0 1 26 18z"/></svg>', ['response_headers' => ['content-type' => 'image/svg+xml']]),
+            '/v1/images/' === $path => $this->json(['result_count' => 3, 'page_count' => 1, 'results' => 'introuvable' === ($query['q'] ?? null) ? [] : array_values(self::images())]),
+            (bool) preg_match('#^/v1/images/([0-9a-f-]{36})/$#', $path, $m) && isset(self::images()[$m[1]]) => $this->json(self::images()[$m[1]]),
+            (bool) preg_match('#^/v1/images/([0-9a-f-]{36})/thumb/$#', $path, $m) && isset(self::images()[$m[1]]) => new MockResponse(Image::black(20, 20, ['bands' => 3])->add([90, 90, 90])->cast('uchar')->writeToBuffer('.jpg'), ['response_headers' => ['content-type' => 'image/jpeg']]),
             !str_starts_with($url, 'https://api.openverse.org/v1/') => new MockResponse('', ['error' => 'Hôte inconnu']),
             '/v1/audio/' === $path => $this->json(['result_count' => 3, 'page_count' => 1, 'page_size' => 20, 'page' => 1, 'results' => \is_string($query['q'] ?? null) && 'introuvable' !== $query['q'] ? array_values(self::tracks()) : []]),
             (bool) preg_match('#^/v1/audio/([0-9a-f-]{36})/$#', $path, $m) && isset(self::tracks()[$m[1]]) => $this->json(self::tracks()[$m[1]]),
@@ -60,6 +78,39 @@ final class FakeOpenverse
             '/v1/audio/'.self::PIANO.'/thumb/' === $path => new MockResponse(Image::black(64, 64, ['bands' => 3])->add([200, 120, 60])->cast('uchar')->writeToBuffer('.jpg'), ['response_headers' => ['content-type' => 'image/jpeg']]),
             default => $this->json(['detail' => 'Not found.'], 404),
         };
+    }
+
+    /**
+     * @return array<string, array<string, mixed>> objets « image » de l'API Openverse
+     */
+    public static function images(): array
+    {
+        $image = static fn (string $id, string $title, string $file, string $type, string $license): array => [
+            'id' => $id, 'title' => $title, 'url' => self::IMAGES.$file, 'creator' => 'Lina Morel', 'license' => $license, 'license_version' => '4.0',
+            'filetype' => $type, 'thumbnail' => 'https://api.openverse.org/v1/images/'.$id.'/thumb/', 'width' => 40, 'height' => 40,
+        ];
+
+        return [
+            self::GIF => $image(self::GIF, 'Cœur animé', 'heart.gif', 'gif', 'by'),
+            self::PNG => $image(self::PNG, 'Feuille', 'leaf.png', 'png', 'cc0'),
+            self::NON_FREE => $image(self::NON_FREE, 'Pas libre', 'leaf.png', 'png', 'by-nc'),
+        ];
+    }
+
+    /**
+     * GIF animé de trois images rouges (40×40), fabriqué par libvips.
+     */
+    public function gif(): string
+    {
+        $frames = Image::arrayjoin([
+            Image::black(40, 40, ['bands' => 3])->add([255, 0, 0]),
+            Image::black(40, 40, ['bands' => 3])->add([200, 0, 0]),
+            Image::black(40, 40, ['bands' => 3])->add([150, 0, 0]),
+        ], ['across' => 1])->cast('uchar')->copy();
+        $frames->set('page-height', 40);
+        $frames->set('delay', [100, 100, 100]);
+
+        return $frames->writeToBuffer('.gif');
     }
 
     /**

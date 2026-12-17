@@ -52,6 +52,7 @@ final class ComposeStoryType extends AbstractType
             ])
             // Textes posés sur chaque story par l'éditeur (story-editor), en JSON.
             ->add('layers', StoryLayersType::class, ['attr' => ['data-story-editor-target' => 'field']])
+            ->add('filters', StoryFiltersType::class, ['attr' => ['data-story-editor-target' => 'filters']])
             // Les mêmes textes rastérisés par le navigateur (PNG 1080×1920, « overlay-<position>.png »), pour le rendu
             // de la story à partager (textes et musique incrustés).
             ->add('overlays', FileType::class, [

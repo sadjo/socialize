@@ -28,6 +28,8 @@ class MediaAttachment
     public const string DERIVATIVE_OVERLAY = 'overlay';
     /** Story : rendu final pour le partage (textes et musique incrustés), en MP4, ou en JPEG pour une photo sans musique. */
     public const string DERIVATIVE_STORY = 'story';
+    /** Story : image d'un sticker copiée d'une bibliothèque libre (« sticker-0 », « sticker-1 »…). */
+    public const string DERIVATIVE_STICKER = 'sticker-';
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]
@@ -333,8 +335,8 @@ class MediaAttachment
     {
         $this->width = $width;
         $this->height = $height;
-        // Les textes d'une story, posés avant la conversion de sa vidéo, sont gardés.
-        $this->derivatives = $derivatives + array_intersect_key($this->derivatives, [self::DERIVATIVE_OVERLAY => true]);
+        // Les textes et les stickers d'une story, posés avant la conversion de sa vidéo, sont gardés.
+        $this->derivatives = $derivatives + array_filter($this->derivatives, static fn (string $name): bool => self::DERIVATIVE_OVERLAY === $name || str_starts_with($name, self::DERIVATIVE_STICKER), \ARRAY_FILTER_USE_KEY);
         $this->exif = $exif;
         $this->blurhash = $blurhash;
         $this->duration = $duration;
