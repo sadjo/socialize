@@ -1635,7 +1635,10 @@ html.st-locked,html.st-locked body{overflow:hidden}
 .st-rot{display:flex;align-items:center;gap:8px;font-size:1.1rem}
 .st-rot input{flex:1;accent-color:#fff}
 .st-row{display:flex;gap:8px;align-items:center}
-.st-scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}
+/* Rangées défilantes au doigt ; marge intérieure pour l'anneau de la couleur choisie. */
+.st-scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px;margin:-4px}
+/* Souris (ordinateur) : pas de défilement au doigt, les rangées passent à la ligne. */
+@media (hover:hover) and (pointer:fine){.st-textrows .st-scroll,.st-filters{flex-wrap:wrap;overflow:visible}}
 .st-scroll::-webkit-scrollbar{display:none}
 .st-chip,.st-color{flex:none}
 .st-chip{padding:6px 12px;border-radius:999px;border:1px solid oklch(1 0 0 / .5);background:oklch(0 0 0 / .35);color:#fff;font-size:.9rem;cursor:pointer;white-space:nowrap}
