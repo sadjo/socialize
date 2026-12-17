@@ -1652,12 +1652,15 @@ html.st-locked,html.st-locked body{overflow:hidden}
 .st-filter.on{color:#fff;font-weight:700}
 .st-filter.on img,.st-filter.on video{border-color:#fff}
 /* Panneaux (stickers, musique) : montent par-dessus la story ; sur ordinateur, colonne à droite. */
-.st-sheet{position:absolute;left:0;right:0;bottom:0;max-height:70%;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:10px;padding:14px 14px max(14px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:var(--surface);color:var(--fg);z-index:4;box-shadow:0 -10px 30px oklch(0 0 0 / .4)}
+.st-sheet{position:absolute;left:0;right:0;bottom:0;max-height:70%;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:10px;padding:14px 14px max(14px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:var(--surface);color:var(--fg);z-index:4;box-shadow:0 -10px 30px oklch(0 0 0 / .4);align-content:start}
 .st-sheet[hidden],.st-sheet [role="tabpanel"][hidden]{display:none}
-.st-sheet [role="tabpanel"]{display:grid;gap:10px}
+.st-sheet [role="tabpanel"]{display:grid;gap:12px;align-content:start}
 .st-sheet .st-chip{border-color:var(--line);background:var(--surface-2);color:var(--fg)}
 .st-sheet .st-chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--fg)}
 .st-sheet-h{font-size:1rem}
+.st-sheet [role="tabpanel"]>.btn{justify-self:start}
+.st-sheet #compose_story_videoVolume{display:flex;flex-wrap:wrap;gap:6px 18px}
+.st-sheet #compose_story_videoVolume label{display:inline-flex;align-items:center;gap:6px}
 .st-sheet .small{margin:0}
 .st-tabs{display:flex;gap:6px;align-items:center}
 .st-tab{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:.86rem;cursor:pointer}
@@ -1673,7 +1676,9 @@ html.st-locked,html.st-locked body{overflow:hidden}
 .st-result img{width:100%;height:100%;object-fit:contain}
 .st-result span{position:absolute;right:3px;bottom:3px;padding:0 4px;border-radius:4px;background:oklch(0 0 0 / .6);color:#fff;font-size:.6rem;font-weight:700}
 @media (min-width:900px){
-  .st-sheet{left:auto;top:16px;right:16px;bottom:16px;width:min(380px,40vw);max-height:none;border-radius:18px}
+  .st-sheet{left:auto;top:16px;right:16px;bottom:auto;width:min(380px,40vw);max-height:calc(100% - 32px);border-radius:18px;padding:18px}
+  /* Le panneau est assez haut : les grilles s'y déroulent sans ascenseur à elles. */
+  .st-sheet .st-emoji-grid,.st-sheet .st-results{max-height:none;overflow:visible}
   .st-top,.st-bottom{left:50%;right:auto;translate:-50% 0;width:min(100cqw,56.25cqh)}
   .st-top{top:calc((100cqh - min(100cqh,177.78cqw)) / 2)}
   .st-bottom{bottom:calc((100cqh - min(100cqh,177.78cqw)) / 2)}
