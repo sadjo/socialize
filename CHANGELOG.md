@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.101] - 2026-12-17
+
 ### Added
 
 - Stories: a story editor shows each chosen photo or video in portrait format; add several texts per story, with a
@@ -19,6 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Stories: stickers (emojis, mention linking to the profile, hashtag, place, time, and free images and animated GIFs
   from OpenMoji and Openverse, searched and relayed by the server, copied when publishing, credited in the viewer)
   and eight colour filters, chosen from a preview strip or by swiping the story; both are burnt into the shared file
+- Stories: the editor opens full screen, as on Instagram: tools over the story (text, stickers, music, filters), text
+  typed directly on the story with colours and fonts above the keyboard and a vertical size slider, panels sliding up
+  over the story; the phone's Back button closes the editor without leaving the form, with drawn toolbar icons
 
 ## [0.9.100] - 2026-12-17
 
