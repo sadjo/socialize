@@ -61,6 +61,7 @@ vos publications atteignent quand même vos proches sur Mastodon ou Pixelfed.
 | 📤 **Crosspost** | Publication automatique sur un compte Instagram professionnel, ou partage vers Instagram depuis n'importe quel appareil ; les stories partent telles qu'on les voit, textes, stickers et filtre incrustés, musique mêlée au son |
 | 🔔 **Notifications** | « J'aime », commentaires, mentions et nouvelles publications, dans l'application et en notifications Web Push |
 | 🛡️ **Administration** | Invitations, création de comptes, droits de publication, bloc d'instance en Markdown |
+| 🌍 **Langues** | Interface en anglais et en français, selon le navigateur ou au choix de chaque compte ; e-mails et notifications dans la langue de chacun |
 | 🎨 **Thèmes** | Thèmes clair, sombre et automatique au choix de chacun ; installable sur l'écran d'accueil, avec une page d'installation pas à pas et un guide d'utilisation intégré |
 
 ## Captures d'écran

@@ -61,6 +61,7 @@ friends who live on Mastodon or Pixelfed.
 | 📤 **Crossposting** | Publish to an Instagram professional account automatically, or share to Instagram from any device; stories are sent as you see them, texts, stickers and filter burnt in and music mixed into the sound |
 | 🔔 **Notifications** | Likes, comments, mentions and new posts, in the app and as Web Push notifications on phones and desktops |
 | 🛡️ **Administration** | Invitations, account creation, publishing permissions, editable instance block in Markdown |
+| 🌍 **Languages** | English and French interface, following the browser or chosen per account; e-mails and notifications in each person's language |
 | 🎨 **Themes** | Light, dark and automatic themes chosen by each user; installable as a home screen app, with a step-by-step install page and a built-in user guide |
 
 ## Screenshots

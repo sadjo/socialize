@@ -38,6 +38,13 @@ Forgot your password: ask an administrator to choose a new one for you.
 - **Media filter**: off, light, medium or strong. It softens the colors of photos and videos in feeds and grids; post
   pages, the viewer and stories keep the original colors. Your files are never modified.
 
+## Language
+
+The interface is available in **English** and **French**. By default it follows your browser's language; to choose
+one, tap **EN** or **FR** at the bottom of the menu, on the sign-in screen or in *Settings › Appearance › Language*.
+The choice is saved on your account: it applies on all your devices, and e-mails and notifications reach you in that
+language.
+
 ## Other tabs
 
 - *Groupes*: your [audience groups](groupes.md);

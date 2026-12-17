@@ -40,6 +40,16 @@ Mot de passe oublié : demandez à un administrateur de vous en choisir un nouve
   fils et les grilles ; la page d'une publication, la visionneuse et les stories gardent les couleurs d'origine. Vos
   fichiers ne sont jamais modifiés.
 
+## Langue
+
+L'interface existe en **français** et en **anglais**. Par défaut, elle suit la langue de votre navigateur ; pour en
+choisir une, touchez **FR** ou **EN** en bas du menu, sur l'écran de connexion ou dans *Réglages › Apparence ›
+Langue*. Le choix est enregistré sur votre compte : il vaut sur tous vos appareils, et les e-mails et notifications
+vous arrivent dans cette langue.
+
+Les adresses des pages sont en anglais (`/compose`, `/settings`…) ; les anciennes adresses françaises mènent toujours
+à la bonne page.
+
 ## Autres onglets
 
 - *Groupes* : vos [groupes d'abonnés](groupes.md) ;
