@@ -21,8 +21,8 @@ final class PublicProfileTest extends AppWebTestCase
         foreach (['header.mtop', 'nav.side', 'nav.tabbar', '.logo'] as $hidden) {
             self::assertSelectorNotExists($hidden, $hidden);
         }
-        self::assertSelectorNotExists('a[href="/connexion"]');
-        self::assertSelectorNotExists('form[action$="/suivre"]');
+        self::assertSelectorNotExists('a[href="/login"]');
+        self::assertSelectorNotExists('form[action$="/follow"]');
         self::assertSelectorTextNotContains('.prof-h', 'Suivre');
 
         $info = $crawler->filter('.prof-public');
@@ -47,12 +47,12 @@ final class PublicProfileTest extends AppWebTestCase
         $this->client->request('GET', '/@camille');
         self::assertSelectorExists('nav.side');
         self::assertSelectorExists('header.mtop');
-        self::assertSelectorExists('form[action="/@camille/suivre"]');
+        self::assertSelectorExists('form[action="/@camille/follow"]');
         // Même en-tête que pour un visiteur ; copie de l'identifiant par l'icône de son champ, bouton « Suivre » sous
         // les compteurs.
         self::assertSelectorExists('.prof-names .handle > button.handle-copy[aria-label="Copier l’identifiant"][data-copy-text-value^="@camille@"]');
         self::assertSelectorNotExists('.prof-names .prof-copy');
-        self::assertSelectorExists('.prof-more .stats + .prof-acts form[action="/@camille/suivre"]');
+        self::assertSelectorExists('.prof-more .stats + .prof-acts form[action="/@camille/follow"]');
         self::assertSelectorNotExists('footer.powered');
         self::assertSelectorNotExists('.prof-public');
     }

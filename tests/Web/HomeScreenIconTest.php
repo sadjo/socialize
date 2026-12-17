@@ -13,7 +13,7 @@ final class HomeScreenIconTest extends AppWebTestCase
 {
     public function testEveryPageDeclaresTheHomeScreenIcons(): void
     {
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
         self::assertSame('/icons/apple-touch-icon.png', $crawler->filter('link[rel="apple-touch-icon"]')->attr('href'));
         self::assertSame('/site.webmanifest', $crawler->filter('link[rel="manifest"]')->attr('href'));
         self::assertSame('Socialize', $crawler->filter('meta[name="apple-mobile-web-app-title"]')->attr('content'));

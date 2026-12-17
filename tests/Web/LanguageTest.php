@@ -15,21 +15,21 @@ final class LanguageTest extends AppWebTestCase
 {
     public function testTheBrowserLanguageIsUsedThenTheVisitorChoiceWins(): void
     {
-        $this->client->request('GET', '/connexion', server: ['HTTP_ACCEPT_LANGUAGE' => '']);
+        $this->client->request('GET', '/login', server: ['HTTP_ACCEPT_LANGUAGE' => '']);
         self::assertSelectorExists('html[lang="fr"]', 'Sans indication du navigateur : la langue de l’instance.');
 
-        $this->client->request('GET', '/connexion', server: ['HTTP_ACCEPT_LANGUAGE' => 'en-US,en;q=0.9']);
+        $this->client->request('GET', '/login', server: ['HTTP_ACCEPT_LANGUAGE' => 'en-US,en;q=0.9']);
         self::assertSelectorExists('html[lang="en"]');
-        $this->client->request('GET', '/connexion', server: ['HTTP_ACCEPT_LANGUAGE' => 'de-DE,de;q=0.9']);
+        $this->client->request('GET', '/login', server: ['HTTP_ACCEPT_LANGUAGE' => 'de-DE,de;q=0.9']);
         self::assertSelectorExists('html[lang="fr"]', 'Langue non proposée : celle de l’instance.');
 
         // Choix du visiteur (cookie) : il passe avant le navigateur.
-        $crawler = $this->client->request('GET', '/connexion', server: ['HTTP_ACCEPT_LANGUAGE' => 'en-US']);
+        $crawler = $this->client->request('GET', '/login', server: ['HTTP_ACCEPT_LANGUAGE' => 'en-US']);
         $form = $crawler->filter('form.lang-switch')->form();
         $this->client->request('POST', $form->getUri(), ['language' => 'fr', '_token' => $crawler->filter('form.lang-switch input[name="_token"]')->attr('value')], server: ['HTTP_REFERER' => 'http://localhost/connexion']);
         self::assertResponseRedirects('http://localhost/connexion');
         self::assertResponseHasCookie('lang');
-        $this->client->request('GET', '/connexion', server: ['HTTP_ACCEPT_LANGUAGE' => 'en-US']);
+        $this->client->request('GET', '/login', server: ['HTTP_ACCEPT_LANGUAGE' => 'en-US']);
         self::assertSelectorExists('html[lang="fr"]');
     }
 

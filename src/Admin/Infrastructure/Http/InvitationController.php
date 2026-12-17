@@ -82,7 +82,7 @@ final class InvitationController extends AbstractController
         ]);
     }
 
-    #[Route('/admin/invitations/{id}/revoquer', name: 'admin_invitation_revoke', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/admin/invitations/{id}/revoke', name: 'admin_invitation_revoke', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
     public function revoke(string $id, Request $request, InvitationRepository $repository): RedirectResponse
     {
         $invitation = $repository->findByPublicId($id);
@@ -98,7 +98,7 @@ final class InvitationController extends AbstractController
         return $this->redirectToRoute('admin_invitations', status: Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/admin/invitations/{id}/supprimer', name: 'admin_invitation_delete', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/admin/invitations/{id}/delete', name: 'admin_invitation_delete', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
     public function delete(string $id, Request $request, InvitationRepository $repository): RedirectResponse
     {
         $invitation = $repository->findByPublicId($id);

@@ -26,7 +26,7 @@ final class PostSlideshowsTest extends AppWebTestCase
         $family = $this->slideshow($camille->getAccount(), 'Famille', [$older]);
         $videos = $this->slideshow($camille->getAccount(), 'Vidéos', [$older], ['media' => SlideshowSettings::MEDIA_VIDEOS]);
 
-        $crawler = $this->client->request('GET', '/publier');
+        $crawler = $this->client->request('GET', '/compose');
         self::assertSelectorTextContains('.post-slideshows legend', 'Diaporamas');
         self::assertSelectorCount(3, '.post-slideshows input[type="checkbox"]');
         self::assertSelectorNotExists('.post-slideshows input:checked');
@@ -37,7 +37,7 @@ final class PostSlideshowsTest extends AppWebTestCase
         $values['compose_post']['caption'] = 'Nouvelle';
         $values['compose_post']['visibility'] = 'public';
         $values['compose_post']['slideshows'] = [$holidays->getPublicId(), $videos->getPublicId()];
-        $this->client->request('POST', '/publier', $values, ['compose_post' => ['media' => [$this->jpeg()]]]);
+        $this->client->request('POST', '/compose', $values, ['compose_post' => ['media' => [$this->jpeg()]]]);
         self::assertResponseRedirects();
         $this->client->followRedirect();
         self::assertSelectorTextContains('main', 'La publication ne paraîtra pas dans « Vidéos »');
@@ -60,14 +60,14 @@ final class PostSlideshowsTest extends AppWebTestCase
         $summer = $this->slideshow($camille->getAccount(), 'Été', [$other, $post]);
         $best = $this->slideshow($camille->getAccount(), 'Meilleures', [$other]);
 
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         self::assertSelectorExists(\sprintf('.post-slideshows input[value="%s"]:checked', $summer->getPublicId()));
         self::assertSelectorExists(\sprintf('.post-slideshows input[value="%s"]:not(:checked)', $best->getPublicId()));
 
         /** @var array{edit_post: array<string, mixed>} $values */
         $values = $crawler->selectButton('Enregistrer les modifications')->form()->getPhpValues();
         $values['edit_post']['slideshows'] = [$best->getPublicId()];
-        $this->client->request('POST', '/p/'.$post->getPublicId().'/modifier', $values);
+        $this->client->request('POST', '/p/'.$post->getPublicId().'/edit', $values);
         self::assertResponseRedirects('/p/'.$post->getPublicId());
 
         $this->em()->clear();
@@ -78,12 +78,12 @@ final class PostSlideshowsTest extends AppWebTestCase
     public function testNoFieldWithoutSlideshowsNorForATextPost(): void
     {
         $camille = $this->login($this->register('camille'));
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertSelectorNotExists('.post-slideshows');
 
         $this->slideshow($camille->getAccount(), 'Été', [$this->publish($camille->getAccount(), 'Plage')]);
         $text = self::getContainer()->get(PostComposer::class)->publish($camille->getAccount(), 'Un texte', []);
-        $this->client->request('GET', '/p/'.$text->getPublicId().'/modifier');
+        $this->client->request('GET', '/p/'.$text->getPublicId().'/edit');
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('.post-slideshows');
     }

@@ -39,7 +39,7 @@ final class SlideshowVideoController extends AbstractController
      * Fabrique la vidéo des réglages envoyés depuis l'écran de réglage (`diaporama` : identifiant public du diaporama
      * enregistré qu'on règle, pour y revenir).
      */
-    #[Route('/diaporamas/video', name: 'app_slideshow_video_start', methods: ['POST'])]
+    #[Route('/slideshows/video', name: 'app_slideshow_video_start', methods: ['POST'])]
     public function start(Request $request, CurrentAccount $currentAccount, SlideshowRepository $slideshows, PostRepository $posts, AudienceGroupRepository $groups, SlideshowData $data, SlideshowMemory $memory, MusicLibrary $music, SlideshowVideos $videos, EntityManagerInterface $em): RedirectResponse
     {
         $account = $this->owner($currentAccount);
@@ -82,7 +82,7 @@ final class SlideshowVideoController extends AbstractController
     }
 
     /** Écran de choix : AirPlay ou adaptateur HDMI (la même vidéo sert aux deux). */
-    #[Route('/diaporamas/video/{token}', name: 'app_slideshow_video', requirements: ['token' => self::TOKEN], methods: ['GET'])]
+    #[Route('/slideshows/video/{token}', name: 'app_slideshow_video', requirements: ['token' => self::TOKEN], methods: ['GET'])]
     public function show(string $token, Request $request, CurrentAccount $currentAccount, SlideshowVideos $videos): Response
     {
         $account = $this->owner($currentAccount);
@@ -100,7 +100,7 @@ final class SlideshowVideoController extends AbstractController
      * Télécommande d'un mode : AirPlay (lecture et pause, reprise à une diapositive) ou HDMI (sauts dans la vidéo).
      * `a` : diapositive où reprendre, en venant de l'autre mode.
      */
-    #[Route('/diaporamas/video/{token}/{mode}', name: 'app_slideshow_video_mode', requirements: ['token' => self::TOKEN, 'mode' => 'airplay|hdmi'], methods: ['GET'])]
+    #[Route('/slideshows/video/{token}/{mode}', name: 'app_slideshow_video_mode', requirements: ['token' => self::TOKEN, 'mode' => 'airplay|hdmi'], methods: ['GET'])]
     public function mode(string $token, string $mode, Request $request, CurrentAccount $currentAccount, SlideshowVideos $videos): Response
     {
         $account = $this->owner($currentAccount);
@@ -122,7 +122,7 @@ final class SlideshowVideoController extends AbstractController
      * Liste de lecture qui commence à une diapositive, pour un récepteur AirPlay (sans cookie : le jeton, long et
      * aléatoire, fait office d'accès, comme pour la vidéo elle-même).
      */
-    #[Route('/diaporama-video/{token}/{index}.m3u8', name: 'app_slideshow_video_from', requirements: ['token' => self::TOKEN, 'index' => '\d{1,4}'], methods: ['GET'])]
+    #[Route('/slideshow-video/{token}/{index}.m3u8', name: 'app_slideshow_video_from', requirements: ['token' => self::TOKEN, 'index' => '\d{1,4}'], methods: ['GET'])]
     public function from(string $token, int $index, SlideshowVideos $videos): Response
     {
         $from = $videos->playlistFrom($token, $index, MediaUrls::PREFIX.SlideshowVideos::DIRECTORY.'/'.$token.'/');

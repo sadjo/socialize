@@ -35,7 +35,7 @@ final class MastodonSignupController extends AbstractController
     ) {
     }
 
-    #[Route('/inscription/mastodon', name: 'app_mastodon_signup', methods: ['GET', 'POST'])]
+    #[Route('/signup/mastodon', name: 'app_mastodon_signup', methods: ['GET', 'POST'])]
     public function create(Request $request, RateLimiterFactoryInterface $mastodonSignupLimiter): Response
     {
         if ($this->getUser() instanceof \Symfony\Component\Security\Core\User\UserInterface) {
@@ -76,7 +76,7 @@ final class MastodonSignupController extends AbstractController
     /**
      * « Confirmez votre adresse », puis « J'ai confirmé mon adresse » : connexion avec le compte créé.
      */
-    #[Route('/inscription/mastodon/confirmation', name: 'app_mastodon_signup_confirm', methods: ['GET', 'POST'])]
+    #[Route('/signup/mastodon/confirm', name: 'app_mastodon_signup_confirm', methods: ['GET', 'POST'])]
     public function confirm(Request $request, Security $security): Response
     {
         $pending = $request->getSession()->get(self::PENDING);

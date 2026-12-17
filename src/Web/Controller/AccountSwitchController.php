@@ -21,7 +21,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\RememberMeBadge
 
 /**
  * Plusieurs comptes connectés à la fois : bascule vers un compte gardé, ou oubli d'un compte. L'ajout d'un compte passe
- * par l'écran de connexion (/connexion?ajout=1) ; LinkedAccountsListener garde alors le compte quitté.
+ * par l'écran de connexion (/login?ajout=1) ; LinkedAccountsListener garde alors le compte quitté.
  */
 #[IsGranted('IS_AUTHENTICATED')]
 final class AccountSwitchController extends AbstractController
@@ -31,7 +31,7 @@ final class AccountSwitchController extends AbstractController
     ) {
     }
 
-    #[Route('/comptes/{key}/basculer', name: 'app_account_switch', requirements: ['key' => '[0-9a-f]{20}'], methods: ['POST'])]
+    #[Route('/accounts/{key}/switch', name: 'app_account_switch', requirements: ['key' => '[0-9a-f]{20}'], methods: ['POST'])]
     public function switch(string $key, Request $request, Security $security): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('account-switch', $request->request->getString('_token'))) {
@@ -58,7 +58,7 @@ final class AccountSwitchController extends AbstractController
         return $this->redirectToRoute('app_home', status: Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/comptes/{key}/retirer', name: 'app_account_forget', requirements: ['key' => '[0-9a-f]{20}'], methods: ['POST'])]
+    #[Route('/accounts/{key}/remove', name: 'app_account_forget', requirements: ['key' => '[0-9a-f]{20}'], methods: ['POST'])]
     public function forget(string $key, Request $request, MastodonLogin $mastodon): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('account-switch', $request->request->getString('_token'))) {

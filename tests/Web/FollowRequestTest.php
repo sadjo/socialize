@@ -21,7 +21,7 @@ final class FollowRequestTest extends AppWebTestCase
 
         // Réglage activé dans le profil.
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/reglages');
+        $crawler = $this->client->request('GET', '/settings');
         $this->client->submit($crawler->selectButton('Enregistrer')->form(['profile_settings[approveFollowers]' => true]));
         self::assertResponseRedirects();
         self::assertTrue($this->account('camille')->manuallyApprovesFollowers());
@@ -47,7 +47,7 @@ final class FollowRequestTest extends AppWebTestCase
         $crawler = $this->client->click($crawler->filter('.stats a')->last()->link());
         self::assertSelectorCount(2, '.netlist .found');
         $this->client->submit($crawler->filter('#follow-request-hugo')->selectButton('Accepter')->form());
-        self::assertResponseRedirects('/abonnes/demandes');
+        self::assertResponseRedirects('/followers/requests');
         $crawler = $this->client->followRedirect();
         self::assertSelectorTextContains('.flash, .toast, body', 'Hugo fait maintenant partie de vos abonnés');
         $this->client->submit($crawler->filter('#follow-request-lea')->selectButton('Refuser')->form());
@@ -56,7 +56,7 @@ final class FollowRequestTest extends AppWebTestCase
         self::assertTrue($this->follows()->isFollowing($this->account('hugo'), $this->account('camille')));
         self::assertNull($this->follows()->findBetween($this->account('lea'), $this->account('camille')), 'Demande refusée : supprimée.');
         self::assertSame([], $this->requestNotifications(), 'Les demandes traitées n’ont plus de notification.');
-        $this->client->request('GET', '/abonnes/demandes');
+        $this->client->request('GET', '/followers/requests');
         self::assertSelectorTextContains('.empty', 'Aucune demande en attente');
     }
 
@@ -73,7 +73,7 @@ final class FollowRequestTest extends AppWebTestCase
         self::assertFalse($this->follows()->isFollowing($this->account('hugo'), $this->account('camille')));
 
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/reglages');
+        $crawler = $this->client->request('GET', '/settings');
         self::assertSelectorTextContains('main', '1 demande en attente');
         $this->client->submit($crawler->selectButton('Enregistrer')->form(['profile_settings[approveFollowers]' => false]));
         $this->client->followRedirect();
@@ -103,10 +103,10 @@ final class FollowRequestTest extends AppWebTestCase
     {
         $this->register('camille');
         $this->login($this->register('hugo'));
-        $this->client->request('POST', '/@camille/accepter-l-abonnement', ['_token' => 'faux']);
+        $this->client->request('POST', '/@camille/accept-follow', ['_token' => 'faux']);
         self::assertResponseStatusCodeSame(403);
 
-        $this->client->request('GET', '/abonnes/demandes');
+        $this->client->request('GET', '/followers/requests');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.empty', 'Aucune demande en attente');
     }

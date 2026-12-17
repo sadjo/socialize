@@ -83,7 +83,7 @@ final class ImportController extends AbstractController
         ]);
     }
 
-    #[Route('/import/envoi', name: 'app_import_begin', methods: ['POST'])]
+    #[Route('/import/upload', name: 'app_import_begin', methods: ['POST'])]
     public function begin(#[MapRequestPayload] StartImport $payload, Request $request, ArchiveUploads $uploads, TranslatorInterface $translator): JsonResponse
     {
         $this->checkUploadToken($request);
@@ -96,7 +96,7 @@ final class ImportController extends AbstractController
         return $this->json($this->uploadState($import));
     }
 
-    #[Route('/import/{id}/parties/{index}', name: 'app_import_chunk', requirements: ['id' => Requirement::UID_BASE58, 'index' => '\d{1,2}'], methods: ['POST'])]
+    #[Route('/import/{id}/parts/{index}', name: 'app_import_chunk', requirements: ['id' => Requirement::UID_BASE58, 'index' => '\d{1,2}'], methods: ['POST'])]
     public function chunk(
         string $id,
         int $index,
@@ -125,7 +125,7 @@ final class ImportController extends AbstractController
         return $this->json(['received' => $received, 'status' => $import->getStatus()->value]);
     }
 
-    #[Route('/import/{id}/etat', name: 'app_import_status', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
+    #[Route('/import/{id}/status', name: 'app_import_status', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
     public function status(string $id): JsonResponse
     {
         return $this->json($this->uploadState($this->import($id)));
@@ -180,7 +180,7 @@ final class ImportController extends AbstractController
         ]);
     }
 
-    #[Route('/import/{id}/progression', name: 'app_import_progress', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
+    #[Route('/import/{id}/progress', name: 'app_import_progress', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
     public function progress(string $id, ImportItemRepository $items): Response
     {
         $import = $this->import($id);
@@ -193,7 +193,7 @@ final class ImportController extends AbstractController
         ]);
     }
 
-    #[Route('/import/{id}/apercu/{item}', name: 'app_import_preview', requirements: ['id' => Requirement::UID_BASE58, 'item' => Requirement::UID_BASE58], methods: ['GET'])]
+    #[Route('/import/{id}/preview/{item}', name: 'app_import_preview', requirements: ['id' => Requirement::UID_BASE58, 'item' => Requirement::UID_BASE58], methods: ['GET'])]
     public function preview(string $id, string $item, ImportItemRepository $items, ImportPreviews $previews): BinaryFileResponse
     {
         $element = $items->findInImport($this->import($id), $item);
@@ -208,7 +208,7 @@ final class ImportController extends AbstractController
         return $response;
     }
 
-    #[Route('/import/{id}/abandonner', name: 'app_import_cancel', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/import/{id}/cancel', name: 'app_import_cancel', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
     public function cancel(string $id, Request $request, ArchiveUploads $uploads): RedirectResponse
     {
         $import = $this->import($id);

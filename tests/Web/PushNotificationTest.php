@@ -93,7 +93,7 @@ final class PushNotificationTest extends AppWebTestCase
         self::assertSame(['https://push.example/telephone-camille'], $endpoints, 'Appareil dont l’abonnement n’existe plus : oublié.');
 
         // Désabonnement de l'appareil, et jeton exigé.
-        $this->client->request('POST', '/notifications/appareils/retirer', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token], content: (string) json_encode(['endpoint' => 'https://push.example/telephone-camille']));
+        $this->client->request('POST', '/notifications/devices/remove', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token], content: (string) json_encode(['endpoint' => 'https://push.example/telephone-camille']));
         self::assertResponseIsSuccessful();
         self::assertSame([], self::getContainer()->get(PushSubscriptionRepository::class)->findAll());
         $this->device('mauvais-jeton', 'https://push.example/telephone-camille');
@@ -110,7 +110,7 @@ final class PushNotificationTest extends AppWebTestCase
         $this->device((string) $crawler->filter('[data-controller="push"]')->attr('data-push-token-value'), 'https://push.example/telephone-camille');
 
         self::getContainer()->get(SocialActions::class)->follow($this->register('hugo')->getAccount(), $this->account($camille));
-        self::assertSame(['title' => 'Hugo demande à vous suivre', 'body' => '@hugo', 'url' => '/abonnes/demandes', 'tag' => 'follow-request-hugo'], $this->lastSent());
+        self::assertSame(['title' => 'Hugo demande à vous suivre', 'body' => '@hugo', 'url' => '/followers/requests', 'tag' => 'follow-request-hugo'], $this->lastSent());
 
         // Camille ne veut plus ces notifications sur ses appareils (elles restent dans la page des notifications).
         $crawler = $this->client->request('GET', '/notifications');
@@ -161,7 +161,7 @@ final class PushNotificationTest extends AppWebTestCase
         $slideshows = self::getContainer()->get(\App\Core\Application\Slideshow\Slideshows::class);
         $slideshow = $slideshows->create($this->account($camille), 'Vacances', ['posts' => '']);
         $slideshows->shareAll([$slideshow], [$this->account($hugo)]);
-        self::assertSame(['title' => 'Camille vous a partagé un diaporama', 'body' => 'Vacances', 'url' => '/diaporamas/'.$slideshow->getPublicId().'/lecture', 'tag' => 'slideshow-'.$slideshow->getPublicId()], $this->lastSent());
+        self::assertSame(['title' => 'Camille vous a partagé un diaporama', 'body' => 'Vacances', 'url' => '/slideshows/'.$slideshow->getPublicId().'/play', 'tag' => 'slideshow-'.$slideshow->getPublicId()], $this->lastSent());
 
         // Hugo ne veut plus les diaporamas sur ses appareils (ils restent dans la page des notifications).
         $crawler = $this->client->request('GET', '/notifications');
@@ -202,7 +202,7 @@ final class PushNotificationTest extends AppWebTestCase
 
     private function device(string $token, string $endpoint): void
     {
-        $this->client->request('POST', '/notifications/appareils', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token], content: (string) json_encode([
+        $this->client->request('POST', '/notifications/devices', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token], content: (string) json_encode([
             'endpoint' => $endpoint, 'keys' => ['p256dh' => 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM', 'auth' => 'tBHItJI5svbpez7KI4CCXg'],
         ]));
     }

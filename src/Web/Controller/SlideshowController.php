@@ -64,13 +64,13 @@ final class SlideshowController extends AbstractController
     ) {
     }
 
-    #[Route('/diaporamas/nouveau', name: 'app_slideshow_new', methods: ['GET', 'POST'])]
+    #[Route('/slideshows/new', name: 'app_slideshow_new', methods: ['GET', 'POST'])]
     public function new(Request $request): Response
     {
         return $this->setup($request, $this->author(), null);
     }
 
-    #[Route('/diaporamas/{id}', name: 'app_slideshow_edit', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET', 'POST'])]
+    #[Route('/slideshows/{id}', name: 'app_slideshow_edit', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET', 'POST'])]
     public function edit(string $id, Request $request, SlideshowRepository $slideshows): Response
     {
         $account = $this->author();
@@ -83,7 +83,7 @@ final class SlideshowController extends AbstractController
      * quand la période change : les publications plus anciennes que les MAX_POSTS plus récentes y deviennent
      * accessibles. Toutes cochées ; slideshow-setup y reporte les publications décochées.
      */
-    #[Route('/diaporamas/publications', name: 'app_slideshow_posts', methods: ['GET'])]
+    #[Route('/slideshows/posts', name: 'app_slideshow_posts', methods: ['GET'])]
     public function posts(Request $request): Response
     {
         $account = $this->author();
@@ -104,7 +104,7 @@ final class SlideshowController extends AbstractController
     }
 
     /** Ancienne adresse (bouton du profil) : l'écran de réglage est désormais dans Créer › Diaporama. */
-    #[Route('/@{username}/diaporama', name: 'app_slideshow_legacy', requirements: ['username' => '[A-Za-z0-9_](?:[A-Za-z0-9_.\-]{0,98}[A-Za-z0-9_])?'], methods: ['GET'])]
+    #[Route('/@{username}/slideshow', name: 'app_slideshow_legacy', requirements: ['username' => '[A-Za-z0-9_](?:[A-Za-z0-9_.\-]{0,98}[A-Za-z0-9_])?'], methods: ['GET'])]
     public function legacy(): RedirectResponse
     {
         return $this->redirectToRoute('app_slideshow_new', status: Response::HTTP_MOVED_PERMANENTLY);
@@ -114,7 +114,7 @@ final class SlideshowController extends AbstractController
      * Lecteur d'un diaporama enregistré : pour son autrice ou son auteur, pour les comptes avec qui il est partagé, ou
      * avec la clé d'un partage (lien envoyé à un compte du fédivers), sans se connecter.
      */
-    #[Route('/diaporamas/{id}/lecture', name: 'app_slideshow_play', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
+    #[Route('/slideshows/{id}/play', name: 'app_slideshow_play', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
     public function play(string $id, Request $request, SlideshowRepository $slideshows): Response
     {
         [$slideshow, $viewer, $key] = $this->viewable($id, $request, $slideshows);
@@ -158,7 +158,7 @@ final class SlideshowController extends AbstractController
      * (clé de partage comprise). Une publication que le compte ne pourrait pas voir ailleurs (réservée à des abonnés, à
      * un groupe, privée) s'y montre sans j'aime, commentaires ni lien vers sa page, qui lui resteraient fermés.
      */
-    #[Route('/diaporamas/{id}/publications', name: 'app_slideshow_list', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
+    #[Route('/slideshows/{id}/posts', name: 'app_slideshow_list', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
     public function list(string $id, Request $request, SlideshowRepository $slideshows, PostAccess $access, LikeRepository $likes, CommentPreviews $previews): Response
     {
         [$slideshow, $viewer, $key] = $this->viewable($id, $request, $slideshows);

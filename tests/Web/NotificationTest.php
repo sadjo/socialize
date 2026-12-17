@@ -38,8 +38,8 @@ final class NotificationTest extends AppWebTestCase
         $this->login($camille);
         $this->client->request('GET', '/');
         self::assertSelectorTextSame('nav.tabbar a.notif-link[href="/notifications"] .badge', '2');
-        self::assertSelectorNotExists('nav.tabbar a[href="/reglages"]', 'Réglages : dans le menu.');
-        self::assertSelectorExists('nav.side a[href="/reglages"]');
+        self::assertSelectorNotExists('nav.tabbar a[href="/settings"]', 'Réglages : dans le menu.');
+        self::assertSelectorExists('nav.side a[href="/settings"]');
         self::assertSelectorTextSame('nav.side a.notif-link .badge', '2');
 
         $crawler = $this->client->request('GET', '/notifications');
@@ -104,14 +104,14 @@ final class NotificationTest extends AppWebTestCase
         self::assertSelectorCount(1, '.notif');
         self::assertSelectorTextContains('.notifs', 'Camille a aimé');
         $token = $crawler->filter('.notif input[name="_token"]')->first()->attr('value');
-        foreach (['supprimer', 'lue', 'ouvrir'] as $action) {
+        foreach (['delete', 'read', 'open'] as $action) {
             $this->client->request('POST', '/notifications/'.$hers->getId()->toRfc4122().'/'.$action, ['_token' => $token]);
             self::assertResponseStatusCodeSame(404, $action);
         }
         self::assertCount(2, $this->all());
         self::assertFalse($this->all()[1]->isRead());
 
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
         $this->client->request('GET', '/notifications');
         self::assertResponseRedirects();
     }

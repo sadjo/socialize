@@ -58,7 +58,7 @@ final class ImportTest extends AppWebTestCase
         self::assertSame(1000, $this->json()['received']);
 
         // Réglages › Instagram signale l'import en cours, qu'on reprend d'un clic.
-        $this->client->request('GET', '/reglages/instagram');
+        $this->client->request('GET', '/settings/instagram');
         self::assertSelectorTextContains('#import .note', 'Un import est en cours.');
         self::assertSelectorTextContains('#import a[href="/import"]', 'Reprendre l’import');
 
@@ -107,7 +107,7 @@ final class ImportTest extends AppWebTestCase
         $token = $this->uploadToken();
         $start = $this->begin($token, (int) filesize($this->archive));
 
-        $this->client->request('POST', '/import/envoi', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CSRF_TOKEN' => 'faux'], content: '{"parts":[{"name":"a.zip","size":10}]}');
+        $this->client->request('POST', '/import/upload', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CSRF_TOKEN' => 'faux'], content: '{"parts":[{"name":"a.zip","size":10}]}');
         self::assertResponseStatusCodeSame(403);
 
         $this->login($this->register('hugo'));
@@ -117,13 +117,13 @@ final class ImportTest extends AppWebTestCase
         $this->client->request('GET', $start['show_url']);
         self::assertResponseStatusCodeSame(404);
 
-        $this->client->request('POST', '/import/envoi', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token], content: '{"parts":[{"name":"instagram.zip","size":30000000000}]}');
+        $this->client->request('POST', '/import/upload', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token], content: '{"parts":[{"name":"instagram.zip","size":30000000000}]}');
         self::assertResponseStatusCodeSame(422);
         $error = $this->json()['error'] ?? null;
         self::assertIsString($error);
         self::assertStringContainsString('taille maximale', $error);
 
-        $this->client->request('POST', '/import/envoi', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token], content: '{"parts":[{"name":"photo.jpg","size":10}]}');
+        $this->client->request('POST', '/import/upload', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token], content: '{"parts":[{"name":"photo.jpg","size":10}]}');
         self::assertResponseStatusCodeSame(422, 'Seules les archives .zip sont acceptées.');
     }
 
@@ -137,13 +137,13 @@ final class ImportTest extends AppWebTestCase
         self::assertSelectorExists('input[name="import_options[placement]"][value="public_quiet"][checked]');
         self::assertSelectorCount(4, '#publications .import-item select');
         self::assertSelectorTextContains('#publications select option[selected]', 'Visibilité de l’import');
-        self::assertSelectorExists('.import-item img[src*="/apercu/"]');
+        self::assertSelectorExists('.import-item img[src*="/preview/"]');
         self::assertSelectorExists('#publications select option[value="archive"][selected]', 'La publication archivée sur Instagram est proposée dans les archives.');
         self::assertSelectorNotExists('input[type="checkbox"][name^="cochees"]', 'Pas de sélection groupée : une liste par publication.');
 
         $winter = $this->item($import, InstagramArchive::WINTER);
         $spring = $this->item($import, InstagramArchive::SPRING);
-        $this->client->request('GET', '/import/'.$import->getPublicId().'/apercu/'.$winter->getPublicId());
+        $this->client->request('GET', '/import/'.$import->getPublicId().'/preview/'.$winter->getPublicId());
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'image/webp');
 
@@ -194,7 +194,7 @@ final class ImportTest extends AppWebTestCase
         self::assertSelectorExists('#detail a[href="/p/'.$summer->getPublicId().'"]');
         self::assertSelectorExists('#detail a[href="/p/'.$archived->getPublicId().'"]');
         self::assertSelectorTextContains('#detail', 'Non importée');
-        self::assertSelectorExists('a[href="/stories/archives/'.$story->getPublicId().'"]', 'Les stories ont aussi leur lien.');
+        self::assertSelectorExists('a[href="/stories/archive/'.$story->getPublicId().'"]', 'Les stories ont aussi leur lien.');
         $this->client->click($crawler->selectLink('Fermer l’import')->link());
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('[data-controller="chunked-upload"]', 'Un nouvel import peut être lancé.');
@@ -208,7 +208,7 @@ final class ImportTest extends AppWebTestCase
         $this->client->request('GET', '/p/'.$summer->getPublicId());
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.pbody .ago', 'publié à l’origine sur Instagram le 14 juin 2019');
-        $this->client->request('GET', '/@camille/archives');
+        $this->client->request('GET', '/@camille/archive');
         self::assertSelectorExists('.grid3 a[href="/p/'.$archived->getPublicId().'"]');
 
         // L'archive reçue est supprimée, le JSON d'origine reste.
@@ -288,7 +288,7 @@ final class ImportTest extends AppWebTestCase
         self::assertResponseRedirects('/import/'.$import->getPublicId(), message: 'Recharger la page d’import ramène à sa progression.');
         $this->client->followRedirect();
         self::assertSelectorTextContains('h2', 'vidéos en cours de traitement');
-        self::assertSelectorExists('turbo-frame#import-progress[data-controller="poll"][src$="/progression"]', 'La progression continue d’être rechargée.');
+        self::assertSelectorExists('turbo-frame#import-progress[data-controller="poll"][src$="/progress"]', 'La progression continue d’être rechargée.');
         self::assertSelectorExists('.prog[aria-label="Import des publications et des stories"][aria-valuenow="100"]');
         self::assertSelectorExists('.prog[aria-label="Traitement des vidéos"][aria-valuenow="0"]');
         self::assertSelectorTextContains('#import-progress', '0 vidéo prête sur 1');
@@ -296,14 +296,14 @@ final class ImportTest extends AppWebTestCase
         self::assertSelectorTextContains('main', 'pourra être fermé une fois les vidéos converties');
 
         // Réponse du rechargement : la progression, sans src (Turbo viderait un cadre qui se désigne lui-même).
-        $this->client->request('GET', '/import/'.$import->getPublicId().'/progression', server: ['HTTP_TURBO_FRAME' => 'import-progress']);
+        $this->client->request('GET', '/import/'.$import->getPublicId().'/progress', server: ['HTTP_TURBO_FRAME' => 'import-progress']);
         self::assertSelectorExists('turbo-frame#import-progress:not([src])');
         self::assertSelectorExists('.prog[aria-label="Traitement des vidéos"]');
 
         // La vidéo est prête : la progression l'indique et cesse d'être rechargée.
         $video = $this->post($import, InstagramArchive::REEL)->getCover() ?? throw new \LogicException();
         self::getContainer()->get(\App\Media\Application\ProcessVideoHandler::class)(new \App\Media\Application\ProcessVideo($video->getId()->toRfc4122()));
-        $this->client->request('GET', '/import/'.$import->getPublicId().'/progression');
+        $this->client->request('GET', '/import/'.$import->getPublicId().'/progress');
         self::assertSelectorExists('[data-poll-done]');
         $this->client->request('GET', '/import/'.$import->getPublicId());
         self::assertSelectorExists('a[href="/import"]:contains("Fermer l’import")');
@@ -374,7 +374,7 @@ final class ImportTest extends AppWebTestCase
      */
     private function begin(string $token, int $size): array
     {
-        $this->client->request('POST', '/import/envoi', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token], content: (string) json_encode(['parts' => [['name' => 'instagram-camille.zip', 'size' => $size]]]));
+        $this->client->request('POST', '/import/upload', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token], content: (string) json_encode(['parts' => [['name' => 'instagram-camille.zip', 'size' => $size]]]));
         self::assertResponseIsSuccessful();
 
         /** @var array{id: string, show_url: string, parts: list<array{url: string, received: int}>} $start */

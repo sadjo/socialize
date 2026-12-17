@@ -32,7 +32,7 @@ final class ShareFileController extends AbstractController
     ) {
     }
 
-    #[Route('/p/{id}/partage/{position}', name: 'app_post_share_file', requirements: ['id' => Requirement::UID_BASE58, 'position' => '\d{1,2}'], methods: ['GET'])]
+    #[Route('/p/{id}/share/{position}', name: 'app_post_share_file', requirements: ['id' => Requirement::UID_BASE58, 'position' => '\d{1,2}'], methods: ['GET'])]
     public function post(string $id, int $position, PostRepository $posts): Response
     {
         $post = $posts->findByPublicId($id);
@@ -44,7 +44,7 @@ final class ShareFileController extends AbstractController
         return $this->mediaFile($media, \sprintf('socialize-%s-%d', $id, $position + 1));
     }
 
-    #[Route('/stories/{id}/partage', name: 'app_story_share_file', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
+    #[Route('/stories/{id}/share', name: 'app_story_share_file', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]
     public function story(string $id, StoryRepository $stories): Response
     {
         $story = $stories->findByPublicId($id);

@@ -21,7 +21,7 @@ final class PostRedateTest extends AppWebTestCase
         $post = self::getContainer()->get(PostComposer::class)->publish($admin->getAccount(), 'Été', [['file' => $this->jpeg(), 'alt' => null]]);
 
         $this->login($admin);
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         $form = $crawler->selectButton('Enregistrer les modifications')->form();
         self::assertSame('datetime-local', $crawler->filter('input[name="edit_post[publishedAt]"]')->attr('type'));
 
@@ -51,7 +51,7 @@ final class PostRedateTest extends AppWebTestCase
         self::getContainer()->get('doctrine')->getManager()->flush();
 
         $this->login($admin);
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         self::assertSame('2025-09-05T16:22', $crawler->filter('input[name="edit_post[publishedAt]"]')->attr('value'), 'Heure de Paris, à la minute.');
         $form = $crawler->selectButton('Enregistrer les modifications')->form();
         $form['edit_post[caption]'] = 'Été, légende retouchée';
@@ -61,7 +61,7 @@ final class PostRedateTest extends AppWebTestCase
         self::assertSame(1, $this->post($post)->getApRevision(), 'Simple mise à jour : ni retrait ni renvoi dans le fédivers (même identifiant).');
 
         // Une autre date : là, la publication est renvoyée sous un nouvel identifiant.
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         $form = $crawler->selectButton('Enregistrer les modifications')->form();
         $form['edit_post[publishedAt]'] = '2025-09-05T16:30';
         $this->client->submit($form);
@@ -75,13 +75,13 @@ final class PostRedateTest extends AppWebTestCase
         $post = self::getContainer()->get(PostComposer::class)->publish($camille->getAccount(), 'Été', [['file' => $this->jpeg(), 'alt' => null]]);
 
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         self::assertCount(0, $crawler->filter('input[name="edit_post[publishedAt]"]'));
         $form = $crawler->selectButton('Enregistrer les modifications')->form();
         $values = $form->getPhpValues();
         self::assertIsArray($values['edit_post'] ?? null);
         $values['edit_post']['publishedAt'] = '2020-01-01T10:00';
-        $this->client->request('POST', '/p/'.$post->getPublicId().'/modifier', $values);
+        $this->client->request('POST', '/p/'.$post->getPublicId().'/edit', $values);
         self::assertNotSame('2020', $this->post($post)->getPublishedAt()->format('Y'), 'Champ refusé.');
     }
 

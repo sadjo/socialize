@@ -506,7 +506,7 @@ final class FederationTest extends AppWebTestCase
         $camille = $this->login($this->register('camille'));
         $this->inbox('/users/camille/inbox', ['id' => FakeFediverse::ALICE.'#follows/1', 'type' => 'Follow', 'actor' => FakeFediverse::ALICE, 'object' => 'http://localhost/users/camille']);
 
-        $crawler = $this->client->request('GET', '/@camille/abonnes');
+        $crawler = $this->client->request('GET', '/@camille/followers');
         self::assertSelectorTextContains('.netlist', 'Alice Martin');
         $this->client->submit($crawler->selectButton('Retirer')->form());
         self::assertResponseRedirects();
@@ -534,7 +534,7 @@ final class FederationTest extends AppWebTestCase
         self::assertFalse(self::getContainer()->get(FollowRepository::class)->isFollowing($this->alice(), $this->reloadAccount($camille->getAccount())));
 
         // Acceptée depuis la liste des demandes : Accept du Follow d'origine.
-        $crawler = $this->client->request('GET', '/abonnes/demandes');
+        $crawler = $this->client->request('GET', '/followers/requests');
         self::assertSelectorTextContains('.netlist', 'Alice Martin');
         $this->client->submit($crawler->selectButton('Accepter')->form());
         $accept = $this->fediverse()->delivered('Accept');
@@ -556,7 +556,7 @@ final class FederationTest extends AppWebTestCase
         self::getContainer()->get('doctrine')->getManager()->flush();
         $this->inbox('/users/camille/inbox', ['id' => FakeFediverse::ALICE.'#follows/7', 'type' => 'Follow', 'actor' => FakeFediverse::ALICE, 'object' => 'http://localhost/users/camille']);
 
-        $crawler = $this->client->request('GET', '/abonnes/demandes');
+        $crawler = $this->client->request('GET', '/followers/requests');
         $this->client->submit($crawler->selectButton('Refuser')->form());
         $reject = $this->fediverse()->delivered('Reject');
         self::assertCount(1, $reject);
@@ -709,7 +709,7 @@ final class FederationTest extends AppWebTestCase
     {
         $this->login($this->register('camille'));
 
-        $this->client->request('GET', '/recherche?q=@alice@remote.test');
+        $this->client->request('GET', '/search?q=@alice@remote.test');
         self::assertResponseRedirects('/@alice@remote.test');
         $crawler = $this->client->followRedirect();
         self::assertSelectorTextContains('h1', 'Alice Martin');
@@ -751,7 +751,7 @@ final class FederationTest extends AppWebTestCase
 
         // Like et commentaire envoyés à l'autrice
         $crawler = $this->client->request('GET', '/p/'.$post->getPublicId());
-        $this->client->submit($crawler->filter('form[action$="/aimer"]')->form());
+        $this->client->submit($crawler->filter('form[action$="/like"]')->form());
         $like = $this->fediverse()->delivered('Like');
         self::assertSame('https://remote.test/notes/1', $like[0]['object']);
 
@@ -952,7 +952,7 @@ final class FederationTest extends AppWebTestCase
         self::assertCount(0, $text->getMedia(), 'Publication texte, sans média.');
 
         $this->client->request('GET', '/@alice@remote.test');
-        self::assertSelectorExists('a.gt[href*="/publications?depuis="]');
+        self::assertSelectorExists('a.gt[href*="/posts?depuis="]');
     }
 
     public function testHistoryIsLimitedToTheLatestFiftyPosts(): void
@@ -1044,7 +1044,7 @@ final class FederationTest extends AppWebTestCase
     private function followAlice(): void
     {
         $this->login($this->register('camille'));
-        $this->client->request('GET', '/recherche?q=@alice@remote.test');
+        $this->client->request('GET', '/search?q=@alice@remote.test');
         $crawler = $this->client->followRedirect();
         $this->client->submit($crawler->selectButton('Suivre')->form());
         $follow = $this->fediverse()->delivered('Follow');

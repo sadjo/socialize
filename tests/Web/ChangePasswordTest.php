@@ -14,7 +14,7 @@ final class ChangePasswordTest extends AppWebTestCase
     public function testAPersonChangesItsPasswordAndStaysSignedIn(): void
     {
         $this->login($this->register('camille', password: 'ancien-mot-de-passe'));
-        $crawler = $this->client->request('GET', '/reglages');
+        $crawler = $this->client->request('GET', '/settings');
         $crawler = $this->client->click($crawler->selectLink('Mot de passe')->link());
         self::assertResponseIsSuccessful();
 
@@ -23,20 +23,20 @@ final class ChangePasswordTest extends AppWebTestCase
             'change_password[newPassword][first]' => 'nouveau-mot-de-passe',
             'change_password[newPassword][second]' => 'nouveau-mot-de-passe',
         ]));
-        self::assertResponseRedirects('/reglages/mot-de-passe');
+        self::assertResponseRedirects('/settings/password');
         $this->client->followRedirect();
         self::assertSelectorTextContains('body', 'Mot de passe changé');
         self::assertTrue($this->passwordIs('nouveau-mot-de-passe'));
 
         // Toujours connectée après le changement.
-        $this->client->request('GET', '/reglages');
+        $this->client->request('GET', '/settings');
         self::assertResponseIsSuccessful();
     }
 
     public function testTheCurrentPasswordAndTheRulesAreChecked(): void
     {
         $this->login($this->register('camille', password: 'ancien-mot-de-passe'));
-        $crawler = $this->client->request('GET', '/reglages/mot-de-passe');
+        $crawler = $this->client->request('GET', '/settings/password');
         $form = $crawler->selectButton('Changer le mot de passe')->form();
 
         $this->client->submit($form, [
@@ -65,8 +65,8 @@ final class ChangePasswordTest extends AppWebTestCase
 
     public function testVisitorsAreSentToTheLoginPage(): void
     {
-        $this->client->request('GET', '/reglages/mot-de-passe');
-        self::assertResponseRedirects('/connexion');
+        $this->client->request('GET', '/settings/password');
+        self::assertResponseRedirects('/login');
     }
 
     private function passwordIs(string $password): bool

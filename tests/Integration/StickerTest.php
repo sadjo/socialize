@@ -28,26 +28,26 @@ final class StickerTest extends AppWebTestCase
 
     public function testSearchingStickersGoesThroughTheServer(): void
     {
-        $this->client->request('GET', '/stories/stickers/recherche?source=openmoji');
-        self::assertResponseRedirects('/connexion', null, 'Réservé aux comptes connectés.');
+        $this->client->request('GET', '/stories/stickers/search?source=openmoji');
+        self::assertResponseRedirects('/login', null, 'Réservé aux comptes connectés.');
 
         $this->login($this->register('camille'));
-        $this->client->request('GET', '/stories/stickers/recherche?source=openmoji&q=heart');
+        $this->client->request('GET', '/stories/stickers/search?source=openmoji&q=heart');
         self::assertResponseIsSuccessful();
         $results = $this->results();
-        self::assertSame([['source' => 'openmoji', 'ref' => FakeOpenverse::HEART, 'title' => 'red heart', 'animated' => false, 'src' => '/stories/stickers/openmoji/'.FakeOpenverse::HEART.'/apercu', 'file' => '/stories/stickers/openmoji/'.FakeOpenverse::HEART]], $results);
+        self::assertSame([['source' => 'openmoji', 'ref' => FakeOpenverse::HEART, 'title' => 'red heart', 'animated' => false, 'src' => '/stories/stickers/openmoji/'.FakeOpenverse::HEART.'/preview', 'file' => '/stories/stickers/openmoji/'.FakeOpenverse::HEART]], $results);
 
         // Sans recherche : les visages ; les variantes de couleur de peau sont écartées.
-        $this->client->request('GET', '/stories/stickers/recherche?source=openmoji');
+        $this->client->request('GET', '/stories/stickers/search?source=openmoji');
         self::assertSame(['1F600', FakeOpenverse::HEART], array_column($this->results(), 'ref'));
 
-        $this->client->request('GET', '/stories/stickers/recherche?source=openverse&q=heart');
+        $this->client->request('GET', '/stories/stickers/search?source=openverse&q=heart');
         $results = $this->results();
         self::assertSame([FakeOpenverse::GIF, FakeOpenverse::PNG], array_column($results, 'ref'), 'Seuls les PNG et GIF.');
         self::assertTrue($results[0]['animated']);
         self::assertStringContainsString('license=cc0%2Cpdm%2Cby%2Cby-sa', implode(' ', FakeOpenverse::$requests), 'Seulement des licences libres.');
         self::assertStringContainsString('category=illustration', implode(' ', FakeOpenverse::$requests), 'Images : des illustrations.');
-        $this->client->request('GET', '/stories/stickers/recherche?source=gif&q=heart');
+        $this->client->request('GET', '/stories/stickers/search?source=gif&q=heart');
         self::assertStringEndsWith('&extension=gif', (string) end(FakeOpenverse::$requests), 'GIF animés seulement.');
 
         // Aperçu : la vignette d'Openverse, sans télécharger l'image.
@@ -67,14 +67,14 @@ final class StickerTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(404, 'Image sous licence non libre refusée.');
 
         FakeOpenverse::$down = true;
-        $this->client->request('GET', '/stories/stickers/recherche?source=openverse&q=sun');
+        $this->client->request('GET', '/stories/stickers/search?source=openverse&q=sun');
         self::assertSame('Openverse est injoignable pour le moment.', $this->json()['error'] ?? null);
     }
 
     public function testStickersAndFilterArePublishedAndRendered(): void
     {
         $this->login($this->register('camille'));
-        $crawler = $this->client->request('GET', '/stories/nouvelle');
+        $crawler = $this->client->request('GET', '/stories/new');
         /** @var array{compose_story: array<string, mixed>} $values */
         $values = $crawler->selectButton('Partager la story')->form()->getPhpValues();
         $values['compose_story']['audience'] = 'public';
@@ -94,7 +94,7 @@ final class StickerTest extends AppWebTestCase
         // Photo bleue : en noir et blanc après le filtre.
         $photo = sys_get_temp_dir().'/'.uniqid('photo-', true).'.jpg';
         Image::black(1080, 1920, ['bands' => 3])->add([30, 60, 220])->cast('uchar')->writeToFile($photo);
-        $this->client->request('POST', '/stories/nouvelle', $values, ['compose_story' => ['media' => [new UploadedFile($photo, 'photo.jpg', 'image/jpeg', null, true)]]]);
+        $this->client->request('POST', '/stories/new', $values, ['compose_story' => ['media' => [new UploadedFile($photo, 'photo.jpg', 'image/jpeg', null, true)]]]);
         self::assertResponseRedirects('/');
 
         $story = self::getContainer()->get(StoryRepository::class)->findAll()[0];
@@ -133,8 +133,8 @@ final class StickerTest extends AppWebTestCase
         self::assertLessThan(40, $g);
 
         // Les images des stickers partent avec la story.
-        $crawler = $this->client->request('GET', '/stories/mes-stories');
-        $this->client->submit($crawler->filter('form[action$="/supprimer"]')->form());
+        $crawler = $this->client->request('GET', '/stories/mine');
+        $this->client->submit($crawler->filter('form[action$="/delete"]')->form());
         self::assertFalse($this->derivatives()->fileExists($heart->path));
     }
 

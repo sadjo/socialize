@@ -70,7 +70,7 @@ final class NotificationController extends AbstractController
     /**
      * Appareil abonné aux notifications (envoyé par le navigateur après l'accord de la personne).
      */
-    #[Route('/notifications/appareils', name: 'app_push_subscribe', methods: ['POST'])]
+    #[Route('/notifications/devices', name: 'app_push_subscribe', methods: ['POST'])]
     public function subscribe(#[MapRequestPayload] PushDevice $device, Request $request, TranslatorInterface $translator): JsonResponse
     {
         $this->checkDeviceToken($request);
@@ -82,7 +82,7 @@ final class NotificationController extends AbstractController
         return $this->json(['ok' => true]);
     }
 
-    #[Route('/notifications/appareils/retirer', name: 'app_push_unsubscribe', methods: ['POST'])]
+    #[Route('/notifications/devices/remove', name: 'app_push_unsubscribe', methods: ['POST'])]
     public function unsubscribe(#[MapRequestPayload] PushDevice $device, Request $request): JsonResponse
     {
         $this->checkDeviceToken($request);
@@ -101,7 +101,7 @@ final class NotificationController extends AbstractController
     /**
      * Ouvre la publication (au commentaire s'il y en a un), ou le diaporama partagé, et marque la notification comme lue.
      */
-    #[Route('/notifications/{id}/ouvrir', name: 'app_notification_open', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[Route('/notifications/{id}/open', name: 'app_notification_open', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
     public function open(string $id, Request $request): RedirectResponse
     {
         $notification = $this->notification($id, $request);
@@ -133,7 +133,7 @@ final class NotificationController extends AbstractController
         ], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/notifications/{id}/lue', name: 'app_notification_toggle', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[Route('/notifications/{id}/read', name: 'app_notification_toggle', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
     public function toggle(string $id, Request $request): RedirectResponse
     {
         $notification = $this->notification($id, $request);
@@ -142,7 +142,7 @@ final class NotificationController extends AbstractController
         return $this->back();
     }
 
-    #[Route('/notifications/{id}/supprimer', name: 'app_notification_delete', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[Route('/notifications/{id}/delete', name: 'app_notification_delete', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
     public function delete(string $id, Request $request): RedirectResponse
     {
         $this->notifications->delete($this->notification($id, $request));
@@ -150,7 +150,7 @@ final class NotificationController extends AbstractController
         return $this->back();
     }
 
-    #[Route('/notifications/tout-lu', name: 'app_notifications_read_all', methods: ['POST'])]
+    #[Route('/notifications/read-all', name: 'app_notifications_read_all', methods: ['POST'])]
     public function readAll(Request $request): RedirectResponse
     {
         $this->checkToken($request);
@@ -159,7 +159,7 @@ final class NotificationController extends AbstractController
         return $this->back();
     }
 
-    #[Route('/notifications/tout-supprimer', name: 'app_notifications_delete_all', methods: ['POST'])]
+    #[Route('/notifications/delete-all', name: 'app_notifications_delete_all', methods: ['POST'])]
     public function deleteAll(Request $request): RedirectResponse
     {
         $this->checkToken($request);

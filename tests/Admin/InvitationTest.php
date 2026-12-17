@@ -55,17 +55,17 @@ final class InvitationTest extends AppWebTestCase
         $member = $this->register('hugo');
 
         $this->client->request('GET', '/admin/invitations');
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/login');
 
         $this->login($member);
         $this->client->request('GET', '/admin/invitations');
         self::assertResponseStatusCodeSame(403);
         $this->client->request('GET', '/');
-        self::assertSelectorNotExists('nav.side a[href="/admin/comptes"]');
+        self::assertSelectorNotExists('nav.side a[href="/admin/accounts"]');
 
         $this->login($admin);
         $this->client->request('GET', '/');
-        self::assertSelectorExists('nav.side a[href="/admin/comptes"]', 'Entrée « Administration » dans le menu.');
+        self::assertSelectorExists('nav.side a[href="/admin/accounts"]', 'Entrée « Administration » dans le menu.');
         $this->client->request('GET', '/admin/invitations');
         self::assertResponseIsSuccessful();
     }
@@ -93,8 +93,8 @@ final class InvitationTest extends AppWebTestCase
         self::assertSelectorNotExists('.invite-link');
 
         // La personne invitée crée son compte, alors que /inscription est fermée.
-        $this->client->request('GET', '/deconnexion');
-        $this->client->request('GET', '/inscription');
+        $this->client->request('GET', '/logout');
+        $this->client->request('GET', '/signup');
         self::assertResponseRedirects('/');
         $crawler = $this->client->request('GET', '/invitation/'.$token);
         self::assertResponseIsSuccessful();
@@ -117,7 +117,7 @@ final class InvitationTest extends AppWebTestCase
         self::assertSame(InvitationStatus::Used, $invitation->status(new \DateTimeImmutable()));
 
         // Usage unique.
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
         $this->client->request('GET', '/invitation/'.$token);
         self::assertResponseStatusCodeSame(410);
         self::assertSelectorTextContains('h1', 'Invitation non valable');
@@ -149,7 +149,7 @@ final class InvitationTest extends AppWebTestCase
         self::assertSelectorTextContains('table.invitations', 'hugo@exemple.fr');
 
         self::assertSame(1, preg_match('#/invitation/([A-Za-z0-9_-]+)#', (string) $this->client->getCrawler()->filter('.invite-link input')->attr('value'), $m));
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
         $crawler = $this->client->request('GET', '/invitation/'.$m[1]);
         self::assertSelectorExists('input[name="registration[email]"][disabled][value="hugo@exemple.fr"]', 'Adresse imposée.');
         $this->client->submit($crawler->selectButton('Créer mon compte')->form([
@@ -184,7 +184,7 @@ final class InvitationTest extends AppWebTestCase
         $this->client->request('GET', '/admin/invitations');
         self::assertSelectorTextContains('table.invitations', 'Expirée');
 
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
         foreach ([$expired, $revoked, 'jeton-inconnu-0123456789abcdef'] as $token) {
             $this->client->request('GET', '/invitation/'.$token);
             self::assertResponseStatusCodeSame(410, $token);
@@ -205,7 +205,7 @@ final class InvitationTest extends AppWebTestCase
         [$used, $pending] = $links;
 
         // La première sert à créer un compte.
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
         $crawler = $this->client->request('GET', '/invitation/'.$used);
         $this->client->submit($crawler->selectButton('Créer mon compte')->form([
             'registration[email]' => 'lina@exemple.fr',
@@ -220,7 +220,7 @@ final class InvitationTest extends AppWebTestCase
         // Réservé à l'administrateur.
         $invitation = self::getContainer()->get(InvitationRepository::class)->findAll()[0];
         $this->login($lina);
-        $this->client->request('POST', '/admin/invitations/'.$invitation->getPublicId().'/supprimer');
+        $this->client->request('POST', '/admin/invitations/'.$invitation->getPublicId().'/delete');
         self::assertResponseStatusCodeSame(403);
 
         $this->login($admin);
@@ -244,7 +244,7 @@ final class InvitationTest extends AppWebTestCase
         self::assertInstanceOf(User::class, self::getContainer()->get(UserRepository::class)->findOneByEmail('lina@exemple.fr'), 'Le compte reste.');
 
         // Le lien supprimé ne mène plus nulle part.
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
         $this->client->request('GET', '/invitation/'.$pending);
         self::assertResponseStatusCodeSame(410);
     }

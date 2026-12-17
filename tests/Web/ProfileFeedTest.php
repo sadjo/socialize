@@ -26,7 +26,7 @@ final class ProfileFeedTest extends AppWebTestCase
 
         $crawler = $this->client->request('GET', '/@camille');
         $link = $crawler->filter('a.gt')->eq(2)->attr('href'); // grille : 5, 4, 3…
-        self::assertSame('/@camille/publications?depuis='.$posts[3]->getPublicId().'#post-'.$posts[3]->getPublicId(), $link);
+        self::assertSame('/@camille/posts?depuis='.$posts[3]->getPublicId().'#post-'.$posts[3]->getPublicId(), $link);
 
         $crawler = $this->client->request('GET', strtok($link, '#'));
         self::assertResponseIsSuccessful();
@@ -39,7 +39,7 @@ final class ProfileFeedTest extends AppWebTestCase
 
         // Une publication d'un autre compte ramène au profil.
         $other = $this->publish($this->register('dominique')->getAccount(), 'Ailleurs');
-        $this->client->request('GET', '/@camille/publications?depuis='.$other->getPublicId());
+        $this->client->request('GET', '/@camille/posts?depuis='.$other->getPublicId());
         self::assertResponseRedirects('/@camille');
     }
 
@@ -52,10 +52,10 @@ final class ProfileFeedTest extends AppWebTestCase
         }
         $last = $this->publish($camille, 'La plus récente');
 
-        $crawler = $this->client->request('GET', '/@camille/publications?depuis='.$last->getPublicId());
+        $crawler = $this->client->request('GET', '/@camille/posts?depuis='.$last->getPublicId());
         self::assertCount(11, $crawler->filter('article.post'), 'La publication ouverte et 10 plus anciennes.');
         $next = $crawler->filter('#feed-more a')->attr('href');
-        self::assertStringStartsWith('/@camille/publications?apres=', (string) $next);
+        self::assertStringStartsWith('/@camille/posts?apres=', (string) $next);
 
         $this->client->request('GET', (string) $next, server: ['HTTP_ACCEPT' => 'text/vnd.turbo-stream.html', 'HTTP_X_SOCIALIZE_NEXT_PAGE' => '1']);
         self::assertSelectorTextContains('article.post:last-of-type', 'La toute première');

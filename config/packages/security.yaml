@@ -49,7 +49,7 @@ security:
 
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }
-        - { path: ^/(publier|reglages|stories/nouvelle|stories/mes-stories|stories$), roles: ROLE_USER }
+        - { path: ^/(compose|settings|stories/new|stories/mine|stories$), roles: ROLE_USER }
 
 when@test:
     security:

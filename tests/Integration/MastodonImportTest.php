@@ -45,24 +45,24 @@ final class MastodonImportTest extends AppWebTestCase
         $this->client->request('GET', '/import');
         self::assertResponseStatusCodeSame(403, 'Sans le droit donné par un administrateur, pas d’import.');
 
-        $this->client->request('GET', '/reglages/instagram');
+        $this->client->request('GET', '/settings/instagram');
         self::assertResponseStatusCodeSame(403, 'Ni l’onglet Instagram des réglages.');
 
         // Une fois permis, l'import se lance depuis l'onglet Instagram des réglages, qui ne montre que lui.
         $this->allowImport();
         $this->client->request('GET', '/');
         self::assertSelectorNotExists('.side a[href="/import"]', 'Pas dans le menu.');
-        $this->client->request('GET', '/reglages/apparence');
-        self::assertSelectorExists('.ptabs a[href="/reglages/instagram"]');
-        $this->client->request('GET', '/reglages/instagram');
+        $this->client->request('GET', '/settings/appearance');
+        self::assertSelectorExists('.ptabs a[href="/settings/instagram"]');
+        $this->client->request('GET', '/settings/instagram');
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('.ptabs a[href="/reglages/instagram"].on');
+        self::assertSelectorExists('.ptabs a[href="/settings/instagram"].on');
         self::assertSelectorTextContains('#import', 'publiés sur votre compte Mastodon');
         self::assertSelectorExists('#import a[href="/import"]');
         self::assertSelectorNotExists('#application-meta', 'Publier aussi sur Instagram reste réservé aux comptes d’ici.');
         self::assertSelectorNotExists('main form');
-        self::assertSelectorExists('.side a.nav.on[href="/reglages/apparence"]');
-        $this->client->request('POST', '/reglages/instagram');
+        self::assertSelectorExists('.side a.nav.on[href="/settings/appearance"]');
+        $this->client->request('POST', '/settings/instagram');
         self::assertResponseStatusCodeSame(403, 'En lecture seulement.');
         $this->client->request('GET', '/reglages/instagram/retour');
         self::assertResponseStatusCodeSame(403, 'Connexion à Instagram fermée.');
@@ -109,15 +109,15 @@ final class MastodonImportTest extends AppWebTestCase
     {
         $this->connect();
         $user = $this->mastodonUser();
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
 
         $admin = $this->register('admin');
         $admin->promoteToAdmin();
         self::getContainer()->get('doctrine')->getManager()->flush();
         $this->login($admin);
-        $crawler = $this->client->request('GET', '/admin/comptes');
+        $crawler = $this->client->request('GET', '/admin/accounts');
         self::assertSelectorTextContains('section h2:contains("Comptes Mastodon")', 'Comptes Mastodon (1)');
-        $this->client->submit($crawler->filter('form[action="/admin/comptes-mastodon/'.$user->getId()->toRfc4122().'/import-instagram"] button')->form());
+        $this->client->submit($crawler->filter('form[action="/admin/mastodon-accounts/'.$user->getId()->toRfc4122().'/instagram-import"] button')->form());
         self::assertTrue($this->mastodonUser()->canImportInstagram());
     }
 
@@ -135,7 +135,7 @@ final class MastodonImportTest extends AppWebTestCase
         $crawler = $this->client->request('GET', '/import');
         self::assertResponseIsSuccessful();
         $token = (string) $crawler->filter('[data-chunked-upload-token-value]')->attr('data-chunked-upload-token-value');
-        $this->client->request('POST', '/import/envoi', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token], content: (string) json_encode(['parts' => [['name' => 'instagram-alice.zip', 'size' => filesize($this->archive)]]]));
+        $this->client->request('POST', '/import/upload', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token], content: (string) json_encode(['parts' => [['name' => 'instagram-alice.zip', 'size' => filesize($this->archive)]]]));
         self::assertResponseIsSuccessful();
         /** @var array{id: string, parts: list<array{url: string}>} $start */
         $start = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);

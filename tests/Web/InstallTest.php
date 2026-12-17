@@ -15,10 +15,10 @@ final class InstallTest extends AppWebTestCase
 {
     public function testTheLoginScreenLinksToAFullPageProcedureWithAWayBack(): void
     {
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
 
         self::assertResponseIsSuccessful();
-        self::assertCount(1, $crawler->filter('.auth > section.auth-card + a.install-login[href="/installer"]'), 'Sous la carte « Connexion ».');
+        self::assertCount(1, $crawler->filter('.auth > section.auth-card + a.install-login[href="/install"]'), 'Sous la carte « Connexion ».');
         $link = $crawler->filter('a.install-login');
         self::assertStringContainsString('Installer l’app sur votre téléphone', $link->text());
         self::assertCount(1, $link->filter('svg.i-phone'));
@@ -32,7 +32,7 @@ final class InstallTest extends AppWebTestCase
         self::assertCount(5, $crawler->filter('.install-guide[data-install-target="guide"]'));
         self::assertCount(5, $crawler->filter('button.install-pick'));
         self::assertSelectorExists('[data-install-target="direct"][hidden] button[data-action="install#install"]');
-        self::assertSelectorExists('h1 a.help-q[href="/aide/installer-l-app"]');
+        self::assertSelectorExists('h1 a.help-q[href="/help/installer-l-app"]');
 
         $back = $crawler->filter('.install-top a.btn');
         self::assertStringContainsString('Retour à la connexion', $back->text());
@@ -48,14 +48,14 @@ final class InstallTest extends AppWebTestCase
 
         $crawler = $this->client->request('GET', '/');
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('a.nav[href="/installer"] svg.i-phone .i-phone-arrow', 'Icône animée : un téléphone.');
-        self::assertSelectorExists('a.nav.install-nav[href="/installer"]', 'Entrée masquée dans l’application installée (app.css).');
+        self::assertSelectorExists('a.nav[href="/install"] svg.i-phone .i-phone-arrow', 'Icône animée : un téléphone.');
+        self::assertSelectorExists('a.nav.install-nav[href="/install"]', 'Entrée masquée dans l’application installée (app.css).');
         self::assertSelectorNotExists('a.nav[href^="/admin"]', 'Le menu « Installer l’app » ne dépend pas de l’administration.');
 
-        $crawler = $this->client->click($crawler->filter('a.nav[href="/installer"]')->first()->link());
+        $crawler = $this->client->click($crawler->filter('a.nav[href="/install"]')->first()->link());
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Installer l’app');
-        self::assertSelectorExists('a.nav.on[href="/installer"][aria-current="page"]');
+        self::assertSelectorExists('a.nav.on[href="/install"][aria-current="page"]');
         self::assertSelectorExists('[data-controller="install"]');
         self::assertSelectorExists('[data-install-target="direct"][hidden] button[data-action="install#install"]', 'Bouton direct caché tant que le navigateur ne propose pas l’installation.');
 
@@ -84,12 +84,12 @@ final class InstallTest extends AppWebTestCase
         foreach (['safari' => 'ios', 'chrome' => 'ios android', 'brave' => 'ios android'] as $browser => $platforms) {
             self::assertSelectorExists(\sprintf('button.install-pick[data-action="install#chooseBrowser"][data-install-browser-param="%s"][data-platforms="%s"] svg.install-logo', $browser, $platforms));
         }
-        self::assertSelectorExists('h1 a.help-q[href="/aide/installer-l-app"]', 'Le « ? » mène au chapitre d’aide de l’installation.');
+        self::assertSelectorExists('h1 a.help-q[href="/help/installer-l-app"]', 'Le « ? » mène au chapitre d’aide de l’installation.');
     }
 
     public function testTheHelpExplainsEachInstallProcedure(): void
     {
-        $this->client->request('GET', '/aide/installer-l-app');
+        $this->client->request('GET', '/help/installer-l-app');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Installer l\'app sur son téléphone');

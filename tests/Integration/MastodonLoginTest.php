@@ -41,7 +41,7 @@ final class MastodonLoginTest extends AppWebTestCase
             'attachment' => [['type' => 'Document', 'mediaType' => 'image/jpeg', 'url' => 'https://remote.test/media/1.jpg', 'width' => 1080, 'height' => 1350]],
         ]]];
 
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
         self::assertSelectorTextSame('#auth-panel-mastodon .auth-server', 'remote.test', 'Un seul serveur permis : affiché, pas de champ.');
         self::assertSelectorExists('#auth-panel-mastodon input[type="hidden"][name="server"][value="remote.test"]');
         self::assertSelectorNotExists('#auth-panel-mastodon input[name="password"]', 'Le mot de passe se tape sur le serveur Mastodon.');
@@ -83,13 +83,13 @@ final class MastodonLoginTest extends AppWebTestCase
         $this->client->request('GET', '/');
         self::assertSelectorExists('.side a[href="/@alice@remote.test"]');
         self::assertSelectorExists('.side a[href="/notifications"]');
-        self::assertSelectorNotExists('.side a[href="/reglages"]');
+        self::assertSelectorNotExists('.side a[href="/settings"]');
         self::assertSelectorExists('.side a[href="https://remote.test/@alice"]');
         $this->client->request('GET', '/@alice@remote.test');
         self::assertResponseIsSuccessful();
 
         // Ce qui se gère sur son serveur, ou n'existe pas pour lui, est fermé.
-        foreach (['/reglages', '/publier', '/stories/nouvelle', '/import', '/admin/comptes'] as $page) {
+        foreach (['/settings', '/compose', '/stories/new', '/import', '/admin/accounts'] as $page) {
             $this->client->request('GET', $page);
             self::assertResponseStatusCodeSame(403, $page);
         }
@@ -99,7 +99,7 @@ final class MastodonLoginTest extends AppWebTestCase
         self::assertSelectorExists('.push-card');
 
         // Une seconde connexion réutilise l'application enregistrée sur le serveur.
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
         self::assertCount(1, FakeMastodon::requestsTo('POST', '/oauth/revoke'), 'Le jeton est révoqué à la déconnexion.');
         self::assertSame(FakeMastodon::TOKEN, FakeMastodon::requestsTo('POST', '/oauth/revoke')[0]['body']['token'] ?? null);
         self::assertNull($this->mastodonUser()->getTokenEncrypted());
@@ -131,7 +131,7 @@ final class MastodonLoginTest extends AppWebTestCase
 
         $this->client->request('GET', '/');
         self::assertSelectorExists('.stories a[href="/stories?depuis=camille"]');
-        self::assertSelectorNotExists('.stories a[href="/stories/nouvelle"]', 'Pas de story à publier pour un compte Mastodon.');
+        self::assertSelectorNotExists('.stories a[href="/stories/new"]', 'Pas de story à publier pour un compte Mastodon.');
         $crawler = $this->client->request('GET', '/stories?depuis=camille');
         /** @var array{groups: list<array{stories: list<array{seenUrl: string}>}>, viewToken: string} $data */
         $data = json_decode((string) $crawler->filter('[data-controller="story-viewer"]')->attr('data-story-viewer-data-value'), true, flags: \JSON_THROW_ON_ERROR);
@@ -151,19 +151,19 @@ final class MastodonLoginTest extends AppWebTestCase
 
     public function testAnInvalidStateOrAnotherServerIsRefused(): void
     {
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
         $this->client->submit($crawler->selectButton('Continuer sur Mastodon')->form(['username' => 'alice']));
         $this->client->request('GET', '/connexion/mastodon/retour?'.http_build_query(['code' => FakeMastodon::CODE, 'state' => 'falsifie']));
-        self::assertResponseRedirects('/connexion?onglet=mastodon');
+        self::assertResponseRedirects('/login?onglet=mastodon');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flashes', 'interrompue ou expirée');
         self::assertSelectorExists('#auth-tab-mastodon[aria-selected="true"]', 'Retour sur l’onglet Mastodon.');
         self::assertSame([], FakeMastodon::requestsTo('POST', '/oauth/token'));
 
         // Adresse complète d'un autre serveur dans le champ identifiant : son serveur l'emporte, et il n'est pas permis.
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
         $this->client->submit($crawler->selectButton('Continuer sur Mastodon')->form(['username' => '@bob@autre.test']));
-        self::assertResponseRedirects('/connexion?onglet=mastodon');
+        self::assertResponseRedirects('/login?onglet=mastodon');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flashes', 'n’est pas ouverte sur cette instance');
         self::assertInputValueSame('username', '@bob@autre.test', 'Identifiant regarni après l’erreur.');
@@ -172,16 +172,16 @@ final class MastodonLoginTest extends AppWebTestCase
 
     public function testAnUnknownUsernameIsRefusedBeforeLeaving(): void
     {
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
         $this->client->submit($crawler->selectButton('Continuer sur Mastodon')->form(['username' => 'inconnu']));
-        self::assertResponseRedirects('/connexion?onglet=mastodon');
+        self::assertResponseRedirects('/login?onglet=mastodon');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flashes', 'Aucun compte @inconnu sur remote.test');
         self::assertSame([], FakeMastodon::requestsTo('POST', '/api/v1/apps'), 'Pas de départ vers le serveur.');
 
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
         $this->client->submit($crawler->selectButton('Continuer sur Mastodon')->form(['username' => 'ali ce']));
-        self::assertResponseRedirects('/connexion?onglet=mastodon');
+        self::assertResponseRedirects('/login?onglet=mastodon');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flashes', 'Indiquez votre nom d’utilisateur Mastodon');
     }
@@ -189,7 +189,7 @@ final class MastodonLoginTest extends AppWebTestCase
     public function testTheLoginContinuesWhenTheServerDoesNotTellWhetherTheAccountExists(): void
     {
         FakeMastodon::$lookupClosed = true;
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
         $this->client->submit($crawler->selectButton('Continuer sur Mastodon')->form(['username' => 'quelquun']));
         self::assertStringStartsWith('https://remote.test/oauth/authorize?', (string) $this->client->getResponse()->headers->get('Location'));
     }

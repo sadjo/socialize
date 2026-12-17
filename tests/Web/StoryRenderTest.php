@@ -48,14 +48,14 @@ final class StoryRenderTest extends AppWebTestCase
         self::assertNull($second->getMedia()?->getDerivative(MediaAttachment::DERIVATIVE_STORY));
 
         // « Partager vers Instagram » : le rendu, en JPEG.
-        $this->client->request('GET', '/stories/'.$first->getPublicId().'/partage');
+        $this->client->request('GET', '/stories/'.$first->getPublicId().'/share');
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'image/jpeg');
         self::assertSame($this->derivatives()->read($rendered), $this->client->getInternalResponse()->getContent());
 
         // Les copies du rendu partent avec la story.
-        $crawler = $this->client->request('GET', '/stories/mes-stories');
-        $this->client->submit($crawler->filter('#story-'.$first->getPublicId().' form[action$="/supprimer"]')->form());
+        $crawler = $this->client->request('GET', '/stories/mine');
+        $this->client->submit($crawler->filter('#story-'.$first->getPublicId().' form[action$="/delete"]')->form());
         self::assertFalse($this->derivatives()->fileExists($rendered));
     }
 
@@ -130,12 +130,12 @@ final class StoryRenderTest extends AppWebTestCase
      */
     private function publishForm(array $media, array $layers, array $overlays): void
     {
-        $crawler = $this->client->request('GET', '/stories/nouvelle');
+        $crawler = $this->client->request('GET', '/stories/new');
         /** @var array{compose_story: array<string, mixed>} $values */
         $values = $crawler->selectButton('Partager la story')->form()->getPhpValues();
         $values['compose_story']['audience'] = 'public';
         $values['compose_story']['layers'] = json_encode($layers, \JSON_THROW_ON_ERROR);
-        $this->client->request('POST', '/stories/nouvelle', $values, ['compose_story' => ['media' => $media, 'overlays' => array_values($overlays)]]);
+        $this->client->request('POST', '/stories/new', $values, ['compose_story' => ['media' => $media, 'overlays' => array_values($overlays)]]);
     }
 
     /** Calque de textes : transparent, avec un carré rouge au centre. */

@@ -45,8 +45,8 @@ final class ArchiveTest extends AppWebTestCase
         $this->client->request('GET', '/');
         self::assertSelectorTextNotContains('main', 'Souvenir à ranger');
         $this->client->request('GET', '/@camille');
-        self::assertSelectorNotExists('.ptabs a[href$="/archives"]');
-        $this->client->request('GET', '/@camille/archives');
+        self::assertSelectorNotExists('.ptabs a[href$="/archive"]');
+        $this->client->request('GET', '/@camille/archive');
         self::assertResponseStatusCodeSame(404);
 
         $this->login($camille);
@@ -64,11 +64,11 @@ final class ArchiveTest extends AppWebTestCase
         $post = $this->publish($camille->getAccount(), 'À moi', Visibility::Public);
 
         $this->login($this->register('hugo'));
-        $this->client->request('POST', '/p/'.$post->getPublicId().'/archiver', ['_token' => 'x']);
+        $this->client->request('POST', '/p/'.$post->getPublicId().'/archive', ['_token' => 'x']);
         self::assertResponseStatusCodeSame(403);
 
         $this->login($camille);
-        $this->client->request('POST', '/p/'.$post->getPublicId().'/archiver', ['_token' => 'x']);
+        $this->client->request('POST', '/p/'.$post->getPublicId().'/archive', ['_token' => 'x']);
         self::assertResponseStatusCodeSame(403);
         self::assertFalse($this->reload($post)->isArchived());
     }

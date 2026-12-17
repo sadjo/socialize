@@ -23,18 +23,18 @@ final class MusicTest extends AppWebTestCase
 
     public function testSearchingFreeMusicIsReservedToSignedInAccounts(): void
     {
-        $this->client->request('GET', '/musique/recherche?q=piano');
-        self::assertResponseRedirects('/connexion');
+        $this->client->request('GET', '/music/search?q=piano');
+        self::assertResponseRedirects('/login');
 
         $this->login($this->register('camille'));
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertSelectorExists('[data-controller="music-picker"] input[name="compose_post[music][track]"]');
-        self::assertSelectorExists('[data-music-picker-search-url-value="/musique/recherche"]');
+        self::assertSelectorExists('[data-music-picker-search-url-value="/music/search"]');
         self::assertSelectorExists('.music-picker button.music-open[data-action="music-picker#open"]', 'Bureau : bouton qui ouvre la fenêtre de recherche.');
         self::assertSelectorExists('.music-picker dialog.music-modal [data-music-picker-target="dialogBody"]');
         self::assertSelectorExists('.music-picker > .music-search input[type="search"]', 'Mobile : la recherche est dans la page.');
 
-        $this->client->request('GET', '/musique/recherche?q=piano');
+        $this->client->request('GET', '/music/search?q=piano');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.music-list', 'Piano du matin');
         self::assertSelectorTextContains('.music-list', 'Lina Morel · 1:15 · CC BY 4.0 · classical, piano');
@@ -43,69 +43,69 @@ final class MusicTest extends AppWebTestCase
         self::assertSelectorExists(\sprintf('button[data-action="music-picker#listen"][data-music-picker-id-param="%s"]', FakeOpenverse::PIANO));
         self::assertSelectorExists(\sprintf('button[data-action="music-picker#choose"][data-music-picker-id-param="%s"][data-music-picker-title-param="Piano du matin"][data-music-picker-duration-param="75"]', FakeOpenverse::PIANO));
         self::assertStringContainsString('category=music', FakeOpenverse::$requests[0]);
-        self::assertSelectorExists(\sprintf('.music-list .music-thumb img[src="/musique/vignette/%s"]', FakeOpenverse::PIANO), 'Vignette relayée par le serveur.');
+        self::assertSelectorExists(\sprintf('.music-list .music-thumb img[src="/music/thumbnail/%s"]', FakeOpenverse::PIANO), 'Vignette relayée par le serveur.');
         self::assertSelectorCount(1, '.music-list .music-thumb img', 'Pas d’image pour un morceau sans pochette : l’icône reste.');
         self::assertSelectorCount(2, '.music-list .music-thumb svg');
 
-        $this->client->request('GET', '/musique/vignette/'.FakeOpenverse::PIANO);
+        $this->client->request('GET', '/music/thumbnail/'.FakeOpenverse::PIANO);
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'image/jpeg');
         self::assertStringStartsWith("\xFF\xD8", $this->client->getInternalResponse()->getContent());
-        $this->client->request('GET', '/musique/vignette/'.FakeOpenverse::ROCK);
+        $this->client->request('GET', '/music/thumbnail/'.FakeOpenverse::ROCK);
         self::assertResponseStatusCodeSame(404);
 
-        $this->client->request('GET', '/musique/recherche?q=introuvable');
+        $this->client->request('GET', '/music/search?q=introuvable');
         self::assertSelectorTextContains('p.small', 'Aucune musique trouvée pour « introuvable »');
 
         FakeOpenverse::$down = true;
-        $this->client->request('GET', '/musique/recherche?q=openverse-en-panne');
+        $this->client->request('GET', '/music/search?q=openverse-en-panne');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.field-errors', 'Openverse est injoignable');
 
-        $this->client->request('GET', '/musique/recherche?q='.str_repeat('a', 101));
+        $this->client->request('GET', '/music/search?q='.str_repeat('a', 101));
         self::assertResponseStatusCodeSame(400);
     }
 
     public function testFavoritesAreShownBeforeSearchingAndBelongToTheirAccount(): void
     {
         $this->login($this->register('camille'));
-        $crawler = $this->client->request('GET', '/publier');
-        self::assertSelectorExists('[data-music-picker-favorites-url-value="/musique/favoris"]');
+        $crawler = $this->client->request('GET', '/compose');
+        self::assertSelectorExists('[data-music-picker-favorites-url-value="/music/favorites"]');
         self::assertSelectorExists('.music-search input[type="search"][data-action~="input->music-picker#queryChanged"][data-action~="search->music-picker#queryChanged"]', 'Recherche effacée (clavier ou bouton ✕) : retour aux favoris.');
         $token = (string) $crawler->filter('[data-music-picker-token-value]')->attr('data-music-picker-token-value');
 
-        $this->client->request('GET', '/musique/favoris');
+        $this->client->request('GET', '/music/favorites');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.music-fav-title', 'Vos favoris');
         self::assertSelectorTextContains('p.small', 'Aucun favori pour l’instant');
 
-        $this->client->request('POST', '/musique/favoris/'.FakeOpenverse::PIANO, server: ['HTTP_X_CSRF_TOKEN' => 'mauvais-jeton']);
+        $this->client->request('POST', '/music/favorites/'.FakeOpenverse::PIANO, server: ['HTTP_X_CSRF_TOKEN' => 'mauvais-jeton']);
         self::assertResponseStatusCodeSame(403);
         self::assertSame(['favorite' => true], $this->favorite(FakeOpenverse::PIANO, $token));
         self::assertSame(['favorite' => true], $this->favorite(FakeOpenverse::ROCK, $token));
 
-        $this->client->request('GET', '/musique/favoris');
+        $this->client->request('GET', '/music/favorites');
         self::assertSelectorCount(2, '.music-list li');
         self::assertSelectorTextContains('.music-list li:first-child', 'Route 66', 'Le plus récent en premier.');
         self::assertSelectorTextContains('.music-list li:last-child', 'Piano du matin');
         self::assertSelectorTextContains('.music-list li:last-child', 'Lina Morel · 1:15 · CC BY 4.0 · classical, piano');
         self::assertSelectorCount(2, '.music-list .music-fav[aria-pressed="true"]');
-        self::assertSelectorExists(\sprintf('.music-list .music-thumb img[src="/musique/vignette/%s"]', FakeOpenverse::PIANO));
+        self::assertSelectorExists(\sprintf('.music-list .music-thumb img[src="/music/thumbnail/%s"]', FakeOpenverse::PIANO));
         self::assertSelectorExists(\sprintf('button[data-action="music-picker#choose"][data-music-picker-id-param="%s"]', FakeOpenverse::PIANO));
 
-        $this->client->request('GET', '/musique/recherche?q=piano');
+        $this->client->request('GET', '/music/search?q=piano');
         self::assertSelectorCount(2, '.music-list .music-fav[aria-pressed="true"]', 'Les favoris sont marqués dans les résultats.');
 
         self::assertSame(['favorite' => false], $this->favorite(FakeOpenverse::PIANO, $token), 'Un second clic retire le favori.');
-        $this->client->request('GET', '/musique/favoris');
+        $this->client->request('GET', '/music/favorites');
         self::assertSelectorCount(1, '.music-list li');
 
-        $this->client->request('POST', '/musique/favoris/'.FakeOpenverse::NO_FILE, server: ['HTTP_X_CSRF_TOKEN' => $token]);
+        $this->client->request('POST', '/music/favorites/'.FakeOpenverse::NO_FILE, server: ['HTTP_X_CSRF_TOKEN' => $token]);
         self::assertResponseIsUnprocessable();
         self::assertSame([], self::getContainer()->get(MusicTrackRepository::class)->findAll(), 'Un favori ne copie pas le morceau.');
 
         $this->login($this->register('hugo'));
-        $this->client->request('GET', '/musique/favoris');
+        $this->client->request('GET', '/music/favorites');
         self::assertSelectorCount(0, '.music-list li', 'Chaque compte a ses favoris.');
     }
 
@@ -120,25 +120,25 @@ final class MusicTest extends AppWebTestCase
 
     public function testListeningRelaysTheFileWithoutStoringIt(): void
     {
-        $this->client->request('GET', '/musique/ecouter/'.FakeOpenverse::PIANO);
-        self::assertResponseRedirects('/connexion');
+        $this->client->request('GET', '/music/listen/'.FakeOpenverse::PIANO);
+        self::assertResponseRedirects('/login');
 
         $this->login($this->register('camille'));
-        $this->client->request('GET', '/musique/ecouter/'.FakeOpenverse::PIANO, server: ['HTTP_RANGE' => 'bytes=0-99']);
+        $this->client->request('GET', '/music/listen/'.FakeOpenverse::PIANO, server: ['HTTP_RANGE' => 'bytes=0-99']);
         self::assertResponseStatusCodeSame(206);
         self::assertResponseHeaderSame('Content-Type', 'audio/mp4');
         self::assertResponseHeaderSame('Accept-Ranges', 'bytes');
         self::assertMatchesRegularExpression('#^bytes 0-99/\d+$#', (string) $this->client->getResponse()->headers->get('Content-Range'));
         self::assertSame(100, \strlen($this->client->getInternalResponse()->getContent()));
 
-        $this->client->request('GET', '/musique/ecouter/'.FakeOpenverse::PIANO);
+        $this->client->request('GET', '/music/listen/'.FakeOpenverse::PIANO);
         self::assertResponseIsSuccessful();
         self::assertGreaterThan(10_000, \strlen($this->client->getInternalResponse()->getContent()));
 
         self::assertSame([], self::getContainer()->get(MusicTrackRepository::class)->findAll(), 'La pré-écoute ne copie rien sur l’instance.');
         self::assertSame([], $this->derivatives()->listContents('music')->toArray());
 
-        $this->client->request('GET', '/musique/ecouter/'.FakeOpenverse::NO_FILE);
+        $this->client->request('GET', '/music/listen/'.FakeOpenverse::NO_FILE);
         self::assertResponseStatusCodeSame(404);
     }
 
@@ -167,7 +167,7 @@ final class MusicTest extends AppWebTestCase
         self::assertSelectorExists('.music-credit a[href="https://creativecommons.org/licenses/by/4.0/"]');
 
         // Un morceau déjà copié est servi par sa copie, sans passer par le fournisseur.
-        $this->client->request('GET', '/musique/ecouter/'.FakeOpenverse::PIANO);
+        $this->client->request('GET', '/music/listen/'.FakeOpenverse::PIANO);
         self::assertResponseRedirects('/m/'.$track->getPath());
 
         // Version fédérée : mention de la musique, que les autres serveurs ne jouent pas.
@@ -200,9 +200,9 @@ final class MusicTest extends AppWebTestCase
         $this->publish(FakeOpenverse::PIANO, '0');
         $post = $this->onlyPost();
 
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         self::assertSelectorTextContains('.music-chosen', 'Piano du matin');
-        self::assertSelectorExists(\sprintf('.music-chosen audio[src="/musique/ecouter/%s"]', FakeOpenverse::PIANO));
+        self::assertSelectorExists(\sprintf('.music-chosen audio[src="/music/listen/%s"]', FakeOpenverse::PIANO));
         $form = $crawler->selectButton('Enregistrer les modifications')->form();
         self::assertSame(FakeOpenverse::PIANO, $form->getValues()['edit_post[music][track]'] ?? null, 'La musique actuelle est préremplie.');
 
@@ -212,17 +212,17 @@ final class MusicTest extends AppWebTestCase
         self::assertSame('Route 66', $post->getMusic()?->getTitle());
         self::assertSame(5, $post->getMusicStart());
 
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         $this->client->submit($crawler->selectButton('Enregistrer les modifications')->form(), ['edit_post[music][track]' => '', 'edit_post[music][start]' => '']);
         self::assertResponseRedirects();
         self::assertNull($this->onlyPost()->getMusic());
 
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         $this->client->submit($crawler->selectButton('Enregistrer les modifications')->form(), ['edit_post[music][track]' => '7d0e2a1c-0000-4000-8000-000000000999']);
         self::assertResponseIsUnprocessable();
         self::assertSelectorTextContains('.form-errors', 'Morceau introuvable sur Openverse.');
 
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         $this->client->submit($crawler->selectButton('Enregistrer les modifications')->form(), ['edit_post[music][track]' => 'pas-un-identifiant']);
         self::assertResponseIsUnprocessable();
         self::assertSelectorTextContains('main', 'La musique choisie est introuvable');
@@ -232,12 +232,12 @@ final class MusicTest extends AppWebTestCase
     {
         $this->login($this->register('camille'));
 
-        $crawler = $this->client->request('GET', '/stories/nouvelle');
+        $crawler = $this->client->request('GET', '/stories/new');
         /** @var array{compose_story: array<string, mixed>} $values */
         $values = $crawler->selectButton('Partager la story')->form()->getPhpValues();
         $values['compose_story']['audience'] = 'public';
         $values['compose_story']['music'] = ['track' => FakeOpenverse::ROCK, 'start' => '4'];
-        $this->client->request('POST', '/stories/nouvelle', $values, ['compose_story' => ['media' => [$this->jpeg(1080, 1920)]]]);
+        $this->client->request('POST', '/stories/new', $values, ['compose_story' => ['media' => [$this->jpeg(1080, 1920)]]]);
         self::assertResponseRedirects('/');
 
         $story = self::getContainer()->get(StoryRepository::class)->findAll()[0];
@@ -258,21 +258,21 @@ final class MusicTest extends AppWebTestCase
         $rendered = $story->getMedia()?->getDerivative(\App\Core\Domain\Media\MediaAttachment::DERIVATIVE_STORY);
         self::assertNotNull($rendered);
         self::assertStringEndsWith('-story.mp4', $rendered);
-        $this->client->request('GET', '/stories/'.$story->getPublicId().'/partage');
+        $this->client->request('GET', '/stories/'.$story->getPublicId().'/share');
         self::assertResponseHeaderSame('Content-Type', 'video/mp4');
-        $crawler = $this->client->request('GET', '/stories/mes-stories');
+        $crawler = $this->client->request('GET', '/stories/mine');
         self::assertStringContainsString('"type":"video\\/mp4"', (string) $crawler->filter('[data-controller~="share-to-instagram"]')->attr('data-share-to-instagram-files-value'));
     }
 
     private function publish(string $openverseId, string $start, string $caption = ''): void
     {
-        $crawler = $this->client->request('GET', '/publier');
+        $crawler = $this->client->request('GET', '/compose');
         /** @var array{compose_post: array<string, mixed>} $values */
         $values = $crawler->selectButton('Publier')->form()->getPhpValues();
         $values['compose_post']['caption'] = $caption;
         $values['compose_post']['visibility'] = 'public';
         $values['compose_post']['music'] = ['track' => $openverseId, 'start' => $start];
-        $this->client->request('POST', '/publier', $values, ['compose_post' => ['media' => [$this->jpeg()]]]);
+        $this->client->request('POST', '/compose', $values, ['compose_post' => ['media' => [$this->jpeg()]]]);
     }
 
     /**
@@ -280,7 +280,7 @@ final class MusicTest extends AppWebTestCase
      */
     private function favorite(string $openverseId, string $token): array
     {
-        $this->client->request('POST', '/musique/favoris/'.$openverseId, server: ['HTTP_X_CSRF_TOKEN' => $token]);
+        $this->client->request('POST', '/music/favorites/'.$openverseId, server: ['HTTP_X_CSRF_TOKEN' => $token]);
         self::assertResponseIsSuccessful();
 
         /** @var array<string, mixed> $data */

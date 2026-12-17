@@ -91,7 +91,7 @@ final class PostController extends AbstractController
     /**
      * Personnes qui ont aimé la publication (chargée dans la fenêtre ouverte par le compteur de « J'aime »).
      */
-    #[Route('/p/{id}/jaime', name: 'app_post_likers', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['GET'])]
+    #[Route('/p/{id}/likes', name: 'app_post_likers', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['GET'])]
     public function likers(string $id, LikeRepository $likes): Response
     {
         $post = $this->visiblePost($id);
@@ -99,7 +99,7 @@ final class PostController extends AbstractController
         return $this->render('post/_likers.html.twig', ['post' => $post, 'likers' => $likes->likersOf($post)]);
     }
 
-    #[Route('/p/{id}/aimer', name: 'app_post_like', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/p/{id}/like', name: 'app_post_like', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
     public function like(string $id, Request $request, SocialActions $social, LikeRepository $likes): Response
     {
         $this->denyAccessUnlessGranted('ROLE_USER');
@@ -125,7 +125,7 @@ final class PostController extends AbstractController
         return $this->redirect($request->headers->get('referer') ?? $this->generateUrl('app_post_show', ['id' => $id]), Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/p/{id}/commentaires', name: 'app_post_comment', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/p/{id}/comments', name: 'app_post_comment', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
     public function comment(string $id, Request $request, SocialActions $social, LikeRepository $likes): Response
     {
         $this->denyAccessUnlessGranted('ROLE_USER');
@@ -159,7 +159,7 @@ final class PostController extends AbstractController
         return $this->redirectToRoute('app_post_show', ['id' => $id, '_fragment' => 'commentaires'], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/c/{id}/supprimer', name: 'app_comment_delete', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/c/{id}/delete', name: 'app_comment_delete', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
     public function deleteComment(string $id, Request $request, SocialActions $social, CommentRepository $comments, LikeRepository $likes): Response
     {
         $this->denyAccessUnlessGranted('ROLE_USER');
@@ -187,7 +187,7 @@ final class PostController extends AbstractController
         return $this->redirectToRoute('app_post_show', ['id' => $post->getPublicId(), '_fragment' => 'commentaires'], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/p/{id}/modifier', name: 'app_post_edit', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['GET', 'POST'])]
+    #[Route('/p/{id}/edit', name: 'app_post_edit', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['GET', 'POST'])]
     public function edit(string $id, Request $request, PostEditor $editor, MediaUrls $urls, MusicLibrary $music, AudienceGroups $groups, InstagramPublishing $instagram, InstagramConnections $instagramConnections, PostSlideshows $slideshows): Response
     {
         $post = $this->visiblePost($id);
@@ -271,7 +271,7 @@ final class PostController extends AbstractController
         return $this->render('post/edit.html.twig', ['post' => $post, 'form' => $form, 'existing' => $existing, 'text' => $text]);
     }
 
-    #[Route('/p/{id}/archiver', name: 'app_post_archive', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/p/{id}/archive', name: 'app_post_archive', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
     public function archive(string $id, Request $request, PostArchiver $archiver): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $post = $this->ownPost($id, $request, 'archive-'.$id);
@@ -286,7 +286,7 @@ final class PostController extends AbstractController
         return $this->redirect($request->headers->get('referer') ?? $this->generateUrl('app_post_show', ['id' => $id]), Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/p/{id}/desarchiver', name: 'app_post_unarchive', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/p/{id}/unarchive', name: 'app_post_unarchive', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
     public function unarchive(string $id, Request $request, PostArchiver $archiver, TranslatorInterface $translator): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $post = $this->ownPost($id, $request, 'archive-'.$id);
@@ -297,7 +297,7 @@ final class PostController extends AbstractController
         return $this->redirect($request->headers->get('referer') ?? $this->generateUrl('app_post_show', ['id' => $id]), Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/p/{id}/supprimer', name: 'app_post_delete', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/p/{id}/delete', name: 'app_post_delete', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
     public function delete(string $id, Request $request, PostComposer $composer, InstagramPublishing $instagramNotice, PilotedActions $piloted, TranslatorInterface $translator): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $post = $this->visiblePost($id);

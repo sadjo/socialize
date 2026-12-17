@@ -16,7 +16,7 @@ use Symfony\Component\DomCrawler\Field\ChoiceFormField;
  */
 final class AccountRightsTest extends AppWebTestCase
 {
-    private const array PUBLISHING_PAGES = ['/publier', '/stories/nouvelle', '/import', '/reglages/immich', '/immich/phototheque'];
+    private const array PUBLISHING_PAGES = ['/compose', '/stories/new', '/import', '/settings/immich', '/immich/library'];
 
     public function testAnAccountWithoutTheRightCanNeitherPublishNorSeeTheButtons(): void
     {
@@ -27,20 +27,20 @@ final class AccountRightsTest extends AppWebTestCase
             $this->client->request('GET', $page);
             self::assertResponseStatusCodeSame(403, $page);
         }
-        $this->client->request('POST', '/publier');
+        $this->client->request('POST', '/compose');
         self::assertResponseStatusCodeSame(403, 'Envoi refusé aussi.');
 
         $this->client->request('GET', '/');
         self::assertResponseIsSuccessful();
-        foreach (['/publier', '/import', '/stories/nouvelle'] as $href) {
+        foreach (['/compose', '/import', '/stories/new'] as $href) {
             self::assertSelectorNotExists(\sprintf('a[href="%s"]', $href), 'Aucun lien vers '.$href);
         }
-        self::assertSelectorExists('nav.side a[href="/reglages"]', 'Le reste du menu est inchangé.');
+        self::assertSelectorExists('nav.side a[href="/settings"]', 'Le reste du menu est inchangé.');
 
-        $this->client->request('GET', '/reglages');
-        self::assertSelectorNotExists('.ptabs a[href="/reglages/immich"]');
+        $this->client->request('GET', '/settings');
+        self::assertSelectorNotExists('.ptabs a[href="/settings/immich"]');
         $this->client->request('GET', '/@hugo');
-        self::assertSelectorNotExists('a[href="/publier"]');
+        self::assertSelectorNotExists('a[href="/compose"]');
     }
 
     public function testTheAdministratorGrantsAndRevokesTheRight(): void
@@ -50,35 +50,35 @@ final class AccountRightsTest extends AppWebTestCase
         self::assertTrue($admin->canPublish(), 'Un administrateur peut toujours publier.');
 
         $this->login($admin);
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertResponseIsSuccessful();
 
-        $this->client->request('GET', '/admin/comptes');
+        $this->client->request('GET', '/admin/accounts');
         self::assertSelectorTextContains('table.accounts', 'Toujours');
         $this->client->submit($this->client->getCrawler()->selectButton('Autoriser')->form());
-        self::assertResponseRedirects('/admin/comptes');
+        self::assertResponseRedirects('/admin/accounts');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flash.success', '@hugo peut désormais publier.');
         self::assertTrue($this->reload($hugo)->canPublish());
 
         $this->login($this->reload($hugo));
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('nav.side a[href="/import"]', 'L’import n’est plus dans le menu.');
         self::assertSelectorExists('nav.side button[popovertarget="create-menu"]');
-        $this->client->request('GET', '/reglages/instagram');
+        $this->client->request('GET', '/settings/instagram');
         self::assertSelectorExists('#import a[href="/import"]', 'Il se lance depuis Réglages › Instagram.');
-        self::assertSelectorExists('#create-menu a[href="/publier"]');
+        self::assertSelectorExists('#create-menu a[href="/compose"]');
 
         $this->login($this->reload($admin));
-        $this->client->request('GET', '/admin/comptes');
+        $this->client->request('GET', '/admin/accounts');
         $this->client->submit($this->client->getCrawler()->selectButton('Autorisé · Retirer')->form());
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flash.success', '@hugo ne peut plus publier.');
         self::assertFalse($this->reload($hugo)->canPublish());
 
         $this->login($this->reload($hugo));
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertResponseStatusCodeSame(403);
     }
 
@@ -86,7 +86,7 @@ final class AccountRightsTest extends AppWebTestCase
     {
         $admin = $this->register('alice');
         $hugo = $this->register('hugo', publisher: false);
-        $url = '/admin/comptes/'.$hugo->getId()->toRfc4122().'/droits/publication';
+        $url = '/admin/accounts/'.$hugo->getId()->toRfc4122().'/rights/publication';
 
         $this->login($this->register('lina'));
         $this->client->request('POST', $url, ['allow' => '1']);
@@ -104,7 +104,7 @@ final class AccountRightsTest extends AppWebTestCase
 
         foreach (['lina' => false, 'papi' => true] as $username => $allowed) {
             // papi : publication et import cochés ; lina : rien.
-            $crawler = $this->client->request('GET', '/admin/comptes');
+            $crawler = $this->client->request('GET', '/admin/accounts');
             $form = $crawler->selectButton('Créer le compte')->form([
                 'account[email]' => $username.'@exemple.fr',
                 'account[username]' => $username,
@@ -119,7 +119,7 @@ final class AccountRightsTest extends AppWebTestCase
                 }
             }
             $this->client->submit($form);
-            self::assertResponseRedirects('/admin/comptes');
+            self::assertResponseRedirects('/admin/accounts');
 
             $user = self::getContainer()->get(UserRepository::class)->findOneByEmail($username.'@exemple.fr');
             self::assertInstanceOf(User::class, $user);
@@ -136,23 +136,23 @@ final class AccountRightsTest extends AppWebTestCase
 
         // Publier sans importer : création possible, import refusé et absent du menu.
         $this->login($hugo);
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertResponseIsSuccessful();
         $this->client->request('GET', '/import');
         self::assertResponseStatusCodeSame(403);
         $this->client->request('GET', '/');
         self::assertSelectorExists('nav.side button[popovertarget="create-menu"]');
-        self::assertSelectorExists('#create-menu a[href="/publier"]');
+        self::assertSelectorExists('#create-menu a[href="/compose"]');
         self::assertSelectorNotExists('a[href="/import"]');
-        $this->client->request('GET', '/reglages/instagram');
+        $this->client->request('GET', '/settings/instagram');
         self::assertResponseIsSuccessful('L’onglet Instagram reste ouvert au publieur (publier aussi sur Instagram).');
         self::assertSelectorNotExists('#import', 'Sans le droit, pas de section d’import.');
 
         // L'administrateur l'accorde dans la colonne « Import Instagram ».
         $this->login($admin);
-        $crawler = $this->client->request('GET', '/admin/comptes');
+        $crawler = $this->client->request('GET', '/admin/accounts');
         self::assertSelectorTextContains('table.accounts .rights', 'Import Instagram');
-        $importForm = $crawler->filter(\sprintf('form[action="/admin/comptes/%s/droits/import-instagram"]', $hugo->getId()->toRfc4122()));
+        $importForm = $crawler->filter(\sprintf('form[action="/admin/accounts/%s/rights/import-instagram"]', $hugo->getId()->toRfc4122()));
         self::assertCount(1, $importForm);
         $this->client->submit($importForm->selectButton('Autoriser')->form());
         $this->client->followRedirect();
@@ -160,12 +160,12 @@ final class AccountRightsTest extends AppWebTestCase
         self::assertTrue($this->reload($hugo)->can(AccountRight::InstagramImport));
 
         $this->login($this->reload($hugo));
-        $this->client->request('GET', '/reglages/instagram');
+        $this->client->request('GET', '/settings/instagram');
         self::assertSelectorTextContains('#import h2', 'Importer mon archive Instagram');
         $this->client->click($this->client->getCrawler()->filter('#import a[href="/import"]')->link());
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('nav.side a.nav.on[href="/reglages"]', 'Pendant l’import, Réglages reste allumé dans le menu.');
-        self::assertSelectorExists('.page-h a[href="/reglages/instagram"]', 'Retour aux réglages.');
+        self::assertSelectorExists('nav.side a.nav.on[href="/settings"]', 'Pendant l’import, Réglages reste allumé dans le menu.');
+        self::assertSelectorExists('.page-h a[href="/settings/instagram"]', 'Retour aux réglages.');
 
         // Sans le droit de publier, le droit d'import ne suffit plus (et l'administration le signale).
         $user = $this->reload($hugo);
@@ -177,14 +177,14 @@ final class AccountRightsTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(403);
 
         $this->login($this->reload($admin));
-        $this->client->request('GET', '/admin/comptes');
+        $this->client->request('GET', '/admin/accounts');
         self::assertSelectorTextContains('table.accounts', 'Nécessite la publication');
     }
 
     public function testTheImportBoxNeedsThePublishBoxOnTheNewAccountForm(): void
     {
         $this->login($this->register('alice'));
-        $crawler = $this->client->request('GET', '/admin/comptes');
+        $crawler = $this->client->request('GET', '/admin/accounts');
         self::assertSelectorExists('[data-controller="requires"] input[name="account[publisher]"][data-requires-target="source"]');
         self::assertSelectorExists('[data-controller="requires"] input[name="account[instagramImport]"][data-requires-target="dependent"]');
 

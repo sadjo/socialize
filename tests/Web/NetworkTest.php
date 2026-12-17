@@ -40,7 +40,7 @@ final class NetworkTest extends AppWebTestCase
             $this->social()->follow($this->register(\sprintf('abonne%02d', $i))->getAccount(), $camille);
         }
 
-        $crawler = $this->client->request('GET', '/@camille/abonnes');
+        $crawler = $this->client->request('GET', '/@camille/followers');
         self::assertSelectorCount(30, '.netlist .found');
         self::assertSelectorTextContains('.netlist .found', 'Abonne32');
 
@@ -58,28 +58,28 @@ final class NetworkTest extends AppWebTestCase
         $this->social()->follow($hugo->getAccount(), $camille->getAccount());
 
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/reglages');
+        $crawler = $this->client->request('GET', '/settings');
         $this->client->submit($crawler->selectButton('Enregistrer')->form(['profile_settings[hideNetwork]' => true]));
         self::assertResponseRedirects();
         self::assertTrue($this->account('camille')->isNetworkHidden());
 
-        $this->client->request('GET', '/@camille/abonnes');
+        $this->client->request('GET', '/@camille/followers');
         self::assertSelectorTextContains('.netlist', 'Hugo', 'La titulaire voit toujours ses listes.');
 
         $this->login($hugo);
-        $this->client->request('GET', '/@camille/abonnements');
+        $this->client->request('GET', '/@camille/following');
         self::assertSelectorTextContains('.empty', 'Aucun abonnement', 'Un abonné voit les listes.');
 
         $this->login($this->register('lea'));
         $this->client->request('GET', '/@camille');
         self::assertSelectorNotExists('.stats a', 'Les compteurs ne sont plus des liens.');
         self::assertSelectorTextContains('.stats', '1 abonné');
-        $this->client->request('GET', '/@camille/abonnes');
+        $this->client->request('GET', '/@camille/followers');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.empty', 'Liste masquée');
         self::assertSelectorTextNotContains('main', 'Hugo');
 
-        $this->client->request('GET', '/@camille/abonnes?apres=x');
+        $this->client->request('GET', '/@camille/followers?apres=x');
         self::assertSelectorNotExists('.found');
     }
 
@@ -92,14 +92,14 @@ final class NetworkTest extends AppWebTestCase
         $this->social()->follow($camille->getAccount(), $lea);
 
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/@camille/abonnes');
+        $crawler = $this->client->request('GET', '/@camille/followers');
         $this->client->submit($crawler->selectButton('Retirer')->form());
-        self::assertResponseRedirects('http://localhost/@camille/abonnes', message: 'Retour sur la liste (page d’origine).');
+        self::assertResponseRedirects('http://localhost/@camille/followers', message: 'Retour sur la liste (page d’origine).');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.empty', 'Aucun abonné');
         self::assertFalse($this->follows()->isFollowing($this->account('hugo'), $this->account('camille')));
 
-        $crawler = $this->client->request('GET', '/@camille/abonnements');
+        $crawler = $this->client->request('GET', '/@camille/following');
         $this->client->submit($crawler->selectButton('Ne plus suivre')->form());
         self::assertResponseRedirects();
         self::assertFalse($this->follows()->isFollowing($this->account('camille'), $this->account('lea')));
@@ -111,7 +111,7 @@ final class NetworkTest extends AppWebTestCase
         $this->social()->follow($this->register('hugo')->getAccount(), $camille->getAccount());
 
         $this->login($camille);
-        $this->client->request('POST', '/@hugo/retirer-des-abonnes', ['_token' => 'faux']);
+        $this->client->request('POST', '/@hugo/remove-follower', ['_token' => 'faux']);
         self::assertResponseStatusCodeSame(403);
         self::assertTrue($this->follows()->isFollowing($this->account('hugo'), $this->account('camille')));
     }

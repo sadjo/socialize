@@ -24,7 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(MastodonUser::ROLE)]
 final class MastodonComposeController extends AbstractController
 {
-    #[Route('/publier/mastodon', name: 'app_mastodon_compose', methods: ['GET', 'POST'])]
+    #[Route('/compose/mastodon', name: 'app_mastodon_compose', methods: ['GET', 'POST'])]
     public function __invoke(Request $request, MastodonPublisher $publisher): Response
     {
         $user = $this->getUser();

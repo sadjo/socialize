@@ -38,10 +38,10 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertCount(0, $crawler->filter('[data-controller="slideshow"]'));
 
         $this->submit([$beach, $mountain], ['title' => '  Été   2026 ', 'from' => '2026-05-01', 'photoDuration' => '9', 'order' => 'newest'], save: true);
-        self::assertResponseRedirects('/diaporamas');
+        self::assertResponseRedirects('/slideshows');
         $crawler = $this->client->followRedirect();
         self::assertStringContainsString('Diaporama « Été 2026 » enregistré.', $crawler->text());
-        self::assertCount(1, $crawler->filter('nav.side a.nav[href="/diaporamas"]'), 'Menu Diaporamas, sous Créer.');
+        self::assertCount(1, $crawler->filter('nav.side a.nav[href="/slideshows"]'), 'Menu Diaporamas, sous Créer.');
         self::assertCount(0, $crawler->filter('.ptabs'), 'Un seul onglet aurait du contenu : pas de liste d’onglets.');
         self::assertStringContainsString('2 publications', $crawler->filter('.slideshow-list li')->text());
 
@@ -49,9 +49,9 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertSame('2026-05-01', $slideshow->getSettings()['from']);
 
         // Le nouveau diaporama repart de zéro ; le diaporama enregistré garde ses réglages.
-        $crawler = $this->client->request('GET', '/diaporamas/nouveau');
+        $crawler = $this->client->request('GET', '/slideshows/new');
         self::assertSame('', (string) $crawler->filter('#slideshow_from')->attr('value'));
-        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId());
+        $crawler = $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId());
         self::assertResponseIsSuccessful();
         self::assertSame('Été 2026', $crawler->filter('#slideshow_title')->attr('value'));
         self::assertSame('2026-05-01', $crawler->filter('#slideshow_from')->attr('value'));
@@ -60,32 +60,32 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertSelectorExists(\sprintf('input[type="checkbox"][value="%s"][checked]', $beach->getPublicId()));
         self::assertSelectorNotExists(\sprintf('input[type="checkbox"][value="%s"][checked]', $skipped->getPublicId()));
 
-        $data = $this->player('/diaporamas/'.$slideshow->getPublicId().'/lecture');
+        $data = $this->player('/slideshows/'.$slideshow->getPublicId().'/play');
         self::assertSame([$mountain->getPublicId(), $beach->getPublicId()], array_column($data['slides'], 'post'), 'Réglages enregistrés : du plus récent au plus ancien.');
         self::assertSame('Été 2026', $data['title']);
-        self::assertSame('/diaporamas', $data['closeUrl']);
-        self::assertSelectorExists(\sprintf('[data-slideshow-target="end"] a[href="/diaporamas/%s"]', $slideshow->getPublicId()), 'Modifier les réglages.');
+        self::assertSame('/slideshows', $data['closeUrl']);
+        self::assertSelectorExists(\sprintf('[data-slideshow-target="end"] a[href="/slideshows/%s"]', $slideshow->getPublicId()), 'Modifier les réglages.');
         // Écran de lancement : miniatures du diaporama en fond (répétées pour couvrir l'écran), trois boutons sur une ligne.
         self::assertCount(120, $this->client->getCrawler()->filter('.ss-start .ss-cover img'));
         self::assertSame(['Lancer', 'Projeter'], $this->client->getCrawler()->filter('.ss-start .ss-actions .ss-action')->each(static fn (Crawler $button): string => trim($button->text())));
         self::assertSelectorExists('.ss-start .ss-actions button use[href="#i-tv"]');
-        self::assertSelectorExists(\sprintf('.ss-start > a.ss-edit[href="/diaporamas/%s"]', $slideshow->getPublicId()), 'Modifier les réglages, sous les boutons.');
+        self::assertSelectorExists(\sprintf('.ss-start > a.ss-edit[href="/slideshows/%s"]', $slideshow->getPublicId()), 'Modifier les réglages, sous les boutons.');
         self::assertSelectorExists('.ss-start #ss-tips[hidden]');
 
         // Modifié depuis son écran : mis à jour, pas dupliqué.
-        $this->submit([$beach], ['title' => 'Plage seulement'], save: true, url: '/diaporamas/'.$slideshow->getPublicId());
-        self::assertResponseRedirects('/diaporamas');
+        $this->submit([$beach], ['title' => 'Plage seulement'], save: true, url: '/slideshows/'.$slideshow->getPublicId());
+        self::assertResponseRedirects('/slideshows');
         self::assertCount(1, self::getContainer()->get(SlideshowRepository::class)->findAll());
-        $data = $this->player('/diaporamas/'.$slideshow->getPublicId().'/lecture');
+        $data = $this->player('/slideshows/'.$slideshow->getPublicId().'/play');
         self::assertSame([$beach->getPublicId()], array_column($data['slides'], 'post'));
         self::assertSame('Plage seulement', $data['title']);
 
         // Supprimé : le menu disparaît.
-        $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId());
+        $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId());
         $this->client->submit($this->client->getCrawler()->selectButton('Supprimer')->form());
-        self::assertResponseRedirects('/diaporamas');
+        self::assertResponseRedirects('/slideshows');
         $crawler = $this->client->followRedirect();
-        self::assertCount(0, $crawler->filter('a.nav[href="/diaporamas"]'));
+        self::assertCount(0, $crawler->filter('a.nav[href="/slideshows"]'));
         self::assertSame([], self::getContainer()->get(SlideshowRepository::class)->findAll());
     }
 
@@ -99,18 +99,18 @@ final class SavedSlideshowTest extends AppWebTestCase
 
         // Le diaporama d'un autre compte ne se supprime pas.
         $this->login($leo);
-        $this->client->request('POST', '/diaporamas/'.$summer->getPublicId().'/supprimer');
+        $this->client->request('POST', '/slideshows/'.$summer->getPublicId().'/delete');
         self::assertResponseStatusCodeSame(404);
 
         $this->login($camille);
         // Pas de suppression depuis la liste : elle se fait depuis l'écran de modification, avec confirmation.
-        $crawler = $this->client->request('GET', '/diaporamas');
-        self::assertCount(0, $crawler->filter('.slideshow-list form[action$="/supprimer"]'));
-        $crawler = $this->client->request('GET', '/diaporamas/'.$summer->getPublicId());
-        $form = $crawler->filter(\sprintf('form[action="/diaporamas/%s/supprimer"]', $summer->getPublicId()));
+        $crawler = $this->client->request('GET', '/slideshows');
+        self::assertCount(0, $crawler->filter('.slideshow-list form[action$="/delete"]'));
+        $crawler = $this->client->request('GET', '/slideshows/'.$summer->getPublicId());
+        $form = $crawler->filter(\sprintf('form[action="/slideshows/%s/delete"]', $summer->getPublicId()));
         self::assertStringContainsString('« Été »', (string) $form->attr('data-turbo-confirm'));
         $this->client->submit($form->selectButton('Supprimer')->form());
-        self::assertResponseRedirects('/diaporamas');
+        self::assertResponseRedirects('/slideshows');
         $crawler = $this->client->followRedirect();
         self::assertStringContainsString('Diaporama « Été » supprimé.', $crawler->text());
         self::assertCount(1, $crawler->filter('.slideshow-list li'));
@@ -125,30 +125,30 @@ final class SavedSlideshowTest extends AppWebTestCase
         $hugo = $this->register('hugo');
         $photo = $this->publish($camille->getAccount(), 'Plage');
         $slideshow = $this->saved($camille, [$photo], 'Vacances');
-        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/partage');
+        $crawler = $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/share');
         $this->client->submit($crawler->selectButton('Partager')->form(['slideshow_share[account]' => '@leo']));
 
         // Un compte à qui il n'est pas partagé ne peut rien retirer.
         $this->login($hugo);
-        $this->client->request('POST', '/diaporamas/'.$slideshow->getPublicId().'/retirer');
+        $this->client->request('POST', '/slideshows/'.$slideshow->getPublicId().'/leave');
         self::assertResponseStatusCodeSame(404);
 
         $this->login($leo);
-        $crawler = $this->client->request('GET', '/diaporamas?onglet=partages');
-        $form = $crawler->filter(\sprintf('.slideshow-list form[action="/diaporamas/%s/retirer"][data-turbo-confirm]', $slideshow->getPublicId()));
+        $crawler = $this->client->request('GET', '/slideshows?onglet=partages');
+        $form = $crawler->filter(\sprintf('.slideshow-list form[action="/slideshows/%s/leave"][data-turbo-confirm]', $slideshow->getPublicId()));
         self::assertStringContainsString('« Vacances »', (string) $form->attr('data-turbo-confirm'));
         $this->client->submit($form->selectButton('Retirer de ma liste')->form());
-        self::assertResponseRedirects('/diaporamas?onglet=partages');
+        self::assertResponseRedirects('/slideshows?onglet=partages');
         $crawler = $this->client->followRedirect();
         self::assertStringContainsString('Diaporama « Vacances » retiré de votre liste.', $crawler->text());
         self::assertCount(0, $crawler->filter('.slideshow-list li'));
-        self::assertCount(0, $crawler->filter('a.nav[href="/diaporamas"]'), 'Plus rien à voir : le menu disparaît.');
-        $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/lecture');
+        self::assertCount(0, $crawler->filter('a.nav[href="/slideshows"]'), 'Plus rien à voir : le menu disparaît.');
+        $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/play');
         self::assertResponseStatusCodeSame(404);
 
         // Le diaporama reste à Camille, sans partage.
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/diaporamas');
+        $crawler = $this->client->request('GET', '/slideshows');
         self::assertStringContainsString('Vacances', $crawler->filter('.slideshow-list li')->text());
         self::assertStringNotContainsString('partagé avec', $crawler->filter('.slideshow-list li')->text());
     }
@@ -162,13 +162,13 @@ final class SavedSlideshowTest extends AppWebTestCase
         $slideshow = $this->saved($camille, [$private], 'Souvenirs');
 
         $this->login($leo);
-        $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/lecture');
+        $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/play');
         self::assertResponseStatusCodeSame(404, 'Pas encore partagé.');
         $crawler = $this->client->request('GET', '/');
-        self::assertCount(0, $crawler->filter('a.nav[href="/diaporamas"]'));
+        self::assertCount(0, $crawler->filter('a.nav[href="/slideshows"]'));
 
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/partage');
+        $crawler = $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/share');
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('toutes', $crawler->filter('.card')->first()->text(), 'Prévient que tout le diaporama sera visible.');
         self::assertSelectorExists('input#slideshow_share_account[data-controller="mention"][data-mention-url-value="/mentions/suggestions"][data-mention-instagram-value="false"]', 'Suggestions de comptes comme pour les mentions, sans Instagram.');
@@ -179,46 +179,46 @@ final class SavedSlideshowTest extends AppWebTestCase
         $this->client->submit($this->client->getCrawler()->selectButton('Partager')->form(['slideshow_share[account]' => '@camille']));
         self::assertSelectorTextContains('.field-errors', 'déjà le vôtre');
         $this->client->submit($this->client->getCrawler()->selectButton('Partager')->form(['slideshow_share[account]' => '@leo']));
-        self::assertResponseRedirects('/diaporamas/'.$slideshow->getPublicId().'/partage');
+        self::assertResponseRedirects('/slideshows/'.$slideshow->getPublicId().'/share');
         $crawler = $this->client->followRedirect();
         self::assertStringContainsString('@leo', $crawler->filter('.group-list')->text());
 
         // Léo : menu, onglet « Partagés avec moi », notification, et toutes les photos, même privées.
         $this->login($leo);
-        $crawler = $this->client->request('GET', '/diaporamas');
-        self::assertCount(1, $crawler->filter('nav.side a.nav[href="/diaporamas"]'));
+        $crawler = $this->client->request('GET', '/slideshows');
+        self::assertCount(1, $crawler->filter('nav.side a.nav[href="/slideshows"]'));
         self::assertCount(0, $crawler->filter('.ptabs'), 'Seulement des diaporamas partagés : pas de liste d’onglets.');
         self::assertStringContainsString('Souvenirs', $crawler->filter('.slideshow-list')->text());
         self::assertStringContainsString('Partagé par Camille', $crawler->filter('.slideshow-list')->text());
         $crawler = $this->client->request('GET', '/notifications');
         self::assertStringContainsString('vous a partagé le diaporama « Souvenirs »', $crawler->filter('.notifs')->text());
         $this->client->submit($crawler->filter('.notif-open')->form());
-        self::assertResponseRedirects('/diaporamas/'.$slideshow->getPublicId().'/lecture');
+        self::assertResponseRedirects('/slideshows/'.$slideshow->getPublicId().'/play');
 
-        $data = $this->player('/diaporamas/'.$slideshow->getPublicId().'/lecture');
+        $data = $this->player('/slideshows/'.$slideshow->getPublicId().'/play');
         self::assertSame([$private->getPublicId()], array_column($data['slides'], 'post'), 'Partager vaut autorisation.');
-        self::assertSame('/diaporamas?onglet=partages', $data['closeUrl']);
-        self::assertSelectorNotExists('a[href="/diaporamas/'.$slideshow->getPublicId().'"]', 'Pas de réglages pour un diaporama partagé.');
-        $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId());
+        self::assertSame('/slideshows?onglet=partages', $data['closeUrl']);
+        self::assertSelectorNotExists('a[href="/slideshows/'.$slideshow->getPublicId().'"]', 'Pas de réglages pour un diaporama partagé.');
+        $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId());
         self::assertResponseStatusCodeSame(404);
-        $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/partage');
+        $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/share');
         self::assertResponseStatusCodeSame(404);
 
         $this->login($this->user('hugo'));
-        $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/lecture');
+        $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/play');
         self::assertResponseStatusCodeSame(404, 'Ni partagé avec Hugo.');
 
         // Partage retiré : plus d'accès, plus de notification, plus de menu.
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/partage');
+        $crawler = $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/share');
         $this->client->submit($crawler->selectButton('Retirer')->form());
         self::assertResponseRedirects();
         $this->login($leo);
-        $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/lecture');
+        $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/play');
         self::assertResponseStatusCodeSame(404);
         $crawler = $this->client->request('GET', '/notifications');
         self::assertCount(0, $crawler->filter('.notif'));
-        self::assertCount(0, $crawler->filter('a.nav[href="/diaporamas"]'));
+        self::assertCount(0, $crawler->filter('a.nav[href="/slideshows"]'));
     }
 
     public function testThePostsOfASlideshowAreSeenAsAList(): void
@@ -230,13 +230,13 @@ final class SavedSlideshowTest extends AppWebTestCase
         $private = $this->publish($camille->getAccount(), 'Juste pour moi', date: '2026-07-01 10:00', visibility: Visibility::Private);
         $this->publish($camille->getAccount(), 'Pas dans le diaporama');
         $slideshow = $this->saved($camille, [$beach, $private], 'Été');
-        $list = '/diaporamas/'.$slideshow->getPublicId().'/publications';
+        $list = '/slideshows/'.$slideshow->getPublicId().'/posts';
 
         // Bouton sur la vignette, et sur l'écran de lancement, au-dessus de « Modifier les réglages ».
-        $crawler = $this->client->request('GET', '/diaporamas');
+        $crawler = $this->client->request('GET', '/slideshows');
         self::assertCount(1, $crawler->filter(\sprintf('.slideshow-list .ss-tile a.ss-tile-btn[href="%s"]', $list)));
-        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/lecture');
-        self::assertSame([$list, '/diaporamas/'.$slideshow->getPublicId()], $crawler->filter('.ss-start > a.ss-edit')->each(static fn (Crawler $link): string => (string) $link->attr('href')));
+        $crawler = $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/play');
+        self::assertSame([$list, '/slideshows/'.$slideshow->getPublicId()], $crawler->filter('.ss-start > a.ss-edit')->each(static fn (Crawler $link): string => (string) $link->attr('href')));
 
         // Du plus récent au plus ancien, même pour un diaporama du plus ancien au plus récent ; avec j'aime et commentaires.
         $crawler = $this->client->request('GET', $list);
@@ -244,22 +244,22 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertSelectorTextContains('.pf-head h1', 'Été');
         self::assertSelectorTextContains('.pf-head small', '2 publications');
         self::assertSame(['post-'.$private->getPublicId(), 'post-'.$beach->getPublicId()], $crawler->filter('.feed article.post')->each(static fn (Crawler $post): string => (string) $post->attr('id')));
-        self::assertCount(2, $crawler->filter('.feed form[action$="/aimer"]'));
-        self::assertSelectorExists('a.btn.pri[href="/diaporamas/'.$slideshow->getPublicId().'/lecture"]');
-        self::assertSelectorExists('a.btn[href="/diaporamas/'.$slideshow->getPublicId().'"]', 'Modifier les réglages.');
+        self::assertCount(2, $crawler->filter('.feed form[action$="/like"]'));
+        self::assertSelectorExists('a.btn.pri[href="/slideshows/'.$slideshow->getPublicId().'/play"]');
+        self::assertSelectorExists('a.btn[href="/slideshows/'.$slideshow->getPublicId().'"]', 'Modifier les réglages.');
 
         // Partagé avec Léo : la publication privée se voit, sans j'aime, commentaires ni lien vers sa page.
-        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/partage');
+        $crawler = $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/share');
         $this->client->submit($crawler->selectButton('Partager')->form(['slideshow_share[account]' => '@leo']));
         $this->login($leo);
-        $crawler = $this->client->request('GET', '/diaporamas?onglet=partages');
+        $crawler = $this->client->request('GET', '/slideshows?onglet=partages');
         self::assertCount(1, $crawler->filter(\sprintf('.slideshow-list a.ss-tile-btn[href="%s"]', $list)));
         $crawler = $this->client->request('GET', $list);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.pf-head small', 'diaporama de Camille');
-        self::assertSelectorNotExists('a.btn[href="/diaporamas/'.$slideshow->getPublicId().'"]', 'Pas de réglages pour un diaporama partagé.');
+        self::assertSelectorNotExists('a.btn[href="/slideshows/'.$slideshow->getPublicId().'"]', 'Pas de réglages pour un diaporama partagé.');
         $open = $crawler->filter('#post-'.$beach->getPublicId());
-        self::assertCount(1, $open->filter('form[action$="/aimer"]'));
+        self::assertCount(1, $open->filter('form[action$="/like"]'));
         self::assertCount(1, $open->filter(\sprintf('a.ago[href="/p/%s"]', $beach->getPublicId())));
         $locked = $crawler->filter('#post-'.$private->getPublicId());
         self::assertStringContainsString('Juste pour moi', $locked->text());
@@ -271,7 +271,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(404, 'Ni partagé avec Hugo.');
         $this->client->getCookieJar()->clear();
         $this->client->request('GET', $list);
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/login');
     }
 
     public function testTheListOfPostsLoadsTheNextOnesWhileScrolling(): void
@@ -282,7 +282,7 @@ final class SavedSlideshowTest extends AppWebTestCase
             $posts[] = $this->publish($camille->getAccount(), 'Photo '.$i, date: \sprintf('2026-06-%02d 10:00', $i));
         }
         $slideshow = $this->saved($camille, $posts, 'Juin');
-        $list = '/diaporamas/'.$slideshow->getPublicId().'/publications';
+        $list = '/slideshows/'.$slideshow->getPublicId().'/posts';
 
         $crawler = $this->client->request('GET', $list);
         self::assertCount(SlideshowController::LIST_PAGE_SIZE, $crawler->filter('.feed article.post'));
@@ -304,19 +304,19 @@ final class SavedSlideshowTest extends AppWebTestCase
         $photo = $this->publish($camille->getAccount(), 'Plage');
         $summer = $this->saved($camille, [$photo], 'Été');
         $this->saved($camille, [$photo], 'Hiver');
-        $crawler = $this->client->request('GET', '/diaporamas/'.$summer->getPublicId().'/partage');
+        $crawler = $this->client->request('GET', '/slideshows/'.$summer->getPublicId().'/share');
         $this->client->submit($crawler->selectButton('Partager')->form(['slideshow_share[account]' => '@leo, @hugo']));
         self::assertResponseRedirects();
         self::assertStringContainsString('Diaporama partagé avec Leo, Hugo.', $this->client->followRedirect()->text());
 
-        $crawler = $this->client->request('GET', '/diaporamas');
+        $crawler = $this->client->request('GET', '/slideshows');
         $rows = $crawler->filter('.slideshow-list li');
         $summerRow = $rows->reduce(static fn (Crawler $li): bool => str_contains($li->filter('b')->text(), 'Été'));
         self::assertSame(['Leo', 'Hugo'], $summerRow->filter('.slideshow-recipient .name')->each(static fn (Crawler $who): string => $who->text()));
         self::assertSame('@leo', $summerRow->filter('.slideshow-recipient')->first()->attr('title'));
         // Vignette : couverture (premier média du diaporama) qui le lance, case ronde, boutons d'action.
         self::assertCount(1, $summerRow->filter('img.ss-tile-cover'));
-        self::assertSame('/diaporamas/'.$summer->getPublicId().'/lecture', $summerRow->filter('a.ss-tile-link')->attr('href'));
+        self::assertSame('/slideshows/'.$summer->getPublicId().'/play', $summerRow->filter('a.ss-tile-link')->attr('href'));
         self::assertCount(1, $summerRow->filter('.ss-tile-check input[type="checkbox"][form="slideshow-bulk"]'));
         self::assertSame(['Lire', 'Voir les publications', 'Modifier', 'Partager'], $summerRow->filter('.slideshow-actions .ss-tile-btn')->each(static fn (Crawler $button): string => (string) $button->attr('title')));
         $winterRow = $rows->reduce(static fn (Crawler $li): bool => str_contains($li->filter('b')->text(), 'Hiver'));
@@ -334,7 +334,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         $winter = $this->saved($camille, [$photo], 'Hiver');
         $spring = $this->saved($camille, [$photo], 'Printemps');
 
-        $crawler = $this->client->request('GET', '/diaporamas');
+        $crawler = $this->client->request('GET', '/slideshows');
         self::assertCount(3, $crawler->filter('.slideshow-list input[type="checkbox"][form="slideshow-bulk"]'), 'Une case par diaporama, reliée au formulaire de partage.');
         self::assertSelectorExists('form#slideshow-bulk input#slideshow_share_account[data-controller="mention"]');
         self::assertSelectorExists('.slideshow-mine > section.slideshow-bulk[hidden][data-slideshow-bulk-target="panel"]', 'Carte cachée tant que rien n’est coché.');
@@ -354,7 +354,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         $form = $this->client->getCrawler()->selectButton('Partager la sélection')->form(['slideshow_share[account]' => '@leo @hugo']);
         $this->tick($form, [$summer, $winter]);
         $this->client->submit($form);
-        self::assertResponseRedirects('/diaporamas');
+        self::assertResponseRedirects('/slideshows');
         $crawler = $this->client->followRedirect();
         self::assertStringContainsString('2 diaporamas partagés avec Leo, Hugo.', $crawler->text());
         $shares = self::getContainer()->get(SlideshowShareRepository::class);
@@ -367,20 +367,20 @@ final class SavedSlideshowTest extends AppWebTestCase
         $form = $crawler->selectButton('Partager la sélection')->form(['slideshow_share[account]' => '@leo']);
         $this->tick($form, [$summer, $spring]);
         $this->client->submit($form);
-        self::assertResponseRedirects('/diaporamas');
+        self::assertResponseRedirects('/slideshows');
         self::assertCount(5, $shares->findAll());
 
         $this->login($leo);
-        $crawler = $this->client->request('GET', '/diaporamas?onglet=partages');
+        $crawler = $this->client->request('GET', '/slideshows?onglet=partages');
         self::assertCount(3, $crawler->filter('.slideshow-list li'));
-        $this->client->request('POST', '/diaporamas', ['slideshow_share' => ['account' => '@hugo']]);
+        $this->client->request('POST', '/slideshows', ['slideshow_share' => ['account' => '@hugo']]);
         self::assertResponseStatusCodeSame(404, 'Léo n’a pas de diaporama à lui.');
 
         // Léo enregistre aussi les siens : les deux onglets ont du contenu, la liste des onglets apparaît.
         $leo = $this->user('leo');
         $this->saved($leo, [$this->publish($leo->getAccount(), 'Montagne')], 'À moi');
-        $crawler = $this->client->request('GET', '/diaporamas');
-        self::assertSame(['/diaporamas', '/diaporamas?onglet=partages'], $crawler->filter('.ptabs a')->each(static fn (Crawler $a): ?string => $a->attr('href')));
+        $crawler = $this->client->request('GET', '/slideshows');
+        self::assertSame(['/slideshows', '/slideshows?onglet=partages'], $crawler->filter('.ptabs a')->each(static fn (Crawler $a): ?string => $a->attr('href')));
     }
 
     public function testASlideshowIsSharedWhenItIsSaved(): void
@@ -390,7 +390,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         $this->register('hugo');
         $photo = $this->publish($camille->getAccount(), 'Plage');
 
-        $crawler = $this->client->request('GET', '/diaporamas/nouveau');
+        $crawler = $this->client->request('GET', '/slideshows/new');
         self::assertSelectorExists('.slideshow-save input#slideshow_share[data-controller="mention"][data-mention-instagram-value="false"]');
         // Carte « Visualiser » (lecteur, vidéo pour le téléviseur) à part ; « Enregistrer » en bouton principal.
         self::assertSame(['Lancer le diaporama', 'Vidéo pour le téléviseur (AirPlay, HDMI)'], $crawler->filter('.slideshow-view button')->each(static fn (Crawler $button): string => trim($button->text())));
@@ -408,7 +408,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertSame([], self::getContainer()->get(SlideshowRepository::class)->findAll());
 
         $this->submit([$photo], ['title' => 'Plage', 'share' => '@leo @hugo'], save: true);
-        self::assertResponseRedirects('/diaporamas');
+        self::assertResponseRedirects('/slideshows');
         self::assertStringContainsString('Diaporama « Plage » enregistré et partagé avec Leo, Hugo.', $this->client->followRedirect()->text());
         $slideshow = $this->slideshow('Plage');
         self::assertArrayNotHasKey('share', $slideshow->getSettings(), 'Les comptes ne font pas partie des réglages.');
@@ -416,7 +416,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertSame(['leo', 'hugo'], array_map(static fn (SlideshowShare $share): string => $share->getRecipient()->getAcct(), $shares->of($slideshow)));
 
         // En le modifiant : les comptes déjà là sont rappelés, le champ repart vide.
-        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId());
+        $crawler = $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId());
         self::assertSame('', (string) $crawler->filter('#slideshow_share')->attr('value'));
         self::assertSame(['Leo', 'Hugo'], $crawler->filter('.slideshow-save .slideshow-recipient .name')->each(static fn (Crawler $who): string => $who->text()));
     }
@@ -427,7 +427,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         $album = self::getContainer()->get(PostComposer::class)->publish($camille->getAccount(), 'Album', [['file' => $this->jpeg(), 'alt' => null], ['file' => $this->jpeg(), 'alt' => null], ['file' => $this->jpeg(), 'alt' => null]], Visibility::Followers);
         $single = $this->publish($camille->getAccount(), 'Seule', visibility: Visibility::Public);
 
-        $crawler = $this->client->request('GET', '/diaporamas/nouveau');
+        $crawler = $this->client->request('GET', '/slideshows/new');
         $tile = $crawler->filter(\sprintf('.slideshow-pick:has(input[value="%s"])', $album->getPublicId()));
         self::assertSame('carousel', $tile->attr('data-controller'));
         self::assertSame('pick-'.$album->getPublicId(), $tile->attr('for'), 'Un toucher sur la vignette coche sa case, pas la flèche « Média précédent ».');
@@ -452,26 +452,26 @@ final class SavedSlideshowTest extends AppWebTestCase
         $ids = static fn (Crawler $crawler): array => $crawler->filter('.slideshow-pick input[type="checkbox"]')->each(static fn (Crawler $box): ?string => $box->attr('value'));
 
         // Grille rechargée par slideshow-setup quand la période change : seulement les publications de la période.
-        $crawler = $this->client->request('GET', '/diaporamas/publications?du=2021-01-01&au=2021-12-31');
+        $crawler = $this->client->request('GET', '/slideshows/posts?du=2021-01-01&au=2021-12-31');
         self::assertResponseIsSuccessful();
         self::assertCount(1, $crawler->filter('turbo-frame#slideshow-posts'));
         self::assertSame('2021-01-01', $crawler->filter('[data-slideshow-setup-target="grid"]')->attr('data-from'));
         self::assertSame([$edge->getPublicId(), $old->getPublicId()], $ids($crawler));
         self::assertCount(0, $crawler->filter('.slideshow-pick input:not([checked])'), 'Toutes cochées : slideshow-setup reporte les décochées.');
-        $crawler = $this->client->request('GET', '/diaporamas/publications?du=pas-une-date');
+        $crawler = $this->client->request('GET', '/slideshows/posts?du=pas-une-date');
         self::assertSame([$recent->getPublicId(), $edge->getPublicId(), $old->getPublicId()], $ids($crawler), 'Sans période valide : toutes.');
 
         // Diaporama enregistré sur 2021 : sa grille ne charge que 2021, et le lecteur retrouve ses publications.
         $this->submit([$old, $edge], ['title' => '2021', 'from' => '2021-01-01', 'to' => '2021-12-31'], save: true);
         $slideshow = $this->slideshow('2021');
-        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId());
+        $crawler = $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId());
         self::assertSame([$edge->getPublicId(), $old->getPublicId()], $ids($crawler));
-        self::assertSame('/diaporamas/publications', $crawler->filter('[data-controller="slideshow-setup"]')->attr('data-slideshow-setup-posts-url-value'));
-        $data = $this->player('/diaporamas/'.$slideshow->getPublicId().'/lecture');
+        self::assertSame('/slideshows/posts', $crawler->filter('[data-controller="slideshow-setup"]')->attr('data-slideshow-setup-posts-url-value'));
+        $data = $this->player('/slideshows/'.$slideshow->getPublicId().'/play');
         self::assertSame([$old->getPublicId(), $edge->getPublicId()], array_column($data['slides'], 'post'));
 
         $this->login($this->register('leo'));
-        $crawler = $this->client->request('GET', '/diaporamas/publications');
+        $crawler = $this->client->request('GET', '/slideshows/posts');
         self::assertSame([], $ids($crawler), 'Seulement ses propres publications.');
     }
 
@@ -489,11 +489,11 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertCount(2, self::getContainer()->get(SlideshowRepository::class)->findAll());
 
         // Un autre diaporama ne peut pas prendre ce titre ; le sien se garde en le modifiant.
-        $this->submit([$photo], ['title' => 'Été 2023'], save: true, url: '/diaporamas/'.$other->getPublicId());
+        $this->submit([$photo], ['title' => 'Été 2023'], save: true, url: '/slideshows/'.$other->getPublicId());
         self::assertResponseIsUnprocessable();
         $summer = $this->slideshow('Été 2023');
-        $this->submit([$photo], ['title' => 'Été 2023', 'photoDuration' => '9'], save: true, url: '/diaporamas/'.$summer->getPublicId());
-        self::assertResponseRedirects('/diaporamas');
+        $this->submit([$photo], ['title' => 'Été 2023', 'photoDuration' => '9'], save: true, url: '/slideshows/'.$summer->getPublicId());
+        self::assertResponseRedirects('/slideshows');
     }
 
     public function testOnlyThePostsOfThePeriodAreKeptAndOldSlideshowsAreTidied(): void
@@ -513,7 +513,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $before = self::getContainer()->get(\App\Core\Application\Slideshow\Slideshows::class)->create($this->user('camille')->getAccount(), 'Ancien 2021', ['posts' => implode(',', [$recent->getPublicId(), $inYear->getPublicId(), $old->getPublicId()]), 'from' => '2021-01-01', 'to' => '2021-12-31']);
         $updatedAt = $before->getUpdatedAt();
-        $crawler = $this->client->request('GET', '/diaporamas');
+        $crawler = $this->client->request('GET', '/slideshows');
         $em->clear();
         $tidied = $this->slideshow('Ancien 2021');
         self::assertSame($inYear->getPublicId().','.$old->getPublicId(), $tidied->getSettings()['posts']);
@@ -538,25 +538,25 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertNotNull($second);
 
         // Grille : chaque média porte son identifiant, chaque publication un bouton « Couverture ».
-        $crawler = $this->client->request('GET', '/diaporamas/nouveau');
+        $crawler = $this->client->request('GET', '/slideshows/new');
         $tile = $crawler->filter(\sprintf('.slideshow-pick:has(input[value="%s"])', $album->getPublicId()));
         self::assertSame([$album->getMedia()->get(0)?->getPublicId(), $second->getPublicId()], $tile->filter('.slide')->each(static fn (Crawler $slide): ?string => $slide->attr('data-media')));
         self::assertCount(1, $tile->filter('button.slideshow-cover-btn[data-action="slideshow-setup#chooseCover"]'));
 
         // Deuxième photo de l'album choisie : gardée avec les réglages, couverture de la vignette.
         $this->submit([$first, $album], ['title' => 'Juin', 'cover' => $second->getPublicId()], save: true);
-        self::assertResponseRedirects('/diaporamas');
+        self::assertResponseRedirects('/slideshows');
         $slideshow = $this->slideshow('Juin');
         self::assertSame($second->getPublicId(), $slideshow->getSettings()['cover']);
         $urls = self::getContainer()->get(\App\Media\Application\MediaUrls::class);
-        $crawler = $this->client->request('GET', '/diaporamas');
+        $crawler = $this->client->request('GET', '/slideshows');
         self::assertSame($urls->derivative($second, \App\Core\Domain\Media\MediaAttachment::DERIVATIVE_THUMB), $crawler->filter('.slideshow-list img.ss-tile-cover')->attr('src'));
-        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId());
+        $crawler = $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId());
         self::assertSame($second->getPublicId(), $crawler->filter('#slideshow_cover')->attr('value'), 'Retrouvée en modifiant le diaporama.');
 
         // Publication de la couverture décochée : retour à la première publication retenue.
-        $this->submit([$first], ['title' => 'Juin', 'cover' => $second->getPublicId()], save: true, url: '/diaporamas/'.$slideshow->getPublicId());
-        $crawler = $this->client->request('GET', '/diaporamas');
+        $this->submit([$first], ['title' => 'Juin', 'cover' => $second->getPublicId()], save: true, url: '/slideshows/'.$slideshow->getPublicId());
+        $crawler = $this->client->request('GET', '/slideshows');
         $media = $first->getMedia()->first();
         self::assertNotFalse($media);
         self::assertSame($urls->derivative($media, \App\Core\Domain\Media\MediaAttachment::DERIVATIVE_THUMB), $crawler->filter('.slideshow-list img.ss-tile-cover')->attr('src'));
@@ -569,7 +569,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         $slideshow = $this->saved($camille, [$photo], 'Vacances <en famille>');
 
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/partage');
+        $crawler = $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/share');
         $this->client->submit($crawler->selectButton('Partager')->form(['slideshow_share[account]' => '@alice@remote.test']));
         self::assertResponseRedirects();
 
@@ -583,33 +583,33 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertSame([FakeFediverse::ALICE], $note['to'], 'Adressé à Alice seule.');
         self::assertSame([], $note['cc']);
         self::assertSame([['type' => 'Mention', 'href' => FakeFediverse::ALICE, 'name' => '@alice@remote.test']], $note['tag']);
-        $link = 'http://localhost/diaporamas/'.$slideshow->getPublicId().'/lecture?cle='.$share->getKey();
+        $link = 'http://localhost/slideshows/'.$slideshow->getPublicId().'/play?cle='.$share->getKey();
         self::assertIsString($note['content']);
         self::assertStringContainsString(htmlspecialchars($link), $note['content']);
         self::assertStringContainsString('« Vacances &lt;en famille&gt; »', $note['content']);
 
         // Le lien s'ouvre sans se connecter ; sans la clé, ou avec une autre, non.
         $this->client->getCookieJar()->clear();
-        $data = $this->player('/diaporamas/'.$slideshow->getPublicId().'/lecture?cle='.$share->getKey());
+        $data = $this->player('/slideshows/'.$slideshow->getPublicId().'/play?cle='.$share->getKey());
         self::assertSame([$photo->getPublicId()], array_column($data['slides'], 'post'));
         self::assertSame('/@camille', $data['closeUrl']);
         // Publications en liste, avec la même clé.
-        $listUrl = '/diaporamas/'.$slideshow->getPublicId().'/publications?cle='.$share->getKey();
+        $listUrl = '/slideshows/'.$slideshow->getPublicId().'/posts?cle='.$share->getKey();
         self::assertSelectorExists(\sprintf('.ss-start > a.ss-list[href="%s"]', $listUrl));
         $crawler = $this->client->request('GET', $listUrl);
         self::assertResponseIsSuccessful();
         self::assertCount(1, $crawler->filter('#post-'.$photo->getPublicId()));
-        self::assertSelectorExists(\sprintf('a.btn.pri[href="/diaporamas/%s/lecture?cle=%s"]', $slideshow->getPublicId(), $share->getKey()));
-        $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/publications?cle='.str_repeat('0', 32));
+        self::assertSelectorExists(\sprintf('a.btn.pri[href="/slideshows/%s/play?cle=%s"]', $slideshow->getPublicId(), $share->getKey()));
+        $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/posts?cle='.str_repeat('0', 32));
         self::assertResponseStatusCodeSame(404);
-        $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/lecture?cle='.str_repeat('0', 32));
+        $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/play?cle='.str_repeat('0', 32));
         self::assertResponseStatusCodeSame(404);
-        $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/lecture');
-        self::assertResponseRedirects('/connexion');
+        $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/play');
+        self::assertResponseRedirects('/login');
 
         // Diaporama supprimé : le message est retiré, le lien ne mène plus nulle part.
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId());
+        $crawler = $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId());
         $this->client->submit($crawler->selectButton('Supprimer')->form());
         $delete = $this->fediverse()->delivered('Delete');
         self::assertCount(1, $delete);
@@ -617,7 +617,7 @@ final class SavedSlideshowTest extends AppWebTestCase
         self::assertIsArray($tombstone);
         self::assertSame($note['id'], $tombstone['id']);
         $this->client->getCookieJar()->clear();
-        $this->client->request('GET', '/diaporamas/'.$slideshow->getPublicId().'/lecture?cle='.$share->getKey());
+        $this->client->request('GET', '/slideshows/'.$slideshow->getPublicId().'/play?cle='.$share->getKey());
         self::assertResponseStatusCodeSame(404);
     }
 
@@ -628,7 +628,7 @@ final class SavedSlideshowTest extends AppWebTestCase
     {
         $this->login($owner);
         $this->submit($posts, ['title' => $title], save: true);
-        self::assertResponseRedirects('/diaporamas');
+        self::assertResponseRedirects('/slideshows');
 
         return $this->slideshow($title);
     }
@@ -679,7 +679,7 @@ final class SavedSlideshowTest extends AppWebTestCase
      * @param list<Post>           $posts
      * @param array<string, mixed> $settings
      */
-    private function submit(array $posts, array $settings = [], bool $save = false, string $url = '/diaporamas/nouveau'): Crawler
+    private function submit(array $posts, array $settings = [], bool $save = false, string $url = '/slideshows/new'): Crawler
     {
         $crawler = $this->client->request('GET', $url);
         /** @var array{slideshow: array<string, mixed>} $values */

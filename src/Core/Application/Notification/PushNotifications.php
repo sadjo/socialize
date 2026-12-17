@@ -133,12 +133,12 @@ final readonly class PushNotifications
     /** Diaporama partagé : son lecteur s'ouvre depuis la notification. */
     public function slideshowShared(Account $recipient, Slideshow $slideshow): void
     {
-        $this->push($recipient, PushKind::SlideshowShared, ['%name% vous a partagé un diaporama', ['%name%' => $slideshow->getOwner()->getDisplayName()]], $this->excerpt($slideshow->getTitle()), '/diaporamas/'.$slideshow->getPublicId().'/lecture', 'slideshow-'.$slideshow->getPublicId());
+        $this->push($recipient, PushKind::SlideshowShared, ['%name% vous a partagé un diaporama', ['%name%' => $slideshow->getOwner()->getDisplayName()]], $this->excerpt($slideshow->getTitle()), '/slideshows/'.$slideshow->getPublicId().'/play', 'slideshow-'.$slideshow->getPublicId());
     }
 
     public function followRequested(Account $recipient, Account $follower): void
     {
-        $this->push($recipient, PushKind::FollowRequest, ['%name% demande à vous suivre', ['%name%' => $follower->getDisplayName()]], '@'.$follower->getAcct(), '/abonnes/demandes', 'follow-request-'.$follower->getAcct());
+        $this->push($recipient, PushKind::FollowRequest, ['%name% demande à vous suivre', ['%name%' => $follower->getDisplayName()]], '@'.$follower->getAcct(), '/followers/requests', 'follow-request-'.$follower->getAcct());
     }
 
     /**

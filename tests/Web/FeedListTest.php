@@ -90,13 +90,13 @@ final class FeedListTest extends AppWebTestCase
 
         // « Suivre » un compte suggéré, depuis l'accueil.
         $crawler = $this->client->request('GET', '/');
-        $form = $crawler->filter('form[action="/@leo/suivre"]')->form();
+        $form = $crawler->filter('form[action="/@leo/follow"]')->form();
         $this->client->request('POST', $form->getUri(), $form->getPhpValues(), server: $turbo + ['HTTP_REFERER' => 'http://localhost/']);
         self::assertResponseRedirects('http://localhost/');
         $this->client->request('GET', '/', server: $turbo);
         self::assertResponseHeaderSame('Content-Type', 'text/html; charset=UTF-8');
         self::assertSelectorExists('.feed-col .feed > #feed-more');
-        self::assertSelectorNotExists('form[action="/@leo/suivre"]', 'Compte suivi : plus proposé.');
+        self::assertSelectorNotExists('form[action="/@leo/follow"]', 'Compte suivi : plus proposé.');
 
         // Même chose pour les autres listes, page suivante comprise (lien suivi sans JavaScript).
         $next = (string) $this->client->getCrawler()->filter('#feed-more a')->attr('href');

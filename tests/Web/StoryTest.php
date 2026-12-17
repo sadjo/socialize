@@ -35,7 +35,7 @@ final class StoryTest extends AppWebTestCase
         $this->publish($this->fresh($camille->getAccount()), 'Matin');
         $this->client->request('GET', '/');
         self::assertSelectorExists('.stories a[href="/stories?depuis=camille"]');
-        self::assertSelectorExists('.stories a[href="/stories/nouvelle"]');
+        self::assertSelectorExists('.stories a[href="/stories/new"]');
 
         // Sa propre story seule suffit aussi.
         $lina = $this->register('lina');
@@ -107,15 +107,15 @@ final class StoryTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(404);
 
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/stories/mes-stories');
+        $crawler = $this->client->request('GET', '/stories/mine');
         self::assertSelectorTextContains('main', 'Archives');
         self::assertSelectorCount(1, '.story-tile');
         $form = $crawler->selectButton('Mettre à la une')->form(['highlight' => '__new__', 'title' => 'Montagne']);
         $this->tickStories($form);
         $this->client->submit($form);
-        self::assertResponseRedirects('/stories/mes-stories');
+        self::assertResponseRedirects('/stories/mine');
 
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
         $crawler = $this->client->request('GET', '/@camille');
         self::assertSelectorTextContains('.hls', 'Montagne');
         $this->client->request('GET', (string) $crawler->filter('.hls a.hl')->attr('href'));
@@ -135,12 +135,12 @@ final class StoryTest extends AppWebTestCase
         self::mockTime('2026-11-13 10:30:00');
 
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/stories/mes-stories');
+        $crawler = $this->client->request('GET', '/stories/mine');
         self::assertSelectorCount(3, '.story-tile input[name="stories[]"]');
         $form = $crawler->selectButton('Mettre à la une')->form(['highlight' => '__new__', 'title' => 'Montagne']);
         $this->tickStories($form);
         $this->client->submit($form);
-        self::assertResponseRedirects('/stories/mes-stories');
+        self::assertResponseRedirects('/stories/mine');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flash, main', '3 stories ajoutées à « Montagne »');
 
@@ -149,22 +149,22 @@ final class StoryTest extends AppWebTestCase
         self::assertSame(['Première', 'Seconde', 'Pour la famille'], array_map(static fn (Story $s): ?string => $s->getText(), $highlight->getStories()->toArray()));
 
         // Retrait depuis la page de la story à la une : on y reste tant qu'elle a des stories.
-        $crawler = $this->client->request('GET', '/a-la-une/'.$highlight->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/highlights/'.$highlight->getPublicId().'/edit');
         self::assertResponseIsSuccessful();
         self::assertSelectorCount(3, '.story-tile');
-        $this->client->submit($crawler->filter('form[action="/stories/'.$third->getPublicId().'/retirer-de-la-une"]')->form());
-        self::assertResponseRedirects('/a-la-une/'.$highlight->getPublicId().'/modifier');
+        $this->client->submit($crawler->filter('form[action="/stories/'.$third->getPublicId().'/unpin"]')->form());
+        self::assertResponseRedirects('/highlights/'.$highlight->getPublicId().'/edit');
         self::assertNull($this->reload($third)->getHighlight());
 
         // Retrait depuis « Mes stories ».
-        $crawler = $this->client->request('GET', '/stories/mes-stories');
-        $this->client->submit($crawler->filter('form[action="/stories/'.$second->getPublicId().'/retirer-de-la-une"]')->form());
-        self::assertResponseRedirects('/stories/mes-stories');
+        $crawler = $this->client->request('GET', '/stories/mine');
+        $this->client->submit($crawler->filter('form[action="/stories/'.$second->getPublicId().'/unpin"]')->form());
+        self::assertResponseRedirects('/stories/mine');
 
         // La dernière story retirée : la story à la une disparaît, on revient à « Mes stories ».
-        $crawler = $this->client->request('GET', '/a-la-une/'.$highlight->getPublicId().'/modifier');
-        $this->client->submit($crawler->filter('form[action="/stories/'.$first->getPublicId().'/retirer-de-la-une"]')->form());
-        self::assertResponseRedirects('/stories/mes-stories');
+        $crawler = $this->client->request('GET', '/highlights/'.$highlight->getPublicId().'/edit');
+        $this->client->submit($crawler->filter('form[action="/stories/'.$first->getPublicId().'/unpin"]')->form());
+        self::assertResponseRedirects('/stories/mine');
         self::assertSame([], self::getContainer()->get(HighlightRepository::class)->findAll());
     }
 
@@ -173,7 +173,7 @@ final class StoryTest extends AppWebTestCase
         $camille = $this->register('camille');
         $this->publish($camille->getAccount(), 'Lac');
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/stories/mes-stories');
+        $crawler = $this->client->request('GET', '/stories/mine');
         $this->client->submit($crawler->selectButton('Mettre à la une')->form(['highlight' => '__new__', 'title' => 'Lac']));
         $this->client->followRedirect();
         self::assertSelectorTextContains('main', 'Cochez au moins une story');
@@ -187,11 +187,11 @@ final class StoryTest extends AppWebTestCase
         $highlight = self::getContainer()->get(StoryActions::class)->pin($story, null, 'Lac');
         $this->login($camille);
 
-        $crawler = $this->client->request('GET', '/a-la-une/'.$highlight->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/highlights/'.$highlight->getPublicId().'/edit');
         $form = $crawler->selectButton('Enregistrer')->form(['highlight[title]' => 'Montagne']);
         $values = $form->getPhpValues();
         $this->client->request('POST', $form->getUri(), $values, ['highlight' => ['media' => [$this->jpeg(1200, 800)]]]);
-        self::assertResponseRedirects('/a-la-une/'.$highlight->getPublicId().'/modifier');
+        self::assertResponseRedirects('/highlights/'.$highlight->getPublicId().'/edit');
 
         $saved = $this->reload($story)->getHighlight();
         self::assertNotNull($saved);
@@ -205,7 +205,7 @@ final class StoryTest extends AppWebTestCase
         self::assertSelectorExists('.hls a.hl img[src$="'.basename($cover).'"]');
 
         // Retour à la couverture automatique.
-        $crawler = $this->client->request('GET', '/a-la-une/'.$highlight->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/highlights/'.$highlight->getPublicId().'/edit');
         $form = $crawler->selectButton('Enregistrer')->form(['highlight[removeCover]' => '1']);
         $this->client->submit($form);
         self::assertResponseRedirects();
@@ -215,7 +215,7 @@ final class StoryTest extends AppWebTestCase
 
         // Un autre compte n'y a pas accès.
         $this->login($this->register('hugo'));
-        $this->client->request('GET', '/a-la-une/'.$highlight->getPublicId().'/modifier');
+        $this->client->request('GET', '/highlights/'.$highlight->getPublicId().'/edit');
         self::assertResponseStatusCodeSame(404);
     }
 
@@ -229,9 +229,9 @@ final class StoryTest extends AppWebTestCase
         self::mockTime('2026-11-13 10:30:00');
 
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/stories/mes-stories');
-        self::assertSelectorCount(2, '.story-tile a.th[href^="/stories/archives/"]');
-        $this->client->click($crawler->filter('a.th[href="/stories/archives/'.$second->getPublicId().'"]')->link());
+        $crawler = $this->client->request('GET', '/stories/mine');
+        self::assertSelectorCount(2, '.story-tile a.th[href^="/stories/archive/"]');
+        $this->client->click($crawler->filter('a.th[href="/stories/archive/'.$second->getPublicId().'"]')->link());
         self::assertResponseIsSuccessful();
 
         $data = $this->viewerData($this->client->getCrawler()->filter('[data-story-viewer-data-value]')->attr('data-story-viewer-data-value'));
@@ -240,10 +240,10 @@ final class StoryTest extends AppWebTestCase
         self::assertSame(['Seconde', 'Première'], array_column($data['groups'][0]['stories'], 'text'));
         self::assertSame(0, $data['groups'][0]['start'], 'La visionneuse s’ouvre sur la story choisie.');
         self::assertSame('Archives', $data['highlight']);
-        self::assertSame('/stories/mes-stories', $data['closeUrl']);
+        self::assertSame('/stories/mine', $data['closeUrl']);
 
         $this->login($this->register('hugo'));
-        $this->client->request('GET', '/stories/archives/'.$first->getPublicId());
+        $this->client->request('GET', '/stories/archive/'.$first->getPublicId());
         self::assertResponseStatusCodeSame(404, 'Les archives ne sont visibles que par leur titulaire.');
     }
 
@@ -251,7 +251,7 @@ final class StoryTest extends AppWebTestCase
     {
         $this->login($this->register('camille'));
 
-        $crawler = $this->client->request('GET', '/stories/nouvelle');
+        $crawler = $this->client->request('GET', '/stories/new');
         /** @var array{compose_story: array<string, mixed>} $values */
         $values = $crawler->selectButton('Partager la story')->form()->getPhpValues();
         // Deux textes stylés sur la première story, aucun sur la seconde (éditeur : une liste par story).
@@ -266,7 +266,7 @@ final class StoryTest extends AppWebTestCase
         $values['compose_story']['audience'] = 'public';
         $values['compose_story']['highlight'] = '__new__';
         $values['compose_story']['highlightTitle'] = 'Chamonix';
-        $this->client->request('POST', '/stories/nouvelle', $values, ['compose_story' => ['media' => [$this->jpeg(1080, 1920), $this->jpeg(1080, 1920)]]]);
+        $this->client->request('POST', '/stories/new', $values, ['compose_story' => ['media' => [$this->jpeg(1080, 1920), $this->jpeg(1080, 1920)]]]);
 
         self::assertResponseRedirects('/');
         $stories = self::getContainer()->get(StoryRepository::class)->findBy([], ['createdAt' => 'ASC']);
@@ -296,18 +296,18 @@ final class StoryTest extends AppWebTestCase
     {
         $this->login($this->register('camille'));
 
-        $crawler = $this->client->request('GET', '/stories/nouvelle');
+        $crawler = $this->client->request('GET', '/stories/new');
         self::assertSelectorExists('[data-controller~="story-editor"] input[type="hidden"][name="compose_story[layers]"]');
         /** @var array{compose_story: array<string, mixed>} $values */
         $values = $crawler->selectButton('Partager la story')->form()->getPhpValues();
         $values['compose_story']['layers'] = '[[{"type":"text"';
-        $this->client->request('POST', '/stories/nouvelle', $values, ['compose_story' => ['media' => [$this->jpeg(1080, 1920)]]]);
+        $this->client->request('POST', '/stories/new', $values, ['compose_story' => ['media' => [$this->jpeg(1080, 1920)]]]);
         self::assertResponseIsUnprocessable();
         self::assertSelectorTextContains('.compose', 'illisibles');
 
         // Trop de textes sur une story.
         $values['compose_story']['layers'] = json_encode([array_fill(0, 11, ['type' => 'text', 'content' => 'Trop'])], \JSON_THROW_ON_ERROR);
-        $this->client->request('POST', '/stories/nouvelle', $values, ['compose_story' => ['media' => [$this->jpeg(1080, 1920)]]]);
+        $this->client->request('POST', '/stories/new', $values, ['compose_story' => ['media' => [$this->jpeg(1080, 1920)]]]);
         self::assertResponseIsUnprocessable();
         self::assertSelectorTextContains('.compose', '10 textes au plus');
         self::assertSame([], self::getContainer()->get(StoryRepository::class)->findAll());
@@ -320,10 +320,10 @@ final class StoryTest extends AppWebTestCase
         $original = (string) $story->getMedia()?->getOriginalPath();
         $this->login($camille);
 
-        $crawler = $this->client->request('GET', '/stories/mes-stories');
-        $this->client->submit($crawler->filter('form[action$="/supprimer"]')->form());
+        $crawler = $this->client->request('GET', '/stories/mine');
+        $this->client->submit($crawler->filter('form[action$="/delete"]')->form());
 
-        self::assertResponseRedirects('/stories/mes-stories');
+        self::assertResponseRedirects('/stories/mine');
         self::assertSame([], self::getContainer()->get(StoryRepository::class)->findAll());
         self::assertFalse(self::getContainer()->get('originals.storage')->fileExists($original));
     }

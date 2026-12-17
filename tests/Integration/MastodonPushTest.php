@@ -51,7 +51,7 @@ final class MastodonPushTest extends AppWebTestCase
         $crawler = $this->client->request('GET', '/notifications');
         $card = $crawler->filter('[data-controller="push"]');
         self::assertCount(1, $card);
-        $this->client->request('POST', '/notifications/appareils', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CSRF_TOKEN' => (string) $card->attr('data-push-token-value')], content: (string) json_encode([
+        $this->client->request('POST', '/notifications/devices', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CSRF_TOKEN' => (string) $card->attr('data-push-token-value')], content: (string) json_encode([
             'endpoint' => 'https://push.example/telephone-alice', 'keys' => ['p256dh' => 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM', 'auth' => 'tBHItJI5svbpez7KI4CCXg'],
         ]));
         self::assertResponseIsSuccessful();
@@ -81,7 +81,7 @@ final class MastodonPushTest extends AppWebTestCase
         self::assertSame(['Nouvelle publication de Camille', 'Camille a aimé votre publication', 'Camille a commenté votre publication'], $titles);
 
         // Déconnectée : plus rien n'est envoyé sur ses appareils.
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
         self::getContainer()->get(PostComposer::class)->publish($this->camille(), 'Midi', [['file' => $this->jpeg(), 'alt' => null]]);
         self::assertCount(3, $this->sent());
     }

@@ -38,7 +38,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(User::ROLE_ADMIN)]
 final class AccountController extends AbstractController
 {
-    #[Route('/admin/comptes', name: 'admin_accounts', methods: ['GET', 'POST'])]
+    #[Route('/admin/accounts', name: 'admin_accounts', methods: ['GET', 'POST'])]
     public function index(Request $request, RegisterAccount $registerAccount, UserRepository $users, EntityManagerInterface $em, MastodonUserRepository $mastodonUsers): Response
     {
         $form = $this->createForm(AccountType::class);
@@ -75,7 +75,7 @@ final class AccountController extends AbstractController
     /**
      * Nouveau mot de passe d'un compte, choisi par l'administrateur (sans longueur minimale).
      */
-    #[Route('/admin/comptes/{id}/mot-de-passe', name: 'admin_account_password', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
+    #[Route('/admin/accounts/{id}/password', name: 'admin_account_password', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
     public function password(string $id, Request $request, UserRepository $users, UserPasswordHasherInterface $hasher, EntityManagerInterface $em, Security $security): Response
     {
         $user = $users->find($id);
@@ -106,7 +106,7 @@ final class AccountController extends AbstractController
      * Photo de profil et image de couverture d'un compte de l'instance, ou d'un compte Mastodon connecté : pour ce
      * dernier, l'image déposée ici remplace sur Socialize celle de son serveur (sans toucher à son compte Mastodon).
      */
-    #[Route('/admin/comptes/{id}/images', name: 'admin_account_images', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
+    #[Route('/admin/accounts/{id}/images', name: 'admin_account_images', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
     public function images(string $id, Request $request, AccountRepository $accounts, UserRepository $users, MastodonUserRepository $mastodonUsers, ProfileImages $images, EntityManagerInterface $em, EventDispatcherInterface $events): Response
     {
         $account = $accounts->find($id);
@@ -150,7 +150,7 @@ final class AccountController extends AbstractController
     /**
      * Accorde ou retire un droit (publication, import Instagram). Un administrateur les a toujours.
      */
-    #[Route('/admin/comptes/{id}/droits/{right}', name: 'admin_account_right', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[Route('/admin/accounts/{id}/rights/{right}', name: 'admin_account_right', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
     public function right(string $id, AccountRight $right, Request $request, UserRepository $users, EntityManagerInterface $em): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $user = $users->find($id);
@@ -176,7 +176,7 @@ final class AccountController extends AbstractController
     /**
      * Permet ou retire l'import d'une archive Instagram vers un compte Mastodon connecté.
      */
-    #[Route('/admin/comptes-mastodon/{id}/import-instagram', name: 'admin_mastodon_import', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[Route('/admin/mastodon-accounts/{id}/instagram-import', name: 'admin_mastodon_import', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
     public function mastodonImport(string $id, Request $request, MastodonUserRepository $mastodonUsers, EntityManagerInterface $em): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $user = $mastodonUsers->find($id);
@@ -201,7 +201,7 @@ final class AccountController extends AbstractController
      * Supprime un compte de l'instance et tout ce qu'il a publié ; ses abonnés du fédivers en sont prévenus.
      * Un administrateur ne peut pas supprimer son propre compte.
      */
-    #[Route('/admin/comptes/{id}/supprimer', name: 'admin_account_delete', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[Route('/admin/accounts/{id}/delete', name: 'admin_account_delete', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
     public function delete(string $id, Request $request, UserRepository $users, AccountDeletion $deletion): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $user = $users->find($id);
@@ -227,7 +227,7 @@ final class AccountController extends AbstractController
      * Retire l'accès d'un compte Mastodon connecté : son jeton est révoqué, la personne est déconnectée. Ses J'aime,
      * commentaires et abonnements restent, comme pour tout compte du fédivers ; elle peut se reconnecter.
      */
-    #[Route('/admin/comptes-mastodon/{id}/supprimer', name: 'admin_mastodon_delete', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[Route('/admin/mastodon-accounts/{id}/delete', name: 'admin_mastodon_delete', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
     public function deleteMastodon(string $id, Request $request, MastodonUserRepository $mastodonUsers, MastodonLogin $login, EntityManagerInterface $em): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $user = $mastodonUsers->find($id);

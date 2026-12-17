@@ -42,8 +42,8 @@ final class AudienceGroupTest extends AppWebTestCase
     {
         $outsider = $this->register('zoe');
         $this->login($this->camille);
-        $crawler = $this->client->request('GET', '/reglages/groupes');
-        self::assertSelectorExists('.ptabs a[href="/reglages/groupes"].on');
+        $crawler = $this->client->request('GET', '/settings/groups');
+        self::assertSelectorExists('.ptabs a[href="/settings/groups"].on');
         self::assertSelectorTextContains('main', 'Aucun groupe');
 
         $this->client->submit($crawler->selectButton('Créer le groupe')->form(['audience_group[name]' => 'Famille']));
@@ -60,7 +60,7 @@ final class AudienceGroupTest extends AppWebTestCase
         $values = $form->getPhpValues();
         $values['audience_group']['members'] = [$this->hugo->getAccount()->getId()->toRfc4122()];
         $this->client->request('POST', $form->getUri(), $values);
-        self::assertResponseRedirects('/reglages/groupes');
+        self::assertResponseRedirects('/settings/groups');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.group-list', 'Famille');
         self::assertSelectorTextContains('.group-list', '1 membre');
@@ -74,7 +74,7 @@ final class AudienceGroupTest extends AppWebTestCase
 
         // Un autre compte n'a pas accès au groupe.
         $this->login($this->hugo);
-        $this->client->request('GET', '/reglages/groupes/'.$group->getPublicId());
+        $this->client->request('GET', '/settings/groups/'.$group->getPublicId());
         self::assertResponseStatusCodeSame(404);
     }
 
@@ -105,9 +105,9 @@ final class AudienceGroupTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(404);
 
         // Visiteur, fil local : rien (le lien mène à la connexion).
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
         $this->client->request('GET', $page);
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/login');
         $this->client->request('GET', '/local');
         self::assertSelectorTextNotContains('main', 'Anniversaire de mamie');
 
@@ -122,7 +122,7 @@ final class AudienceGroupTest extends AppWebTestCase
         $this->client->request('GET', $page);
         self::assertResponseStatusCodeSame(404);
         $this->login($this->camille);
-        $this->client->request('GET', '/reglages/groupes/'.$family->getPublicId());
+        $this->client->request('GET', '/settings/groups/'.$family->getPublicId());
         self::assertSelectorTextContains('.member-choices', 'non abonné');
     }
 
@@ -130,26 +130,26 @@ final class AudienceGroupTest extends AppWebTestCase
     {
         $family = $this->familyWithHugo();
         $this->login($this->camille);
-        $crawler = $this->client->request('GET', '/publier');
+        $crawler = $this->client->request('GET', '/compose');
         self::assertSelectorExists('input[name="compose_post[visibility]"][value="groups"]:not([disabled])');
         self::assertSelectorExists(\sprintf('.audience-groups input[value="%s"]', $family->getPublicId()));
 
         /** @var array{compose_post: array<string, mixed>} $values */
         $values = $crawler->selectButton('Publier')->form()->getPhpValues();
         $values['compose_post']['visibility'] = 'groups';
-        $this->client->request('POST', '/publier', $values, ['compose_post' => ['media' => [$this->jpeg()]]]);
+        $this->client->request('POST', '/compose', $values, ['compose_post' => ['media' => [$this->jpeg()]]]);
         self::assertResponseIsUnprocessable();
         self::assertSelectorTextContains('.audience-groups', 'Choisissez au moins un groupe.');
 
         $values['compose_post']['audienceGroups'] = [$family->getPublicId()];
-        $this->client->request('POST', '/publier', $values, ['compose_post' => ['media' => [$this->jpeg()]]]);
+        $this->client->request('POST', '/compose', $values, ['compose_post' => ['media' => [$this->jpeg()]]]);
         self::assertResponseRedirects();
         $post = self::getContainer()->get(PostRepository::class)->findAll()[0];
         self::assertSame(Visibility::Groups, $post->getVisibility());
         self::assertSame(['Famille'], array_map(static fn (AudienceGroup $g): string => $g->getName(), $post->getAudienceGroups()));
 
         // Modification : de « Famille » à « Abonnés ».
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         self::assertSelectorExists(\sprintf('.audience-groups input[value="%s"][checked]', $family->getPublicId()));
         $this->client->submit($crawler->selectButton('Enregistrer les modifications')->form(['edit_post[visibility]' => 'followers']));
         self::assertResponseRedirects();
@@ -162,9 +162,9 @@ final class AudienceGroupTest extends AppWebTestCase
     public function testWithoutGroupsTheChoiceIsDisabledWithALinkToCreateOne(): void
     {
         $this->login($this->camille);
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertSelectorExists('input[name="compose_post[visibility]"][value="groups"][disabled]');
-        self::assertSelectorExists('.audience a[href="/reglages/groupes"]');
+        self::assertSelectorExists('.audience a[href="/settings/groups"]');
     }
 
     public function testAGroupStoryIsInTheBarOfMembersOnly(): void
@@ -190,9 +190,9 @@ final class AudienceGroupTest extends AppWebTestCase
         $both = $this->publish('Famille et amis', [$family, $friends]);
 
         $this->login($this->camille);
-        $crawler = $this->client->request('GET', '/reglages/groupes/'.$family->getPublicId());
+        $crawler = $this->client->request('GET', '/settings/groups/'.$family->getPublicId());
         $this->client->submit($crawler->selectButton('Supprimer')->form());
-        self::assertResponseRedirects('/reglages/groupes');
+        self::assertResponseRedirects('/settings/groups');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flash.success', 'est devenu privé');
 
