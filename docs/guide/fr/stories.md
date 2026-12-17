@@ -4,9 +4,26 @@ Une story est une photo ou une vidéo visible **24 heures**.
 
 ## Publier une story
 
-*Créer › Story* : jusqu'à 10 photos ou vidéos à la fois, chacune devenant une story. Un texte superposé et une musique
-sont facultatifs. La visibilité se choisit comme pour une publication : tout le monde, vos abonnés ou des
+*Créer › Story* : jusqu'à 10 photos ou vidéos à la fois, chacune devenant une story. Des textes et une musique sont
+facultatifs. La visibilité se choisit comme pour une publication : tout le monde, vos abonnés ou des
 [groupes](groupes.md).
+
+### Écrire sur une story
+
+Sous les médias choisis, la story s'affiche en grand, au format vertical. Avec plusieurs médias, touchez sa vignette
+pour choisir la story à décorer : chacune a ses propres textes (10 au plus).
+
+- **Ajouter un texte** : bouton *Aa Ajouter un texte*, ou touchez la story à l'endroit voulu, puis écrivez. Le texte
+  peut tenir sur plusieurs lignes.
+- **Style** : choisissez la police (*Classique*, *Élégante*, *Machine à écrire*, *Manuscrite*, *Affiche*, *Néon*), le
+  fond (sans fond, fond plein, fond translucide ou contour), l'alignement et la couleur.
+- **Placer** : faites glisser le texte ; pincez-le à deux doigts pour l'agrandir ou le faire pivoter (sur ordinateur :
+  curseurs *Taille* et *Rotation*, ou la molette sur le texte).
+- **Modifier** : touchez le texte. **Retirer** : faites-le glisser sur la corbeille qui paraît en bas, ou *Supprimer
+  ce texte*.
+- Au clavier : Tab va d'un texte à l'autre, Entrée le modifie, les flèches le déplacent, Suppr le retire.
+
+Les textes s'affichent à la même place dans la visionneuse, quel que soit l'écran.
 
 ## Regarder les stories
 

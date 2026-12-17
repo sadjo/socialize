@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Stories: a story editor shows each chosen photo or video in portrait format; add several texts per story, with a
+  choice of six free fonts, four backgrounds (none, solid, translucent, outline), alignment and colour; drag a text to
+  place it, pinch it to resize or rotate it, drop it on the bin to remove it. The viewer shows the texts at the same
+  place on every screen, the story fitting entirely on screen
+
 ## [0.9.100] - 2026-12-17
 
 ### Added

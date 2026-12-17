@@ -1,5 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
+import { renderLayers } from '../lib/story_layers.js';
 
 const HOLD_DELAY = 250;
 
@@ -9,7 +10,7 @@ const HOLD_DELAY = 250;
  * seule l'image (préchargée avant l'échange) ou la vidéo change, sans scintillement.
  */
 export default class extends Controller {
-    static targets = ['frame', 'media', 'bars', 'author', 'name', 'meta', 'text', 'own', 'pause', 'mute', 'close', 'music'];
+    static targets = ['frame', 'media', 'bars', 'author', 'name', 'meta', 'text', 'layers', 'own', 'pause', 'mute', 'close', 'music'];
     static values = { data: Object };
 
     connect() {
@@ -111,8 +112,11 @@ export default class extends Controller {
         this.nameTarget.textContent = group.username;
         this.metaTarget.textContent = `· ${story.ago}${this.dataValue.highlight ? ` · ${this.dataValue.highlight}` : ''}${story.audience === 'followers' ? ' · abonnés' : story.audience === 'groups' ? ' · groupe' : ''}`;
 
-        this.textTarget.hidden = !story.text;
-        this.textTarget.textContent = story.text || '';
+        // Textes posés dans l'éditeur ; sinon le texte brut des anciennes stories, à sa place d'origine.
+        const layers = story.layers || [];
+        renderLayers(this.layersTarget, layers);
+        this.textTarget.hidden = layers.length > 0 || !story.text;
+        this.textTarget.textContent = layers.length > 0 ? '' : story.text || '';
 
         this.ownTarget.hidden = !group.own;
         if (group.own) {

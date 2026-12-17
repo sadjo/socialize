@@ -69,14 +69,14 @@ final class StoryController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{media: list<UploadedFile>, order: ?string, text: ?string, audience: string, highlight: ?string, highlightTitle: ?string, music: array{track: ?string, start: ?string}, audienceGroups: list<\App\Core\Domain\Social\AudienceGroup>, crosspostInstagram?: bool} $data */
+            /** @var array{media: list<UploadedFile>, order: ?string, layers: list<\App\Core\Domain\Story\StoryLayers>, audience: string, highlight: ?string, highlightTitle: ?string, music: array{track: ?string, start: ?string}, audienceGroups: list<\App\Core\Domain\Social\AudienceGroup>, crosspostInstagram?: bool} $data */
             $data = $form->getData();
             $highlightTitle = trim((string) $data['highlightTitle']);
             if ('__new__' === $data['highlight'] && '' === $highlightTitle) {
                 $form->get('highlightTitle')->addError(new FormError('Donnez un titre à la nouvelle story à la une.'));
             } else {
                 try {
-                    $created = $publisher->publishStories($account, ComposeSources::order($data['order']), $data['media'], $data['text'], Visibility::from($data['audience']), $music->choice($data['music']['track'], (int) $data['music']['start']), Visibility::Groups->value === $data['audience'] ? $data['audienceGroups'] : [], true === ($data[CrosspostField::NAME] ?? false) ? [CrosspostTarget::Instagram] : []);
+                    $created = $publisher->publishStories($account, ComposeSources::order($data['order']), $data['media'], null, Visibility::from($data['audience']), $music->choice($data['music']['track'], (int) $data['music']['start']), Visibility::Groups->value === $data['audience'] ? $data['audienceGroups'] : [], true === ($data[CrosspostField::NAME] ?? false) ? [CrosspostTarget::Instagram] : [], $data['layers']);
                     $this->pinAll($created, $account, $data['highlight'], $highlightTitle);
                     $this->addFlash('success', 1 === \count($created) ? 'Story publiée, visible pendant 24 h.' : \sprintf('%d stories publiées, visibles pendant 24 h.', \count($created)));
 

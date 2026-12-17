@@ -13,6 +13,7 @@ use App\Core\Domain\Post\Visibility;
 use App\Core\Domain\Social\AudienceGroup;
 use App\Core\Domain\Story\Highlight;
 use App\Core\Domain\Story\Story;
+use App\Core\Domain\Story\StoryLayers;
 use App\Media\Application\HighlightCovers;
 use App\Media\Application\MediaProcessingException;
 use App\Media\Application\PostComposer;
@@ -81,14 +82,15 @@ final readonly class LibraryPublisher
      * @param list<File>            $files
      * @param list<AudienceGroup>   $audienceGroups groupes d'abonnés (public « Groupes »)
      * @param list<CrosspostTarget> $crosspost      réseaux où envoyer aussi chaque story (Instagram…)
+     * @param list<StoryLayers>     $layers         textes posés sur chaque story, dans l'ordre choisi
      *
      * @return list<Story>
      */
-    public function publishStories(Account $author, array $order, array $files, ?string $text, Visibility $audience, ?MusicChoice $music = null, array $audienceGroups = [], array $crosspost = []): array
+    public function publishStories(Account $author, array $order, array $files, ?string $text, Visibility $audience, ?MusicChoice $music = null, array $audienceGroups = [], array $crosspost = [], array $layers = []): array
     {
         $items = $this->resolve($author, $order, $files, Story::MAX_PER_UPLOAD);
         try {
-            $stories = $this->stories->publish($author, array_column($items, 'file'), $text, $audience, $music, $audienceGroups, $crosspost);
+            $stories = $this->stories->publish($author, array_column($items, 'file'), $text, $audience, $music, $audienceGroups, $crosspost, $layers);
             $this->complete($author, array_map(static fn (Story $s): ?MediaAttachment => $s->getMedia(), $stories), $items);
 
             return $stories;

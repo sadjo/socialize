@@ -69,6 +69,8 @@ final readonly class StoryViewerData
                         'credit' => \sprintf('%s · %s · %s', $music->getTitle(), $music->getArtist(), $music->getLicenseLabel()),
                     ] : null,
                     'text' => $story->getText(),
+                    // Textes posés dans l'éditeur, placés dans le cadre 9:16 (assets/lib/story_layers.js).
+                    'layers' => $story->getLayers()->toArray(),
                     'ago' => $this->twig->ago($story->getCreatedAt()),
                     'seen' => isset($group->seen[$story->getPublicId()]),
                     'seenUrl' => null !== $viewToken && !$own ? $this->router->generate('app_story_seen', ['id' => $story->getPublicId()]) : null,
