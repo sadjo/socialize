@@ -90,7 +90,7 @@ final class FeedController extends AbstractController
     /**
      * Ancien fil fédéré public : remplacé par l'onglet Fédéré de « Publications » (comptes suivis du fédivers).
      */
-    #[Route('/federe', name: 'app_feed_federated', methods: ['GET'])]
+    #[Route('/federated', name: 'app_feed_federated', methods: ['GET'])]
     public function federated(): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         return $this->redirectToRoute('app_home', ['fil' => self::TAB_FEDERATED], Response::HTTP_MOVED_PERMANENTLY);

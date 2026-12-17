@@ -30,7 +30,7 @@ final class ShareToInstagramTest extends AppWebTestCase
         /** @var list<array{url: string, name: string, type: string}> $files */
         $files = json_decode((string) $button->attr('data-share-to-instagram-files-value'), true, flags: \JSON_THROW_ON_ERROR);
         self::assertCount(2, $files);
-        self::assertSame('/p/'.$post->getPublicId().'/partage/1', $files[1]['url']);
+        self::assertSame('/p/'.$post->getPublicId().'/share/1', $files[1]['url']);
         self::assertSame('image/jpeg', $files[1]['type']);
 
         $this->client->request('GET', $files[1]['url']);
@@ -47,7 +47,7 @@ final class ShareToInstagramTest extends AppWebTestCase
         self::assertSelectorNotExists('[data-controller="share-to-instagram"]');
         $this->client->request('GET', $files[0]['url']);
         self::assertResponseStatusCodeSame(404);
-        $this->client->request('GET', '/p/'.$post->getPublicId().'/partage/9');
+        $this->client->request('GET', '/p/'.$post->getPublicId().'/share/9');
         self::assertResponseStatusCodeSame(404);
     }
 
@@ -55,12 +55,12 @@ final class ShareToInstagramTest extends AppWebTestCase
     {
         $camille = $this->login($this->register('camille'));
         [$story] = self::getContainer()->get(StoryComposer::class)->publish($camille->getAccount(), [new File($this->jpeg(540, 960)->getPathname())], 'Bonjour');
-        $crawler = $this->client->request('GET', '/stories/mes-stories');
+        $crawler = $this->client->request('GET', '/stories/mine');
         $button = $crawler->filter('[data-controller="share-to-instagram"]');
         self::assertCount(1, $button);
         self::assertSame('Bonjour', $button->attr('data-share-to-instagram-caption-value'));
 
-        $this->client->request('GET', '/stories/'.$story->getPublicId().'/partage');
+        $this->client->request('GET', '/stories/'.$story->getPublicId().'/share');
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'image/jpeg');
     }

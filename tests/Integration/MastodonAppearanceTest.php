@@ -28,15 +28,15 @@ final class MastodonAppearanceTest extends AppWebTestCase
 
         // Le menu mène à l'apparence ; la page ne propose que cet onglet.
         $this->client->request('GET', '/');
-        self::assertSelectorExists('.side a[href="/reglages/apparence"]');
-        self::assertSelectorNotExists('.side a[href="/reglages"]');
-        $this->client->request('GET', '/reglages/apparence');
+        self::assertSelectorExists('.side a[href="/settings/appearance"]');
+        self::assertSelectorNotExists('.side a[href="/settings"]');
+        $this->client->request('GET', '/settings/appearance');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('html[data-theme="auto"][data-media-filter="light"]');
         self::assertSelectorCount(1, '.ptabs a');
 
         $this->client->submitForm('Enregistrer', ['appearance_settings[theme]' => 'dark', 'appearance_settings[mediaFilter]' => 'strong']);
-        self::assertResponseRedirects('/reglages/apparence');
+        self::assertResponseRedirects('/settings/appearance');
         $this->client->request('GET', '/');
         self::assertSelectorExists('html[data-theme="dark"][data-media-filter="strong"]', 'Appliqués à toutes les pages.');
         $user = $this->mastodonUser();
@@ -44,13 +44,13 @@ final class MastodonAppearanceTest extends AppWebTestCase
         self::assertSame(MediaFilter::Strong, $user->getMediaFilter());
 
         // Gardés d'une connexion à l'autre.
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
         $this->connect();
         $this->client->request('GET', '/');
         self::assertSelectorExists('html[data-theme="dark"][data-media-filter="strong"]');
 
         // Les autres réglages restent fermés.
-        foreach (['/reglages', '/reglages/mot-de-passe', '/reglages/groupes'] as $page) {
+        foreach (['/settings', '/settings/password', '/settings/groups'] as $page) {
             $this->client->request('GET', $page);
             self::assertResponseStatusCodeSame(403, $page);
         }

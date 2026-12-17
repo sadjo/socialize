@@ -27,7 +27,7 @@ final class StickerController extends AbstractController
     private const string SOURCE = 'openmoji|openverse';
     private const string REF = '[0-9A-Za-z-]{1,64}';
 
-    #[Route('/stories/stickers/recherche', name: 'app_sticker_search', methods: ['GET'])]
+    #[Route('/stories/stickers/search', name: 'app_sticker_search', methods: ['GET'])]
     public function search(StickerLibrary $library, TranslatorInterface $translator, #[MapQueryParameter] string $source = 'openmoji', #[MapQueryParameter] string $q = ''): JsonResponse
     {
         if (!\in_array($source, ['openmoji', 'openverse', 'gif'], true)) {
@@ -52,7 +52,7 @@ final class StickerController extends AbstractController
         return $this->serve(static fn (): StickerFile => $library->file($source, $ref), $request);
     }
 
-    #[Route('/stories/stickers/{source}/{ref}/apercu', name: 'app_sticker_preview', requirements: ['source' => self::SOURCE, 'ref' => self::REF], methods: ['GET'])]
+    #[Route('/stories/stickers/{source}/{ref}/preview', name: 'app_sticker_preview', requirements: ['source' => self::SOURCE, 'ref' => self::REF], methods: ['GET'])]
     public function preview(string $source, string $ref, Request $request, StickerLibrary $library): Response
     {
         return $this->serve(static fn (): StickerFile => $library->preview($source, $ref), $request);

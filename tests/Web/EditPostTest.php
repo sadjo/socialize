@@ -26,7 +26,7 @@ final class EditPostTest extends AppWebTestCase
         $removedOriginal = $b->getOriginalPath();
         $tokens = [PostEditor::token($a), PostEditor::token($b), PostEditor::token($c)];
 
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         self::assertResponseIsSuccessful();
         self::assertSame(implode(',', $tokens), $crawler->filter('input[name="edit_post[order]"]')->attr('value'));
         // Loupe des médias choisis : copie en grand de chaque média (pas de vidéo ici).
@@ -42,7 +42,7 @@ final class EditPostTest extends AppWebTestCase
         $values['edit_post']['visibility'] = 'followers';
         $values['edit_post']['order'] = implode(',', [$tokens[2], 'n-0', $tokens[0]]);
         $values['edit_post']['altTexts'] = [$tokens[2] => 'C décrite', 'n-0' => 'Nouvelle', $tokens[0] => 'A'];
-        $this->client->request('POST', '/p/'.$post->getPublicId().'/modifier', $values, ['edit_post' => ['media' => [$this->jpeg(500, 250, 'd.jpg')]]]);
+        $this->client->request('POST', '/p/'.$post->getPublicId().'/edit', $values, ['edit_post' => ['media' => [$this->jpeg(500, 250, 'd.jpg')]]]);
 
         self::assertResponseRedirects('/p/'.$post->getPublicId());
         $post = $this->reload($post);
@@ -66,7 +66,7 @@ final class EditPostTest extends AppWebTestCase
         $camille = $this->login($this->register('camille'));
         $post = self::getContainer()->get(PostComposer::class)->publish($camille->getAccount(), 'Seule', [['file' => $this->jpeg(), 'alt' => null]]);
 
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         $this->client->submit($crawler->selectButton('Enregistrer les modifications')->form(['edit_post[order]' => '']));
 
         self::assertResponseStatusCodeSame(422);
@@ -81,7 +81,7 @@ final class EditPostTest extends AppWebTestCase
         $camille = $this->login($this->register('camille'));
         $post = self::getContainer()->get(PostComposer::class)->publish($camille->getAccount(), 'Premier jet', []);
 
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('.compose.compose-text');
         self::assertSelectorTextContains('label[for="edit_post_caption"]', 'Votre texte');
@@ -107,7 +107,7 @@ final class EditPostTest extends AppWebTestCase
         $camille = $this->login($this->register('camille'));
         $post = self::getContainer()->get(PostComposer::class)->publish($camille->getAccount(), 'Garde-moi', []);
 
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         $this->client->submit($crawler->selectButton('Enregistrer les modifications')->form(['edit_post[caption]' => '  ']));
 
         self::assertResponseStatusCodeSame(422);
@@ -120,10 +120,10 @@ final class EditPostTest extends AppWebTestCase
         $post = self::getContainer()->get(PostComposer::class)->publish($camille->getAccount(), 'À moi', [['file' => $this->jpeg(), 'alt' => null]]);
 
         $this->login($this->register('hugo'));
-        $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         self::assertResponseStatusCodeSame(403);
         $this->client->request('GET', '/p/'.$post->getPublicId());
-        self::assertSelectorNotExists('a[href$="/modifier"]');
+        self::assertSelectorNotExists('a[href$="/edit"]');
     }
 
     private function reload(Post $post): Post

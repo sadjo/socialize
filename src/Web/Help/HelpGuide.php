@@ -16,7 +16,7 @@ use Symfony\Component\Yaml\Yaml;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Guide d'utilisation affiché dans l'application (/aide), en français. Source unique, aussi publiée sur le wiki et le
+ * Guide d'utilisation affiché dans l'application (/help), dans la langue de l'interface (français par défaut). Source unique, aussi publiée sur le wiki et le
  * site (tools/guide/build.py) : docs/guide/guide.yaml (chapitres) et docs/guide/<langue>/<chapitre>.md.
  *
  * Les titres reçoivent un identifiant calculé comme les ancres du wiki GitHub (« Créer un groupe » → créer-un-groupe),

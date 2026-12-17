@@ -54,7 +54,7 @@ final class SlideshowLibraryController extends AbstractController
      * Liste des diaporamas, avec les comptes avec qui chacun est partagé ; les diaporamas cochés se partagent d'un coup
      * avec un ou plusieurs comptes.
      */
-    #[Route('/diaporamas', name: 'app_slideshows', methods: ['GET', 'POST'])]
+    #[Route('/slideshows', name: 'app_slideshows', methods: ['GET', 'POST'])]
     public function index(Request $request): Response
     {
         $account = $this->currentAccount->require();
@@ -104,7 +104,7 @@ final class SlideshowLibraryController extends AbstractController
         ], new Response(status: $submitted ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
-    #[Route('/diaporamas/{id}/partage', name: 'app_slideshow_share', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET', 'POST'])]
+    #[Route('/slideshows/{id}/share', name: 'app_slideshow_share', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET', 'POST'])]
     public function share(string $id, Request $request): Response
     {
         $account = $this->currentAccount->require();
@@ -138,7 +138,7 @@ final class SlideshowLibraryController extends AbstractController
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
-    #[Route('/diaporamas/{id}/partage/{share}/retirer', name: 'app_slideshow_unshare', requirements: ['id' => Requirement::UID_BASE58, 'share' => Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/slideshows/{id}/share/{share}/remove', name: 'app_slideshow_unshare', requirements: ['id' => Requirement::UID_BASE58, 'share' => Requirement::UID_BASE58], methods: ['POST'])]
     public function unshare(string $id, string $share, Request $request): RedirectResponse
     {
         $slideshow = $this->owned($this->currentAccount->require(), $id);
@@ -155,7 +155,7 @@ final class SlideshowLibraryController extends AbstractController
         return $this->redirectToRoute('app_slideshow_share', ['id' => $slideshow->getPublicId()], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/diaporamas/{id}/supprimer', name: 'app_slideshow_delete', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/slideshows/{id}/delete', name: 'app_slideshow_delete', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
     public function delete(string $id, Request $request): RedirectResponse
     {
         $slideshow = $this->owned($this->currentAccount->require(), $id);
@@ -171,7 +171,7 @@ final class SlideshowLibraryController extends AbstractController
      * Diaporama partagé avec moi, retiré de ma liste : le partage prend fin, comme si son autrice ou son auteur l'avait
      * retiré (sa notification disparaît).
      */
-    #[Route('/diaporamas/{id}/retirer', name: 'app_slideshow_leave', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/slideshows/{id}/leave', name: 'app_slideshow_leave', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
     public function leave(string $id, Request $request): RedirectResponse
     {
         $account = $this->currentAccount->require();

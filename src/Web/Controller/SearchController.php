@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class SearchController extends AbstractController
 {
-    #[Route('/recherche', name: 'app_search', methods: ['GET'])]
+    #[Route('/search', name: 'app_search', methods: ['GET'])]
     public function __invoke(Request $request, AccountRepository $accounts, RemoteAccounts $remote): Response
     {
         $query = trim($request->query->getString('q'));

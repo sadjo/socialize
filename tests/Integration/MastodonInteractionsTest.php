@@ -92,7 +92,7 @@ final class MastodonInteractionsTest extends AppWebTestCase
 
         // Suppression par son autrice : sur son serveur aussi.
         $crawler = $this->client->request('GET', '/p/'.$post->getPublicId());
-        $this->client->submit($crawler->filter('form[action="/c/'.$comments[0]->getPublicId().'/supprimer"]')->form());
+        $this->client->submit($crawler->filter('form[action="/c/'.$comments[0]->getPublicId().'/delete"]')->form());
         self::assertCount(1, FakeMastodon::requestsTo('DELETE', '/api/v1/statuses/'.FakeMastodon::idOf('https://remote.test/users/alice/statuses/100')));
         self::assertSame(0, $this->reload($post)->getCommentsCount());
     }
@@ -202,7 +202,7 @@ final class MastodonInteractionsTest extends AppWebTestCase
     private function toggleLike(Post $post): void
     {
         $crawler = $this->client->request('GET', '/p/'.$post->getPublicId());
-        $this->client->submit($crawler->filter('form[action="/p/'.$post->getPublicId().'/aimer"]')->form());
+        $this->client->submit($crawler->filter('form[action="/p/'.$post->getPublicId().'/like"]')->form());
     }
 
     private function reload(Post $post): Post

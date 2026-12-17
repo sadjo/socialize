@@ -64,7 +64,7 @@ final class MentionsTest extends AppWebTestCase
 
         $this->login($camille);
         foreach (['Sortie photo avec @hugo', 'Sortie photo avec @hugo !'] as $caption) {
-            $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+            $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
             $this->client->submit($crawler->selectButton('Enregistrer les modifications')->form(['edit_post[caption]' => $caption]));
             self::assertResponseRedirects();
         }
@@ -113,7 +113,7 @@ final class MentionsTest extends AppWebTestCase
         self::getContainer()->get(SocialActions::class)->comment($camille->getAccount(), $post, 'Tu viens @hugo ?');
 
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         $this->client->submit($crawler->selectButton('Enregistrer les modifications')->form(['edit_post[caption]' => 'Sortie photo avec @hugo']));
 
         $this->login($hugo);
@@ -132,10 +132,10 @@ final class MentionsTest extends AppWebTestCase
         $em->flush();
 
         $this->client->request('GET', '/mentions/suggestions?q=hu');
-        self::assertResponseRedirects('/connexion', message: 'Réservé aux comptes connectés.');
+        self::assertResponseRedirects('/login', message: 'Réservé aux comptes connectés.');
 
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/publier');
+        $crawler = $this->client->request('GET', '/compose');
         self::assertSame('mention', $crawler->filter('#compose_post_caption')->attr('data-controller'));
         self::assertSame('/mentions/suggestions', $crawler->filter('#compose_post_caption')->attr('data-mention-url-value'));
 

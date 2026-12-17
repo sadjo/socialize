@@ -22,7 +22,7 @@ final class ImportedMentionsTest extends AppWebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('.cmt a.tag[href="https://www.instagram.com/hugo.martin/"][target="_blank"]');
 
-        $this->client->request('GET', '/@camille/publications?depuis='.$local->getPublicId());
+        $this->client->request('GET', '/@camille/posts?depuis='.$local->getPublicId());
         self::assertResponseIsSuccessful();
         self::assertSelectorExists(\sprintf('#post-%s a.tag[href="https://www.instagram.com/hugo.martin/"]', $imported->getPublicId()));
         self::assertSelectorExists(\sprintf('#post-%s a.tag[href="/@hugo"]', $local->getPublicId()));

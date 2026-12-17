@@ -37,7 +37,7 @@ final class PasswordResetController extends AbstractController
     ) {
     }
 
-    #[Route('/mot-de-passe-oublie', name: 'app_forgot_password', methods: ['GET', 'POST'])]
+    #[Route('/forgot-password', name: 'app_forgot_password', methods: ['GET', 'POST'])]
     public function request(
         Request $request,
         UserRepository $users,
@@ -83,7 +83,7 @@ final class PasswordResetController extends AbstractController
         return $this->render('security/forgot_password.html.twig', ['form' => $form], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
-    #[Route('/mot-de-passe/nouveau', name: 'app_reset_password', methods: ['GET', 'POST'])]
+    #[Route('/reset-password', name: 'app_reset_password', methods: ['GET', 'POST'])]
     public function reset(Request $request): Response
     {
         $user = $this->reset->userFor($request);

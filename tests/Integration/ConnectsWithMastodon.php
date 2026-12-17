@@ -16,7 +16,7 @@ trait ConnectsWithMastodon
 {
     private function connect(): void
     {
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
         $this->client->submit($crawler->selectButton('Continuer sur Mastodon')->form(['username' => 'alice']));
         parse_str((string) parse_url((string) $this->client->getResponse()->headers->get('Location'), \PHP_URL_QUERY), $query);
         $this->client->request('GET', '/connexion/mastodon/retour?'.http_build_query(['code' => FakeMastodon::CODE, 'state' => $query['state'] ?? '']));

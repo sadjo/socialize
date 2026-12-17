@@ -31,7 +31,7 @@ final class LoginTabsTest extends AppWebTestCase
 
     public function testBothTabsAreShownWithTheMastodonTabOpenByDefault(): void
     {
-        $this->client->request('GET', '/connexion');
+        $this->client->request('GET', '/login');
         self::assertResponseIsSuccessful();
         self::assertSelectorCount(2, '.auth-tabs [role="tab"]');
         self::assertSelectorTextSame('#auth-tab-mastodon', 'Mastodon');
@@ -42,24 +42,24 @@ final class LoginTabsTest extends AppWebTestCase
 
         // Mastodon : serveur, identifiant, création de compte (MASTODON_SIGNUP=remote.test) et mot de passe oublié.
         self::assertSelectorExists('#auth-panel-mastodon input[name="username"]');
-        self::assertSelectorExists('#auth-panel-mastodon a[href="/inscription/mastodon"]');
+        self::assertSelectorExists('#auth-panel-mastodon a[href="/signup/mastodon"]');
         self::assertSelectorExists('#auth-panel-mastodon a[href="https://remote.test/auth/password/new"][target="_blank"]');
 
         // socialize.example : identifiant, mot de passe et mot de passe oublié.
         self::assertSelectorExists('#auth-panel-socialize input[name="identifier"]');
         self::assertSelectorExists('#auth-panel-socialize input[name="password"]');
-        self::assertSelectorExists('#auth-panel-socialize a[href="/mot-de-passe-oublie"]');
+        self::assertSelectorExists('#auth-panel-socialize a[href="/forgot-password"]');
     }
 
     public function testTheTabCanBeChosenAndALoginErrorOpensTheSocializeTab(): void
     {
-        $this->client->request('GET', '/connexion?onglet=socialize');
+        $this->client->request('GET', '/login?onglet=socialize');
         self::assertSelectorExists('#auth-tab-socialize[aria-selected="true"]');
         self::assertSelectorExists('#auth-panel-mastodon[hidden]');
         self::assertSelectorExists('[data-auth-tabs-forced-value="socialize"]', 'Onglet imposé : le dernier choisi ne le remplace pas.');
 
         $this->register('camille', password: 'mot-de-passe-solide');
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
         $this->client->submit($crawler->selectButton('Se connecter')->form(['identifier' => 'camille', 'password' => 'mauvais-mot-de-passe']));
         $this->client->followRedirect();
         self::assertSelectorExists('#auth-tab-socialize[aria-selected="true"]');
@@ -69,17 +69,17 @@ final class LoginTabsTest extends AppWebTestCase
     public function testWithoutMastodonOnlyTheSocializeFormIsShown(): void
     {
         $this->setEnv('MASTODON_LOGIN', 'closed');
-        $this->client->request('GET', '/connexion');
+        $this->client->request('GET', '/login');
         self::assertSelectorNotExists('.auth-tabs');
         self::assertSelectorNotExists('input[name="username"]');
         self::assertSelectorExists('input[name="identifier"]');
-        self::assertSelectorExists('a[href="/mot-de-passe-oublie"]');
+        self::assertSelectorExists('a[href="/forgot-password"]');
     }
 
     public function testSeveralServersAreOfferedInAList(): void
     {
         $this->setEnv('MASTODON_LOGIN', 'remote.test,mastodon.social');
-        $this->client->request('GET', '/connexion');
+        $this->client->request('GET', '/login');
         self::assertSelectorTextSame('select[name="server"] option:first-child', 'mastodon.social', 'mastodon.social en tête.');
         self::assertSelectorExists('select[name="server"] option[value="remote.test"]');
         // Serveur présélectionné autre que celui de MASTODON_SIGNUP : création de compte sur le serveur lui-même.
@@ -90,7 +90,7 @@ final class LoginTabsTest extends AppWebTestCase
     public function testAnyServerCanBeTypedWhenMastodonIsOpen(): void
     {
         $this->setEnv('MASTODON_LOGIN', 'open');
-        $this->client->request('GET', '/connexion');
+        $this->client->request('GET', '/login');
         self::assertSelectorExists('input[type="text"][name="server"][value="mastodon.social"]');
     }
 

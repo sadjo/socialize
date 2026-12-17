@@ -40,7 +40,7 @@ final class ImmichController extends AbstractController
     ) {
     }
 
-    #[Route('/reglages/immich', name: 'app_settings_immich', methods: ['GET', 'POST'])]
+    #[Route('/settings/immich', name: 'app_settings_immich', methods: ['GET', 'POST'])]
     public function settings(Request $request, TranslatorInterface $translator): Response
     {
         $account = $this->currentAccount->require();
@@ -75,7 +75,7 @@ final class ImmichController extends AbstractController
         return $this->render('settings/immich.html.twig', ['form' => $form, 'connection' => $connection, 'account' => $account]);
     }
 
-    #[Route('/reglages/immich/deconnecter', name: 'app_settings_immich_disconnect', methods: ['POST'])]
+    #[Route('/settings/immich/disconnect', name: 'app_settings_immich_disconnect', methods: ['POST'])]
     public function disconnect(Request $request): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('immich-disconnect', $request->request->getString('_token'))) {
@@ -90,7 +90,7 @@ final class ImmichController extends AbstractController
     /**
      * Une page de la photothèque (ou d'un album), pour la source Immich de la création d'une publication ou d'une story.
      */
-    #[Route('/immich/phototheque', name: 'app_immich_library', methods: ['GET'])]
+    #[Route('/immich/library', name: 'app_immich_library', methods: ['GET'])]
     #[ReleaseSession]
     public function library(Request $request): Response
     {
@@ -129,7 +129,7 @@ final class ImmichController extends AbstractController
     /**
      * Vignette d'un média Immich, relayée par le serveur : la clé API ne quitte jamais Socialize.
      */
-    #[Route('/immich/apercu/{asset}', name: 'app_immich_thumbnail', requirements: ['asset' => Requirement::UUID], methods: ['GET'])]
+    #[Route('/immich/preview/{asset}', name: 'app_immich_thumbnail', requirements: ['asset' => Requirement::UUID], methods: ['GET'])]
     #[ReleaseSession]
     public function thumbnail(string $asset): StreamedResponse
     {
@@ -139,7 +139,7 @@ final class ImmichController extends AbstractController
     /**
      * Image en grand d'un média Immich, pour l'aperçu de la création.
      */
-    #[Route('/immich/grand/{asset}', name: 'app_immich_preview', requirements: ['asset' => Requirement::UUID], methods: ['GET'])]
+    #[Route('/immich/large/{asset}', name: 'app_immich_preview', requirements: ['asset' => Requirement::UUID], methods: ['GET'])]
     #[ReleaseSession]
     public function preview(string $asset): StreamedResponse
     {

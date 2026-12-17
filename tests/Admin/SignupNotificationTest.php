@@ -39,7 +39,7 @@ final class SignupNotificationTest extends AppWebTestCase
             'registration[password][second]' => 'mot-de-passe-solide',
         ]));
         self::assertResponseRedirects('/');
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
 
         foreach ([$alice, $other] as $admin) {
             $this->login($admin);
@@ -50,7 +50,7 @@ final class SignupNotificationTest extends AppWebTestCase
         }
 
         $this->client->submit($this->client->getCrawler()->filter('.notif-open')->first()->form());
-        self::assertResponseRedirects('/admin/comptes', message: 'La notification mène à la liste des comptes.');
+        self::assertResponseRedirects('/admin/accounts', message: 'La notification mène à la liste des comptes.');
 
         $this->login($hugo);
         $this->client->request('GET', '/notifications');
@@ -61,9 +61,9 @@ final class SignupNotificationTest extends AppWebTestCase
     {
         $admin = $this->admin('alice');
         $this->connect();
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
         $this->connect();
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
 
         $this->login($admin);
         $this->client->request('GET', '/notifications');
@@ -80,14 +80,14 @@ final class SignupNotificationTest extends AppWebTestCase
     {
         $admin = $this->admin('alice');
         $this->login($admin);
-        $crawler = $this->client->request('GET', '/admin/comptes');
+        $crawler = $this->client->request('GET', '/admin/accounts');
         $this->client->submit($crawler->selectButton('Créer le compte')->form([
             'account[email]' => 'lina@exemple.fr',
             'account[username]' => 'lina',
             'account[password][first]' => 'secret',
             'account[password][second]' => 'secret',
         ]));
-        self::assertResponseRedirects('/admin/comptes');
+        self::assertResponseRedirects('/admin/accounts');
 
         $this->client->request('GET', '/notifications');
         self::assertSelectorNotExists('.notif');

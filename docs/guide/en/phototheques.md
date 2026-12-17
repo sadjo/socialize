@@ -5,17 +5,17 @@ metadata (date, location, camera) when posting.
 
 ## Immich
 
-*Réglages › Immich*: address of the Immich server and an API key, created in Immich (*Account settings › API keys*)
+*Settings › Immich*: address of the Immich server and an API key, created in Immich (*Account settings › API keys*)
 with the `user.read`, `asset.read`, `asset.view`, `asset.download`, `asset.statistics`, `album.read`, `album.create`
 and `albumAsset.create` permissions. The key is encrypted and never shown again.
 
-When creating a post, the **Immich** tab shows the library by day and place, with an album filter and *Aller au* to
+When creating a post, the **Immich** tab shows the library by day and place, with an album filter and *Go to* to
 jump to a date. A click selects a thumbnail, the magnifier opens a large preview. Posted media can join an Immich album
 *Publié sur Socialize*. Live photos are supported.
 
 ## Synology Photos
 
-*Réglages › Synology*: address of the Synology server (DSM 7), DSM username and password, and a one-time code if
+*Settings › Synology*: address of the Synology server (DSM 7), DSM username and password, and a one-time code if
 two-factor authentication is on. Only the opened session is kept, encrypted, never the password.
 
 The **Synology Photos** tab offers the personal space, the shared space and the albums, with the same previews and

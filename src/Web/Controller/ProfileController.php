@@ -53,7 +53,7 @@ final class ProfileController extends AbstractController
      */
     #[Route('/@{username}', name: 'app_profile', requirements: ['username' => self::ACCT], methods: ['GET'])]
     #[Route('/@{username}/photos', name: 'app_profile_photos', requirements: ['username' => self::ACCT], defaults: ['tab' => 'photos'], methods: ['GET'])]
-    #[Route('/@{username}/textes', name: 'app_profile_texts', requirements: ['username' => self::ACCT], defaults: ['tab' => 'texts'], methods: ['GET'])]
+    #[Route('/@{username}/texts', name: 'app_profile_texts', requirements: ['username' => self::ACCT], defaults: ['tab' => 'texts'], methods: ['GET'])]
     public function show(string $username, Request $request, PostRepository $posts, FollowRepository $follows, PostAccess $access, StoryFeed $stories, HighlightRepository $highlights, NetworkAccess $network, RemoteHistory $history, ?string $tab = null): Response
     {
         $account = $this->account($username, resolve: true);
@@ -114,7 +114,7 @@ final class ProfileController extends AbstractController
     /**
      * Bloc « En préparation » du profil de l'auteur, rechargé pendant la conversion des vidéos (contrôleur poll).
      */
-    #[Route('/@{username}/en-preparation', name: 'app_profile_pending', requirements: ['username' => self::ACCT], methods: ['GET'])]
+    #[Route('/@{username}/pending', name: 'app_profile_pending', requirements: ['username' => self::ACCT], methods: ['GET'])]
     public function pending(string $username, Request $request, PostRepository $posts): Response
     {
         $account = $this->account($username);
@@ -136,7 +136,7 @@ final class ProfileController extends AbstractController
      * Fil des publications d'un profil, ouvert sur l'une d'elles : les plus récentes au-dessus,
      * les plus anciennes en dessous (chargées au fil du défilement).
      */
-    #[Route('/@{username}/publications', name: 'app_profile_feed', requirements: ['username' => self::ACCT], methods: ['GET'])]
+    #[Route('/@{username}/posts', name: 'app_profile_feed', requirements: ['username' => self::ACCT], methods: ['GET'])]
     public function feed(string $username, Request $request, PostRepository $posts, PostAccess $access, LikeRepository $likes, CommentPreviews $commentPreviews): Response
     {
         $account = $this->account($username);
@@ -181,7 +181,7 @@ final class ProfileController extends AbstractController
     /**
      * Archives de la titulaire ou du titulaire du profil : publications archivées, visibles par elle ou lui seul.
      */
-    #[Route('/@{username}/archives', name: 'app_profile_archives', requirements: ['username' => self::ACCT], methods: ['GET'])]
+    #[Route('/@{username}/archive', name: 'app_profile_archives', requirements: ['username' => self::ACCT], methods: ['GET'])]
     public function archives(string $username, Request $request, PostRepository $posts): Response
     {
         $this->denyAccessUnlessGranted('ROLE_USER');
@@ -206,13 +206,13 @@ final class ProfileController extends AbstractController
         return $this->render('profile/archives.html.twig', $parameters);
     }
 
-    #[Route('/@{username}/abonnes', name: 'app_profile_followers', requirements: ['username' => self::ACCT], methods: ['GET'])]
+    #[Route('/@{username}/followers', name: 'app_profile_followers', requirements: ['username' => self::ACCT], methods: ['GET'])]
     public function followers(string $username, Request $request, FollowRepository $follows, NetworkAccess $network): Response
     {
         return $this->network($username, $request, $follows, $network, 'followers');
     }
 
-    #[Route('/@{username}/abonnements', name: 'app_profile_following', requirements: ['username' => self::ACCT], methods: ['GET'])]
+    #[Route('/@{username}/following', name: 'app_profile_following', requirements: ['username' => self::ACCT], methods: ['GET'])]
     public function following(string $username, Request $request, FollowRepository $follows, NetworkAccess $network): Response
     {
         return $this->network($username, $request, $follows, $network, 'following');
@@ -221,7 +221,7 @@ final class ProfileController extends AbstractController
     /**
      * Retrait d'un abonné : {username} est l'abonné, retiré des abonnés du compte connecté.
      */
-    #[Route('/@{username}/retirer-des-abonnes', name: 'app_profile_remove_follower', requirements: ['username' => self::ACCT], methods: ['POST'])]
+    #[Route('/@{username}/remove-follower', name: 'app_profile_remove_follower', requirements: ['username' => self::ACCT], methods: ['POST'])]
     public function removeFollower(string $username, Request $request, SocialActions $social): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $this->denyAccessUnlessGranted('ROLE_USER');
@@ -246,7 +246,7 @@ final class ProfileController extends AbstractController
     /**
      * Demandes d'abonnement à valider par le compte connecté (réglage « Valider moi-même les demandes d'abonnement »).
      */
-    #[Route('/abonnes/demandes', name: 'app_follow_requests', methods: ['GET'])]
+    #[Route('/followers/requests', name: 'app_follow_requests', methods: ['GET'])]
     public function followRequests(FollowRepository $follows): Response
     {
         $this->denyAccessUnlessGranted('ROLE_USER');
@@ -266,7 +266,7 @@ final class ProfileController extends AbstractController
     /**
      * Accepte la demande d'abonnement de ce compte (la refuser : app_profile_remove_follower).
      */
-    #[Route('/@{username}/accepter-l-abonnement', name: 'app_follow_request_accept', requirements: ['username' => self::ACCT], methods: ['POST'])]
+    #[Route('/@{username}/accept-follow', name: 'app_follow_request_accept', requirements: ['username' => self::ACCT], methods: ['POST'])]
     public function acceptFollower(string $username, Request $request, SocialActions $social): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $this->denyAccessUnlessGranted('ROLE_USER');
@@ -322,13 +322,13 @@ final class ProfileController extends AbstractController
         return $this->render('profile/network.html.twig', $parameters);
     }
 
-    #[Route('/@{username}/suivre', name: 'app_profile_follow', requirements: ['username' => self::ACCT], methods: ['POST'])]
+    #[Route('/@{username}/follow', name: 'app_profile_follow', requirements: ['username' => self::ACCT], methods: ['POST'])]
     public function follow(string $username, Request $request, SocialActions $social): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         return $this->changeFollow($username, $request, $social, true);
     }
 
-    #[Route('/@{username}/ne-plus-suivre', name: 'app_profile_unfollow', requirements: ['username' => self::ACCT], methods: ['POST'])]
+    #[Route('/@{username}/unfollow', name: 'app_profile_unfollow', requirements: ['username' => self::ACCT], methods: ['POST'])]
     public function unfollow(string $username, Request $request, SocialActions $social): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         return $this->changeFollow($username, $request, $social, false);

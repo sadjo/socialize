@@ -42,9 +42,9 @@ final class InstagramTest extends AppWebTestCase
     public function testConnectingThroughInstagramStoresAnEncryptedToken(): void
     {
         $this->login($this->register('camille'));
-        $crawler = $this->client->request('GET', '/reglages/instagram');
+        $crawler = $this->client->request('GET', '/settings/instagram');
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('.ptabs a[href="/reglages/instagram"].on');
+        self::assertSelectorExists('.ptabs a[href="/settings/instagram"].on');
         self::assertSelectorTextContains('main code', 'http://localhost/reglages/instagram/retour');
 
         // Vers Instagram : application de l'instance, adresse de retour, droits de publication, état aléatoire.
@@ -65,7 +65,7 @@ final class InstagramTest extends AppWebTestCase
         self::assertNull($this->connection());
 
         // Bon état (l'état n'est valable qu'une fois : on repasse par Instagram).
-        $crawler = $this->client->request('GET', '/reglages/instagram');
+        $crawler = $this->client->request('GET', '/settings/instagram');
         $this->client->submit($crawler->selectButton('Se connecter à Instagram')->form());
         parse_str((string) parse_url((string) $this->client->getResponse()->headers->get('Location'), \PHP_URL_QUERY), $query);
         $this->client->request('GET', '/reglages/instagram/retour', ['code' => FakeInstagram::CODE.'#_', 'state' => $query['state'] ?? '']);
@@ -81,7 +81,7 @@ final class InstagramTest extends AppWebTestCase
         self::assertGreaterThan(new \DateTimeImmutable('+59 days'), $connection->getTokenExpiresAt());
 
         // Règles : abonnés aussi, et stories. Chaque case précède son étiquette (pastille surlignée une fois cochée).
-        $crawler = $this->client->request('GET', '/reglages/instagram');
+        $crawler = $this->client->request('GET', '/settings/instagram');
         $public = $crawler->filter('.choices input[value="public"]');
         self::assertSame('checked', $public->attr('checked'), 'Public coché par défaut.');
         self::assertSame($public->attr('id'), $crawler->filter('.choices input[value="public"] + label')->attr('for'));
@@ -90,8 +90,8 @@ final class InstagramTest extends AppWebTestCase
         self::assertIsArray($values['instagram_rules'] ?? null);
         $values['instagram_rules']['visibilities'] = ['public', 'followers'];
         $values['instagram_rules']['stories'] = '1';
-        $this->client->request('POST', '/reglages/instagram', $values);
-        self::assertResponseRedirects('/reglages/instagram');
+        $this->client->request('POST', '/settings/instagram', $values);
+        self::assertResponseRedirects('/settings/instagram');
         $connection = $this->connection();
         self::assertInstanceOf(InstagramConnection::class, $connection);
         self::assertTrue($connection->checksByDefault(Visibility::Followers));
@@ -106,7 +106,7 @@ final class InstagramTest extends AppWebTestCase
     public function testEachAccountCanUseItsOwnMetaApp(): void
     {
         $this->login($this->register('camille'));
-        $crawler = $this->client->request('GET', '/reglages/instagram');
+        $crawler = $this->client->request('GET', '/settings/instagram');
         self::assertSelectorTextContains('#application-meta', 'celle de l’instance est utilisée');
 
         // Sans clé secrète, une première application est refusée.
@@ -118,7 +118,7 @@ final class InstagramTest extends AppWebTestCase
 
         $form['instagram_app[secret]'] = 'secret-a-moi';
         $this->client->submit($form);
-        self::assertResponseRedirects('/reglages/instagram');
+        self::assertResponseRedirects('/settings/instagram');
         $own = $this->ownApp();
         self::assertInstanceOf(InstagramAppSettings::class, $own);
         self::assertSame('555000111', $own->getAppId());
@@ -166,7 +166,7 @@ final class InstagramTest extends AppWebTestCase
     {
         $camille = $this->register('camille');
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/reglages/instagram');
+        $crawler = $this->client->request('GET', '/settings/instagram');
         $form = $crawler->selectButton('Enregistrer l’application')->form();
         $form['instagram_app[appId]'] = '987650000111';
         $form['instagram_app[secret]'] = 'secret-meta';
@@ -233,7 +233,7 @@ final class InstagramTest extends AppWebTestCase
 
         // Supprimer ici : supprimée sur Instagram.
         $crawler = $this->client->request('GET', '/p/'.$post->getPublicId());
-        $this->client->submit($crawler->filter('form[action="/p/'.$post->getPublicId().'/supprimer"]')->form());
+        $this->client->submit($crawler->filter('form[action="/p/'.$post->getPublicId().'/delete"]')->form());
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flash.success', 'Elle est supprimée aussi sur Instagram.');
         self::assertSame(['media-1', 'media-2'], FakeInstagram::$deleted);
@@ -247,10 +247,10 @@ final class InstagramTest extends AppWebTestCase
         $post = $this->publish($camille, 'Lac');
 
         $this->login($camille);
-        $this->client->request('GET', '/reglages/instagram');
+        $this->client->request('GET', '/settings/instagram');
         self::assertSelectorTextContains('.zip', 'ajoutez le droit instagram_manage_contents');
         $crawler = $this->client->request('GET', '/p/'.$post->getPublicId());
-        $this->client->submit($crawler->filter('form[action="/p/'.$post->getPublicId().'/supprimer"]')->form());
+        $this->client->submit($crawler->filter('form[action="/p/'.$post->getPublicId().'/delete"]')->form());
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flash.success', 'Sa copie sur Instagram reste');
         self::assertSame([], FakeInstagram::$deleted);
@@ -280,19 +280,19 @@ final class InstagramTest extends AppWebTestCase
     public function testThePublishBoxFollowsTheRulesAndOnlyAppearsWhenConnected(): void
     {
         $this->login($this->register('hugo'));
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertSelectorNotExists('[data-controller="crosspost"]', 'Sans Instagram connecté, pas de case.');
-        self::assertSelectorExists('.crosspost-hint a[href="/reglages/instagram"]', 'Lien vers la connexion d’Instagram.');
+        self::assertSelectorExists('.crosspost-hint a[href="/settings/instagram"]', 'Lien vers la connexion d’Instagram.');
 
         $this->login($this->connected('camille'));
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertSelectorExists('[data-controller="crosspost"][data-crosspost-field-value="compose_post[visibility]"]');
         self::assertSame('["public"]', $this->client->getCrawler()->filter('[data-controller="crosspost"]')->attr('data-crosspost-defaults-value'));
         self::assertSelectorExists('input[name="compose_post[crosspostInstagram]"][checked]', 'Publique par défaut : cochée.');
         self::assertSelectorTextContains('[data-controller="crosspost"]', 'Publier aussi sur Instagram (@camille.photo)');
 
         // Stories : règles non appliquées par défaut.
-        $this->client->request('GET', '/stories/nouvelle');
+        $this->client->request('GET', '/stories/new');
         self::assertSelectorExists('input[name="compose_story[crosspostInstagram]"]:not([checked])');
         self::assertSame('[]', $this->client->getCrawler()->filter('[data-controller="crosspost"]')->attr('data-crosspost-defaults-value'));
     }
@@ -396,7 +396,7 @@ final class InstagramTest extends AppWebTestCase
         $this->client->request('GET', '/p/'.$post->getPublicId());
         self::assertSelectorNotExists('form[action$="/instagram"]');
         self::assertSelectorTextNotContains('.pmenu', 'Instagram');
-        $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         self::assertSelectorNotExists('input[name="edit_post[crosspostInstagram]"]');
 
         try {
@@ -417,7 +417,7 @@ final class InstagramTest extends AppWebTestCase
         $post = self::getContainer()->get(PostComposer::class)->publish($this->reloadUser($camille)->getAccount(), 'Avant', [['file' => $this->jpeg(), 'alt' => null]]);
         $this->login($camille);
 
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         self::assertSelectorExists('input[name="edit_post[crosspostInstagram]"]:not([checked])');
         $form = $crawler->selectButton('Enregistrer les modifications')->form();
         $form['edit_post[caption]'] = 'Après';
@@ -433,7 +433,7 @@ final class InstagramTest extends AppWebTestCase
         self::assertSame('Après', FakeInstagram::publishedContainers()[0]['params']['caption'] ?? null);
 
         // Déjà envoyée : plus de case (« Republier » est sur sa page).
-        $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         self::assertSelectorNotExists('input[name="edit_post[crosspostInstagram]"]');
         self::assertSelectorExists('.compose-extras .music-picker');
     }
@@ -447,14 +447,14 @@ final class InstagramTest extends AppWebTestCase
         $post = self::getContainer()->get(PostComposer::class)->publish($this->reloadUser($camille)->getAccount(), 'Balade', [['file' => $this->jpeg(1200, 900), 'alt' => null]]);
         $this->login($camille);
 
-        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/p/'.$post->getPublicId().'/edit');
         /** @var array{edit_post: array<string, mixed>} $values */
         $values = $crawler->selectButton('Enregistrer les modifications')->form()->getPhpValues();
         $order = $values['edit_post']['order'];
         self::assertIsString($order);
         $values['edit_post']['order'] = $order.',n-0';
         $values['edit_post']['crosspostInstagram'] = '1';
-        $this->client->request('POST', '/p/'.$post->getPublicId().'/modifier', $values, ['edit_post' => ['media' => [$this->mp4()]]]);
+        $this->client->request('POST', '/p/'.$post->getPublicId().'/edit', $values, ['edit_post' => ['media' => [$this->mp4()]]]);
         self::assertResponseRedirects('/p/'.$post->getPublicId());
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flash.success', 'Envoi vers Instagram dès que la vidéo sera prête.');
@@ -473,7 +473,7 @@ final class InstagramTest extends AppWebTestCase
     public function testAPhotoGoesToInstagramAsJpegWithinTheAcceptedProportions(): void
     {
         $this->login($this->connected('camille'));
-        $crawler = $this->client->request('GET', '/publier');
+        $crawler = $this->client->request('GET', '/compose');
         $form = $crawler->selectButton('Publier')->form();
         $values = $form->getPhpValues();
         self::assertIsArray($values['compose_post'] ?? null);
@@ -481,7 +481,7 @@ final class InstagramTest extends AppWebTestCase
         $values['compose_post']['altTexts'] = ['Soleil sur la mer'];
         $values['compose_post']['crosspostInstagram'] = '1';
         // Photo très verticale (2:5) : complétée de bandes jusqu'à 4:5, sans recadrage.
-        $this->client->request('POST', '/publier', $values, ['compose_post' => ['media' => [$this->jpeg(400, 1000)]]]);
+        $this->client->request('POST', '/compose', $values, ['compose_post' => ['media' => [$this->jpeg(400, 1000)]]]);
         self::assertResponseRedirects();
         $post = $this->lastPost();
 
@@ -508,7 +508,7 @@ final class InstagramTest extends AppWebTestCase
         // Sans la case : rien n'est envoyé.
         $values['compose_post']['crosspostInstagram'] = '0';
         unset($values['compose_post']['crosspostInstagram']);
-        $this->client->request('POST', '/publier', $values, ['compose_post' => ['media' => [$this->jpeg()]]]);
+        $this->client->request('POST', '/compose', $values, ['compose_post' => ['media' => [$this->jpeg()]]]);
         self::assertCount(1, FakeInstagram::publishedContainers());
     }
 
@@ -561,7 +561,7 @@ final class InstagramTest extends AppWebTestCase
 
         // L'auteur voit que la story est en ligne sur Instagram : dans « Mes stories » et dans la visionneuse.
         $this->login($this->reloadUser($camille));
-        $this->client->request('GET', '/stories/mes-stories');
+        $this->client->request('GET', '/stories/mine');
         self::assertSelectorTextContains('#story-'.$story->getPublicId().' .crosspost-status', 'Publiée sur Instagram');
         self::assertSelectorExists('#story-'.$story->getPublicId().' .crosspost-status a[href^="https://www.instagram.com/"]');
         self::assertSelectorTextNotContains('#story-'.$story->getPublicId().' .crosspost-status', 'si vous la supprimez ici', 'Pas de suppression liée pour une story.');
@@ -618,7 +618,7 @@ final class InstagramTest extends AppWebTestCase
 
         // Un autre compte ne peut pas relancer l'envoi.
         $this->login($this->register('hugo'));
-        $this->client->request('POST', '/instagram/envois/'.$crosspost->getId()->toRfc4122().'/reessayer', ['_token' => 'x']);
+        $this->client->request('POST', '/instagram/crossposts/'.$crosspost->getId()->toRfc4122().'/retry', ['_token' => 'x']);
         self::assertResponseStatusCodeSame(404);
     }
 
@@ -630,9 +630,9 @@ final class InstagramTest extends AppWebTestCase
         self::assertSame(CrosspostStatus::Failed, $crosspost->getStatus());
         self::assertStringContainsString('reconnectez Instagram', (string) $crosspost->getError());
 
-        $this->client->request('GET', '/reglages/instagram');
+        $this->client->request('GET', '/settings/instagram');
         self::assertSelectorTextContains('.zip', 'À reconnecter');
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertSelectorNotExists('[data-controller="crosspost"]', 'Plus de case tant qu’Instagram n’est pas reconnecté.');
     }
 
@@ -654,7 +654,7 @@ final class InstagramTest extends AppWebTestCase
     {
         $this->register('alice');
         $this->login($this->register('hugo', publisher: false));
-        $this->client->request('GET', '/reglages/instagram');
+        $this->client->request('GET', '/settings/instagram');
         self::assertResponseStatusCodeSame(403);
     }
 

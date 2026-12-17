@@ -27,7 +27,7 @@ final class SocialTest extends AppWebTestCase
         self::assertResponseIsSuccessful();
         // Lien d'une publication non visible : la connexion, puis retour à la publication.
         $this->client->request('GET', '/p/'.$followers->getPublicId());
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/login');
         $this->client->request('GET', '/p/'.$followers->getPublicId(), server: ['HTTP_ACCEPT' => 'application/activity+json']);
         self::assertResponseStatusCodeSame(404, 'Le fédivers ne reçoit pas de redirection vers la connexion.');
         $this->client->request('GET', '/local');
@@ -60,7 +60,7 @@ final class SocialTest extends AppWebTestCase
         $post = $this->publish($camille->getAccount(), 'Réservée à moi', Visibility::Private);
 
         $this->client->request('GET', '/p/'.$post->getPublicId());
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/login');
         $crawler = $this->client->followRedirect();
         $this->client->submit($crawler->selectButton('Se connecter')->form(['identifier' => 'camille', 'password' => 'mot-de-passe-solide']));
 
@@ -76,17 +76,17 @@ final class SocialTest extends AppWebTestCase
         $this->login($this->register('hugo'));
 
         $crawler = $this->client->request('GET', '/p/'.$post->getPublicId());
-        $token = $crawler->filter('form[action$="/aimer"] input[name="_token"]')->attr('value');
+        $token = $crawler->filter('form[action$="/like"] input[name="_token"]')->attr('value');
 
-        $this->client->request('POST', '/p/'.$post->getPublicId().'/aimer', ['_token' => $token], server: ['HTTP_ACCEPT' => 'text/vnd.turbo-stream.html']);
+        $this->client->request('POST', '/p/'.$post->getPublicId().'/like', ['_token' => $token], server: ['HTTP_ACCEPT' => 'text/vnd.turbo-stream.html']);
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('<turbo-stream action="replace"', (string) $this->client->getResponse()->getContent());
         self::assertStringContainsString('1 J’aime', (string) $this->client->getResponse()->getContent());
 
-        $this->client->request('POST', '/p/'.$post->getPublicId().'/aimer', ['_token' => $token, 'source' => 'double-tap'], server: ['HTTP_ACCEPT' => 'text/vnd.turbo-stream.html']);
+        $this->client->request('POST', '/p/'.$post->getPublicId().'/like', ['_token' => $token, 'source' => 'double-tap'], server: ['HTTP_ACCEPT' => 'text/vnd.turbo-stream.html']);
         self::assertStringContainsString('1 J’aime', (string) $this->client->getResponse()->getContent(), 'Un double tap n’annule jamais un like.');
 
-        $this->client->request('POST', '/p/'.$post->getPublicId().'/aimer', ['_token' => $token]);
+        $this->client->request('POST', '/p/'.$post->getPublicId().'/like', ['_token' => $token]);
         self::assertResponseRedirects();
         self::assertSame(0, $this->reload($post)->getLikesCount());
     }
@@ -131,7 +131,7 @@ final class SocialTest extends AppWebTestCase
         $this->login($this->register('jules'));
         $this->client->request('GET', '/p/'.$post->getPublicId());
         self::assertSelectorNotExists('#comment-'.$byHugo->getPublicId().' form');
-        $this->client->request('POST', '/c/'.$byHugo->getPublicId().'/supprimer', ['_token' => 'x']);
+        $this->client->request('POST', '/c/'.$byHugo->getPublicId().'/delete', ['_token' => 'x']);
         self::assertResponseStatusCodeSame(403);
 
         // L'auteur du commentaire.
@@ -158,12 +158,12 @@ final class SocialTest extends AppWebTestCase
         $this->client->request('GET', '/local');
         self::assertSelectorExists('article.post .pmenu [data-controller="share-trigger"]');
         self::assertSelectorExists('article.post .acts [data-controller="share-trigger"][data-share-trigger-url-value="http://localhost/p/'.$post->getPublicId().'"]');
-        self::assertSelectorNotExists('article.post .pmenu a[href$="/modifier"]');
+        self::assertSelectorNotExists('article.post .pmenu a[href$="/edit"]');
 
         $this->login($camille);
         $crawler = $this->client->request('GET', '/local');
-        self::assertSelectorExists('article.post .pmenu a[href="/p/'.$post->getPublicId().'/modifier"]');
-        $form = $crawler->filter('article.post .pmenu form[action$="/supprimer"]')->form();
+        self::assertSelectorExists('article.post .pmenu a[href="/p/'.$post->getPublicId().'/edit"]');
+        $form = $crawler->filter('article.post .pmenu form[action$="/delete"]')->form();
         $this->client->request('POST', $form->getUri(), $form->getPhpValues(), server: ['HTTP_REFERER' => 'http://localhost/local']);
         self::assertResponseRedirects('http://localhost/local', message: 'Supprimée depuis le fil : on reste sur le fil.');
     }

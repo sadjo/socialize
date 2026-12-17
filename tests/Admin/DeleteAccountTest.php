@@ -54,10 +54,10 @@ final class DeleteAccountTest extends AppWebTestCase
         $admin->promoteToAdmin();
         self::getContainer()->get('doctrine')->getManager()->flush();
         $this->login($admin);
-        $crawler = $this->client->request('GET', '/admin/comptes');
-        self::assertSelectorNotExists('form[action="/admin/comptes/'.$admin->getId()->toRfc4122().'/supprimer"]', 'Pas de suppression de son propre compte.');
-        $this->client->submit($crawler->filter('form[action="/admin/comptes/'.$camille->getId()->toRfc4122().'/supprimer"]')->form());
-        self::assertResponseRedirects('/admin/comptes');
+        $crawler = $this->client->request('GET', '/admin/accounts');
+        self::assertSelectorNotExists('form[action="/admin/accounts/'.$admin->getId()->toRfc4122().'/delete"]', 'Pas de suppression de son propre compte.');
+        $this->client->submit($crawler->filter('form[action="/admin/accounts/'.$camille->getId()->toRfc4122().'/delete"]')->form());
+        self::assertResponseRedirects('/admin/accounts');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flashes', 'Compte @camille supprimé');
 
@@ -72,7 +72,7 @@ final class DeleteAccountTest extends AppWebTestCase
         self::assertSame(0, $other->getCommentsCount());
 
         // Son propre compte : refusé.
-        $this->client->request('POST', '/admin/comptes/'.$admin->getId()->toRfc4122().'/supprimer');
+        $this->client->request('POST', '/admin/accounts/'.$admin->getId()->toRfc4122().'/delete');
         self::assertResponseStatusCodeSame(403, 'Sans jeton valide.');
         self::assertInstanceOf(User::class, self::getContainer()->get(UserRepository::class)->findOneByEmail('admin@exemple.test'));
     }
@@ -100,16 +100,16 @@ final class DeleteAccountTest extends AppWebTestCase
     {
         $this->connect();
         $user = $this->mastodonUser();
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
         $this->connect();
 
         $admin = $this->register('admin');
         $admin->promoteToAdmin();
         self::getContainer()->get('doctrine')->getManager()->flush();
         $this->login($admin);
-        $crawler = $this->client->request('GET', '/admin/comptes');
-        $this->client->submit($crawler->filter('form[action="/admin/comptes-mastodon/'.$user->getId()->toRfc4122().'/supprimer"]')->form());
-        self::assertResponseRedirects('/admin/comptes');
+        $crawler = $this->client->request('GET', '/admin/accounts');
+        $this->client->submit($crawler->filter('form[action="/admin/mastodon-accounts/'.$user->getId()->toRfc4122().'/delete"]')->form());
+        self::assertResponseRedirects('/admin/accounts');
         self::assertCount(2, FakeMastodon::requestsTo('POST', '/oauth/revoke'), 'Jeton révoqué (après la déconnexion du début, puis par la suppression).');
         self::getContainer()->get('doctrine')->getManager()->clear();
         self::assertSame([], self::getContainer()->get(MastodonUserRepository::class)->findAll());

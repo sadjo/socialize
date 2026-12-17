@@ -40,7 +40,7 @@ final class LinkPreviewTest extends AppWebTestCase
         self::assertSelectorTextContains($card.' .lpv-t b', 'Un article à lire');
 
         // Onglet Textes du profil : le lien sur une ligne.
-        $this->client->request('GET', '/@camille/textes');
+        $this->client->request('GET', '/@camille/texts');
         self::assertSelectorTextContains('a.tcard .lpv-chip', 'Le Journal · Un article à lire');
 
         // Publication supprimée : son image d'aperçu aussi.

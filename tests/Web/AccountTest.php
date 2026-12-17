@@ -11,7 +11,7 @@ final class AccountTest extends AppWebTestCase
 {
     public function testTheFirstAccountBecomesAdministrator(): void
     {
-        $this->client->request('GET', '/inscription');
+        $this->client->request('GET', '/signup');
         self::assertSelectorTextContains('.note', 'première personne');
 
         $this->client->submitForm('Créer mon compte', [
@@ -22,7 +22,7 @@ final class AccountTest extends AppWebTestCase
             'registration[password][second]' => 'un-mot-de-passe-long',
         ]);
 
-        self::assertResponseRedirects('/publier');
+        self::assertResponseRedirects('/compose');
         $user = self::getContainer()->get(UserRepository::class)->findOneByEmail('camille@exemple.test');
         self::assertNotNull($user);
         self::assertTrue($user->isAdmin());
@@ -37,7 +37,7 @@ final class AccountTest extends AppWebTestCase
     {
         $this->register('camille');
 
-        $this->client->request('GET', '/inscription');
+        $this->client->request('GET', '/signup');
 
         self::assertResponseStatusCodeSame(403);
         self::assertSelectorTextContains('h1', 'Inscriptions sur invitation');
@@ -49,7 +49,7 @@ final class AccountTest extends AppWebTestCase
         try {
             self::ensureKernelShutdown();
             $client = self::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'fr-FR']);
-            $client->request('GET', '/inscription');
+            $client->request('GET', '/signup');
 
             self::assertResponseStatusCodeSame(403);
             self::assertSelectorTextContains('h1', 'Inscriptions fermées');
@@ -60,7 +60,7 @@ final class AccountTest extends AppWebTestCase
 
     public function testRegistrationRejectsAnInvalidUsername(): void
     {
-        $this->client->request('GET', '/inscription');
+        $this->client->request('GET', '/signup');
         $this->client->submitForm('Créer mon compte', [
             'registration[email]' => 'camille@exemple.test',
             'registration[username]' => 'Camille Roux!',
@@ -76,7 +76,7 @@ final class AccountTest extends AppWebTestCase
     {
         $this->register('camille', 'camille@exemple.test', 'un-mot-de-passe-long');
 
-        $this->client->request('GET', '/connexion');
+        $this->client->request('GET', '/login');
         $this->client->submitForm('Se connecter', ['identifier' => 'camille@exemple.test', 'password' => 'un-mot-de-passe-long']);
 
         self::assertResponseRedirects('/');
@@ -98,8 +98,8 @@ final class AccountTest extends AppWebTestCase
         $this->register('camille', 'camille@exemple.test', 'un-mot-de-passe-long');
 
         foreach (['camille', '@Camille'] as $identifier) {
-            $this->client->request('GET', '/deconnexion');
-            $this->client->request('GET', '/connexion');
+            $this->client->request('GET', '/logout');
+            $this->client->request('GET', '/login');
             $this->client->submitForm('Se connecter', ['identifier' => $identifier, 'password' => 'un-mot-de-passe-long']);
 
             self::assertResponseRedirects('/', message: $identifier);
@@ -110,7 +110,7 @@ final class AccountTest extends AppWebTestCase
     {
         $this->register('camille', 'camille@exemple.test');
 
-        $this->client->request('GET', '/connexion');
+        $this->client->request('GET', '/login');
         $this->client->submitForm('Se connecter', ['identifier' => 'camille@exemple.test', 'password' => 'mauvais']);
         $this->client->followRedirect();
 
@@ -119,23 +119,23 @@ final class AccountTest extends AppWebTestCase
 
     public function testComposeRequiresALoggedInAccount(): void
     {
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
 
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/login');
     }
 
     public function testTheProfileCanBeEdited(): void
     {
         $this->login($this->register('camille'));
 
-        $this->client->request('GET', '/reglages');
+        $this->client->request('GET', '/settings');
         $this->client->submitForm('Enregistrer', [
             'profile_settings[displayName]' => 'Camille R.',
             'profile_settings[bio]' => 'Photographe entre mer et montagne. #normandie',
             'profile_settings[avatar]' => $this->jpeg(600, 600, 'avatar.jpg'),
         ]);
 
-        self::assertResponseRedirects('/reglages');
+        self::assertResponseRedirects('/settings');
         $this->client->request('GET', '/@camille');
         self::assertSelectorTextContains('.prof-names h1', 'Camille R.');
         self::assertSelectorExists('.bio .tag');

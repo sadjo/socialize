@@ -63,16 +63,16 @@ final class TextPostTest extends AppWebTestCase
         }
 
         $crawler = $this->client->request('GET', '/@camille');
-        self::assertSelectorExists('.ptabs a.on[href="/@camille/textes"][aria-current="page"]', 'Plus de textes que de photos : onglet Textes.');
+        self::assertSelectorExists('.ptabs a.on[href="/@camille/texts"][aria-current="page"]', 'Plus de textes que de photos : onglet Textes.');
         self::assertSelectorTextContains('.ptabs a[href="/@camille/photos"] .n', '1');
-        self::assertSelectorTextContains('.ptabs a[href="/@camille/textes"] .n', '26');
+        self::assertSelectorTextContains('.ptabs a[href="/@camille/texts"] .n', '26');
         self::assertSelectorTextContains('.stats', '27 publications');
         self::assertCount(24, $crawler->filter('.ptexts[data-controller="infinite-list"] > a.tcard'));
         self::assertSelectorNotExists('.grid3');
 
         // Suite de l'onglet Textes, en flux Turbo.
         $next = (string) $crawler->filter('.ptexts > #texts-more a')->attr('href');
-        self::assertStringStartsWith('/@camille/textes?apres=', $next);
+        self::assertStringStartsWith('/@camille/texts?apres=', $next);
         $this->client->request('GET', $next, server: ['HTTP_ACCEPT' => 'text/vnd.turbo-stream.html', 'HTTP_X_SOCIALIZE_NEXT_PAGE' => '1']);
         self::assertSelectorCount(2, 'turbo-stream[action="before"][target="texts-more"] a.tcard');
 

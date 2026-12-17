@@ -74,7 +74,7 @@ make immich-down   # stop (data kept in the socialize-immich volumes)
 ```
 
 `make immich-seed` prints the server address as seen from the application (`http://host.docker.internal:2283`) and
-a new API key to enter in *Réglages › Immich*.
+a new API key to enter in *Settings › Immich*.
 
 ## Releases
 

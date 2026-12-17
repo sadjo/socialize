@@ -31,7 +31,7 @@ final class MastodonLoginController extends AbstractController
     ) {
     }
 
-    #[Route('/connexion/mastodon', name: 'app_mastodon_login', methods: ['POST'])]
+    #[Route('/login/mastodon', name: 'app_mastodon_login', methods: ['POST'])]
     public function start(Request $request): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('mastodon-login', $request->request->getString('_token'))) {

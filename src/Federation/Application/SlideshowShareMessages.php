@@ -103,6 +103,10 @@ final readonly class SlideshowShareMessages
         return $this->urls->base().$this->router->generate('app_slideshow_play', ['id' => $share->getSlideshow()->getPublicId(), 'cle' => $share->getKey()]);
     }
 
+    /**
+     * Identifiant ActivityPub de la note : il reste celui d'avant le passage des chemins en anglais (v0.9.105), les notes
+     * déjà envoyées et leur suppression y font référence.
+     */
     private function noteId(SlideshowShare $share): string
     {
         return $this->urls->base().'/diaporamas/'.$share->getSlideshow()->getPublicId().'/partages/'.$share->getPublicId();

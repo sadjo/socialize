@@ -88,6 +88,7 @@ Voir [Intégrations › Crosspost Instagram](Integrations-fr#crosspost-vers-inst
 | `SESSION_DIR` | `/data/sessions` dans l'image | Emplacement des sessions ; à garder dans un volume pour qu'une mise à jour ne mette pas fin aux sessions (les formulaires ouverts échoueraient au contrôle de sécurité) |
 | `SQLITE_FOREIGN_KEYS` | `1` | Clés étrangères SQLite (désactivées automatiquement pendant les migrations) |
 | `FEDERATION_ALLOW_PRIVATE_NETWORKS` | `0` | Fédération avec des adresses du réseau privé. **Tests locaux uniquement** |
+| `APP_DEFAULT_LOCALE` | `en` | Langue de l'interface (`en` ou `fr`) quand ni le compte ni le navigateur n'en indiquent une ; aussi celle des e-mails et des notifications des comptes qui n'en ont pas choisi |
 | `APP_VERSION` | étiquette de l'image | Version affichée en bas du menu |
 | `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | Ports publiés par le `compose.yaml` du dépôt |
 

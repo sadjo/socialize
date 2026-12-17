@@ -27,7 +27,7 @@ final class PostLinkTest extends AppWebTestCase
         $original = $this->jpeg(200, 250);
         $bytes = (string) file_get_contents($original->getPathname());
         $post = $this->publish($camille->getAccount(), 'Pique-nique en famille', Visibility::Private, $original);
-        $links = '/p/'.$post->getPublicId().'/liens';
+        $links = '/p/'.$post->getPublicId().'/links';
 
         // Menu de l'autrice : « Partager par lien… ».
         $crawler = $this->client->request('GET', '/p/'.$post->getPublicId());
@@ -51,13 +51,13 @@ final class PostLinkTest extends AppWebTestCase
         $crawler = $this->client->followRedirect();
         $link = $this->link();
         self::assertEqualsWithDelta($before->modify('+7 days')->getTimestamp(), $link->getExpiresAt()->getTimestamp(), 60);
-        $address = 'http://localhost/lien/'.$link->getKey();
-        self::assertMatchesRegularExpression('#/lien/[0-9a-f]{32}$#', $address);
+        $address = 'http://localhost/link/'.$link->getKey();
+        self::assertMatchesRegularExpression('#/link/[0-9a-f]{32}$#', $address);
         self::assertSame($address, $crawler->filter('.post-links input.post-link-url')->attr('value'));
         self::assertStringContainsString('0 visite', $crawler->filter('.post-links')->text());
 
         // L'autrice ouvre son lien : pas de visite comptée, « Voir dans Socialize ».
-        $crawler = $this->client->request('GET', '/lien/'.$link->getKey());
+        $crawler = $this->client->request('GET', '/link/'.$link->getKey());
         self::assertResponseIsSuccessful();
         self::assertSelectorExists(\sprintf('a.btn.pri[href="/p/%s"]', $post->getPublicId()));
         self::assertSame(0, $this->link()->getViews());
@@ -65,7 +65,7 @@ final class PostLinkTest extends AppWebTestCase
         // Personne sans compte : lecture seule, téléchargement de l'original, et « Voir dans Socialize » qui mène
         // à la connexion.
         $this->client->getCookieJar()->clear();
-        $crawler = $this->client->request('GET', '/lien/'.$link->getKey());
+        $crawler = $this->client->request('GET', '/link/'.$link->getKey());
         self::assertResponseIsSuccessful();
         self::assertSame('noindex, nofollow', $this->client->getResponse()->headers->get('X-Robots-Tag'));
         self::assertSame('no-referrer', $this->client->getResponse()->headers->get('Referrer-Policy'));
@@ -80,18 +80,18 @@ final class PostLinkTest extends AppWebTestCase
         // Aperçu des messageries : titre, légende, première photo en JPEG ; le robot de WhatsApp n'est pas une visite.
         self::assertSame('Publication de Camille', $crawler->filter('meta[property="og:title"]')->attr('content'));
         self::assertSame('Pique-nique en famille', $crawler->filter('meta[property="og:description"]')->attr('content'));
-        self::assertSame('http://localhost/lien/'.$link->getKey(), $crawler->filter('meta[property="og:url"]')->attr('content'));
+        self::assertSame('http://localhost/link/'.$link->getKey(), $crawler->filter('meta[property="og:url"]')->attr('content'));
         $image = (string) $crawler->filter('meta[property="og:image"]')->attr('content');
-        self::assertSame('http://localhost/lien/'.$link->getKey().'/apercu.jpg', $image);
+        self::assertSame('http://localhost/link/'.$link->getKey().'/preview.jpg', $image);
         $this->client->request('GET', $image);
         self::assertResponseIsSuccessful();
         self::assertSame('image/jpeg', $this->client->getResponse()->headers->get('Content-Type'));
         self::assertStringStartsWith("\xFF\xD8", $this->client->getInternalResponse()->getContent());
-        $this->client->request('GET', '/lien/'.$link->getKey(), server: ['HTTP_USER_AGENT' => 'WhatsApp/2.23.20.0 A']);
+        $this->client->request('GET', '/link/'.$link->getKey(), server: ['HTTP_USER_AGENT' => 'WhatsApp/2.23.20.0 A']);
         self::assertResponseIsSuccessful();
-        $this->client->request('GET', '/lien/'.$link->getKey(), server: ['HTTP_USER_AGENT' => 'facebookexternalhit/1.1 Facebot Twitterbot/1.0']);
+        $this->client->request('GET', '/link/'.$link->getKey(), server: ['HTTP_USER_AGENT' => 'facebookexternalhit/1.1 Facebot Twitterbot/1.0']);
         self::assertSame(1, $this->link()->getViews(), 'Aperçus WhatsApp et iMessage : pas de visite.');
-        $download = (string) $crawler->filter(\sprintf('a[href="/lien/%s/original/0"]', $link->getKey()))->attr('href');
+        $download = (string) $crawler->filter(\sprintf('a[href="/link/%s/original/0"]', $link->getKey()))->attr('href');
         self::assertNotSame('', $download);
         $this->client->request('GET', $download);
         self::assertResponseIsSuccessful();
@@ -100,21 +100,21 @@ final class PostLinkTest extends AppWebTestCase
         self::assertStringContainsString('socialize-'.$post->getPublicId().'-1.jpg', $disposition);
         self::assertSame('image/jpeg', $this->client->getResponse()->headers->get('Content-Type'));
         self::assertSame($bytes, $this->client->getInternalResponse()->getContent(), 'Le fichier d’origine.');
-        $this->client->request('GET', '/lien/'.$link->getKey().'/original/1');
+        $this->client->request('GET', '/link/'.$link->getKey().'/original/1');
         self::assertResponseStatusCodeSame(404);
         $this->client->request('GET', '/p/'.$post->getPublicId());
-        self::assertResponseRedirects('/connexion', null, 'Publication privée : la connexion d’abord.');
-        $this->client->request('GET', '/lien/'.str_repeat('0', 32));
+        self::assertResponseRedirects('/login', null, 'Publication privée : la connexion d’abord.');
+        $this->client->request('GET', '/link/'.str_repeat('0', 32));
         self::assertResponseStatusCodeSame(404);
 
         // Un autre compte : ni la gestion des liens, ni « Voir dans Socialize » (il ne peut pas la voir).
         $this->login($this->register('leo'));
-        $crawler = $this->client->request('GET', '/lien/'.$link->getKey());
+        $crawler = $this->client->request('GET', '/link/'.$link->getKey());
         self::assertResponseIsSuccessful();
         self::assertCount(0, $crawler->filter('.link-page a.btn.pri'));
         $this->client->request('GET', $links);
         self::assertResponseStatusCodeSame(404);
-        $this->client->request('POST', '/p/'.$post->getPublicId().'/liens/'.$link->getPublicId().'/revoquer');
+        $this->client->request('POST', '/p/'.$post->getPublicId().'/links/'.$link->getPublicId().'/revoke');
         self::assertResponseStatusCodeSame(404);
 
         // Révoqué : le lien ne s'ouvre plus.
@@ -123,7 +123,7 @@ final class PostLinkTest extends AppWebTestCase
         $this->client->submit($crawler->filter('.post-links form')->selectButton('Révoquer')->form());
         self::assertResponseRedirects($links);
         self::assertSame([], $this->repository()->findAll());
-        $this->client->request('GET', '/lien/'.$link->getKey());
+        $this->client->request('GET', '/link/'.$link->getKey());
         self::assertResponseStatusCodeSame(404);
     }
 
@@ -131,13 +131,13 @@ final class PostLinkTest extends AppWebTestCase
     {
         $camille = $this->login($this->register('camille'));
         $post = $this->publish($camille->getAccount(), 'Plage');
-        $this->client->submit($this->client->request('GET', '/p/'.$post->getPublicId().'/liens')->selectButton('Créer le lien')->form(['post_link[days]' => '1']));
+        $this->client->submit($this->client->request('GET', '/p/'.$post->getPublicId().'/links')->selectButton('Créer le lien')->form(['post_link[days]' => '1']));
         $link = $this->link();
         $key = $link->getKey();
 
         // Publication publique : un visiteur qui touche « Voir dans Socialize » la voit directement.
         $this->client->getCookieJar()->clear();
-        $this->client->request('GET', '/lien/'.$key);
+        $this->client->request('GET', '/link/'.$key);
         self::assertSelectorExists(\sprintf('a.btn.pri[href="/p/%s"]', $post->getPublicId()));
         $this->client->request('GET', '/p/'.$post->getPublicId());
         self::assertResponseIsSuccessful();
@@ -145,9 +145,9 @@ final class PostLinkTest extends AppWebTestCase
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $em->createQuery('UPDATE '.PostLink::class.' l SET l.expiresAt = :past')->setParameter('past', new \DateTimeImmutable('-1 minute'))->execute();
         $em->clear();
-        $this->client->request('GET', '/lien/'.$key.'/apercu.jpg');
+        $this->client->request('GET', '/link/'.$key.'/preview.jpg');
         self::assertResponseStatusCodeSame(404, 'Plus d’aperçu non plus.');
-        $this->client->request('GET', '/lien/'.$key);
+        $this->client->request('GET', '/link/'.$key);
         self::assertResponseStatusCodeSame(404);
         self::assertStringContainsString('expiré', (string) $this->client->getResponse()->getContent());
 
@@ -159,16 +159,16 @@ final class PostLinkTest extends AppWebTestCase
     {
         $camille = $this->login($this->register('camille'));
         $post = $this->publish($camille->getAccount(), 'Montagne');
-        $form = $this->client->request('GET', '/p/'.$post->getPublicId().'/liens')->selectButton('Créer le lien')->form();
+        $form = $this->client->request('GET', '/p/'.$post->getPublicId().'/links')->selectButton('Créer le lien')->form();
         $this->client->submit($form);
         $key = $this->link()->getKey();
 
         $crawler = $this->client->request('GET', '/p/'.$post->getPublicId());
         $this->client->submit($crawler->filter('.pmenu')->selectButton('Archiver')->form());
-        $this->client->request('GET', '/lien/'.$key);
+        $this->client->request('GET', '/link/'.$key);
         self::assertResponseStatusCodeSame(404);
         $crawler = $this->client->request('GET', '/p/'.$post->getPublicId());
-        self::assertCount(0, $crawler->filter('.pmenu a[href$="/liens"]'), 'Archivée : pas de partage par lien.');
+        self::assertCount(0, $crawler->filter('.pmenu a[href$="/links"]'), 'Archivée : pas de partage par lien.');
 
         $this->client->submit($crawler->filter('.pmenu')->selectButton('Supprimer')->form());
         self::assertSame([], $this->repository()->findAll());

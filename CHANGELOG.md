@@ -7,6 +7,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.105] - 2026-12-18
+
+### Added
+
+- Languages: the whole interface is available in English and French. It follows the browser's language, or the
+  choice made with the EN / FR switch at the bottom of the menu, on the sign-in screen or in *Settings › Appearance*,
+  saved on the account (Mastodon sign-ins included) and in a cookie for visitors. E-mails and notifications are sent
+  in the recipient's language; dates, the built-in guide and number formats follow the language.
+  `APP_DEFAULT_LOCALE` sets the instance language (English by default)
+
+### Changed
+
+- Page addresses are in English (`/compose`, `/settings`, `/stories/new`, `/slideshows`, `/login`…); the former
+  French addresses permanently redirect to them, so links already shared keep working. Federation addresses and
+  OAuth callbacks are unchanged
+
+### Documentation
+
+- Screenshots and demo video in English; the English user guide and wiki pages name the English interface labels
+  (README, website, docs)
+
 ## [0.9.104] - 2026-12-17
 
 ### Fixed

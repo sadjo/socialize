@@ -12,7 +12,7 @@ its rights, or to the profile of a Mastodon account signing in for the first tim
 
 ## On this device
 
-*Notifications › Sur cet appareil* turns on notifications on the phone or computer (on iPhone and iPad, after
+*Notifications › On this device* turns on notifications on the phone or computer (on iPhone and iPad, after
 [installing the app](premiers-pas.md#installing-the-app)). Each type can be switched off:
 
 - new posts and new stories of the accounts you follow;
@@ -21,7 +21,7 @@ its rights, or to the profile of a Mastodon account signing in for the first tim
 - follow requests to approve;
 - slideshows shared with you.
 
-The choice applies to every enabled device; *Désactiver* stops them on this one.
+The choice applies to every enabled device; *Turn off* stops them on this one.
 
 Signed in with a Mastodon account, you get these device notifications too: the ones born here (the local accounts you
 follow, their likes, comments and mentions…), as long as you stay signed in. Those of your Mastodon server are still

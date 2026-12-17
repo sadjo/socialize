@@ -42,7 +42,7 @@ final class SynologyPhotosController extends AbstractController
     ) {
     }
 
-    #[Route('/reglages/synology-photos', name: 'app_settings_synology_photos', methods: ['GET', 'POST'])]
+    #[Route('/settings/synology-photos', name: 'app_settings_synology_photos', methods: ['GET', 'POST'])]
     public function settings(Request $request, TranslatorInterface $translator): Response
     {
         $account = $this->currentAccount->require();
@@ -75,7 +75,7 @@ final class SynologyPhotosController extends AbstractController
         return $this->render('settings/synology_photos.html.twig', ['form' => $form, 'connection' => $connection, 'account' => $account]);
     }
 
-    #[Route('/reglages/synology-photos/deconnecter', name: 'app_settings_synology_photos_disconnect', methods: ['POST'])]
+    #[Route('/settings/synology-photos/disconnect', name: 'app_settings_synology_photos_disconnect', methods: ['POST'])]
     public function disconnect(Request $request): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('synology-photos-disconnect', $request->request->getString('_token'))) {
@@ -90,7 +90,7 @@ final class SynologyPhotosController extends AbstractController
     /**
      * Une page d'un espace (ou d'un album), pour la source Synology Photos de la création d'une publication ou d'une story.
      */
-    #[Route('/synology-photos/phototheque', name: 'app_synology_photos_library', methods: ['GET'])]
+    #[Route('/synology-photos/library', name: 'app_synology_photos_library', methods: ['GET'])]
     #[ReleaseSession]
     public function library(Request $request): Response
     {
@@ -134,7 +134,7 @@ final class SynologyPhotosController extends AbstractController
     /**
      * Vignette d'un média, relayée par le serveur : la session DSM ne quitte jamais Socialize.
      */
-    #[Route('/synology-photos/apercu/{space}/{cacheKey}', name: 'app_synology_photos_thumbnail', requirements: ['space' => '[pt]', 'cacheKey' => '\d{1,18}_\d{1,18}'], methods: ['GET'])]
+    #[Route('/synology-photos/preview/{space}/{cacheKey}', name: 'app_synology_photos_thumbnail', requirements: ['space' => '[pt]', 'cacheKey' => '\d{1,18}_\d{1,18}'], methods: ['GET'])]
     #[ReleaseSession]
     public function thumbnail(string $space, string $cacheKey): StreamedResponse
     {
@@ -144,7 +144,7 @@ final class SynologyPhotosController extends AbstractController
     /**
      * Image en grand d'un média, pour l'aperçu de la création.
      */
-    #[Route('/synology-photos/grand/{space}/{cacheKey}', name: 'app_synology_photos_preview', requirements: ['space' => '[pt]', 'cacheKey' => '\d{1,18}_\d{1,18}'], methods: ['GET'])]
+    #[Route('/synology-photos/large/{space}/{cacheKey}', name: 'app_synology_photos_preview', requirements: ['space' => '[pt]', 'cacheKey' => '\d{1,18}_\d{1,18}'], methods: ['GET'])]
     #[ReleaseSession]
     public function preview(string $space, string $cacheKey): StreamedResponse
     {

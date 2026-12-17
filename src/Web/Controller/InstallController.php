@@ -17,7 +17,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
  */
 final class InstallController extends AbstractController
 {
-    #[Route('/installer', name: 'app_install', methods: ['GET'])]
+    #[Route('/install', name: 'app_install', methods: ['GET'])]
     public function index(): Response
     {
         return $this->render($this->getUser() instanceof UserInterface ? 'install/index.html.twig' : 'install/visitor.html.twig');

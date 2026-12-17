@@ -81,7 +81,7 @@ final class InstanceAboutTest extends AppWebTestCase
         $this->client->request('POST', '/admin/instance/image', ['_token' => 'faux'], ['image' => $this->jpeg(100, 100)]);
         self::assertResponseStatusCodeSame(403);
 
-        $this->client->request('POST', '/admin/instance/apercu', ['_token' => $token, 'body' => "- **un**\n- deux"]);
+        $this->client->request('POST', '/admin/instance/preview', ['_token' => $token, 'body' => "- **un**\n- deux"]);
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('<li><strong>un</strong></li>', (string) $this->client->getResponse()->getContent());
     }
@@ -90,7 +90,7 @@ final class InstanceAboutTest extends AppWebTestCase
     {
         $this->register('admin');
         $this->login($this->register('hugo'));
-        foreach ([['GET', '/admin/instance'], ['POST', '/admin/instance/image'], ['POST', '/admin/instance/apercu']] as [$method, $url]) {
+        foreach ([['GET', '/admin/instance'], ['POST', '/admin/instance/image'], ['POST', '/admin/instance/preview']] as [$method, $url]) {
             $this->client->request($method, $url);
             self::assertResponseStatusCodeSame(403, $url);
         }

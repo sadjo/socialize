@@ -21,7 +21,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class RegistrationController extends AbstractController
 {
-    #[Route('/inscription', name: 'app_register', methods: ['GET', 'POST'])]
+    #[Route('/signup', name: 'app_register', methods: ['GET', 'POST'])]
     public function register(Request $request, RegistrationPolicy $policy, RegisterAccount $registerAccount, Security $security, EventDispatcherInterface $events): Response
     {
         if ($this->getUser() instanceof \Symfony\Component\Security\Core\User\UserInterface) {

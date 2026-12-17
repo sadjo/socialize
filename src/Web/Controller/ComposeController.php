@@ -31,7 +31,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(User::ROLE_PUBLISHER, message: 'Votre compte n’a pas le droit de publier.')]
 final class ComposeController extends AbstractController
 {
-    #[Route('/publier', name: 'app_compose', methods: ['GET', 'POST'])]
+    #[Route('/compose', name: 'app_compose', methods: ['GET', 'POST'])]
     public function __invoke(Request $request, LibraryPublisher $publisher, CurrentAccount $currentAccount, ComposeSources $sources, MusicLibrary $music, AudienceGroups $groups, InstagramConnections $instagram, PostSlideshows $slideshows): Response
     {
         $instagramConnection = $instagram->usable($currentAccount->require());

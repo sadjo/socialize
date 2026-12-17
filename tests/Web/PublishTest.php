@@ -21,7 +21,7 @@ final class PublishTest extends AppWebTestCase
     {
         $this->login($this->register('camille'));
 
-        $crawler = $this->client->request('GET', '/publier');
+        $crawler = $this->client->request('GET', '/compose');
         /** @var array{compose_post: array<string, mixed>} $values */
         $values = $crawler->selectButton('Publier')->form()->getPhpValues();
         $values['compose_post']['caption'] = 'Dernière baignade #normandie avec @hugo';
@@ -29,7 +29,7 @@ final class PublishTest extends AppWebTestCase
         $values['compose_post']['visibility'] = 'public';
         $values['compose_post']['altTexts'] = ['Falaise au coucher du soleil', 'Plage de galets'];
 
-        $this->client->request('POST', '/publier', $values, ['compose_post' => ['media' => [$this->jpeg(), $this->jpeg(1200, 800)]]]);
+        $this->client->request('POST', '/compose', $values, ['compose_post' => ['media' => [$this->jpeg(), $this->jpeg(1200, 800)]]]);
 
         self::assertResponseRedirects();
         $post = $this->onlyPost();
@@ -71,7 +71,7 @@ final class PublishTest extends AppWebTestCase
     {
         $this->login($this->register('camille'));
 
-        foreach (['/publier' => 'compose_post_media', '/stories/nouvelle' => 'compose_story_media'] as $url => $id) {
+        foreach (['/compose' => 'compose_post_media', '/stories/new' => 'compose_story_media'] as $url => $id) {
             $this->client->request('GET', $url);
             self::assertSelectorExists('form[data-controller~="compose"]');
             self::assertSelectorExists('form[data-turbo-action="replace"]', 'La page publiée remplace le formulaire : « Retour » ne ramène pas au formulaire envoyé.');
@@ -81,10 +81,10 @@ final class PublishTest extends AppWebTestCase
             }
         }
         // Publication : légende et compteur ; story : l'éditeur de textes suit les médias choisis.
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertSelectorExists('[data-compose-target="caption"]');
         self::assertSelectorExists('[data-compose-target="counter"]');
-        $this->client->request('GET', '/stories/nouvelle');
+        $this->client->request('GET', '/stories/new');
         self::assertSelectorExists('form[data-controller="compose story-editor"][data-action~="compose:changed->story-editor#media"]');
         foreach (['field', 'editor', 'stage', 'layers', 'launch', 'textbar', 'music'] as $target) {
             self::assertSelectorExists(\sprintf('[data-story-editor-target="%s"]', $target));
@@ -95,7 +95,7 @@ final class PublishTest extends AppWebTestCase
     {
         $this->login($this->register('camille'));
 
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertSelectorExists('.kind-tabs a.on[href="?type=medias"]');
         $this->client->submitForm('Publier', ['compose_post[caption]' => 'Sans photo']);
 
@@ -110,7 +110,7 @@ final class PublishTest extends AppWebTestCase
     {
         $this->login($this->register('camille'));
 
-        $this->client->request('GET', '/publier?type=texte');
+        $this->client->request('GET', '/compose?type=texte');
         self::assertSelectorExists('.compose.compose-text .kind-tabs a.on[href="?type=texte"][aria-selected="true"]');
         self::assertSelectorExists('section.picker[data-compose-target="mediaOnly"][hidden]');
         self::assertSelectorTextContains('label[for="compose_post_caption"]', 'Votre texte');
@@ -120,7 +120,7 @@ final class PublishTest extends AppWebTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('.field-errors', 'Écrivez un texte ou ajoutez une photo ou une vidéo.');
 
-        $this->client->request('GET', '/publier?type=texte');
+        $this->client->request('GET', '/compose?type=texte');
         $this->client->submitForm('Publier', ['compose_post[caption]' => "Premier texte\nsur deux lignes"]);
         $post = $this->onlyPost();
         self::assertResponseRedirects('/p/'.$post->getPublicId());
@@ -130,16 +130,16 @@ final class PublishTest extends AppWebTestCase
 
         // Le menu « Créer » mène directement à l'onglet Texte.
         $this->client->request('GET', '/');
-        self::assertSelectorExists('#create-menu a[href="/publier?type=texte"]');
+        self::assertSelectorExists('#create-menu a[href="/compose?type=texte"]');
     }
 
     public function testAVideoIsTranscodedInTheBackground(): void
     {
         $this->login($this->register('camille'));
 
-        $crawler = $this->client->request('GET', '/publier');
+        $crawler = $this->client->request('GET', '/compose');
         $values = $crawler->selectButton('Publier')->form()->getPhpValues();
-        $this->client->request('POST', '/publier', $values, ['compose_post' => ['media' => [$this->mp4(sound: false)]]]);
+        $this->client->request('POST', '/compose', $values, ['compose_post' => ['media' => [$this->mp4(sound: false)]]]);
         self::assertResponseRedirects();
 
         $post = $this->onlyPost();
@@ -226,19 +226,19 @@ final class PublishTest extends AppWebTestCase
     public function testOnlyTheAuthorCanDeleteAPublication(): void
     {
         $this->login($this->register('camille'));
-        $crawler = $this->client->request('GET', '/publier');
+        $crawler = $this->client->request('GET', '/compose');
         $values = $crawler->selectButton('Publier')->form()->getPhpValues();
-        $this->client->request('POST', '/publier', $values, ['compose_post' => ['media' => [$this->jpeg()]]]);
+        $this->client->request('POST', '/compose', $values, ['compose_post' => ['media' => [$this->jpeg()]]]);
         $post = $this->onlyPost();
         $originalPath = $post->getMedia()->first() instanceof MediaAttachment ? $post->getMedia()->first()->getOriginalPath() : '';
 
         $this->login($this->register('hugo'));
         $this->client->request('GET', '/p/'.$post->getPublicId());
-        self::assertSelectorNotExists('form[action$="/supprimer"]');
+        self::assertSelectorNotExists('form[action$="/delete"]');
 
         $this->login($this->userOf('camille'));
         $crawler = $this->client->request('GET', '/p/'.$post->getPublicId());
-        $this->client->submit($crawler->filter('form[action$="/supprimer"]')->form());
+        $this->client->submit($crawler->filter('form[action$="/delete"]')->form());
 
         self::assertResponseRedirects('/@camille');
         self::assertSame([], self::getContainer()->get(PostRepository::class)->findAll());

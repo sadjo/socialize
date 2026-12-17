@@ -4,17 +4,17 @@ Socialize installs on your phone's home screen like an app, without any app stor
 the browser bar, and can send you [notifications](notifications.md#on-this-device) (on iPhone and iPad, only once
 installed).
 
-## The Installer l'app menu
+## The Install the app menu
 
-Once logged in, open the **Installer l'app** menu (the phone icon, below *Réglages*):
+Once logged in, open the **Install the app** menu (the phone icon, below *Settings*):
 
 - when your browser can install the app by itself (Chrome or Brave on Android; Chrome, Edge or Brave on a computer),
-  an **Installer maintenant** button appears: tap it, then confirm in the browser's window;
+  an **Install now** button appears: tap it, then confirm in the browser's window;
 - otherwise, the page shows the steps, with pictures. It recognises your phone and browser; you can also pick them:
   first the **phone** (iPhone or iPad, Android), then the **browser** (Safari, Chrome or Brave).
 
-Without being logged in, tap **Installer l'app sur votre téléphone** below the *Connexion* card of the login screen:
-the same help opens full screen, with a **Retour à la connexion** button.
+Without being logged in, tap **Install the app on your phone** below the *Log in* card of the login screen:
+the same help opens full screen, with a **Back to sign in** button.
 
 In the installed app (opened from its icon), the menu and the card no longer appear.
 
@@ -48,15 +48,15 @@ from Safari, as for [Brave on iPhone](#brave-on-iphone).
 Brave on iPhone and iPad doesn't offer *Add to Home Screen* (iOS reserves it for browsers that support it, such as
 Safari and Chrome): install the app from Safari.
 
-1. Copy the Socialize address (the **Copier l'adresse** button of the instructions, or from the address bar).
+1. Copy the Socialize address (the **Copy address** button of the instructions, or from the address bar).
 2. Open **Safari**, touch and hold the address bar, then tap **Paste and Go**.
 3. Follow the [Safari on iPhone](#safari-on-iphone) steps: **Share › Add to Home Screen › Add**.
 4. Open Socialize from its icon on the home screen.
 
 ## Android
 
-On Android, Chrome and Brave often offer direct installation (the **Installer maintenant** button of the
-*Installer l'app* menu). Otherwise, go through the browser menu. Samsung Internet, Firefox and Edge also offer, in
+On Android, Chrome and Brave often offer direct installation (the **Install now** button of the
+*Install the app* menu). Otherwise, go through the browser menu. Samsung Internet, Firefox and Edge also offer, in
 their menu, to add the page to the home screen.
 
 ### Chrome on Android

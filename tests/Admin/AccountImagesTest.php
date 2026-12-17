@@ -31,13 +31,13 @@ final class AccountImagesTest extends AppWebTestCase
         $camille = $this->register('camille');
         $this->loginAsAdmin();
 
-        $crawler = $this->client->request('GET', '/admin/comptes');
+        $crawler = $this->client->request('GET', '/admin/accounts');
         $this->client->click($crawler->filter('a[aria-label="Changer la photo de @camille"]')->link());
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('label.pick-avatar[for="account_images_avatar"]', 'La photo se change d’un clic.');
         self::assertSelectorExists('#account_images_avatarCrop[data-image-crop-target="crop"]', 'Et se recadre.');
         $this->client->submitForm('Enregistrer', ['account_images[avatar]' => $this->jpeg(600, 600, 'avatar.jpg')]);
-        self::assertResponseRedirects('/admin/comptes');
+        self::assertResponseRedirects('/admin/accounts');
 
         $this->client->request('GET', '/@camille');
         self::assertStringContainsString('/avatars/', (string) $this->client->getCrawler()->filter('.prof-h img.avatar-img')->attr('src'));
@@ -50,14 +50,14 @@ final class AccountImagesTest extends AppWebTestCase
         $alice = $this->mastodonUser()->getAccount();
         $id = $alice->getId()->toRfc4122();
         self::assertSame('https://remote.test/avatars/alice.png', $alice->getAvatarUrl());
-        $this->client->request('GET', '/deconnexion');
+        $this->client->request('GET', '/logout');
 
         $this->loginAsAdmin();
-        $crawler = $this->client->request('GET', '/admin/comptes');
+        $crawler = $this->client->request('GET', '/admin/accounts');
         $this->client->click($crawler->filter('a[aria-label="Changer la photo de @alice@remote.test"]')->link());
         self::assertSelectorNotExists('#account_images_removeAvatar', 'Rien à rétablir : la photo n’est pas encore remplacée.');
         $this->client->submitForm('Enregistrer', ['account_images[avatar]' => $this->jpeg(600, 600, 'avatar.jpg')]);
-        self::assertResponseRedirects('/admin/comptes');
+        self::assertResponseRedirects('/admin/accounts');
 
         $this->client->request('GET', '/@alice@remote.test');
         self::assertStringContainsString('/avatars/', (string) $this->client->getCrawler()->filter('.prof-h img.avatar-img')->attr('src'), 'Photo remplacée sur Socialize.');
@@ -67,11 +67,11 @@ final class AccountImagesTest extends AppWebTestCase
         self::getContainer()->get('doctrine')->getManager()->clear();
         self::assertNotNull($this->account($id)->getAvatarPath(), 'Un rafraîchissement depuis Mastodon garde la photo remplacée.');
 
-        $this->client->request('GET', '/admin/comptes/'.$id.'/images');
+        $this->client->request('GET', '/admin/accounts/'.$id.'/images');
         self::assertSelectorTextContains('.card', 'Photo de profil remplacée ici.');
         self::assertSelectorTextContains('label.chk', 'Rétablir la photo de Mastodon');
         $this->client->submitForm('Enregistrer', ['account_images[removeAvatar]' => true]);
-        self::assertResponseRedirects('/admin/comptes');
+        self::assertResponseRedirects('/admin/accounts');
         $this->client->request('GET', '/@alice@remote.test');
         self::assertSame('https://remote.test/avatars/alice.png', $this->client->getCrawler()->filter('.prof-h img.avatar-img')->attr('src'), 'Photo de Mastodon rétablie.');
     }
@@ -85,11 +85,11 @@ final class AccountImagesTest extends AppWebTestCase
         $em->flush();
 
         $this->login($this->register('hugo', publisher: false));
-        $this->client->request('GET', '/admin/comptes/'.$camille->getAccount()->getId()->toRfc4122().'/images');
+        $this->client->request('GET', '/admin/accounts/'.$camille->getAccount()->getId()->toRfc4122().'/images');
         self::assertResponseStatusCodeSame(403);
 
         $this->loginAsAdmin();
-        $this->client->request('GET', '/admin/comptes/'.$remote->getId()->toRfc4122().'/images');
+        $this->client->request('GET', '/admin/accounts/'.$remote->getId()->toRfc4122().'/images');
         self::assertResponseStatusCodeSame(404, 'Un compte du fédivers qui ne s’est pas connecté ici ne se modifie pas.');
     }
 

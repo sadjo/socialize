@@ -34,9 +34,9 @@ final class MastodonPublishTest extends AppWebTestCase
     {
         $this->connect();
         $this->client->request('GET', '/');
-        self::assertSelectorExists('.side a[href="/publier/mastodon"]');
+        self::assertSelectorExists('.side a[href="/compose/mastodon"]');
 
-        $crawler = $this->client->request('GET', '/publier/mastodon');
+        $crawler = $this->client->request('GET', '/compose/mastodon');
         self::assertSelectorTextContains('.page-h', 'jusqu’à 4 photos ou vidéos, ou un texte seul, et 500 caractères');
         self::assertSelectorNotExists('.src-tabs', 'Ni Immich ni Synology Photos pour un compte Mastodon.');
         $this->submit($crawler, [$this->jpeg(400, 500, 'phare.jpg'), $this->jpeg(500, 400, 'plage.jpg')], [
@@ -68,7 +68,7 @@ final class MastodonPublishTest extends AppWebTestCase
         self::mockTime('2026-11-17 10:00:00');
         FakeMastodon::$deferredMedia = true;
         $this->connect();
-        $this->submit($this->client->request('GET', '/publier/mastodon'), [$this->mp4()], ['caption' => 'Vagues']);
+        $this->submit($this->client->request('GET', '/compose/mastodon'), [$this->mp4()], ['caption' => 'Vagues']);
 
         self::assertCount(1, FakeMastodon::requestsTo('GET', '/api/v1/media/media-1'));
         self::assertSame(['media-1'], FakeMastodon::requestsTo('POST', '/api/v1/statuses')[0]['body']['media_ids'] ?? null);
@@ -79,12 +79,12 @@ final class MastodonPublishTest extends AppWebTestCase
     {
         FakeMastodon::$maxMedia = 1;
         $this->connect();
-        $this->submit($this->client->request('GET', '/publier/mastodon'), [$this->jpeg(), $this->jpeg()], ['caption' => 'Deux photos']);
+        $this->submit($this->client->request('GET', '/compose/mastodon'), [$this->jpeg(), $this->jpeg()], ['caption' => 'Deux photos']);
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('.field-errors, .form-errors', '1 médias au plus');
 
         // Onglet Photos sans média : refusé, avec l'onglet Texte comme solution.
-        $this->submit($this->client->request('GET', '/publier/mastodon'), [], ['caption' => 'Sans photo']);
+        $this->submit($this->client->request('GET', '/compose/mastodon'), [], ['caption' => 'Sans photo']);
         self::assertSelectorTextContains('.form-errors', 'Ajoutez au moins une photo ou une vidéo, ou choisissez l’onglet « Texte »');
         self::assertSame([], FakeMastodon::$media);
     }
@@ -95,7 +95,7 @@ final class MastodonPublishTest extends AppWebTestCase
     public function testATextOnlyPostIsPublishedOnTheMastodonAccount(): void
     {
         $this->connect();
-        $crawler = $this->client->request('GET', '/publier/mastodon?type=texte');
+        $crawler = $this->client->request('GET', '/compose/mastodon?type=texte');
         self::assertSelectorExists('.kind-tabs a.on[href="?type=texte"]');
         self::assertSelectorExists('section.picker[hidden]');
         self::assertSelectorTextContains('label[for="mastodon_compose_caption"]', 'Votre texte');
@@ -103,7 +103,7 @@ final class MastodonPublishTest extends AppWebTestCase
         $this->submit($crawler, [$this->jpeg()], ['kind' => 'text', 'caption' => '']);
         self::assertSelectorTextContains('.form-errors', 'Écrivez un texte ou ajoutez une photo ou une vidéo.');
 
-        $this->submit($this->client->request('GET', '/publier/mastodon?type=texte'), [$this->jpeg()], ['kind' => 'text', 'caption' => 'Juste un texte']);
+        $this->submit($this->client->request('GET', '/compose/mastodon?type=texte'), [$this->jpeg()], ['kind' => 'text', 'caption' => 'Juste un texte']);
         self::assertResponseRedirects();
         $status = FakeMastodon::requestsTo('POST', '/api/v1/statuses')[0]['body'] ?? [];
         self::assertSame('Juste un texte', $status['status'] ?? null);
@@ -115,7 +115,7 @@ final class MastodonPublishTest extends AppWebTestCase
     {
         FakeMastodon::$statusError = 'Validation failed: Text character limit of 500 exceeded';
         $this->connect();
-        $this->submit($this->client->request('GET', '/publier/mastodon'), [$this->jpeg()], ['caption' => 'Refusée']);
+        $this->submit($this->client->request('GET', '/compose/mastodon'), [$this->jpeg()], ['caption' => 'Refusée']);
         self::assertSame(MastodonPublicationState::Failed, $this->publication()->getState());
         self::assertSame([], glob(TestStorage::dir('mastodon/*')) ?: [], 'Les fichiers sont supprimés, même en cas d’échec.');
 
@@ -135,7 +135,7 @@ final class MastodonPublishTest extends AppWebTestCase
         self::assertInstanceOf(Post::class, $post);
 
         $crawler = $this->client->request('GET', '/p/'.$post->getPublicId());
-        $this->client->submit($crawler->filter('form[action="/p/'.$post->getPublicId().'/supprimer"]')->form());
+        $this->client->submit($crawler->filter('form[action="/p/'.$post->getPublicId().'/delete"]')->form());
         self::assertCount(1, FakeMastodon::requestsTo('DELETE', '/api/v1/statuses/'.FakeMastodon::idOf('https://remote.test/notes/1')));
         self::getContainer()->get('doctrine')->getManager()->clear();
         self::assertNull(self::getContainer()->get(PostRepository::class)->findOneBy(['apUri' => 'https://remote.test/notes/1']));
@@ -150,7 +150,7 @@ final class MastodonPublishTest extends AppWebTestCase
         /** @var array{mastodon_compose: array<string, mixed>} $values */
         $values = $crawler->selectButton('Publier sur remote.test')->form()->getPhpValues();
         $values['mastodon_compose'] = $fields + $values['mastodon_compose'];
-        $this->client->request('POST', '/publier/mastodon', $values, ['mastodon_compose' => ['media' => $files]]);
+        $this->client->request('POST', '/compose/mastodon', $values, ['mastodon_compose' => ['media' => $files]]);
     }
 
     private function publication(): MastodonPublication

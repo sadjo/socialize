@@ -33,7 +33,7 @@ final class AudienceGroupController extends AbstractController
     ) {
     }
 
-    #[Route('/reglages/groupes', name: 'app_settings_groups', methods: ['GET', 'POST'])]
+    #[Route('/settings/groups', name: 'app_settings_groups', methods: ['GET', 'POST'])]
     public function index(Request $request): Response
     {
         $account = $this->currentAccount->require();
@@ -60,7 +60,7 @@ final class AudienceGroupController extends AbstractController
         ]);
     }
 
-    #[Route('/reglages/groupes/{id}', name: 'app_settings_group', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET', 'POST'])]
+    #[Route('/settings/groups/{id}', name: 'app_settings_group', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET', 'POST'])]
     public function edit(string $id, Request $request): Response
     {
         $account = $this->currentAccount->require();
@@ -99,7 +99,7 @@ final class AudienceGroupController extends AbstractController
         ]);
     }
 
-    #[Route('/reglages/groupes/{id}/supprimer', name: 'app_settings_group_delete', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/settings/groups/{id}/delete', name: 'app_settings_group_delete', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
     public function delete(string $id, Request $request): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $group = $this->owned($this->currentAccount->require(), $id);

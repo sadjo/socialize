@@ -74,7 +74,7 @@ final class InstanceController extends AbstractController
     /**
      * Aperçu du texte, rendu exactement comme sur le site.
      */
-    #[Route('/admin/instance/apercu', name: 'admin_instance_preview', methods: ['POST'])]
+    #[Route('/admin/instance/preview', name: 'admin_instance_preview', methods: ['POST'])]
     public function preview(Request $request, MarkdownRenderer $markdown): Response
     {
         if (!$this->isCsrfTokenValid(self::CSRF, $request->request->getString('_token'))) {

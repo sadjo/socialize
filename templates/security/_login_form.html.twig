@@ -97,7 +97,7 @@
         {{ include('_language.html.twig') }}
     </section>
 
-    {# Installation de l'application : la procédure s'ouvre en plein écran (/installer, bouton de retour à la connexion).
+    {# Installation de l'application : la procédure s'ouvre en plein écran (/install, bouton de retour à la connexion).
        Masqué dans l'application déjà installée (app.css, display-mode standalone ou classe « standalone »). #}
     {% if not adding %}<a class="card install-login" href="{{ path('app_install') }}">
         {{ include('install/_phone_icon.html.twig') }}

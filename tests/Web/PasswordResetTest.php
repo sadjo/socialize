@@ -24,7 +24,7 @@ final class PasswordResetTest extends AppWebTestCase
     public function testAForgottenPasswordIsReplacedFromTheLinkReceivedByEmail(): void
     {
         $this->register('camille', 'camille@exemple.fr', 'ancien-mot-de-passe');
-        $this->client->request('GET', '/connexion');
+        $this->client->request('GET', '/login');
         $this->client->clickLink('Mot de passe oublié ?');
         self::assertResponseIsSuccessful();
 
@@ -45,7 +45,7 @@ final class PasswordResetTest extends AppWebTestCase
             'reset_password[newPassword][first]' => 'nouveau-mot-de-passe',
             'reset_password[newPassword][second]' => 'nouveau-mot-de-passe',
         ]);
-        self::assertResponseRedirects('/connexion?onglet=socialize');
+        self::assertResponseRedirects('/login?onglet=socialize');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flashes', 'Mot de passe changé');
 
@@ -55,11 +55,11 @@ final class PasswordResetTest extends AppWebTestCase
         self::assertSelectorTextContains('h1', 'Lien expiré ou déjà utilisé');
 
         // Seul le nouveau mot de passe ouvre le compte.
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
         $this->client->submit($crawler->selectButton('Se connecter')->form(['identifier' => 'camille', 'password' => 'ancien-mot-de-passe']));
         $this->client->followRedirect();
         self::assertSelectorExists('#auth-panel-socialize .form-errors');
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
         $this->client->submit($crawler->selectButton('Se connecter')->form(['identifier' => 'camille', 'password' => 'nouveau-mot-de-passe']));
         self::assertResponseRedirects();
         $this->client->followRedirect();
@@ -68,7 +68,7 @@ final class PasswordResetTest extends AppWebTestCase
 
     public function testAnUnknownAccountGetsTheSameAnswerWithoutEmail(): void
     {
-        $this->client->request('GET', '/mot-de-passe-oublie');
+        $this->client->request('GET', '/forgot-password');
         $this->client->submitForm('Recevoir le lien', ['forgot_password[identifier]' => 'personne@exemple.fr']);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Regardez vos e-mails');
@@ -79,7 +79,7 @@ final class PasswordResetTest extends AppWebTestCase
     {
         $clock = self::mockTime('2026-11-20 10:00:00');
         $this->register('camille', 'camille@exemple.fr');
-        $this->client->request('GET', '/mot-de-passe-oublie');
+        $this->client->request('GET', '/forgot-password');
         $this->client->submitForm('Recevoir le lien', ['forgot_password[identifier]' => 'camille@exemple.fr']);
         $email = self::getMailerMessage();
         self::assertNotNull($email);
@@ -97,7 +97,7 @@ final class PasswordResetTest extends AppWebTestCase
     {
         $this->register('camille', 'camille@exemple.fr');
         for ($i = 0; $i < 4; ++$i) {
-            $this->client->request('GET', '/mot-de-passe-oublie');
+            $this->client->request('GET', '/forgot-password');
             $this->client->submitForm('Recevoir le lien', ['forgot_password[identifier]' => 'camille']);
             self::assertResponseIsSuccessful();
             self::assertEmailCount($i < 3 ? 1 : 0, message: '3 e-mails par heure au plus pour un compte.');
@@ -110,7 +110,7 @@ final class PasswordResetTest extends AppWebTestCase
         $_SERVER['MAILER_DSN'] = $_ENV['MAILER_DSN'] = 'smtp.exemple.fr:587';
         try {
             $this->register('camille', 'camille@exemple.fr');
-            $this->client->request('GET', '/mot-de-passe-oublie');
+            $this->client->request('GET', '/forgot-password');
             self::assertResponseIsSuccessful();
             $this->client->submitForm('Recevoir le lien', ['forgot_password[identifier]' => 'camille']);
             self::assertResponseIsSuccessful();
@@ -131,7 +131,7 @@ final class PasswordResetTest extends AppWebTestCase
 
     private function linkIn(string $email): string
     {
-        self::assertSame(1, preg_match('#http://localhost/mot-de-passe/nouveau\?[^\s"<]+#', quoted_printable_decode($email), $m));
+        self::assertSame(1, preg_match('#http://localhost/reset-password\?[^\s"<]+#', quoted_printable_decode($email), $m));
 
         return html_entity_decode($m[0]);
     }

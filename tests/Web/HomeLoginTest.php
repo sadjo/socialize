@@ -28,7 +28,7 @@ final class HomeLoginTest extends AppWebTestCase
     {
         $crawler = $this->client->request('GET', '/');
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('main.auth-page form[action="/connexion"] input[name="identifier"]');
+        self::assertSelectorExists('main.auth-page form[action="/login"] input[name="identifier"]');
         self::assertSelectorNotExists('nav.side', 'Pas de menu de gauche.');
         self::assertSelectorNotExists('header.mtop');
         self::assertSelectorTextSame('main.auth-page > .auth-version', 'dev', 'Version sous le formulaire.');
@@ -42,7 +42,7 @@ final class HomeLoginTest extends AppWebTestCase
 
     public function testPublicFeedsAndRegistrationAreClosedToVisitors(): void
     {
-        foreach (['/local', '/federe', '/recherche', '/recherche?q=@alice@remote.test', '/inscription', '/connexion'] as $path) {
+        foreach (['/local', '/federated', '/search', '/search?q=@alice@remote.test', '/signup', '/login'] as $path) {
             $this->client->request('GET', $path);
             self::assertResponseRedirects('/', message: $path);
         }
@@ -54,7 +54,7 @@ final class HomeLoginTest extends AppWebTestCase
         self::assertSelectorExists('.app.no-menu');
         self::assertSelectorNotExists('nav.side');
         self::assertSelectorNotExists('nav.tabbar');
-        foreach (['/local', '/federe', '/recherche', '/inscription', '/connexion'] as $closed) {
+        foreach (['/local', '/federated', '/search', '/signup', '/login'] as $closed) {
             self::assertSelectorNotExists(\sprintf('a[href="%s"]', $closed), $closed);
         }
         self::assertSelectorNotExists('header.mtop', 'Profil public : ni logo ni bouton de connexion.');
@@ -64,9 +64,9 @@ final class HomeLoginTest extends AppWebTestCase
         $this->client->request('GET', '/local');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('nav.side a[href="/local"]', 'Connecté : fils publics accessibles.');
-        $this->client->request('GET', '/federe');
+        $this->client->request('GET', '/federated');
         self::assertResponseRedirects('/?fil=federe', Response::HTTP_MOVED_PERMANENTLY, 'Ancien fil fédéré : onglet Fédéré de Publications.');
-        $this->client->request('GET', '/recherche');
+        $this->client->request('GET', '/search');
         self::assertResponseIsSuccessful();
         $this->client->request('GET', '/@camille');
         self::assertSelectorExists('nav.side', 'Connecté : le menu revient sur les profils.');
@@ -77,7 +77,7 @@ final class HomeLoginTest extends AppWebTestCase
         $this->register('camille', password: 'mot-de-passe-solide');
         $crawler = $this->client->request('GET', '/');
         $this->client->submit($crawler->selectButton('Se connecter')->form(['identifier' => 'camille', 'password' => 'mauvais-mot-de-passe']));
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/login');
         $this->client->followRedirect();
         self::assertResponseRedirects('/');
         $this->client->followRedirect();
@@ -85,8 +85,8 @@ final class HomeLoginTest extends AppWebTestCase
         self::assertInputValueSame('identifier', 'camille', 'Identifiant prérempli.');
 
         // Page protégée : renvoi vers la connexion, donc vers l'accueil.
-        $this->client->request('GET', '/publier');
-        self::assertResponseRedirects('/connexion');
+        $this->client->request('GET', '/compose');
+        self::assertResponseRedirects('/login');
         $this->client->followRedirect();
         self::assertResponseRedirects('/');
     }

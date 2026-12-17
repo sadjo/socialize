@@ -11,14 +11,14 @@ use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Aide (/aide) : guide d'utilisation lisible sans compte, chapitre d'administration réservé, et cohérence de la source
+ * Aide (/help) : guide d'utilisation lisible sans compte, chapitre d'administration réservé, et cohérence de la source
  * docs/guide (deux langues, liens entre chapitres, « ? » de l'interface).
  */
 final class HelpTest extends AppWebTestCase
 {
     public function testVisitorsReadTheGuideFromTheDiscreetLink(): void
     {
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
         $crawler = $this->client->click($crawler->filter('a.side-help')->link());
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Aide');
@@ -29,31 +29,31 @@ final class HelpTest extends AppWebTestCase
         self::assertSelectorTextContains('h1', 'Publier');
         self::assertSelectorExists('.help-body h2#visibilité');
         self::assertSelectorExists('.help-body table', 'Les tableaux sont rendus.');
-        self::assertSelectorExists('.help-body a[href="/aide/groupes"]', 'Les liens entre chapitres mènent à l’aide.');
-        self::assertSelectorExists('a[rel="next"][href="/aide/stories"]');
+        self::assertSelectorExists('.help-body a[href="/help/groupes"]', 'Les liens entre chapitres mènent à l’aide.');
+        self::assertSelectorExists('a[rel="next"][href="/help/stories"]');
     }
 
     public function testTheAdministrationChapterIsReservedToAdministrators(): void
     {
         $admin = $this->register('camille');
-        $this->client->request('GET', '/aide/administration');
+        $this->client->request('GET', '/help/administration');
         self::assertResponseStatusCodeSame(404);
 
         $this->login($this->register('hugo'));
-        $this->client->request('GET', '/aide/administration');
+        $this->client->request('GET', '/help/administration');
         self::assertResponseStatusCodeSame(404);
 
         $this->login($admin);
-        $this->client->request('GET', '/aide');
+        $this->client->request('GET', '/help');
         self::assertSelectorTextContains('.help-toc', 'Administration');
-        $this->client->request('GET', '/aide/administration');
+        $this->client->request('GET', '/help/administration');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('.help-body h2#invitations');
     }
 
     public function testAnUnknownChapterIsNotFound(): void
     {
-        $this->client->request('GET', '/aide/inconnu');
+        $this->client->request('GET', '/help/inconnu');
         self::assertResponseStatusCodeSame(404);
     }
 

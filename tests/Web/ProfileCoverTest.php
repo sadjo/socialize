@@ -21,7 +21,7 @@ final class ProfileCoverTest extends AppWebTestCase
     {
         $this->login($this->register('camille'));
 
-        $this->client->request('GET', '/reglages');
+        $this->client->request('GET', '/settings');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('[data-controller="image-crop"] label.pick-avatar[for="profile_settings_avatar"]', 'La photo est le libellé de son champ fichier.');
         self::assertSelectorExists('[data-controller="image-crop"] label.pick-cover[for="profile_settings_cover"]', 'La couverture aussi.');
@@ -36,14 +36,14 @@ final class ProfileCoverTest extends AppWebTestCase
         $camille = $this->login($this->register('camille'));
 
         // Moitié haute rouge, moitié basse bleue : le cadre choisi dit laquelle garder.
-        $this->client->request('GET', '/reglages');
+        $this->client->request('GET', '/settings');
         $this->client->submitForm('Enregistrer', [
             'profile_settings[cover]' => $this->twoColours(),
             'profile_settings[coverCrop]' => '0,0.6,1,0.25',
             'profile_settings[avatar]' => $this->twoColours(),
             'profile_settings[avatarCrop]' => '0.25,0,0.5,0.5',
         ]);
-        self::assertResponseRedirects('/reglages');
+        self::assertResponseRedirects('/settings');
 
         $account = $this->reload($camille->getAccount()->getId()->toRfc4122());
         self::assertSame('0,0.6,1,0.25', $account->getCoverCrop());
@@ -53,18 +53,18 @@ final class ProfileCoverTest extends AppWebTestCase
         $source = $account->getCoverSourcePath();
         $before = $account->getCoverPath();
 
-        $crawler = $this->client->request('GET', '/reglages');
+        $crawler = $this->client->request('GET', '/settings');
         self::assertSelectorExists('button[data-action="image-crop#open"]:not([hidden])', 'L’image se repositionne.');
         self::assertSame('0,0.6,1,0.25', $crawler->filter('.pick-block')->first()->attr('data-image-crop-crop-value'));
         $this->client->submitForm('Enregistrer', ['profile_settings[coverCrop]' => '0,0,1,0.25']);
-        self::assertResponseRedirects('/reglages');
+        self::assertResponseRedirects('/settings');
 
         $account = $this->reload($camille->getAccount()->getId()->toRfc4122());
         self::assertSame($source, $account->getCoverSourcePath(), 'Même source.');
         self::assertNotSame($before, $account->getCoverPath());
         self::assertSame('red', $this->colourOf((string) $account->getCoverPath()), 'Repositionnée vers le haut.');
 
-        $this->client->request('GET', '/reglages');
+        $this->client->request('GET', '/settings');
         $this->client->submitForm('Enregistrer', ['profile_settings[removeCover]' => true]);
         $account = $this->reload($camille->getAccount()->getId()->toRfc4122());
         self::assertNull($account->getCoverSourcePath());
@@ -76,13 +76,13 @@ final class ProfileCoverTest extends AppWebTestCase
         $this->login($this->register('camille'));
 
         $this->client->request('GET', '/@camille');
-        self::assertSelectorExists('a.prof-cover.empty[href="/reglages"]', 'Invitation à ajouter une couverture, pour le titulaire.');
+        self::assertSelectorExists('a.prof-cover.empty[href="/settings"]', 'Invitation à ajouter une couverture, pour le titulaire.');
 
-        $this->client->request('GET', '/reglages');
+        $this->client->request('GET', '/settings');
         $this->client->submitForm('Enregistrer', [
             'profile_settings[cover]' => $this->jpeg(1600, 900, 'couverture.jpg'),
         ]);
-        self::assertResponseRedirects('/reglages');
+        self::assertResponseRedirects('/settings');
 
         $this->client->request('GET', '/@camille');
         $src = $this->client->getCrawler()->filter('.prof-cover img')->attr('src');
@@ -98,9 +98,9 @@ final class ProfileCoverTest extends AppWebTestCase
         self::assertSame('Image', $actor['image']['type']);
         self::assertSame('http://localhost'.$src, $actor['image']['url']);
 
-        $this->client->request('GET', '/reglages');
+        $this->client->request('GET', '/settings');
         $this->client->submitForm('Enregistrer', ['profile_settings[removeCover]' => true]);
-        self::assertResponseRedirects('/reglages');
+        self::assertResponseRedirects('/settings');
         $this->client->request('GET', '/@camille');
         self::assertSelectorNotExists('.prof-cover img');
     }
@@ -111,7 +111,7 @@ final class ProfileCoverTest extends AppWebTestCase
         $path = sys_get_temp_dir().'/'.uniqid('socialize-', true).'.txt';
         file_put_contents($path, 'pas une image');
 
-        $this->client->request('GET', '/reglages');
+        $this->client->request('GET', '/settings');
         $this->client->submitForm('Enregistrer', [
             'profile_settings[cover]' => new UploadedFile($path, 'faux.jpg', 'image/jpeg', null, true),
         ]);

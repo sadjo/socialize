@@ -60,7 +60,7 @@ final class StoryController extends AbstractController
     ) {
     }
 
-    #[Route('/stories/nouvelle', name: 'app_story_new', methods: ['GET', 'POST'])]
+    #[Route('/stories/new', name: 'app_story_new', methods: ['GET', 'POST'])]
     #[IsGranted(User::ROLE_PUBLISHER, message: 'Votre compte n’a pas le droit de publier.')]
     public function new(Request $request, LibraryPublisher $publisher, ComposeSources $sources, MusicLibrary $music, AudienceGroups $groups, InstagramConnections $instagram): Response
     {
@@ -144,7 +144,7 @@ final class StoryController extends AbstractController
         return $this->viewer([$group], 0, $this->generateUrl('app_profile', ['username' => $username]));
     }
 
-    #[Route('/@{username}/a-la-une/{id}', name: 'app_highlight', requirements: ['username' => self::USERNAME, 'id' => self::ID], methods: ['GET'])]
+    #[Route('/@{username}/highlights/{id}', name: 'app_highlight', requirements: ['username' => self::USERNAME, 'id' => self::ID], methods: ['GET'])]
     public function highlight(string $username, string $id): Response
     {
         $highlight = $this->highlights->findByPublicId($id);
@@ -161,7 +161,7 @@ final class StoryController extends AbstractController
      * Stories archivées (expirées), visibles par leur seul compte : la visionneuse s'ouvre sur celle choisie
      * et passe aux autres dans l'ordre de la page « Mes stories ».
      */
-    #[Route('/stories/archives/{id}', name: 'app_story_archive', requirements: ['id' => self::ID], methods: ['GET'])]
+    #[Route('/stories/archive/{id}', name: 'app_story_archive', requirements: ['id' => self::ID], methods: ['GET'])]
     public function archive(string $id, TranslatorInterface $translator): Response
     {
         $account = $this->currentAccount->require();
@@ -181,7 +181,7 @@ final class StoryController extends AbstractController
         ]);
     }
 
-    #[Route('/stories/{id}/vue', name: 'app_story_seen', requirements: ['id' => self::ID], methods: ['POST'])]
+    #[Route('/stories/{id}/seen', name: 'app_story_seen', requirements: ['id' => self::ID], methods: ['POST'])]
     public function seen(string $id, Request $request): Response
     {
         $viewer = $this->currentAccount->get();
@@ -193,7 +193,7 @@ final class StoryController extends AbstractController
         return new Response(status: Response::HTTP_NO_CONTENT);
     }
 
-    #[Route('/stories/mes-stories', name: 'app_story_manage', methods: ['GET'])]
+    #[Route('/stories/mine', name: 'app_story_manage', methods: ['GET'])]
     public function manage(): Response
     {
         $account = $this->currentAccount->require();
@@ -210,7 +210,7 @@ final class StoryController extends AbstractController
     /**
      * Met à la une les stories cochées sur « Mes stories », toutes dans la même story à la une.
      */
-    #[Route('/stories/a-la-une', name: 'app_story_pin', methods: ['POST'])]
+    #[Route('/stories/highlights', name: 'app_story_pin', methods: ['POST'])]
     public function pin(Request $request): RedirectResponse
     {
         $account = $this->currentAccount->require();
@@ -246,7 +246,7 @@ final class StoryController extends AbstractController
         return $this->redirectToRoute('app_story_manage', status: Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/stories/{id}/retirer-de-la-une', name: 'app_story_unpin', requirements: ['id' => self::ID], methods: ['POST'])]
+    #[Route('/stories/{id}/unpin', name: 'app_story_unpin', requirements: ['id' => self::ID], methods: ['POST'])]
     public function unpin(string $id, Request $request): RedirectResponse
     {
         $story = $this->ownStory($id, $request, 'story-unpin-'.$id);
@@ -265,7 +265,7 @@ final class StoryController extends AbstractController
     /**
      * Story à la une : titre, image de couverture (appareil, Immich, Synology Photos) et stories qu'elle contient.
      */
-    #[Route('/a-la-une/{id}/modifier', name: 'app_highlight_edit', requirements: ['id' => self::ID], methods: ['GET', 'POST'])]
+    #[Route('/highlights/{id}/edit', name: 'app_highlight_edit', requirements: ['id' => self::ID], methods: ['GET', 'POST'])]
     public function editHighlight(string $id, Request $request, LibraryPublisher $publisher, HighlightCovers $covers, ComposeSources $sources, EntityManagerInterface $em): Response
     {
         $account = $this->currentAccount->require();
@@ -296,7 +296,7 @@ final class StoryController extends AbstractController
         return $this->render('story/highlight.html.twig', ['highlight' => $highlight, 'form' => $form] + $sources->forCurrentAccount());
     }
 
-    #[Route('/stories/{id}/supprimer', name: 'app_story_delete', requirements: ['id' => self::ID], methods: ['POST'])]
+    #[Route('/stories/{id}/delete', name: 'app_story_delete', requirements: ['id' => self::ID], methods: ['POST'])]
     public function delete(string $id, Request $request, StoryComposer $composer): RedirectResponse
     {
         $composer->delete($this->ownStory($id, $request, 'story-delete-'.$id));
@@ -305,7 +305,7 @@ final class StoryController extends AbstractController
         return $this->redirectToRoute('app_story_manage', status: Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/a-la-une/{id}/supprimer', name: 'app_highlight_delete', requirements: ['id' => self::ID], methods: ['POST'])]
+    #[Route('/highlights/{id}/delete', name: 'app_highlight_delete', requirements: ['id' => self::ID], methods: ['POST'])]
     public function deleteHighlight(string $id, Request $request): RedirectResponse
     {
         $account = $this->currentAccount->require();

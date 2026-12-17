@@ -34,7 +34,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\RememberMeBadge
 
 final class SettingsController extends AbstractController
 {
-    #[Route('/reglages', name: 'app_settings', methods: ['GET', 'POST'])]
+    #[Route('/settings', name: 'app_settings', methods: ['GET', 'POST'])]
     public function profile(Request $request, CurrentAccount $currentAccount, ProfileImages $images, EntityManagerInterface $em, EventDispatcherInterface $events, SocialActions $social, FollowRepository $follows): Response
     {
         $account = $currentAccount->require();
@@ -90,7 +90,7 @@ final class SettingsController extends AbstractController
      * Thème de l'interface et filtre des médias, propres à chaque personne (un compte Mastodon garde les valeurs par
      * défaut : thème automatique, filtre léger).
      */
-    #[Route('/reglages/apparence', name: 'app_settings_appearance', methods: ['GET', 'POST'])]
+    #[Route('/settings/appearance', name: 'app_settings_appearance', methods: ['GET', 'POST'])]
     public function appearance(Request $request, EntityManagerInterface $em, PostRepository $posts): Response
     {
         // Comptes de l'instance et personnes connectées avec Mastodon.
@@ -123,7 +123,7 @@ final class SettingsController extends AbstractController
      * Mot de passe, changé par la personne elle-même (comptes de cette instance ; un compte Mastodon n'en a pas ici).
      * Ses autres sessions et appareils mémorisés sont déconnectés ; celle-ci reste ouverte.
      */
-    #[Route('/reglages/mot-de-passe', name: 'app_settings_password', methods: ['GET', 'POST'])]
+    #[Route('/settings/password', name: 'app_settings_password', methods: ['GET', 'POST'])]
     public function password(Request $request, UserPasswordHasherInterface $hasher, EntityManagerInterface $em, Security $security): Response
     {
         $user = $this->getUser();

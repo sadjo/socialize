@@ -52,7 +52,7 @@ final class InstagramController extends AbstractController
      * Instagram dans les réglages : publier aussi sur Instagram (publieurs) et importer son archive (droit d'import).
      * Un compte Mastodon autorisé à importer n'y voit que l'import.
      */
-    #[Route('/reglages/instagram', name: 'app_settings_instagram', methods: ['GET', 'POST'])]
+    #[Route('/settings/instagram', name: 'app_settings_instagram', methods: ['GET', 'POST'])]
     #[IsGranted(new Expression("is_granted('".User::ROLE_PUBLISHER."') or (is_granted('".MastodonUser::ROLE."') and is_granted('".User::ROLE_INSTAGRAM_IMPORTER."'))"), message: 'Votre compte n’a pas le droit de publier.')]
     public function settings(Request $request, InstagramImportRepository $imports): Response
     {
@@ -112,7 +112,7 @@ final class InstagramController extends AbstractController
      * Vers Instagram : l'utilisateur s'y connecte et autorise la publication.
      */
     #[IsGranted(User::ROLE_PUBLISHER, message: 'Votre compte n’a pas le droit de publier.')]
-    #[Route('/reglages/instagram/connexion', name: 'app_settings_instagram_connect', methods: ['POST'])]
+    #[Route('/settings/instagram/connect', name: 'app_settings_instagram_connect', methods: ['POST'])]
     public function connect(Request $request): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('instagram-connect', $request->request->getString('_token'))) {
@@ -162,7 +162,7 @@ final class InstagramController extends AbstractController
     }
 
     #[IsGranted(User::ROLE_PUBLISHER, message: 'Votre compte n’a pas le droit de publier.')]
-    #[Route('/reglages/instagram/application/retirer', name: 'app_settings_instagram_app_remove', methods: ['POST'])]
+    #[Route('/settings/instagram/app/remove', name: 'app_settings_instagram_app_remove', methods: ['POST'])]
     public function removeApp(Request $request): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('instagram-app-remove', $request->request->getString('_token'))) {
@@ -175,7 +175,7 @@ final class InstagramController extends AbstractController
     }
 
     #[IsGranted(User::ROLE_PUBLISHER, message: 'Votre compte n’a pas le droit de publier.')]
-    #[Route('/reglages/instagram/deconnecter', name: 'app_settings_instagram_disconnect', methods: ['POST'])]
+    #[Route('/settings/instagram/disconnect', name: 'app_settings_instagram_disconnect', methods: ['POST'])]
     public function disconnect(Request $request): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('instagram-disconnect', $request->request->getString('_token'))) {
@@ -222,7 +222,7 @@ final class InstagramController extends AbstractController
      * est d'abord supprimée si possible).
      */
     #[IsGranted(User::ROLE_PUBLISHER, message: 'Votre compte n’a pas le droit de publier.')]
-    #[Route('/instagram/envois/{id}/reessayer', name: 'app_instagram_retry', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[Route('/instagram/crossposts/{id}/retry', name: 'app_instagram_retry', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
     public function retry(string $id, Request $request, InstagramCrosspostRepository $crossposts, InstagramPublishing $publishing, TranslatorInterface $translator): RedirectResponse
     {
         $crosspost = $crossposts->find(Uuid::fromString($id));

@@ -30,17 +30,17 @@ final class PendingPostTest extends AppWebTestCase
         self::getContainer()->get(SocialActions::class)->follow($hugo->getAccount(), $camille->getAccount());
 
         $this->login($camille);
-        $crawler = $this->client->request('GET', '/publier');
+        $crawler = $this->client->request('GET', '/compose');
         $values = $crawler->selectButton('Publier')->form()->getPhpValues();
         self::assertIsArray($values['compose_post'] ?? null);
         $values['compose_post']['caption'] = 'Au bord du lac';
-        $this->client->request('POST', '/publier', $values, ['compose_post' => ['media' => [$this->mp4()]]]);
+        $this->client->request('POST', '/compose', $values, ['compose_post' => ['media' => [$this->mp4()]]]);
         self::assertResponseRedirects('/@camille', message: 'En attente : direction le profil, où la progression est affichée.');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flash.success', 'Publication en préparation');
         self::assertSelectorTextContains('.pending-posts', 'Au bord du lac');
         self::assertSelectorTextContains('.pending-posts', 'en attente de conversion');
-        self::assertSelectorExists('turbo-frame#pending-posts[data-controller="poll"][src="/@camille/en-preparation?affichees=1"]');
+        self::assertSelectorExists('turbo-frame#pending-posts[data-controller="poll"][src="/@camille/pending?affichees=1"]');
 
         $post = $this->onlyPost();
         self::assertTrue($post->isPending());
@@ -59,7 +59,7 @@ final class PendingPostTest extends AppWebTestCase
         $this->client->request('GET', '/@camille');
         self::assertSelectorNotExists('.pending-posts');
         self::assertSelectorTextContains('.stats', '0 publication');
-        $this->client->request('GET', '/@camille/en-preparation');
+        $this->client->request('GET', '/@camille/pending');
         self::assertResponseStatusCodeSame(404);
 
         // Progression enregistrée pendant la conversion, puis publication une fois la vidéo prête, en tête des fils.
@@ -67,7 +67,7 @@ final class PendingPostTest extends AppWebTestCase
         self::assertInstanceOf(MediaAttachment::class, $video);
         self::getContainer()->get(MediaAttachmentRepository::class)->saveProgress($video, 42);
         $this->login($camille);
-        $this->client->request('GET', '/@camille/en-preparation?affichees=1');
+        $this->client->request('GET', '/@camille/pending?affichees=1');
         self::assertSelectorTextContains('.pending-posts', '42 %');
         self::assertSelectorNotExists('[data-poll-done]');
 
@@ -88,7 +88,7 @@ final class PendingPostTest extends AppWebTestCase
         self::assertInstanceOf(MediaAttachment::class, $ready);
         self::assertNull($ready->getProgress(), 'Progression effacée une fois la vidéo prête.');
 
-        $this->client->request('GET', '/@camille/en-preparation?affichees=1');
+        $this->client->request('GET', '/@camille/pending?affichees=1');
         self::assertSelectorExists('[data-poll-done]', 'Une publication de moins : la page se recharge pour la montrer.');
         $this->login($hugo);
         $this->client->request('GET', '/');
@@ -113,7 +113,7 @@ final class PendingPostTest extends AppWebTestCase
 
         $this->client->request('GET', '/@camille');
         self::assertSelectorTextContains('.pending-posts', 'la conversion a échoué');
-        self::assertSelectorExists('.pending-posts a[href="/p/'.$post->getPublicId().'/modifier"]');
+        self::assertSelectorExists('.pending-posts a[href="/p/'.$post->getPublicId().'/edit"]');
         self::assertSelectorNotExists('turbo-frame#pending-posts[data-controller="poll"]', 'Plus rien en conversion : pas de rechargement.');
 
         // La vidéo retirée en modifiant la publication : elle paraît.

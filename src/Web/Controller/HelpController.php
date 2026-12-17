@@ -20,13 +20,13 @@ final class HelpController extends AbstractController
     ) {
     }
 
-    #[Route('/aide', name: 'app_help', methods: ['GET'])]
+    #[Route('/help', name: 'app_help', methods: ['GET'])]
     public function index(): Response
     {
         return $this->render('help/index.html.twig', ['chapters' => $this->guide->chapters($this->isGranted('ROLE_ADMIN'))]);
     }
 
-    #[Route('/aide/{slug}', name: 'app_help_page', requirements: ['slug' => '[a-z0-9-]+'], methods: ['GET'])]
+    #[Route('/help/{slug}', name: 'app_help_page', requirements: ['slug' => '[a-z0-9-]+'], methods: ['GET'])]
     public function page(string $slug): Response
     {
         $chapters = $this->guide->chapters($this->isGranted('ROLE_ADMIN'));

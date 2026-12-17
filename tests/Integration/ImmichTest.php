@@ -32,7 +32,7 @@ final class ImmichTest extends AppWebTestCase
     public function testConnectingChecksTheKeyAndStoresItEncrypted(): void
     {
         $this->login($this->register('camille'));
-        $crawler = $this->client->request('GET', '/reglages/immich');
+        $crawler = $this->client->request('GET', '/settings/immich');
         self::assertResponseIsSuccessful();
 
         $this->client->submit($crawler->selectButton('Tester la connexion')->form([
@@ -42,13 +42,13 @@ final class ImmichTest extends AppWebTestCase
         self::assertSelectorTextContains('.form-errors', 'Clé API refusée');
         self::assertNull($this->connection('camille'));
 
-        $crawler = $this->client->request('GET', '/reglages/immich');
+        $crawler = $this->client->request('GET', '/settings/immich');
         $this->client->submit($crawler->selectButton('Tester la connexion')->form([
             'immich_settings[serverUrl]' => FakeImmich::SERVER.'/api/',
             'immich_settings[apiKey]' => FakeImmich::KEY,
             'immich_settings[addToAlbum]' => true,
         ]));
-        self::assertResponseRedirects('/reglages/immich');
+        self::assertResponseRedirects('/settings/immich');
         $this->client->followRedirect();
         self::assertSelectorTextContains('main', 'Immich connecté (Camille Test <camille@immich.test>, version 3.4.1) : 2 photos, 1 vidéo, 1 album.');
         self::assertSelectorTextContains('.zip', 'Connecté');
@@ -62,9 +62,9 @@ final class ImmichTest extends AppWebTestCase
         self::assertTrue($connection->addsToAlbum());
 
         // Sans nouvelle clé, celle enregistrée est gardée ; l'option album se décoche.
-        $crawler = $this->client->request('GET', '/reglages/immich');
+        $crawler = $this->client->request('GET', '/settings/immich');
         $this->client->submit($crawler->selectButton('Tester et enregistrer')->form(['immich_settings[addToAlbum]' => false]));
-        self::assertResponseRedirects('/reglages/immich');
+        self::assertResponseRedirects('/settings/immich');
         self::assertFalse($this->connection('camille')?->addsToAlbum());
 
         $this->client->followRedirect();
@@ -77,13 +77,13 @@ final class ImmichTest extends AppWebTestCase
         $camille = $this->connected('camille');
         $this->login($camille);
 
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertSelectorExists('.src-tabs button[data-compose-source-param="immich"]');
         self::assertSelectorTextContains('#immich-album', 'Normandie (2)');
         self::assertSelectorExists('.imm-source input[type="date"][data-action*="filterLibrary"]');
         self::assertSelectorExists('.imm-source[data-controller="library-preview"]');
 
-        $this->client->request('GET', '/immich/phototheque', server: ['HTTP_TURBO_FRAME' => 'immich-library']);
+        $this->client->request('GET', '/immich/library', server: ['HTTP_TURBO_FRAME' => 'immich-library']);
         self::assertSelectorExists('turbo-frame#immich-library:not([src])');
         self::assertSelectorCount(4, '.imm-tile', 'La vidéo cachée d’une photo live n’a pas de vignette à elle.');
         self::assertSelectorTextContains('.imm-day', 'Lundi 9 novembre 2026 · Honfleur, France');
@@ -91,32 +91,32 @@ final class ImmichTest extends AppWebTestCase
         self::assertSelectorExists($video.' .imm-pick .gi');
         self::assertSelectorTextContains($video.' .gi', '0:04');
         self::assertSelectorExists($video.' .imm-pick[data-compose-token-param="i-'.FakeImmich::VIDEO_LAC.'"][data-action="compose#toggleLibrary"]', 'Toucher la vignette la choisit.');
-        $photo = '.imm-tile[data-preview-image="/immich/grand/'.FakeImmich::PHOTO_ETRETAT.'"]';
-        self::assertSelectorExists($photo.'[data-preview-thumb="/immich/apercu/'.FakeImmich::PHOTO_ETRETAT.'"]:not([data-preview-video])');
+        $photo = '.imm-tile[data-preview-image="/immich/large/'.FakeImmich::PHOTO_ETRETAT.'"]';
+        self::assertSelectorExists($photo.'[data-preview-thumb="/immich/preview/'.FakeImmich::PHOTO_ETRETAT.'"]:not([data-preview-video])');
         self::assertSelectorExists($photo.' .imm-zoom[data-action="library-preview#open"]', 'La loupe ouvre l’aperçu.');
 
-        $this->client->request('GET', '/immich/phototheque?album='.FakeImmich::ALBUM_NORMANDIE);
+        $this->client->request('GET', '/immich/library?album='.FakeImmich::ALBUM_NORMANDIE);
         self::assertSelectorCount(2, '.imm-tile');
 
         // Aller au 8 novembre : les médias pris ce jour-là et avant, pas ceux du 9.
-        $this->client->request('GET', '/immich/phototheque?date=2026-11-08');
+        $this->client->request('GET', '/immich/library?date=2026-11-08');
         self::assertSelectorCount(3, '.imm-tile');
         self::assertSelectorTextContains('.imm-day', 'Dimanche 8 novembre 2026');
         self::assertSelectorNotExists('.imm-pick[data-compose-token-param="i-'.FakeImmich::PHOTO_HONFLEUR.'"]');
-        $this->client->request('GET', '/immich/phototheque?date=2026-11-08&album='.FakeImmich::ALBUM_NORMANDIE);
+        $this->client->request('GET', '/immich/library?date=2026-11-08&album='.FakeImmich::ALBUM_NORMANDIE);
         self::assertSelectorCount(1, '.imm-tile');
-        $this->client->request('GET', '/immich/phototheque?date=2026-01-01');
+        $this->client->request('GET', '/immich/library?date=2026-01-01');
         self::assertSelectorTextContains('turbo-frame', 'jusqu’au 1 janvier 2026');
-        $this->client->request('GET', '/immich/phototheque?date=pas-une-date');
+        $this->client->request('GET', '/immich/library?date=pas-une-date');
         self::assertSelectorCount(4, '.imm-tile', 'Une date invalide est ignorée.');
 
-        $this->client->request('GET', '/immich/apercu/'.FakeImmich::PHOTO_ETRETAT);
+        $this->client->request('GET', '/immich/preview/'.FakeImmich::PHOTO_ETRETAT);
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'image/jpeg');
         self::assertSame('thumbnail', FakeImmich::requestsTo('GET', '#/thumbnail$#')[0]['query']['size'] ?? null);
 
         // Aperçu : image en grand, et vidéo lue par plages (relayée telle quelle).
-        $this->client->request('GET', '/immich/grand/'.FakeImmich::PHOTO_ETRETAT);
+        $this->client->request('GET', '/immich/large/'.FakeImmich::PHOTO_ETRETAT);
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'image/jpeg');
         self::assertSame('preview', array_last(FakeImmich::requestsTo('GET', '#/thumbnail$#'))['query']['size'] ?? null);
@@ -131,11 +131,11 @@ final class ImmichTest extends AppWebTestCase
         self::assertResponseHeaderSame('Accept-Ranges', 'bytes');
 
         $this->login($this->register('hugo'));
-        foreach (['/immich/apercu/', '/immich/grand/', '/immich/video/'] as $page) {
+        foreach (['/immich/preview/', '/immich/large/', '/immich/video/'] as $page) {
             $this->client->request('GET', $page.FakeImmich::PHOTO_ETRETAT);
             self::assertResponseStatusCodeSame(404, 'Sans connexion Immich, rien : '.$page);
         }
-        $this->client->request('GET', '/publier');
+        $this->client->request('GET', '/compose');
         self::assertSelectorNotExists('.src-tabs');
     }
 
@@ -144,9 +144,9 @@ final class ImmichTest extends AppWebTestCase
         $this->login($this->connected('camille', addToAlbum: true));
 
         // Immich liste la photo et sa courte vidéo (cachée, sans vignette) : seule la photo fixe a une vignette.
-        $this->client->request('GET', '/immich/phototheque');
+        $this->client->request('GET', '/immich/library');
         self::assertSelectorNotExists('[data-compose-token-param="i-'.FakeImmich::LIVE_MOTION.'"]');
-        $live = '.imm-tile[data-preview-thumb="/immich/apercu/'.FakeImmich::PHOTO_LIVE.'"]';
+        $live = '.imm-tile[data-preview-thumb="/immich/preview/'.FakeImmich::PHOTO_LIVE.'"]';
         self::assertSelectorExists($live.'[data-preview-live="/immich/video/'.FakeImmich::LIVE_MOTION.'"]:not([data-preview-video])', 'L’aperçu montre la photo fixe, animée par sa courte vidéo au survol ou à l’appui long.');
         self::assertSelectorTextContains($live.' .imm-pick .gi.live', 'LIVE');
         self::assertSelectorExists($live.' .imm-pick[data-compose-token-param="i-'.FakeImmich::PHOTO_LIVE.'"][data-compose-video-param="false"]', 'Toucher la vignette choisit la photo fixe.');
@@ -175,10 +175,10 @@ final class ImmichTest extends AppWebTestCase
         self::assertSame([FakeImmich::PHOTO_LIVE, FakeImmich::PHOTO_LIVE], $album['assets'] ?? null);
 
         // Une photo ordinaire n'a pas de version live.
-        $crawler = $this->client->request('GET', '/publier');
+        $crawler = $this->client->request('GET', '/compose');
         $values = $this->values($crawler->selectButton('Publier')->form()->getPhpValues());
         $values['compose_post']['order'] = 'i-'.FakeImmich::PHOTO_ETRETAT.'-live';
-        $this->client->request('POST', '/publier', $values);
+        $this->client->request('POST', '/compose', $values);
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('.field-errors', 'n’est pas une photo live');
     }
@@ -214,10 +214,10 @@ final class ImmichTest extends AppWebTestCase
     public function testAStoryFromImmich(): void
     {
         $this->login($this->connected('camille'));
-        $crawler = $this->client->request('GET', '/stories/nouvelle');
+        $crawler = $this->client->request('GET', '/stories/new');
         $values = $this->values($crawler->selectButton('Partager la story')->form()->getPhpValues());
         $values['compose_story']['order'] = 'i-'.FakeImmich::PHOTO_HONFLEUR;
-        $this->client->request('POST', '/stories/nouvelle', $values);
+        $this->client->request('POST', '/stories/new', $values);
         self::assertResponseRedirects();
 
         $stories = self::getContainer()->get(StoryRepository::class)->findAll();
@@ -233,16 +233,16 @@ final class ImmichTest extends AppWebTestCase
         $highlight = self::getContainer()->get(StoryActions::class)->pin($story, null, 'Normandie');
         $this->login($camille);
 
-        $crawler = $this->client->request('GET', '/a-la-une/'.$highlight->getPublicId().'/modifier');
+        $crawler = $this->client->request('GET', '/highlights/'.$highlight->getPublicId().'/edit');
         self::assertSelectorExists('[data-source-name="immich"]', 'La photothèque est proposée pour la couverture.');
         $values = $this->values($crawler->selectButton('Enregistrer')->form()->getPhpValues());
         $values['highlight']['order'] = 'i-'.FakeImmich::VIDEO_LAC;
-        $this->client->request('POST', '/a-la-une/'.$highlight->getPublicId().'/modifier', $values);
+        $this->client->request('POST', '/highlights/'.$highlight->getPublicId().'/edit', $values);
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('.field-errors', 'Choisissez une photo pour la couverture');
 
         $values['highlight']['order'] = 'i-'.FakeImmich::PHOTO_HONFLEUR;
-        $this->client->request('POST', '/a-la-une/'.$highlight->getPublicId().'/modifier', $values);
+        $this->client->request('POST', '/highlights/'.$highlight->getPublicId().'/edit', $values);
         self::assertResponseRedirects();
         self::getContainer()->get('doctrine')->getManager()->clear();
         $saved = self::getContainer()->get(HighlightRepository::class)->findByPublicId($highlight->getPublicId());
@@ -254,18 +254,18 @@ final class ImmichTest extends AppWebTestCase
         $this->login($this->connected('camille'));
         FakeImmich::$down = true;
 
-        $crawler = $this->client->request('GET', '/publier');
+        $crawler = $this->client->request('GET', '/compose');
         self::assertResponseIsSuccessful('La page reste utilisable avec les fichiers de l’appareil.');
         $values = $this->values($crawler->selectButton('Publier')->form()->getPhpValues());
         $values['compose_post']['order'] = 'i-'.FakeImmich::PHOTO_ETRETAT;
-        $this->client->request('POST', '/publier', $values);
+        $this->client->request('POST', '/compose', $values);
         self::assertResponseStatusCodeSame(422, 'Le formulaire revient avec l’erreur.');
         self::assertSelectorTextContains('.field-errors', 'Immich est injoignable');
         self::assertCount(0, self::getContainer()->get(PostRepository::class)->findAll());
 
         $values['compose_post']['order'] = 'i-'.FakeImmich::PHOTO_ETRETAT.',x-1';
         FakeImmich::$down = false;
-        $this->client->request('POST', '/publier', $values);
+        $this->client->request('POST', '/compose', $values);
         self::assertSelectorTextContains('.field-errors', 'sélection de médias est invalide');
     }
 
@@ -275,13 +275,13 @@ final class ImmichTest extends AppWebTestCase
      */
     private function publish(array $order, array $alts): Post
     {
-        $crawler = $this->client->request('GET', '/publier');
+        $crawler = $this->client->request('GET', '/compose');
         $values = $this->values($crawler->selectButton('Publier')->form()->getPhpValues());
         $values['compose_post']['order'] = implode(',', $order);
         $values['compose_post']['altTexts'] = $alts;
         $values['compose_post']['caption'] = 'Depuis Immich';
         $files = \in_array('n-0', $order, true) ? ['compose_post' => ['media' => [$this->jpeg(400, 500)]]] : [];
-        $this->client->request('POST', '/publier', $values, $files);
+        $this->client->request('POST', '/compose', $values, $files);
         self::assertResponseRedirects();
         self::getContainer()->get('doctrine')->getManager()->clear();
         // Redirection vers la publication, ou vers le profil si elle attend la conversion d'une vidéo : la plus récente.

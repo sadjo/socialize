@@ -43,7 +43,7 @@ final class MusicController extends AbstractController
     /**
      * Une page de résultats, insérée telle quelle dans le sélecteur.
      */
-    #[Route('/musique/recherche', name: 'app_music_search', methods: ['GET'])]
+    #[Route('/music/search', name: 'app_music_search', methods: ['GET'])]
     public function search(OpenverseClient $openverse, #[MapQueryString(validationFailedStatusCode: Response::HTTP_BAD_REQUEST)] MusicSearch $search = new MusicSearch()): Response
     {
         try {
@@ -68,7 +68,7 @@ final class MusicController extends AbstractController
     /**
      * Musiques favorites du compte, montrées à l'ouverture du sélecteur, avant toute recherche.
      */
-    #[Route('/musique/favoris', name: 'app_music_favorites', methods: ['GET'])]
+    #[Route('/music/favorites', name: 'app_music_favorites', methods: ['GET'])]
     public function favorites(): Response
     {
         $tracks = $this->favorites->of($this->currentAccount->require());
@@ -87,7 +87,7 @@ final class MusicController extends AbstractController
     /**
      * Ajout aux favoris, ou retrait s'il y est déjà.
      */
-    #[Route('/musique/favoris/{openverseId}', name: 'app_music_favorite', requirements: ['openverseId' => self::OPENVERSE_ID], methods: ['POST'])]
+    #[Route('/music/favorites/{openverseId}', name: 'app_music_favorite', requirements: ['openverseId' => self::OPENVERSE_ID], methods: ['POST'])]
     public function favorite(string $openverseId, Request $request, TranslatorInterface $translator): JsonResponse
     {
         if (!$this->isCsrfTokenValid(self::FAVORITE_TOKEN, (string) $request->headers->get('X-CSRF-Token'))) {
@@ -103,7 +103,7 @@ final class MusicController extends AbstractController
     /**
      * Vignette d'un morceau, relayée par le serveur : le navigateur ne contacte pas Openverse.
      */
-    #[Route('/musique/vignette/{openverseId}', name: 'app_music_thumbnail', requirements: ['openverseId' => self::OPENVERSE_ID], methods: ['GET'])]
+    #[Route('/music/thumbnail/{openverseId}', name: 'app_music_thumbnail', requirements: ['openverseId' => self::OPENVERSE_ID], methods: ['GET'])]
     public function thumbnail(string $openverseId, Request $request, OpenverseClient $openverse): StreamedResponse
     {
         $this->releaseSession($request);
@@ -136,7 +136,7 @@ final class MusicController extends AbstractController
      * ne le contacte jamais), plage par plage pour pouvoir se déplacer. Un morceau déjà copié sur
      * l'instance est servi par sa copie.
      */
-    #[Route('/musique/ecouter/{openverseId}', name: 'app_music_listen', requirements: ['openverseId' => self::OPENVERSE_ID], methods: ['GET'])]
+    #[Route('/music/listen/{openverseId}', name: 'app_music_listen', requirements: ['openverseId' => self::OPENVERSE_ID], methods: ['GET'])]
     public function listen(string $openverseId, Request $request, OpenverseClient $openverse, MusicTrackRepository $tracks, MediaUrls $urls): Response
     {
         $this->releaseSession($request);

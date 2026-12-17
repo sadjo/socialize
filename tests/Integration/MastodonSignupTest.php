@@ -23,7 +23,7 @@ final class MastodonSignupTest extends AppWebTestCase
 
     public function testAnAccountIsCreatedThenConnectedOnceItsAddressIsConfirmed(): void
     {
-        $crawler = $this->client->request('GET', '/connexion');
+        $crawler = $this->client->request('GET', '/login');
         $this->client->click($crawler->selectLink('Créer un compte Mastodon')->link());
         self::assertSelectorTextContains('h1', 'Créer un compte sur remote.test');
         self::assertSelectorTextContains('.mastodon-rules', 'Respectez les autres.');
@@ -37,9 +37,9 @@ final class MastodonSignupTest extends AppWebTestCase
         self::assertAnySelectorTextContains('form[name="mastodon_signup"] li', 'est déjà utilisé');
         self::assertAnySelectorTextContains('form[name="mastodon_signup"] li', 'est trop court');
 
-        $crawler = $this->client->request('GET', '/inscription/mastodon');
+        $crawler = $this->client->request('GET', '/signup/mastodon');
         $this->client->submit($crawler->selectButton('Créer mon compte')->form(), $this->fields('alice'));
-        self::assertResponseRedirects('/inscription/mastodon/confirmation');
+        self::assertResponseRedirects('/signup/mastodon/confirm');
         self::assertSame([['username' => 'alice', 'email' => 'alice@exemple.test', 'locale' => 'fr', 'date_of_birth' => '2000-05-17', 'agreement' => 'true']], FakeMastodon::$signups, 'Le mot de passe ne fait que passer.');
         self::assertCount(2, array_filter(FakeMastodon::requestsTo('POST', '/oauth/token'), static fn (array $r): bool => 'client_credentials' === ($r['body']['grant_type'] ?? null)), 'Un jeton d’application par inscription.');
 
@@ -65,14 +65,14 @@ final class MastodonSignupTest extends AppWebTestCase
         self::assertSame(FakeMastodon::NEW_TOKEN, array_last(FakeMastodon::requestsTo('PATCH', '/api/v1/accounts/update_credentials'))['token'] ?? null);
 
         // Publication depuis Socialize : « Abonnés » proposé par défaut.
-        $this->client->request('GET', '/publier/mastodon');
+        $this->client->request('GET', '/compose/mastodon');
         self::assertSelectorExists('input[name="mastodon_compose[visibility]"][value="private"][checked]');
     }
 
     public function testAPublicAccountIsLeftAsIs(): void
     {
         FakeMastodon::$confirmed = true;
-        $crawler = $this->client->request('GET', '/inscription/mastodon');
+        $crawler = $this->client->request('GET', '/signup/mastodon');
         $form = $crawler->selectButton('Créer mon compte')->form();
         $private = $form->get('mastodon_signup[private]');
         self::assertInstanceOf(\Symfony\Component\DomCrawler\Field\ChoiceFormField::class, $private);
@@ -82,7 +82,7 @@ final class MastodonSignupTest extends AppWebTestCase
         $this->client->submit($crawler->selectButton('J’ai confirmé mon adresse')->form());
         self::assertResponseRedirects('/');
         self::assertSame([], FakeMastodon::$settings, 'Aucun réglage envoyé.');
-        $this->client->request('GET', '/publier/mastodon');
+        $this->client->request('GET', '/compose/mastodon');
         self::assertSelectorExists('input[name="mastodon_compose[visibility]"][value="public"][checked]');
     }
 
@@ -90,7 +90,7 @@ final class MastodonSignupTest extends AppWebTestCase
     {
         FakeMastodon::$confirmed = true;
         FakeMastodon::$settingsFail = true;
-        $crawler = $this->client->request('GET', '/inscription/mastodon');
+        $crawler = $this->client->request('GET', '/signup/mastodon');
         $this->client->submit($crawler->selectButton('Créer mon compte')->form(), $this->fields('alice'));
         $crawler = $this->client->followRedirect();
         self::assertSelectorTextContains('.card', 'Votre compte sera privé');
@@ -104,7 +104,7 @@ final class MastodonSignupTest extends AppWebTestCase
     public function testClosedRegistrationsLeadToTheServerSignUpPage(): void
     {
         FakeMastodon::$registrationsOpen = false;
-        $this->client->request('GET', '/inscription/mastodon');
+        $this->client->request('GET', '/signup/mastodon');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('a[href="https://remote.test/auth/sign_up"]');
         self::assertSelectorNotExists('form[name="mastodon_signup"]');

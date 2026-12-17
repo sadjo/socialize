@@ -49,7 +49,7 @@ final class PostLinkController extends AbstractController
     ) {
     }
 
-    #[Route('/p/{id}/liens', name: 'app_post_links', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET', 'POST'])]
+    #[Route('/p/{id}/links', name: 'app_post_links', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET', 'POST'])]
     public function index(string $id, Request $request): Response
     {
         $post = $this->ownPost($id);
@@ -75,7 +75,7 @@ final class PostLinkController extends AbstractController
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
-    #[Route('/p/{id}/liens/{link}/revoquer', name: 'app_post_link_revoke', requirements: ['id' => Requirement::UID_BASE58, 'link' => Requirement::UID_BASE58], methods: ['POST'])]
+    #[Route('/p/{id}/links/{link}/revoke', name: 'app_post_link_revoke', requirements: ['id' => Requirement::UID_BASE58, 'link' => Requirement::UID_BASE58], methods: ['POST'])]
     public function revoke(string $id, string $link, Request $request, PostLinkRepository $repository): RedirectResponse
     {
         $post = $this->ownPost($id);
@@ -98,7 +98,7 @@ final class PostLinkController extends AbstractController
      * dans l'application (écran de connexion d'abord, s'il le faut) ; pour un compte connecté, seulement s'il peut la
      * voir.
      */
-    #[Route('/lien/{key}', name: 'app_post_link_show', requirements: ['key' => self::KEY], methods: ['GET'])]
+    #[Route('/link/{key}', name: 'app_post_link_show', requirements: ['key' => self::KEY], methods: ['GET'])]
     public function show(string $key, Request $request, PostAccess $access): Response
     {
         $link = $this->open($key);
@@ -124,7 +124,7 @@ final class PostLinkController extends AbstractController
      * limite de poids de WhatsApp) de la première photo, ou de l'affiche de la première vidéo, en JPEG (format lu
      * partout), tant que le lien est valable.
      */
-    #[Route('/lien/{key}/apercu.jpg', name: 'app_post_link_preview', requirements: ['key' => self::KEY], methods: ['GET'])]
+    #[Route('/link/{key}/preview.jpg', name: 'app_post_link_preview', requirements: ['key' => self::KEY], methods: ['GET'])]
     public function preview(string $key, FilesystemOperator $derivativesStorage, VipsImageProcessor $images): Response
     {
         $path = $this->previewPath($this->open($key)->getPost()) ?? throw new NotFoundHttpException('Pas d’aperçu.');
@@ -140,7 +140,7 @@ final class PostLinkController extends AbstractController
     /**
      * Fichier d'origine d'un média de la publication, en téléchargement.
      */
-    #[Route('/lien/{key}/original/{position}', name: 'app_post_link_original', requirements: ['key' => self::KEY, 'position' => '\d{1,2}'], methods: ['GET'])]
+    #[Route('/link/{key}/original/{position}', name: 'app_post_link_original', requirements: ['key' => self::KEY, 'position' => '\d{1,2}'], methods: ['GET'])]
     public function original(string $key, int $position, FilesystemOperator $originalsStorage): Response
     {
         $post = $this->open($key)->getPost();

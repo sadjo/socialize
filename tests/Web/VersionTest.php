@@ -10,7 +10,7 @@ final class VersionTest extends AppWebTestCase
 {
     public function testTheVersionIsShownAtTheBottomOfTheMenu(): void
     {
-        $this->client->request('GET', '/connexion');
+        $this->client->request('GET', '/login');
         self::assertSelectorTextSame('nav.side > .side-version:last-child', 'dev');
         self::assertSame(
             'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover',

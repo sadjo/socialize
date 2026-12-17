@@ -88,6 +88,7 @@ See [Integrations › Instagram crossposting](Integrations#crossposting-to-insta
 | `SESSION_DIR` | `/data/sessions` in the image | Where sessions are stored; keep it in a volume so that updates do not end sessions (open forms would fail their security check) |
 | `SQLITE_FOREIGN_KEYS` | `1` | SQLite foreign keys (automatically disabled during migrations) |
 | `FEDERATION_ALLOW_PRIVATE_NETWORKS` | `0` | Allow federation with private network addresses. **Local testing only** |
+| `APP_DEFAULT_LOCALE` | `en` | Interface language (`en` or `fr`) when neither the account nor the browser gives one; also the language of e-mails and notifications for accounts that never chose one |
 | `APP_VERSION` | image tag | Version displayed at the bottom of the menu |
 | `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | Host ports published by the repository's `compose.yaml` |
 

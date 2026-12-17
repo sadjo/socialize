@@ -1,7 +1,7 @@
 # Importing your Instagram archive
 
-With the *Import Instagram* permission, granted by an administrator, you bring back your whole Instagram history
-(*Réglages › Instagram › Importer mon archive*, the settings): posts, carousels, videos, archived posts and stories,
+With the *Instagram import* permission, granted by an administrator, you bring back your whole Instagram history
+(*Settings › Instagram › Import my archive*): posts, carousels, videos, archived posts and stories,
 with their original dates. An import in progress is shown there, with a button to resume it.
 
 ## Requesting the archive from Instagram
@@ -17,7 +17,7 @@ Private messages are never read.
 ## Choosing what is imported
 
 Once the archive is analysed, choose the visibility of the import, then, post by post, another visibility,
-*Archiver* (archive) or *Ne pas importer* (skip). A default audience group is optional.
+*Archive* or *Don't import*. A default audience group is optional.
 
 ## After the import
 

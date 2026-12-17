@@ -71,16 +71,16 @@ final class MastodonFollowersTest extends AppWebTestCase
         self::assertSelectorExists('.push-card', 'Notifications sur l’appareil possibles aussi pour un compte Mastodon.');
 
         // Accepter : par son serveur, qui enverra l'Accept ; la notification disparaît.
-        $crawler = $this->client->request('GET', '/abonnes/demandes');
-        $this->client->submit($crawler->filter('form[action="/@camille/accepter-l-abonnement"]')->form());
-        self::assertResponseRedirects('/abonnes/demandes');
+        $crawler = $this->client->request('GET', '/followers/requests');
+        $this->client->submit($crawler->filter('form[action="/@camille/accept-follow"]')->form());
+        self::assertResponseRedirects('/followers/requests');
         self::assertCount(1, FakeMastodon::requestsTo('POST', '/api/v1/follow_requests/'.$camilleId.'/authorize'));
         self::assertTrue($this->follow()?->isAccepted());
         self::assertSame(0, $this->requestNotifications());
 
         // Retirer l'abonnée : par son serveur aussi.
-        $crawler = $this->client->request('GET', '/@alice@remote.test/abonnes');
-        $this->client->submit($crawler->filter('form[action="/@camille/retirer-des-abonnes"]')->form());
+        $crawler = $this->client->request('GET', '/@alice@remote.test/followers');
+        $this->client->submit($crawler->filter('form[action="/@camille/remove-follower"]')->form());
         self::assertCount(1, FakeMastodon::requestsTo('POST', '/api/v1/accounts/'.$camilleId.'/remove_from_followers'));
         self::assertNull($this->follow());
     }
@@ -93,8 +93,8 @@ final class MastodonFollowersTest extends AppWebTestCase
         $this->lockAlice();
         self::getContainer()->get(SocialActions::class)->follow($this->camille(), $this->alice());
 
-        $crawler = $this->client->request('GET', '/abonnes/demandes');
-        $this->client->submit($crawler->filter('form[action="/@camille/retirer-des-abonnes"]')->form());
+        $crawler = $this->client->request('GET', '/followers/requests');
+        $this->client->submit($crawler->filter('form[action="/@camille/remove-follower"]')->form());
         self::assertCount(1, FakeMastodon::requestsTo('POST', '/api/v1/follow_requests/'.FakeMastodon::idOf(self::getContainer()->get(ApUrls::class)->actor($camille)).'/reject'));
         self::assertNull($this->follow());
         self::assertSame(0, $this->requestNotifications());
