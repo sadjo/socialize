@@ -1,5 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
+import { t } from '../lib/i18n.js';
 
 /*
  * Télécommande du diaporama en vidéo (prototype). La vidéo, fabriquée par le serveur, est diffusée en HLS pendant sa
@@ -75,7 +76,7 @@ export default class extends Controller {
         url.searchParams.set('a', String(this.index()));
         this.pendingSwitch = url.toString();
         if (this.videoTarget.webkitCurrentPlaybackTargetIsWireless && this.videoTarget.webkitShowPlaybackTargetPicker) {
-            this.say('Pour arrêter AirPlay, choisissez « iPhone » dans la liste.');
+            this.say(t('Pour arrêter AirPlay, choisissez « iPhone » dans la liste.'));
             this.videoTarget.webkitShowPlaybackTargetPicker();
             return;
         }
@@ -120,7 +121,7 @@ export default class extends Controller {
         try {
             const response = await fetch(`${this.manifestValue}?t=${Date.now()}`, { cache: 'no-store' });
             if (response.ok) this.manifest = await response.json();
-            else if (response.status === 404) return this.say('Cette vidéo n’existe plus : relancez-la depuis les réglages.');
+            else if (response.status === 404) return this.say(t('Cette vidéo n’existe plus : relancez-la depuis les réglages.'));
         } catch {
             // Réseau coupé un instant : nouvel essai au prochain tour.
         }
@@ -133,11 +134,11 @@ export default class extends Controller {
     update() {
         const m = this.manifest;
         if (!m) return;
-        if (m.status === 'failed') return this.say(`${m.error || 'La vidéo n’a pas pu être fabriquée.'}${m.detail ? ` (${m.detail})` : ''}`);
+        if (m.status === 'failed') return this.say(`${t(m.error || 'La vidéo n’a pas pu être fabriquée.')}${m.detail ? ` (${m.detail})` : ''}`);
         const playable = m.status === 'ready' || m.rendered >= Math.min(PLAYABLE_AFTER, m.duration);
         if (playable && !this.videoTarget.src) {
             if (!this.hlsSupported) {
-                this.say('Ce navigateur ne lit pas ce format de vidéo : ouvrez cette page sur iPhone, iPad ou Mac (Safari).');
+                this.say(t('Ce navigateur ne lit pas ce format de vidéo : ouvrez cette page sur iPhone, iPad ou Mac (Safari).'));
             } else {
                 this.begin();
                 this.controlTargets.forEach((button) => { button.disabled = false; });
@@ -145,10 +146,10 @@ export default class extends Controller {
         }
         if (this.hlsSupported || !playable) {
             this.say(m.status === 'ready'
-                ? `Vidéo prête · ${this.clockText(m.duration)}`
+                ? t('Vidéo prête · %duration%', { '%duration%': this.clockText(m.duration) })
                 : playable
-                    ? `Fabrication en cours (${m.progress} %) · vous pouvez lancer la lecture`
-                    : `Fabrication de la vidéo… ${m.progress} %`);
+                    ? t('Fabrication en cours (%progress% %) · vous pouvez lancer la lecture', { '%progress%': m.progress })
+                    : t('Fabrication de la vidéo… %progress% %', { '%progress%': m.progress }));
         }
         this.render();
     }
@@ -194,7 +195,7 @@ export default class extends Controller {
     autoplay() {
         const video = this.videoTarget;
         video.addEventListener('canplay', () => {
-            video.play().catch(() => this.say('Touchez ▶ sur la vidéo pour lancer la lecture.'));
+            video.play().catch(() => this.say(t('Touchez ▶ sur la vidéo pour lancer la lecture.')));
         }, { once: true });
     }
 
@@ -265,7 +266,7 @@ export default class extends Controller {
         const playing = !video.paused && !video.ended;
         if (this.hasToggleTarget) {
             this.toggleTarget.querySelector('use').setAttribute('href', playing ? '#i-pause' : '#i-play');
-            this.toggleTarget.setAttribute('aria-label', playing ? 'Mettre en pause' : 'Lire');
+            this.toggleTarget.setAttribute('aria-label', playing ? t('Mettre en pause') : t('Lire'));
         }
         const wireless = !!video.webkitCurrentPlaybackTargetIsWireless;
         if (this.hasWirelessTarget) this.wirelessTarget.hidden = !wireless;
@@ -325,7 +326,7 @@ export default class extends Controller {
         const chapters = this.manifest?.chapters || [];
         const target = chapters[index];
         if (target === undefined || !this.videoTarget.src) return;
-        if (target > this.reachable()) return this.flash('Cette partie n’est pas encore fabriquée.');
+        if (target > this.reachable()) return this.flash(t('Cette partie n’est pas encore fabriquée.'));
         // Juste après le début du fondu : la nouvelle diapositive apparaît aussitôt.
         const at = target + 0.6;
 
@@ -336,17 +337,17 @@ export default class extends Controller {
         }
         try {
             const from = await this.fromPlaylist(index);
-            if (!from) return this.flash('Cette partie n’est pas encore fabriquée.');
+            if (!from) return this.flash(t('Cette partie n’est pas encore fabriquée.'));
             this.source(from.url, from.offset);
             this.videoTarget.play().catch(() => {});
             // Le téléviseur recharge la liste : l'horloge part quand il reprend (« playing »), au plus tard dans 3 s.
             clearTimeout(this.startTimer);
             this.clock = { position: this.base, at: performance.now(), running: false };
             this.startTimer = setTimeout(() => this.startClock(), 3000);
-            this.flash(`Lecture à partir de la diapositive ${index + 1}…`);
+            this.flash(t('Lecture à partir de la diapositive %n%…', { '%n%': index + 1 }));
             this.render();
         } catch {
-            this.flash('Pas de réseau : réessayez.');
+            this.flash(t('Pas de réseau : réessayez.'));
         }
     }
 
@@ -359,7 +360,7 @@ export default class extends Controller {
 
     airplay() {
         if (this.videoTarget.webkitShowPlaybackTargetPicker) this.videoTarget.webkitShowPlaybackTargetPicker();
-        else this.flash('AirPlay n’est disponible que dans Safari, sur iPhone, iPad ou Mac.');
+        else this.flash(t('AirPlay n’est disponible que dans Safari, sur iPhone, iPad ou Mac.'));
     }
 
     /* Adaptateur HDMI : en plein écran, iOS affiche la vidéo seule sur le téléviseur. */
@@ -382,6 +383,6 @@ export default class extends Controller {
 
     clockText(seconds) {
         const s = Math.round(seconds);
-        return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
+        return t('%min% min %s% s', { '%min%': Math.floor(s / 60), '%s%': String(s % 60).padStart(2, '0') });
     }
 }

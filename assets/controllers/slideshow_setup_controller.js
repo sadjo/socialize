@@ -1,5 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
+import { t } from '../lib/i18n.js';
 
 /*
  * Écran de réglage du diaporama : la grille ne montre que les publications de la période et du type choisis,
@@ -172,12 +173,12 @@ export default class extends Controller {
         const count = photos + videos;
         if (this.hasSummaryTarget) {
             const parts = [];
-            if (photos) parts.push(`${photos} photo${photos > 1 ? 's' : ''}`);
-            if (videos) parts.push(`${videos} vidéo${videos > 1 ? 's' : ''}`);
+            if (photos) parts.push(photos > 1 ? t('%n% photos', { '%n%': photos }) : t('%n% photo', { '%n%': photos }));
+            if (videos) parts.push(videos > 1 ? t('%n% vidéos', { '%n%': videos }) : t('%n% vidéo', { '%n%': videos }));
             const minutes = Math.max(1, Math.round(seconds / 60));
             this.summaryTarget.textContent = count === 0
-                ? 'Aucun média retenu : cochez au moins une publication.'
-                : `${parts.join(' et ')} · environ ${minutes} min`;
+                ? t('Aucun média retenu : cochez au moins une publication.')
+                : t('%media% · environ %minutes% min', { '%media%': parts.length > 1 ? t('%photos% et %videos%', { '%photos%': parts[0], '%videos%': parts[1] }) : parts[0], '%minutes%': minutes });
         }
         this.submitTargets.forEach((button) => { button.disabled = count === 0; });
     }

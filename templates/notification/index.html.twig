@@ -1,25 +1,25 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Notifications · Socialize{% endblock %}
+{% block title %}{{ 'Notifications'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 {% set token = csrf_token('notifications') %}
 {% set unread = notifications|filter(n => not n.read)|length %}
 <div class="page-narrow">
     <div class="page-h">
-        <div class="grow"><h1>Notifications{{ ui.help('notifications', null, 'les notifications') }}</h1><p>Les « J’aime », commentaires et mentions reçus{{ is_granted('ROLE_ADMIN') ? ', et les nouveaux comptes de l’instance' }}. {{ unread ? unread ~ ' non lue' ~ (unread > 1 ? 's') ~ '.' : 'Tout est lu.' }}</p></div>
+        <div class="grow"><h1>{{ 'Notifications'|trans }}{{ ui.help('notifications', null, 'les notifications'|trans) }}</h1><p>{{ (is_granted('ROLE_ADMIN') ? 'Les « J’aime », commentaires et mentions reçus, et les nouveaux comptes de l’instance.' : 'Les « J’aime », commentaires et mentions reçus.')|trans }} {{ unread ? (unread > 1 ? '%count% non lues.' : '%count% non lue.')|trans({'%count%': unread}) : 'Tout est lu.'|trans }}</p></div>
         {% if notifications is not empty %}
             <div class="row wrap">
                 {% if unread %}
                     <form method="post" action="{{ path('app_notifications_read_all') }}">
                         <input type="hidden" name="_token" value="{{ token }}">
-                        <button class="btn sm">{{ ui.icon('eye', 'xs') }}Tout marquer comme lu</button>
+                        <button class="btn sm">{{ ui.icon('eye', 'xs') }}{{ 'Tout marquer comme lu'|trans }}</button>
                     </form>
                 {% endif %}
-                <form method="post" action="{{ path('app_notifications_delete_all') }}" data-turbo-confirm="Supprimer toutes vos notifications ?">
+                <form method="post" action="{{ path('app_notifications_delete_all') }}" data-turbo-confirm="{{ 'Supprimer toutes vos notifications ?'|trans }}">
                     <input type="hidden" name="_token" value="{{ token }}">
-                    <button class="btn sm ghost danger">{{ ui.icon('trash', 'xs') }}Tout supprimer</button>
+                    <button class="btn sm ghost danger">{{ ui.icon('trash', 'xs') }}{{ 'Tout supprimer'|trans }}</button>
                 </form>
             </div>
         {% endif %}
@@ -31,23 +31,23 @@
              data-push-key-value="{{ vapid_key }}" data-push-token-value="{{ csrf_token('push-device') }}"
              data-push-subscribe-url-value="{{ path('app_push_subscribe') }}" data-push-unsubscribe-url-value="{{ path('app_push_unsubscribe') }}">
         <div class="row wrap push-head">
-            <span class="grow"><b>{{ ui.icon('bell', 'sm') }} Sur cet appareil</b><br><small data-push-target="status">Vérification…</small></span>
-            <button type="button" class="btn sm pri" data-push-target="enable" data-action="push#enable" hidden>Activer les notifications</button>
-            <button type="button" class="btn sm" data-push-target="disable" data-action="push#disable" hidden>Désactiver</button>
+            <span class="grow"><b>{{ ui.icon('bell', 'sm') }} {{ 'Sur cet appareil'|trans }}</b><br><small data-push-target="status">{{ 'Vérification…'|trans }}</small></span>
+            <button type="button" class="btn sm pri" data-push-target="enable" data-action="push#enable" hidden>{{ 'Activer les notifications'|trans }}</button>
+            <button type="button" class="btn sm" data-push-target="disable" data-action="push#disable" hidden>{{ 'Désactiver'|trans }}</button>
         </div>
         <details>
-            <summary class="small">Ce que je reçois{% if devices %} · {{ devices }} appareil{{ devices > 1 ? 's' }} abonné{{ devices > 1 ? 's' }}{% endif %}</summary>
+            <summary class="small">{{ 'Ce que je reçois'|trans }}{% if devices %} · {{ (devices > 1 ? '%count% appareils abonnés' : '%count% appareil abonné')|trans({'%count%': devices}) }}{% endif %}</summary>
             {{ form_start(preferences_form, {attr: {class: 'form'}}) }}
                 {% for field in preferences_form.children|filter(f => f.vars.name != '_token') %}
-                    <label class="chk">{{ form_widget(field) }}<span>{{ field.vars.label }}</span></label>
+                    <label class="chk">{{ form_widget(field) }}<span>{{ field.vars.label|trans }}</span></label>
                 {% endfor %}
-                <div class="navbtns"><span></span><button class="btn sm pri">Enregistrer</button></div>
+                <div class="navbtns"><span></span><button class="btn sm pri">{{ 'Enregistrer'|trans }}</button></div>
             {{ form_end(preferences_form) }}
         </details>
     </section>
 
     {% if notifications is empty %}
-        <section class="card empty-notifs">{{ ui.icon('bell') }}<p>Aucune notification. Les « J’aime » et commentaires sur vos publications apparaîtront ici.</p></section>
+        <section class="card empty-notifs">{{ ui.icon('bell') }}<p>{{ 'Aucune notification. Les « J’aime » et commentaires sur vos publications apparaîtront ici.'|trans }}</p></section>
     {% else %}
         <ul class="notifs">
             {% for n in notifications %}
@@ -62,13 +62,13 @@
                             <span class="notif-av">{{ ui.avatar(who, 44) }}<span class="notif-kind {{ n.type.value }}">{{ ui.icon({like: 'heart', comment: 'comment', mention: 'at', signup: 'user', follow_request: 'user', slideshow_shared: 'play'}[n.type.value], 'xs') }}</span></span>
                             <span class="notif-text">
                                 <span><b>{{ who.displayName }}</b>{% if not who.local %} <small>@{{ who.domain }}</small>{% endif %}
-                                {%- if n.type.value == 'signup' %} {% if who.local %}a créé son compte (@{{ who.acct }}). Accordez-lui ses droits dans l’administration.{% else %}s’est connecté pour la première fois avec son compte Mastodon (@{{ who.acct }}).{% endif %}
-                                {%- elseif n.type.value == 'follow_request' %} demande à s’abonner à votre compte.
-                                {%- elseif n.type.value == 'slideshow_shared' %} vous a partagé le diaporama « {{ n.slideshow.title }} ».
-                                {%- elseif n.type.value == 'mention' and n.comment %} vous a mentionné dans un commentaire : « {{ n.comment.content|length > 120 ? n.comment.content|slice(0, 120) ~ '…' : n.comment.content }} »
-                                {%- elseif n.type.value == 'mention' %} vous a mentionné dans sa publication{% if n.post.caption %} : « {{ n.post.caption|length > 120 ? n.post.caption|slice(0, 120) ~ '…' : n.post.caption }} »{% else %}.{% endif %}
-                                {%- elseif n.type.value == 'like' %} a aimé votre publication.{% else %} a commenté votre publication{% if n.comment %} : « {{ n.comment.content|length > 120 ? n.comment.content|slice(0, 120) ~ '…' : n.comment.content }} »{% else %}.{% endif %}{% endif %}</span>
-                                <small><time datetime="{{ n.createdAt|date('c') }}">{{ n.createdAt|ago }}</time>{% if not n.read %} · <span class="notif-new">nouvelle</span>{% endif %}</small>
+                                {%- if n.type.value == 'signup' %} {% if who.local %}{{ 'a créé son compte (@%acct%). Accordez-lui ses droits dans l’administration.'|trans({'%acct%': who.acct}) }}{% else %}{{ 's’est connecté pour la première fois avec son compte Mastodon (@%acct%).'|trans({'%acct%': who.acct}) }}{% endif %}
+                                {%- elseif n.type.value == 'follow_request' %} {{ 'demande à s’abonner à votre compte.'|trans }}
+                                {%- elseif n.type.value == 'slideshow_shared' %} {{ 'vous a partagé le diaporama « %title% ».'|trans({'%title%': n.slideshow.title}) }}
+                                {%- elseif n.type.value == 'mention' and n.comment %} {{ 'vous a mentionné dans un commentaire : « %excerpt% »'|trans({'%excerpt%': n.comment.content|length > 120 ? n.comment.content|slice(0, 120) ~ '…' : n.comment.content}) }}
+                                {%- elseif n.type.value == 'mention' %} {% if n.post.caption %}{{ 'vous a mentionné dans sa publication : « %excerpt% »'|trans({'%excerpt%': n.post.caption|length > 120 ? n.post.caption|slice(0, 120) ~ '…' : n.post.caption}) }}{% else %}{{ 'vous a mentionné dans sa publication.'|trans }}{% endif %}
+                                {%- elseif n.type.value == 'like' %} {{ 'a aimé votre publication.'|trans }}{% else %} {% if n.comment %}{{ 'a commenté votre publication : « %excerpt% »'|trans({'%excerpt%': n.comment.content|length > 120 ? n.comment.content|slice(0, 120) ~ '…' : n.comment.content}) }}{% else %}{{ 'a commenté votre publication.'|trans }}{% endif %}{% endif %}</span>
+                                <small><time datetime="{{ n.createdAt|date('c') }}">{{ n.createdAt|ago }}</time>{% if not n.read %} · <span class="notif-new">{{ 'nouvelle'|trans }}</span>{% endif %}</small>
                             </span>
                             {% if cover and cover.ready and media_url(cover, 'thumb') %}<img class="notif-th" src="{{ media_url(cover, 'thumb') }}" alt="" loading="lazy">{% endif %}
                         </button>
@@ -76,11 +76,11 @@
                     <div class="notif-acts">
                         <form method="post" action="{{ path('app_notification_toggle', {id: n.id}) }}">
                             <input type="hidden" name="_token" value="{{ token }}">
-                            <button class="ib" aria-label="{{ n.read ? 'Marquer comme non lue' : 'Marquer comme lue' }}" title="{{ n.read ? 'Marquer comme non lue' : 'Marquer comme lue' }}">{# Œil : marquer comme lue ; œil barré : de nouveau non lue. #}{{ ui.icon(n.read ? 'eye-off' : 'eye', 'sm') }}</button>
+                            <button class="ib" aria-label="{{ (n.read ? 'Marquer comme non lue' : 'Marquer comme lue')|trans }}" title="{{ (n.read ? 'Marquer comme non lue' : 'Marquer comme lue')|trans }}">{# Œil : marquer comme lue ; œil barré : de nouveau non lue. #}{{ ui.icon(n.read ? 'eye-off' : 'eye', 'sm') }}</button>
                         </form>
                         <form method="post" action="{{ path('app_notification_delete', {id: n.id}) }}">
                             <input type="hidden" name="_token" value="{{ token }}">
-                            <button class="ib" aria-label="Supprimer la notification" title="Supprimer">{{ ui.icon('x', 'sm') }}</button>
+                            <button class="ib" aria-label="{{ 'Supprimer la notification'|trans }}" title="{{ 'Supprimer'|trans }}">{{ ui.icon('x', 'sm') }}</button>
                         </form>
                     </div>
                 </li>

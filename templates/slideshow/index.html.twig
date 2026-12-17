@@ -1,7 +1,7 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Diaporamas · Socialize{% endblock %}
+{% block title %}{{ 'Diaporamas'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 {# Onglets « Mes diaporamas » et « Partagés avec moi » : affichés seulement quand les deux ont du contenu (sinon, la
@@ -9,14 +9,14 @@
    du profil ; diaporamas en vignettes, trois par ligne (slideshow/_tile.html.twig). #}
 <div class="slideshows-page">
     <div class="page-h">
-        <div class="grow"><h1>Diaporamas{{ ui.help('diaporama', 'diaporamas-enregistrés', 'les diaporamas') }}</h1><p>Vos diaporamas enregistrés, et ceux que d’autres comptes vous ont partagés.</p></div>
-        {% if canCreate %}<a class="btn pri" href="{{ path('app_slideshow_new') }}">{{ ui.icon('plus', 'xs') }}Nouveau diaporama</a>{% endif %}
+        <div class="grow"><h1>{{ 'Diaporamas'|trans }}{{ ui.help('diaporama', 'diaporamas-enregistrés', 'les diaporamas') }}</h1><p>{{ 'Vos diaporamas enregistrés, et ceux que d’autres comptes vous ont partagés.'|trans }}</p></div>
+        {% if canCreate %}<a class="btn pri" href="{{ path('app_slideshow_new') }}">{{ ui.icon('plus', 'xs') }}{{ 'Nouveau diaporama'|trans }}</a>{% endif %}
     </div>
 
     {% if mine is not empty and received is not empty %}
-        <nav class="ptabs" aria-label="Diaporamas">
-            {% if mine is not empty %}<a href="{{ path('app_slideshows') }}" class="{{ tab == 'mine' ? 'on' }}"{{ tab == 'mine' ? ' aria-current="page"' }}>{{ ui.icon('play', 'xs') }}Mes diaporamas <span class="num">{{ mine|length }}</span></a>{% endif %}
-            {% if received is not empty %}<a href="{{ path('app_slideshows', {onglet: 'partages'}) }}" class="{{ tab == 'shared' ? 'on' }}"{{ tab == 'shared' ? ' aria-current="page"' }}>{{ ui.icon('send', 'xs') }}Partagés avec moi <span class="num">{{ received|length }}</span></a>{% endif %}
+        <nav class="ptabs" aria-label="{{ 'Diaporamas'|trans }}">
+            {% if mine is not empty %}<a href="{{ path('app_slideshows') }}" class="{{ tab == 'mine' ? 'on' }}"{{ tab == 'mine' ? ' aria-current="page"' }}>{{ ui.icon('play', 'xs') }}{{ 'Mes diaporamas'|trans }} <span class="num">{{ mine|length }}</span></a>{% endif %}
+            {% if received is not empty %}<a href="{{ path('app_slideshows', {onglet: 'partages'}) }}" class="{{ tab == 'shared' ? 'on' }}"{{ tab == 'shared' ? ' aria-current="page"' }}>{{ ui.icon('send', 'xs') }}{{ 'Partagés avec moi'|trans }} <span class="num">{{ received|length }}</span></a>{% endif %}
         </nav>
     {% endif %}
 
@@ -26,7 +26,7 @@
            qu'avec au moins un diaporama coché (slideshow-bulk), ou après un envoi refusé, pour en montrer l'erreur. #}
         <div class="slideshow-mine" data-controller="slideshow-bulk">
         {% if mine is empty %}
-            <section class="card"><p class="small">Aucun diaporama pour l’instant. {% if canCreate %}Réglez-en un depuis <b>Créer › Diaporama</b>, puis touchez « Enregistrer le diaporama ».{% endif %}</p></section>
+            <section class="card"><p class="small">{{ 'Aucun diaporama pour l’instant.'|trans }} {% if canCreate %}{{ 'Réglez-en un depuis <b>Créer › Diaporama</b>, puis touchez « Enregistrer le diaporama ».'|trans|raw }}{% endif %}</p></section>
         {% else %}
             <ul class="slideshow-list slideshow-tiles">
                 {% for slideshow in mine %}
@@ -35,27 +35,27 @@
                     {% set count = postCounts[slideshow.publicId] %}
                     {% embed 'slideshow/_tile.html.twig' with {slideshow: slideshow, cover: covers[slideshow.publicId] ?? null} %}
                         {% block check %}{% import '_macros.html.twig' as ui %}
-                            <label class="ss-tile-check" title="Cocher pour partager">{{ form_widget(form.slideshows[loop.index0], {attr: {form: 'slideshow-bulk', 'data-slideshow-bulk-target': 'box', 'data-action': 'slideshow-bulk#update', 'aria-label': 'Sélectionner « ' ~ slideshow.title ~ ' »'}}) }}</label>
+                            <label class="ss-tile-check" title="{{ 'Cocher pour partager'|trans }}">{{ form_widget(form.slideshows[loop.index0], {attr: {form: 'slideshow-bulk', 'data-slideshow-bulk-target': 'box', 'data-action': 'slideshow-bulk#update', 'aria-label': 'Sélectionner « %title% »'|trans({'%title%': slideshow.title})}}) }}</label>
                         {% endblock %}
                         {% block meta %}{% import '_macros.html.twig' as ui %}
-                            <div class="small ss-tile-meta">{{ count }} publication{{ count > 1 ? 's' }} · modifié le {{ slideshow.updatedAt|format_date('medium', locale: 'fr') }}</div>
+                            <div class="small ss-tile-meta">{{ (count > 1 ? '%count% publications' : '%count% publication')|trans({'%count%': count}) }} · {{ 'modifié le %date%'|trans({'%date%': slideshow.updatedAt|format_date('medium')}) }}</div>
                             {% if shared %}
                                 {# Comptes avec qui le diaporama est partagé : avatars et noms (les premiers, puis le nombre restant). #}
                                 <div class="slideshow-recipients small">
-                                    <span>Partagé avec</span>
+                                    <span>{{ 'Partagé avec'|trans }}</span>
                                     {% for share in recipients|slice(0, 5) %}
                                         {% set who = share.recipient %}
-                                        <span class="slideshow-recipient" title="@{{ who.acct }}{% if not who.local %} · fédivers{% endif %}">{{ ui.avatar(who, 18) }}<span class="name">{{ who.displayName }}</span></span>
+                                        <span class="slideshow-recipient" title="@{{ who.acct }}{% if not who.local %} · {{ 'fédivers'|trans }}{% endif %}">{{ ui.avatar(who, 18) }}<span class="name">{{ who.displayName }}</span></span>
                                     {% endfor %}
-                                    {% if shared > 5 %}<span>et {{ shared - 5 }} autre{{ shared - 5 > 1 ? 's' }}</span>{% endif %}
+                                    {% if shared > 5 %}<span>{{ (shared - 5 > 1 ? 'et %count% autres' : 'et %count% autre')|trans({'%count%': shared - 5}) }}</span>{% endif %}
                                 </div>
                             {% else %}
-                                <div class="small slideshow-recipients">Pas encore partagé</div>
+                                <div class="small slideshow-recipients">{{ 'Pas encore partagé'|trans }}</div>
                             {% endif %}
                         {% endblock %}
                         {% block actions %}{% import '_macros.html.twig' as ui %}
-                            <a class="ss-tile-btn" href="{{ path('app_slideshow_edit', {id: slideshow.publicId}) }}" title="Modifier">{{ ui.icon('sliders', 'sm') }}<span class="sr-only">Modifier</span></a>
-                            <a class="ss-tile-btn share" href="{{ path('app_slideshow_share', {id: slideshow.publicId}) }}" title="Partager">{{ ui.icon('send', 'sm') }}<span class="sr-only">Partager</span></a>
+                            <a class="ss-tile-btn" href="{{ path('app_slideshow_edit', {id: slideshow.publicId}) }}" title="{{ 'Modifier'|trans }}">{{ ui.icon('sliders', 'sm') }}<span class="sr-only">{{ 'Modifier'|trans }}</span></a>
+                            <a class="ss-tile-btn share" href="{{ path('app_slideshow_share', {id: slideshow.publicId}) }}" title="{{ 'Partager'|trans }}">{{ ui.icon('send', 'sm') }}<span class="sr-only">{{ 'Partager'|trans }}</span></a>
                         {% endblock %}
                     {% endembed %}
                 {% endfor %}
@@ -63,14 +63,14 @@
         {% endif %}
         {% if form %}
             <section class="card slideshow-bulk" data-slideshow-bulk-target="panel"{% if not form.vars.submitted %} hidden{% endif %}>
-                <h2>Partager la sélection</h2>
-                <p class="small">Indiquez les comptes avec qui partager les diaporamas cochés. Ils verront <b>toutes</b> les photos et vidéos de ces diaporamas, même celles réservées à vos abonnés, à un groupe ou privées.</p>
+                <h2>{{ 'Partager la sélection'|trans }}</h2>
+                <p class="small">{{ 'Indiquez les comptes avec qui partager les diaporamas cochés. Ils verront <b>toutes</b> les photos et vidéos de ces diaporamas, même celles réservées à vos abonnés, à un groupe ou privées.'|trans|raw }}</p>
                 {{ form_start(form, {attr: {id: 'slideshow-bulk', class: 'form'}}) }}
                     {{ form_errors(form) }}
                     {{ form_errors(form.slideshows) }}
                     <p class="slideshow-count" data-slideshow-bulk-target="count" aria-live="polite"></p>
                     <div class="slideshow-share-account">{{ form_row(form.account) }}</div>
-                    <button class="btn pri" data-slideshow-bulk-target="submit">{{ ui.icon('send', 'xs') }}Partager la sélection</button>
+                    <button class="btn pri" data-slideshow-bulk-target="submit">{{ ui.icon('send', 'xs') }}{{ 'Partager la sélection'|trans }}</button>
                 {{ form_end(form) }}
             </section>
         {% endif %}
@@ -81,11 +81,11 @@
                 {% set slideshow = share.slideshow %}
                 {% embed 'slideshow/_tile.html.twig' with {slideshow: slideshow, cover: covers[slideshow.publicId] ?? null} %}
                     {% block check %}{% import '_macros.html.twig' as ui %}<span class="ss-tile-owner" title="{{ slideshow.owner.displayName }} (@{{ slideshow.owner.acct }})">{{ ui.avatar(slideshow.owner, 28) }}</span>{% endblock %}
-                    {% block meta %}{% import '_macros.html.twig' as ui %}<div class="small ss-tile-meta">Partagé par {{ slideshow.owner.displayName }} (@{{ slideshow.owner.acct }}) le {{ share.createdAt|format_date('medium', locale: 'fr') }}</div>{% endblock %}
+                    {% block meta %}{% import '_macros.html.twig' as ui %}<div class="small ss-tile-meta">{{ 'Partagé par %name% (@%acct%) le %date%'|trans({'%name%': slideshow.owner.displayName, '%acct%': slideshow.owner.acct, '%date%': share.createdAt|format_date('medium')}) }}</div>{% endblock %}
                     {% block actions %}{% import '_macros.html.twig' as ui %}
-                        <form method="post" action="{{ path('app_slideshow_leave', {id: slideshow.publicId}) }}" data-turbo-confirm="Retirer « {{ slideshow.title }} » de votre liste ? Vous n’y aurez plus accès, sauf si {{ slideshow.owner.displayName }} vous le partage de nouveau.">
+                        <form method="post" action="{{ path('app_slideshow_leave', {id: slideshow.publicId}) }}" data-turbo-confirm="{{ 'Retirer « %title% » de votre liste ? Vous n’y aurez plus accès, sauf si %name% vous le partage de nouveau.'|trans({'%title%': slideshow.title, '%name%': slideshow.owner.displayName}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('slideshow-leave-' ~ slideshow.publicId) }}">
-                            <button class="ss-tile-btn" title="Retirer de ma liste" aria-label="Retirer « {{ slideshow.title }} » de ma liste">{{ ui.icon('x', 'sm') }}<span class="sr-only">Retirer de ma liste</span></button>
+                            <button class="ss-tile-btn" title="{{ 'Retirer de ma liste'|trans }}" aria-label="{{ 'Retirer « %title% » de ma liste'|trans({'%title%': slideshow.title}) }}">{{ ui.icon('x', 'sm') }}<span class="sr-only">{{ 'Retirer de ma liste'|trans }}</span></button>
                         </form>
                     {% endblock %}
                 {% endembed %}

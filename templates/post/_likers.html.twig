@@ -2,7 +2,7 @@
 {% import '_macros.html.twig' as ui %}
 <turbo-frame id="likers-frame-{{ post.publicId }}">
     {% if likers is empty %}
-        <p class="meta">Personne pour l’instant.</p>
+        <p class="meta">{{ 'Personne pour l’instant.'|trans }}</p>
     {% else %}
         <ul class="likers-list">
             {% for who in likers %}
@@ -16,7 +16,7 @@
         </ul>
         {% if post.likesCount > likers|length %}
             {# J'aime venus du fédivers sans compte connu ici, ou au-delà de la liste. #}
-            <p class="meta">Et {{ post.likesCount - likers|length }} autre{{ post.likesCount - likers|length > 1 ? 's' }}.</p>
+            <p class="meta">{{ (post.likesCount - likers|length > 1 ? 'Et %count% autres.' : 'Et %count% autre.')|trans({'%count%': post.likesCount - likers|length}) }}</p>
         {% endif %}
     {% endif %}
 </turbo-frame>

@@ -63,7 +63,11 @@ final class SettingsController extends AbstractController
                 $events->dispatch(new ProfileUpdated($account));
                 // Validation désactivée : les demandes en attente sont acceptées, comme le ferait Mastodon.
                 $accepted = $approvedBefore && !$account->manuallyApprovesFollowers() ? $social->acceptAllFollowers($account) : 0;
-                $this->addFlash('success', 'Profil enregistré.'.($accepted > 0 ? \sprintf(' %d demande%s d’abonnement acceptée%2$s.', $accepted, $accepted > 1 ? 's' : '') : ''));
+                $this->addFlash('success', match (true) {
+                    $accepted > 1 => \sprintf('Profil enregistré. %d demandes d’abonnement acceptées.', $accepted),
+                    1 === $accepted => 'Profil enregistré. 1 demande d’abonnement acceptée.',
+                    default => 'Profil enregistré.',
+                });
 
                 return $this->redirectToRoute('app_settings', status: Response::HTTP_SEE_OTHER);
             } catch (MediaProcessingException $e) {

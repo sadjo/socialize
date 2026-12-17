@@ -1,7 +1,7 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Diaporama en HDMI · Socialize{% endblock %}
+{% block title %}{{ 'Diaporama en HDMI'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 {# Mode HDMI : le téléphone lit la vidéo et l'affiche en plein écran sur le téléviseur ; lecture et pause par les
@@ -11,23 +11,23 @@
      data-slideshow-video-playlist-value="{{ playlist }}" data-slideshow-video-manifest-value="{{ manifest }}" data-slideshow-video-from-value="{{ from }}">
     <div class="page-h">
         <div class="grow">
-            <h1>{{ ui.icon('expand') }} Diaporama en HDMI</h1>
+            <h1>{{ ui.icon('expand') }} {{ 'Diaporama en HDMI'|trans }}</h1>
         </div>
-        <a class="btn" href="{{ path('app_slideshow_video_mode', {token: token, mode: 'airplay'}) }}" data-action="slideshow-video#switchMode">{{ ui.icon('globe', 'sm') }}Passer en AirPlay</a>
+        <a class="btn" href="{{ path('app_slideshow_video_mode', {token: token, mode: 'airplay'}) }}" data-action="slideshow-video#switchMode">{{ ui.icon('globe', 'sm') }}{{ 'Passer en AirPlay'|trans }}</a>
     </div>
 
     <section class="card">
         {{ include('slideshow/_video_status.html.twig') }}
         <ol class="sv-steps">
-            <li>Branchez l’adaptateur HDMI au téléphone et au téléviseur.</li>
-            <li>Touchez « Plein écran » : la vidéo occupe tout le téléviseur.</li>
+            <li>{{ 'Branchez l’adaptateur HDMI au téléphone et au téléviseur.'|trans }}</li>
+            <li>{{ 'Touchez « Plein écran » : la vidéo occupe tout le téléviseur.'|trans }}</li>
         </ol>
         {# AirPlay n'est pas refusé : si iOS a gardé la sortie vers un récepteur AirPlay, une vidéo qui le refuse ne se lit
            plus du tout. La page le signale et propose de revenir à l'iPhone. #}
         <p class="sv-warn" data-slideshow-video-target="stillWireless" hidden>
-            La vidéo part encore vers le téléviseur AirPlay.
-            <button type="button" class="btn" data-action="slideshow-video#airplay">{{ ui.icon('globe', 'sm') }}Revenir à l’iPhone</button>
-            <span class="small">Choisissez « iPhone » dans la liste (ou coupez AirPlay depuis le centre de contrôle).</span>
+            {{ 'La vidéo part encore vers le téléviseur AirPlay.'|trans }}
+            <button type="button" class="btn" data-action="slideshow-video#airplay">{{ ui.icon('globe', 'sm') }}{{ 'Revenir à l’iPhone'|trans }}</button>
+            <span class="small">{{ 'Choisissez « iPhone » dans la liste (ou coupez AirPlay depuis le centre de contrôle).'|trans }}</span>
         </p>
         <video class="sv-video" data-slideshow-video-target="video" playsinline controls preload="auto"
                data-action="timeupdate->slideshow-video#render play->slideshow-video#playback playing->slideshow-video#playback pause->slideshow-video#playback ended->slideshow-video#playback webkitcurrentplaybacktargetiswirelesschanged->slideshow-video#wirelessChanged"></video>
@@ -35,13 +35,13 @@
         <div class="sv-main">
             <span class="sv-count num" data-slideshow-video-target="count"></span>
             <span class="grow"></span>
-            <button type="button" class="btn pri" data-action="slideshow-video#fullscreen" data-slideshow-video-target="control" disabled>{{ ui.icon('expand', 'sm') }}Plein écran</button>
+            <button type="button" class="btn pri" data-action="slideshow-video#fullscreen" data-slideshow-video-target="control" disabled>{{ ui.icon('expand', 'sm') }}{{ 'Plein écran'|trans }}</button>
         </div>
-        <p class="small">Lecture, pause et avance : avec les commandes de la vidéo. Pour passer d’une photo à l’autre : le carrousel ci-dessous, ou en plein écran les boutons piste suivante/précédente du centre de contrôle.</p>
+        <p class="small">{{ 'Lecture, pause et avance : avec les commandes de la vidéo. Pour passer d’une photo à l’autre : le carrousel ci-dessous, ou en plein écran les boutons piste suivante/précédente du centre de contrôle.'|trans }}</p>
     </section>
 
     <section class="card">
-        <h2>Photos et vidéos</h2>
+        <h2>{{ 'Photos et vidéos'|trans }}</h2>
         {{ include('slideshow/_video_carousel.html.twig') }}
     </section>
 </div>

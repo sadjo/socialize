@@ -26,6 +26,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Synology Photos : connexion du compte (réglages), photothèque et vignettes pour choisir des médias à publier.
@@ -42,7 +43,7 @@ final class SynologyPhotosController extends AbstractController
     }
 
     #[Route('/reglages/synology-photos', name: 'app_settings_synology_photos', methods: ['GET', 'POST'])]
-    public function settings(Request $request): Response
+    public function settings(Request $request, TranslatorInterface $translator): Response
     {
         $account = $this->currentAccount->require();
         $connection = $this->connections->of($account);
@@ -57,13 +58,13 @@ final class SynologyPhotosController extends AbstractController
             $data = $form->getData();
             try {
                 $check = $this->connections->connect($account, $data['serverUrl'], $data['userName'], $data['password'], $data['otp']);
-                $this->addFlash('success', \sprintf(
-                    'Synology Photos connecté (%s) : %s élément%s dans l’espace personnel%s, %d album%s.',
-                    $check['user'],
-                    number_format($check['personal'], 0, ',', ' '), $check['personal'] > 1 ? 's' : '',
-                    null !== $check['team'] ? \sprintf(', %s dans l’espace partagé', number_format($check['team'], 0, ',', ' ')) : '',
-                    $check['albums'], $check['albums'] > 1 ? 's' : '',
-                ));
+                // Message traduit ici : ses nombres accordent les mots (« 1 élément », « 3 éléments »).
+                $this->addFlash('success', $translator->trans('Synology Photos connecté (%user%) : %items% dans l’espace personnel%team%, %albums%.', [
+                    '%user%' => $check['user'],
+                    '%items%' => $translator->trans($check['personal'] > 1 ? '%n% éléments' : '%n% élément', ['%n%' => number_format($check['personal'], 0, ',', ' ')]),
+                    '%team%' => null !== $check['team'] ? $translator->trans(', %n% dans l’espace partagé', ['%n%' => number_format($check['team'], 0, ',', ' ')]) : '',
+                    '%albums%' => $translator->trans($check['albums'] > 1 ? '%n% albums' : '%n% album', ['%n%' => (string) $check['albums']]),
+                ]));
 
                 return $this->redirectToRoute('app_settings_synology_photos', status: Response::HTTP_SEE_OTHER);
             } catch (SynologyPhotosException $e) {

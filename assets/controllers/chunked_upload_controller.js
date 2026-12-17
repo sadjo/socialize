@@ -1,5 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
+import { t } from '../lib/i18n.js';
 
 const CHUNK_SIZE = 50 * 1024 * 1024;
 const RETRIES = 6;
@@ -36,13 +37,13 @@ export default class extends Controller {
     async upload(files) {
         files = files.filter((file) => file.name.toLowerCase().endsWith('.zip'));
         if (files.length === 0 || this.busy) {
-            if (!this.busy) this.status('Choisissez l’archive .zip téléchargée depuis Instagram.', true);
+            if (!this.busy) this.status(t('Choisissez l’archive .zip téléchargée depuis Instagram.'), true);
             return;
         }
         this.busy = true;
         this.inputTarget.disabled = true;
         this.progressTarget.hidden = false;
-        this.status('Préparation de l’envoi…');
+        this.status(t('Préparation de l’envoi…'));
 
         try {
             const start = await this.request(this.beginUrlValue, {
@@ -64,7 +65,7 @@ export default class extends Controller {
                     this.progress(done, total);
                 }
             }
-            this.status('Archive reçue. Analyse en cours…');
+            this.status(t('Archive reçue. Analyse en cours…'));
             window.location.assign(start.show_url);
         } catch (error) {
             this.status(error.message, true);
@@ -85,14 +86,14 @@ export default class extends Controller {
                 const data = await response.json().catch(() => ({}));
                 // 409 : le serveur en a reçu plus (ou moins) que prévu ; on repart de sa position.
                 if (response.ok || response.status === 409) return data;
-                if (response.status < 500) throw new Error(data.error ?? 'Envoi refusé par le serveur.');
+                if (response.status < 500) throw new Error(data.error ?? t('Envoi refusé par le serveur.'));
             } catch (error) {
                 if (!(error instanceof TypeError)) throw error;
             }
-            this.status('Connexion perdue, nouvelle tentative…');
+            this.status(t('Connexion perdue, nouvelle tentative…'));
             await sleep(1000 * 2 ** attempt);
         }
-        throw new Error('L’envoi s’est interrompu. Choisissez à nouveau le même fichier pour le reprendre là où il s’est arrêté.');
+        throw new Error(t('L’envoi s’est interrompu. Choisissez à nouveau le même fichier pour le reprendre là où il s’est arrêté.'));
     }
 
     async request(url, options) {
@@ -100,7 +101,7 @@ export default class extends Controller {
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
             const violations = data.violations?.map((v) => v.title ?? v.message).join(' ');
-            throw new Error(data.error ?? (violations || 'Envoi refusé par le serveur.'));
+            throw new Error(data.error ?? (violations || t('Envoi refusé par le serveur.')));
         }
         return data;
     }
@@ -109,8 +110,8 @@ export default class extends Controller {
         const percent = total > 0 ? Math.floor((done / total) * 100) : 0;
         this.barTarget.firstElementChild.style.width = `${percent}%`;
         this.barTarget.setAttribute('aria-valuenow', percent);
-        const mb = (bytes) => Math.round(bytes / 1048576).toLocaleString('fr-FR');
-        this.status(`${percent} % · ${mb(done)} Mo sur ${mb(total)} Mo envoyés. Gardez cette page ouverte.`);
+        const mb = (bytes) => Math.round(bytes / 1048576).toLocaleString(document.documentElement.lang || undefined);
+        this.status(t('%percent% % · %done% Mo sur %total% Mo envoyés. Gardez cette page ouverte.', { '%percent%': percent, '%done%': mb(done), '%total%': mb(total) }));
     }
 
     status(message, error = false) {

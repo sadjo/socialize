@@ -1,11 +1,11 @@
 {# Onglets du profil. Variables : account, is_owner, current ('photos', 'texts' ou 'archives') ; tab_counts en option
    (nombre de publications avec média et de publications texte). #}
 {% import '_macros.html.twig' as ui %}
-<nav class="ptabs" aria-label="Contenu du profil">
+<nav class="ptabs" aria-label="{{ 'Contenu du profil'|trans }}">
     {% for key, item in {photos: {route: 'app_profile_photos', icon: 'grid', label: 'Photos'}, texts: {route: 'app_profile_texts', icon: 'list', label: 'Textes'}} %}
-        <a href="{{ path(item.route, {username: account.acct}) }}" class="{{ current == key ? 'on' }}"{{ current == key ? ' aria-current="page"' }}>{{ ui.icon(item.icon, 'xs') }}{{ item.label }}{% if tab_counts is defined %} <span class="n num">{{ tab_counts[key]|format_number(locale: 'fr') }}</span>{% endif %}</a>
+        <a href="{{ path(item.route, {username: account.acct}) }}" class="{{ current == key ? 'on' }}"{{ current == key ? ' aria-current="page"' }}>{{ ui.icon(item.icon, 'xs') }}{{ item.label|trans }}{% if tab_counts is defined %} <span class="n num">{{ tab_counts[key]|format_number() }}</span>{% endif %}</a>
     {% endfor %}
     {% if is_owner %}
-        <a href="{{ path('app_profile_archives', {username: account.acct}) }}" class="{{ current == 'archives' ? 'on' }}"{{ current == 'archives' ? ' aria-current="page"' }} title="Visible uniquement par vous">{{ ui.icon('album', 'xs') }}Archives</a>
+        <a href="{{ path('app_profile_archives', {username: account.acct}) }}" class="{{ current == 'archives' ? 'on' }}"{{ current == 'archives' ? ' aria-current="page"' }} title="{{ 'Visible uniquement par vous'|trans }}">{{ ui.icon('album', 'xs') }}{{ 'Archives'|trans }}</a>
     {% endif %}
 </nav>

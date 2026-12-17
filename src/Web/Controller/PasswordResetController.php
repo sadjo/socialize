@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Web\Controller;
 
+use App\Core\Application\Account\Languages;
 use App\Core\Domain\Account\User;
 use App\Core\Infrastructure\Doctrine\UserRepository;
 use App\Web\Form\ForgotPasswordType;
@@ -21,6 +22,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * « Mot de passe oublié » des comptes de l'instance : lien envoyé par e-mail, puis choix d'un nouveau mot de passe.
@@ -42,6 +44,8 @@ final class PasswordResetController extends AbstractController
         LoggerInterface $logger,
         RateLimiterFactoryInterface $passwordResetLimiter,
         RateLimiterFactoryInterface $passwordResetIpLimiter,
+        Languages $languages,
+        TranslatorInterface $translator,
     ): Response {
         if ($this->getUser() instanceof \Symfony\Component\Security\Core\User\UserInterface) {
             return $this->redirectToRoute('app_home');
@@ -58,9 +62,12 @@ final class PasswordResetController extends AbstractController
                 // Même réponse que le compte existe ou non : la page ne dit pas quels comptes existent.
                 if ($user instanceof User && $passwordResetLimiter->create($user->getId()->toRfc4122())->consume()->isAccepted()) {
                     try {
+                        // Dans la langue du compte (sinon celle de l'instance).
+                        $locale = $languages->of($user->getAccount())->value;
                         $this->mailer->send(new TemplatedEmail()
+                            ->locale($locale)
                             ->to(new Address($user->getEmail()))
-                            ->subject('Choisir un nouveau mot de passe Socialize')
+                            ->subject($translator->trans('Choisir un nouveau mot de passe Socialize', [], null, $locale))
                             ->htmlTemplate('emails/password_reset.html.twig')
                             ->textTemplate('emails/password_reset.txt.twig')
                             ->context(['account' => $user->getAccount(), 'link' => $this->reset->linkFor($user)]));

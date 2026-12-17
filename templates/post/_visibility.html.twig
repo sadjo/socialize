@@ -3,7 +3,7 @@
 {% import '_macros.html.twig' as ui %}
 {%- set mine = app.user and post.isOwnedBy(app.user.account) -%}
 {%- if post.visibility.value == 'groups' -%}
-    <span class="chip imp" title="{{ post.visibility.description }}">{{ ui.icon('stack', 'xs') }}{{ mine ? post.audienceGroups|map(g => g.name)|join(', ') : 'Groupe' }}</span>
+    <span class="chip imp" title="{{ post.visibility.description|trans }}">{{ ui.icon('stack', 'xs') }}{{ mine ? post.audienceGroups|map(g => g.name)|join(', ') : 'Groupe'|trans }}</span>
 {%- else -%}
-    <span class="chip imp" title="{{ post.visibility.description }}">{{ ui.icon(post.visibility.value == 'public' ? 'globe' : 'lock', 'xs') }}{{ post.visibility.label }}</span>
+    <span class="chip imp" title="{{ post.visibility.description|trans }}">{{ ui.icon(post.visibility.value == 'public' ? 'globe' : 'lock', 'xs') }}{{ post.visibility.label|trans }}</span>
 {%- endif -%}

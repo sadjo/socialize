@@ -1,4 +1,5 @@
 import { setSound, soundOn } from './sound.js';
+import { t } from './i18n.js';
 
 /*
  * Visionneuse plein écran des écrans de création : une suite de médias, vue un par un (flèches, clavier,
@@ -25,7 +26,7 @@ export function tileEntry(tile, { live = true } = {}) {
         label: data.previewLabel || '',
         details: data.previewDetails || '',
         note: data.previewKind === 'video' && !data.previewVideo
-            ? 'Aperçu de la vidéo indisponible : le NAS n’en a pas encore de version lisible. Elle peut tout de même être choisie.'
+            ? t('Aperçu de la vidéo indisponible : le NAS n’en a pas encore de version lisible. Elle peut tout de même être choisie.')
             : '',
     };
 }
@@ -70,17 +71,17 @@ export class MediaViewer {
     build() {
         const dialog = document.createElement('dialog');
         dialog.className = 'lightbox lib-preview';
-        dialog.setAttribute('aria-label', 'Aperçu');
+        dialog.setAttribute('aria-label', t('Aperçu'));
         dialog.innerHTML = `
             <div class="lb-stage"></div>
-            <button type="button" class="ib lb-close" aria-label="Fermer l’aperçu"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+            <button type="button" class="ib lb-close" aria-label="${t('Fermer l’aperçu')}"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
             <span class="lb-count num" aria-live="polite"></span>
-            <button type="button" class="ib lb-prev" aria-label="Média précédent"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
-            <button type="button" class="ib lb-next" aria-label="Média suivant"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+            <button type="button" class="ib lb-prev" aria-label="${t('Média précédent')}"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
+            <button type="button" class="ib lb-next" aria-label="${t('Média suivant')}"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
             <div class="lb-bar">
                 <div class="lb-info"><b class="lb-label"></b><span class="lb-details"></span><span class="lb-note" role="status"></span></div>
                 ${this.select ? '<div class="lb-choices"></div>' : ''}
-                ${this.remove ? '<button type="button" class="btn lb-remove"><svg class="i xs" aria-hidden="true"><use href="#i-trash"/></svg>Retirer</button>' : ''}
+                ${this.remove ? `<button type="button" class="btn lb-remove"><svg class="i xs" aria-hidden="true"><use href="#i-trash"/></svg>${t('Retirer')}</button>` : ''}
             </div>`;
 
         dialog.addEventListener('click', (e) => {
@@ -138,7 +139,7 @@ export class MediaViewer {
             if (entry.image) element.poster = entry.image;
             element.src = entry.video;
             element.addEventListener('volumechange', () => { if (soundOn() === element.muted) setSound(!element.muted); });
-            element.addEventListener('error', () => { this.note('La vidéo ne peut pas être lue ici.'); });
+            element.addEventListener('error', () => { this.note(t('La vidéo ne peut pas être lue ici.')); });
             element.play().catch(() => { element.muted = true; element.play().catch(() => {}); });
         } else if (entry.thumb || entry.image) {
             // Vignette tout de suite, agrandie à la taille de l'écran ; remplacée par l'image en grand une fois
@@ -155,7 +156,7 @@ export class MediaViewer {
             }
         } else {
             element = document.createElement('p');
-            element.textContent = 'Aperçu indisponible.';
+            element.textContent = t('Aperçu indisponible.');
         }
         element.classList.add('lb-media');
         if (entry.label) element.setAttribute('aria-label', entry.label);
@@ -164,7 +165,7 @@ export class MediaViewer {
         this.dialog.querySelector('.lb-label').textContent = entry.label;
         this.dialog.querySelector('.lb-details').textContent = entry.details;
         this.note(entry.note || (entry.live && !entry.video
-            ? (matchMedia('(hover: hover)').matches ? 'Photo live : passez la souris dessus pour l’animer.' : 'Photo live : maintenez le doigt dessus pour l’animer.')
+            ? (matchMedia('(hover: hover)').matches ? t('Photo live : passez la souris dessus pour l’animer.') : t('Photo live : maintenez le doigt dessus pour l’animer.'))
             : ''));
         this.renderNav();
         this.renderSelect();
@@ -247,8 +248,8 @@ export class MediaViewer {
             button.setAttribute('aria-pressed', String(chosen));
             const check = '<svg class="i xs" aria-hidden="true"><use href="#i-check"/></svg>';
             button.innerHTML = label
-                ? (chosen ? `${check}${label} · Retirer` : `Choisir : ${label}`)
-                : (chosen ? `${check}Choisie · Retirer` : 'Choisir');
+                ? (chosen ? `${check}${t('%label% · Retirer', { '%label%': label })}` : t('Choisir : %label%', { '%label%': label }))
+                : (chosen ? `${check}${t('Choisie · Retirer')}` : t('Choisir'));
             return button;
         }));
         if (focus !== null) box.querySelector(focus ? `[data-choice="${focus}"]` : '.lb-select')?.focus();

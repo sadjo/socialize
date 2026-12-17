@@ -2,7 +2,7 @@
 {% import '_macros.html.twig' as ui %}
 {% set author = post.account %}
 
-{% block title %}{{ author.displayName }} : {{ post.caption ? (post.caption|length > 60 ? post.caption|slice(0, 60) ~ '…' : post.caption) : 'Publication' }} · Socialize{% endblock %}
+{% block title %}{{ '%name% : %text%'|trans({'%name%': author.displayName, '%text%': post.caption ? (post.caption|length > 60 ? post.caption|slice(0, 60) ~ '…' : post.caption) : 'Publication'|trans}) }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="pd" style="max-height:none;margin:0 auto;animation:none" data-controller="like" id="post-{{ post.publicId }}">
@@ -22,8 +22,8 @@
             <div class="pmeta">
                 <div class="pname"><a href="{{ path('app_profile', {username: author.acct}) }}"><b>{{ author.username }}</b></a>
                     {% if not author.local %}<span class="fed">{{ ui.icon('globe', 'xs') }}{{ author.domain }}</span>{% endif %}
-                    {% if post.archived %}<span class="chip imp" title="Visible uniquement par vous, dans vos archives">{{ ui.icon('album', 'xs') }}Archivée</span>{% endif %}
-                    {% if post.pending %}<span class="chip imp" title="Visible uniquement par vous jusqu’à la fin de la conversion de ses vidéos">{{ ui.icon('reel', 'xs') }}En préparation</span>{% endif %}
+                    {% if post.archived %}<span class="chip imp" title="{{ 'Visible uniquement par vous, dans vos archives'|trans }}">{{ ui.icon('album', 'xs') }}{{ 'Archivée'|trans }}</span>{% endif %}
+                    {% if post.pending %}<span class="chip imp" title="{{ 'Visible uniquement par vous jusqu’à la fin de la conversion de ses vidéos'|trans }}">{{ ui.icon('reel', 'xs') }}{{ 'En préparation'|trans }}</span>{% endif %}
                     {{ include('post/_visibility.html.twig') }}</div>
                 {% if post.location %}<div class="psub">{{ ui.icon('pin', 'xs') }} {{ post.location }}</div>{% endif %}
             {% if post.music %}{{ include('post/_music_credit.html.twig', {music: post.music}) }}{% endif %}
@@ -38,17 +38,17 @@
             <div class="cmts-list" id="post-{{ post.publicId }}-comments">
                 {% for comment in comments %}{{ include('comment/_comment.html.twig') }}{% endfor %}
             </div>
-            {% if not comments and (not post.caption or text_post) %}<p class="small" id="post-{{ post.publicId }}-no-comments">Aucun commentaire pour l’instant.</p>{% endif %}
+            {% if not comments and (not post.caption or text_post) %}<p class="small" id="post-{{ post.publicId }}-no-comments">{{ 'Aucun commentaire pour l’instant.'|trans }}</p>{% endif %}
         </div>
 
         {{ include('post/_actions.html.twig') }}
-        <div class="pbody"><div class="ago"><time datetime="{{ post.publishedAt|date('c') }}">{{ post.publishedAt|ago }}</time>{% if post.updatedAt %} · modifié {{ post.updatedAt|ago }}{% endif %}{% if post.isImported() and post.originalCreatedAt %} · {{ ui.icon('download', 'xs') }} publié à l’origine sur Instagram le {{ post.originalCreatedAt|format_date('long', locale: 'fr') }}{% endif %}{% if post.url and not author.local %} · <a class="lnk" href="{{ post.url }}" target="_blank" rel="noopener nofollow">voir sur {{ author.domain }}</a>{% endif %}</div>
+        <div class="pbody"><div class="ago"><time datetime="{{ post.publishedAt|date('c') }}">{{ post.publishedAt|ago }}</time>{% if post.updatedAt %} · {{ 'modifié %ago%'|trans({'%ago%': post.updatedAt|ago}) }}{% endif %}{% if post.isImported() and post.originalCreatedAt %} · {{ ui.icon('download', 'xs') }} {{ 'publié à l’origine sur Instagram le %date%'|trans({'%date%': post.originalCreatedAt|format_date('long')}) }}{% endif %}{% if post.url and not author.local %} · <a class="lnk" href="{{ post.url }}" target="_blank" rel="noopener nofollow">{{ 'voir sur %domain%'|trans({'%domain%': author.domain}) }}</a>{% endif %}</div>
             {% if app.user and post.ownedBy(app.user.account) %}{{ include('post/_crosspost_status.html.twig', {crosspost: instagram_crosspost(post), post: post}) }}{% endif %}</div>
 
         {% if app.user %}
             {{ include('comment/_form.html.twig') }}
         {% else %}
-            <div class="addc"><a class="lnk" href="{{ login_url ?? path('app_login') }}">Connectez-vous pour commenter</a></div>
+            <div class="addc"><a class="lnk" href="{{ login_url ?? path('app_login') }}">{{ 'Connectez-vous pour commenter'|trans }}</a></div>
         {% endif %}
 
     </div>

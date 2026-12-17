@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { t } from '../lib/i18n.js';
 
 /*
  * « Mes stories » : stories cochées pour être mises à la une ensemble. Affiche leur nombre, n'active le bouton
@@ -15,8 +16,8 @@ export default class extends Controller {
         const count = this.boxTargets.filter((box) => box.checked).length;
         if (this.hasCountTarget) {
             this.countTarget.textContent = count === 0
-                ? 'Cochez les stories à mettre à la une.'
-                : `${count} stor${count > 1 ? 'ies sélectionnées' : 'y sélectionnée'}`;
+                ? t('Cochez les stories à mettre à la une.')
+                : (count > 1 ? t('%n% stories sélectionnées', { '%n%': count }) : t('%n% story sélectionnée', { '%n%': count }));
         }
         if (this.hasSubmitTarget) this.submitTarget.disabled = count === 0;
         if (this.hasTitleTarget && this.hasHighlightTarget) {

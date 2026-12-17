@@ -45,21 +45,21 @@ final class ChangePasswordTest extends AppWebTestCase
             'change_password[newPassword][second]' => 'nouveau-mot-de-passe',
         ]);
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('form', 'Ce n’est pas votre mot de passe actuel.');
+        self::assertSelectorTextContains('main form', 'Ce n’est pas votre mot de passe actuel.');
 
         $this->client->submit($form, [
             'change_password[currentPassword]' => 'ancien-mot-de-passe',
             'change_password[newPassword][first]' => 'court',
             'change_password[newPassword][second]' => 'court',
         ]);
-        self::assertSelectorTextContains('form', 'au moins 10 caractères');
+        self::assertSelectorTextContains('main form', 'au moins 10 caractères');
 
         $this->client->submit($form, [
             'change_password[currentPassword]' => 'ancien-mot-de-passe',
             'change_password[newPassword][first]' => 'nouveau-mot-de-passe',
             'change_password[newPassword][second]' => 'autre-mot-de-passe',
         ]);
-        self::assertSelectorTextContains('form', 'ne sont pas identiques');
+        self::assertSelectorTextContains('main form', 'ne sont pas identiques');
         self::assertTrue($this->passwordIs('ancien-mot-de-passe'), 'Rien n’a changé.');
     }
 

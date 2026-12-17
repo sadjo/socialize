@@ -1,6 +1,7 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
 import { renderLayers } from '../lib/story_layers.js';
+import { t } from '../lib/i18n.js';
 
 const HOLD_DELAY = 250;
 
@@ -113,21 +114,21 @@ export default class extends Controller {
         this.authorTarget.replaceChildren(avatar);
         this.authorTarget.href = group.profileUrl;
         this.nameTarget.textContent = group.username;
-        this.metaTarget.textContent = `· ${story.ago}${this.dataValue.highlight ? ` · ${this.dataValue.highlight}` : ''}${story.audience === 'followers' ? ' · abonnés' : story.audience === 'groups' ? ' · groupe' : ''}`;
+        this.metaTarget.textContent = `· ${story.ago}${this.dataValue.highlight ? ` · ${this.dataValue.highlight}` : ''}${story.audience === 'followers' ? ` · ${t('abonnés')}` : story.audience === 'groups' ? ` · ${t('groupe')}` : ''}`;
 
         // Textes posés dans l'éditeur ; sinon le texte brut des anciennes stories, à sa place d'origine.
         const layers = story.layers || [];
         renderLayers(this.layersTarget, layers, { link: true });
         // Crédits des images des stickers (bibliothèques libres).
         this.creditsTarget.hidden = !(story.credits || []).length;
-        this.creditsTarget.textContent = (story.credits || []).map((credit) => `Sticker : ${credit}`).join(' · ');
+        this.creditsTarget.textContent = (story.credits || []).map((credit) => t('Sticker : %credit%', { '%credit%': credit })).join(' · ');
         this.textTarget.hidden = layers.length > 0 || !story.text;
         this.textTarget.textContent = layers.length > 0 ? '' : story.text || '';
 
         this.ownTarget.hidden = !group.own;
         if (group.own) {
-            const link = Object.assign(document.createElement('a'), { href: this.dataValue.manageUrl, className: 'btn sm', textContent: 'Gérer mes stories' });
-            const views = Object.assign(document.createElement('span'), { textContent: `Vue par ${story.views} personne${story.views > 1 ? 's' : ''}` });
+            const link = Object.assign(document.createElement('a'), { href: this.dataValue.manageUrl, className: 'btn sm', textContent: t('Gérer mes stories') });
+            const views = Object.assign(document.createElement('span'), { textContent: story.views > 1 ? t('Vue par %count% personnes', { '%count%': story.views }) : t('Vue par %count% personne', { '%count%': story.views }) });
             const info = document.createElement('span');
             info.className = 'sv-info';
             // État Instagram au-dessus des vues, sur sa propre ligne (lisible quelle que soit la largeur).
@@ -148,9 +149,9 @@ export default class extends Controller {
     instagramStatus(instagram) {
         if (!instagram) return null;
         const label = {
-            published: 'en ligne sur Instagram',
-            failed: 'échec de l’envoi vers Instagram',
-        }[instagram.status] || 'envoi vers Instagram en cours';
+            published: t('en ligne sur Instagram'),
+            failed: t('échec de l’envoi vers Instagram'),
+        }[instagram.status] || t('envoi vers Instagram en cours');
         const element = instagram.status === 'published' && instagram.permalink
             ? Object.assign(document.createElement('a'), { href: instagram.permalink, target: '_blank', rel: 'noopener' })
             : document.createElement('span');
@@ -248,9 +249,9 @@ export default class extends Controller {
 
     updateButtons() {
         this.pauseTarget.querySelector('use').setAttribute('href', this.paused ? '#i-play' : '#i-pause');
-        this.pauseTarget.setAttribute('aria-label', this.paused ? 'Reprendre' : 'Mettre en pause');
+        this.pauseTarget.setAttribute('aria-label', this.paused ? t('Reprendre') : t('Mettre en pause'));
         this.muteTarget.querySelector('use').setAttribute('href', this.muted ? '#i-mute' : '#i-volume');
-        this.muteTarget.setAttribute('aria-label', this.muted ? 'Activer le son' : 'Couper le son');
+        this.muteTarget.setAttribute('aria-label', this.muted ? t('Activer le son') : t('Couper le son'));
     }
 
     key(event) {

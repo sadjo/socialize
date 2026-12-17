@@ -13,9 +13,9 @@
             <img data-image-crop-target="image" alt="" draggable="false">
         </div>
         <div class="crop-tools">
-            <label class="crop-zoom">{{ ui.icon('zoom', 'xs') }}<span class="sr-only">Zoom</span><input type="range" min="1" max="4" step="0.01" value="1" data-image-crop-target="zoom" data-action="input->image-crop#zoom"></label>
-            <p class="small">Faites glisser l’image pour {{ label }}.</p>
-            <div class="navbtns"><button type="button" class="btn sm ghost" data-action="image-crop#cancel">Annuler</button><button type="button" class="btn sm pri" data-action="image-crop#apply">Valider</button></div>
+            <label class="crop-zoom">{{ ui.icon('zoom', 'xs') }}<span class="sr-only">{{ 'Zoom'|trans }}</span><input type="range" min="1" max="4" step="0.01" value="1" data-image-crop-target="zoom" data-action="input->image-crop#zoom"></label>
+            <p class="small">{{ label }}</p>
+            <div class="navbtns"><button type="button" class="btn sm ghost" data-action="image-crop#cancel">{{ 'Annuler'|trans }}</button><button type="button" class="btn sm pri" data-action="image-crop#apply">{{ 'Valider'|trans }}</button></div>
         </div>
     </div>
 {% endmacro %}
@@ -26,18 +26,18 @@
          data-image-crop-source-value="{{ cover_source }}" data-image-crop-crop-value="{{ account.coverCrop }}">
         <label for="{{ cover.vars.id }}" class="pick pick-cover{{ current_cover ? '' : ' empty' }}">
             <span class="pick-preview" data-image-crop-target="preview">
-                {%- if current_cover %}<img class="pick-cover-img" src="{{ current_cover }}" alt="">{% else %}<span class="pick-empty">{{ ui.icon('image') }}Ajouter une image de couverture</span>{% endif -%}
+                {%- if current_cover %}<img class="pick-cover-img" src="{{ current_cover }}" alt="">{% else %}<span class="pick-empty">{{ ui.icon('image') }}{{ 'Ajouter une image de couverture'|trans }}</span>{% endif -%}
             </span>
             <span class="pick-badge" aria-hidden="true">{{ ui.icon('image', 'xs') }}</span>
-            <span class="sr-only">{{ current_cover ? 'Changer l’image de couverture' : 'Ajouter une image de couverture' }}</span>
+            <span class="sr-only">{{ (current_cover ? 'Changer l’image de couverture' : 'Ajouter une image de couverture')|trans }}</span>
         </label>
         {{ form_widget(cover, {attr: {class: 'sr-only', 'data-image-crop-target': 'input', 'data-action': 'image-crop#pick'}}) }}
         {{ form_widget(cover_crop, {attr: {'data-image-crop-target': 'crop'}}) }}
-        {{ _self.cropper('la repositionner', false) }}
+        {{ _self.cropper('Faites glisser l’image pour la repositionner.'|trans, false) }}
         <div class="pick-actions">
-            <button type="button" class="btn sm ghost" data-image-crop-target="adjust" data-action="image-crop#open"{% if not cover_source %} hidden{% endif %}>{{ ui.icon('image', 'xs') }}Repositionner</button>
+            <button type="button" class="btn sm ghost" data-image-crop-target="adjust" data-action="image-crop#open"{% if not cover_source %} hidden{% endif %}>{{ ui.icon('image', 'xs') }}{{ 'Repositionner'|trans }}</button>
             {% if remove_cover is defined and remove_cover and current_cover and account.coverPath %}
-                <label class="chk small">{{ form_widget(remove_cover) }}<span>{{ remove_cover.vars.label }}</span></label>
+                <label class="chk small">{{ form_widget(remove_cover) }}<span>{{ remove_cover.vars.label|trans }}</span></label>
             {% elseif remove_cover is defined and remove_cover %}
                 {% do remove_cover.setRendered %}
             {% endif %}
@@ -53,21 +53,21 @@
             <label for="{{ avatar.vars.id }}" class="pick pick-avatar">
                 <span class="pick-preview" data-image-crop-target="preview">{{ ui.avatar(account, 96) }}</span>
                 <span class="pick-badge" aria-hidden="true">{{ ui.icon('image', 'xs') }}</span>
-                <span class="sr-only">Changer la photo de profil</span>
+                <span class="sr-only">{{ 'Changer la photo de profil'|trans }}</span>
             </label>
             {{ form_widget(avatar, {attr: {class: 'sr-only', 'data-image-crop-target': 'input', 'data-action': 'image-crop#pick'}}) }}
             {{ form_widget(avatar_crop, {attr: {'data-image-crop-target': 'crop'}}) }}
             <div class="grow pick-actions">
-                <p class="small">{{ avatar_hint is defined and avatar_hint ? avatar_hint : 'Touchez la photo ou la couverture pour la changer.' }}</p>
-                <button type="button" class="btn sm ghost" data-image-crop-target="adjust" data-action="image-crop#open"{% if not avatar_source %} hidden{% endif %}>{{ ui.icon('image', 'xs') }}Recadrer</button>
+                <p class="small">{{ (avatar_hint is defined and avatar_hint ? avatar_hint : 'Touchez la photo ou la couverture pour la changer.')|trans }}</p>
+                <button type="button" class="btn sm ghost" data-image-crop-target="adjust" data-action="image-crop#open"{% if not avatar_source %} hidden{% endif %}>{{ ui.icon('image', 'xs') }}{{ 'Recadrer'|trans }}</button>
                 {% if remove_avatar is defined and remove_avatar and account.avatarPath %}
-                    <label class="chk small">{{ form_widget(remove_avatar) }}<span>{{ remove_avatar.vars.label }}</span></label>
+                    <label class="chk small">{{ form_widget(remove_avatar) }}<span>{{ remove_avatar.vars.label|trans }}</span></label>
                 {% elseif remove_avatar is defined and remove_avatar %}
                     {% do remove_avatar.setRendered %}
                 {% endif %}
             </div>
         </div>
-        {{ _self.cropper('la recadrer', true) }}
+        {{ _self.cropper('Faites glisser l’image pour la recadrer.'|trans, true) }}
         <p class="small pick-note" data-image-crop-target="note" hidden></p>
         {{ form_errors(avatar) }}
     </div>

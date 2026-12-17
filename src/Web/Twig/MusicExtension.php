@@ -9,6 +9,7 @@ use App\Core\Infrastructure\Doctrine\MusicTrackRepository;
 use App\Integration\Openverse\Application\OpenverseException;
 use App\Integration\Openverse\Infrastructure\OpenverseClient;
 use App\Media\Application\MediaUrls;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFunction;
 
 /**
@@ -20,6 +21,7 @@ final readonly class MusicExtension
         private MediaUrls $urls,
         private MusicTrackRepository $tracks,
         private OpenverseClient $openverse,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -43,7 +45,7 @@ final readonly class MusicExtension
         }
         $local = $this->tracks->findByOpenverseId(strtolower($openverseId));
         if ($local instanceof MusicTrack) {
-            return ['title' => $local->getTitle(), 'artist' => $local->getArtist(), 'license' => $local->getLicenseLabel(), 'duration' => $local->getDuration()];
+            return ['title' => $local->getTitle(), 'artist' => $local->getArtist(), 'license' => $this->translator->trans($local->getLicenseLabel()), 'duration' => $local->getDuration()];
         }
         try {
             $track = $this->openverse->track($openverseId);
@@ -51,6 +53,6 @@ final readonly class MusicExtension
             return null;
         }
 
-        return ['title' => $track->title, 'artist' => $track->artist, 'license' => $track->getLicenseLabel(), 'duration' => $track->duration];
+        return ['title' => $track->title, 'artist' => $track->artist, 'license' => $this->translator->trans($track->getLicenseLabel()), 'duration' => $track->duration];
     }
 }

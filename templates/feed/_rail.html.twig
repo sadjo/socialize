@@ -2,17 +2,17 @@
 <aside class="rail">
     {% if app.user %}
         {% set me = app.user.account %}
-        <div class="who">{{ ui.avatar(me, 48) }}<div class="t"><b>{{ me.username }}</b><small>{{ me.displayName }}</small></div><a class="lnk small" href="{{ path('app_profile', {username: me.acct}) }}">Profil</a></div>
+        <div class="who">{{ ui.avatar(me, 48) }}<div class="t"><b>{{ me.username }}</b><small>{{ me.displayName }}</small></div><a class="lnk small" href="{{ path('app_profile', {username: me.acct}) }}">{{ 'Profil'|trans }}</a></div>
         {% if suggestions is defined and suggestions is not empty %}
             <div class="sugg">
-                <span class="small" style="font-weight:600">Suggestions sur cette instance</span>
+                <span class="small" style="font-weight:600">{{ 'Suggestions sur cette instance'|trans }}</span>
                 {% for account in suggestions %}
                     <div class="who">
                         <a href="{{ path('app_profile', {username: account.username}) }}">{{ ui.avatar(account, 36) }}</a>
                         <div class="t"><b>{{ account.username }}</b><small>{{ account.displayName }}</small></div>
                         <form method="post" action="{{ path('app_profile_follow', {username: account.acct}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('follow-' ~ account.acct) }}">
-                            <button class="btn sm pri">Suivre</button>
+                            <button class="btn sm pri">{{ 'Suivre'|trans }}</button>
                         </form>
                     </div>
                 {% endfor %}
@@ -22,8 +22,8 @@
     {# Bloc choisi par l'administrateur (Administration › Instance) : titre simple, texte en Markdown. #}
     {% set about = instance_about() %}
     <section class="fedstat">
-        <div class="fedstat-h"><h2 class="lab">{{ about.title }}</h2>{% if is_granted('ROLE_ADMIN') %}<a class="lnk small" href="{{ path('admin_instance') }}">Modifier</a>{% endif %}</div>
+        <div class="fedstat-h"><h2 class="lab">{{ about.title }}</h2>{% if is_granted('ROLE_ADMIN') %}<a class="lnk small" href="{{ path('admin_instance') }}">{{ 'Modifier'|trans }}</a>{% endif %}</div>
         <div class="md small">{{ about.html|raw }}</div>
     </section>
-    <div class="foot">Socialize · logiciel auto-hébergé</div>
+    <div class="foot">Socialize · {{ 'logiciel auto-hébergé'|trans }}</div>
 </aside>

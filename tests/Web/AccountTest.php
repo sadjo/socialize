@@ -48,7 +48,7 @@ final class AccountTest extends AppWebTestCase
         $_SERVER['REGISTRATION'] = $_ENV['REGISTRATION'] = 'closed';
         try {
             self::ensureKernelShutdown();
-            $client = self::createClient();
+            $client = self::createClient(server: ['HTTP_ACCEPT_LANGUAGE' => 'fr-FR']);
             $client->request('GET', '/inscription');
 
             self::assertResponseStatusCodeSame(403);

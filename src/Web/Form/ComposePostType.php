@@ -17,6 +17,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @extends AbstractType<array<string, mixed>>
@@ -25,6 +26,7 @@ final class ComposePostType extends AbstractType
 {
     public function __construct(
         private readonly UrlGeneratorInterface $urls,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -68,7 +70,7 @@ final class ComposePostType extends AbstractType
                 'label' => ComposeKind::captionLabel($kind, 'Légende'),
                 'required' => false,
                 'attr' => ['maxlength' => Post::MAX_CAPTION_LENGTH, 'data-compose-target' => 'caption', 'data-controller' => 'mention', 'data-mention-url-value' => $this->urls->generate('app_mention_suggestions', [])]
-                    + ComposeKind::captionAttr($kind, 'Légende', 'Écrivez une légende… #hashtags, @mentions et ig:@comptes Instagram acceptés'),
+                    + ComposeKind::captionAttr($kind, 'Légende', 'Écrivez une légende… #hashtags, @mentions et ig:@comptes Instagram acceptés', $this->translator),
                 'constraints' => [new Assert\Length(max: Post::MAX_CAPTION_LENGTH)],
             ])
             ->add('location', TextType::class, [

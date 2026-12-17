@@ -1,0 +1,7 @@
+{# Sélecteur de langue (LanguageController) : deux boutons FR / EN, la langue affichée est cochée. #}
+<form class="lang-switch" method="post" action="{{ path('app_language') }}" data-turbo="false">
+    <input type="hidden" name="_token" value="{{ csrf_token(constant('App\\Web\\Controller\\LanguageController::TOKEN')) }}">
+    {% for language in enum('App\\Core\\Domain\\Account\\Language').cases() %}
+        <button type="submit" name="language" value="{{ language.value }}" lang="{{ language.value }}" title="{{ language.nativeName }}" aria-pressed="{{ app.request.locale == language.value ? 'true' : 'false' }}"{% if app.request.locale == language.value %} class="on"{% endif %}>{{ language.value|upper }}</button>
+    {% endfor %}
+</form>

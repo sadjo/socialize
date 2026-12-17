@@ -1,7 +1,7 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Diaporama pour le téléviseur · Socialize{% endblock %}
+{% block title %}{{ 'Diaporama pour le téléviseur'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 {# Prototype : la vidéo du diaporama se fabrique déjà (une seule pour les deux modes) ; on choisit comment l'envoyer
@@ -9,24 +9,24 @@
 <div class="page slideshow-video">
     <div class="page-h">
         <div class="grow">
-            <h1>Diaporama pour le téléviseur{{ ui.help('diaporama', 'vidéo-pour-le-téléviseur', 'la vidéo pour le téléviseur') }}</h1>
-            <p>La vidéo de vos {{ count }} photos et vidéos se fabrique pendant que vous choisissez. Comment le téléviseur est-il relié ?</p>
+            <h1>{{ 'Diaporama pour le téléviseur'|trans }}{{ ui.help('diaporama', 'vidéo-pour-le-téléviseur', 'la vidéo pour le téléviseur') }}</h1>
+            <p>{{ 'La vidéo de vos %count% photos et vidéos se fabrique pendant que vous choisissez. Comment le téléviseur est-il relié ?'|trans({'%count%': count}) }}</p>
         </div>
-        <a class="btn" href="{{ setupUrl }}">Réglages</a>
+        <a class="btn" href="{{ setupUrl }}">{{ 'Réglages'|trans }}</a>
     </div>
 
     <div class="sv-choices">
         <a class="card sv-choice" href="{{ path('app_slideshow_video_mode', {token: token, mode: 'airplay'}) }}">
             <h2>{{ ui.icon('globe') }} AirPlay</h2>
-            <p>Sans fil : Apple TV, téléviseur compatible AirPlay ou application de réception (AirCast…).</p>
-            <p class="small">Le téléviseur lit la vidéo lui-même. Le téléphone la met en pause et la reprend à la photo de votre choix.</p>
+            <p>{{ 'Sans fil : Apple TV, téléviseur compatible AirPlay ou application de réception (AirCast…).'|trans }}</p>
+            <p class="small">{{ 'Le téléviseur lit la vidéo lui-même. Le téléphone la met en pause et la reprend à la photo de votre choix.'|trans }}</p>
         </a>
         <a class="card sv-choice" href="{{ path('app_slideshow_video_mode', {token: token, mode: 'hdmi'}) }}">
-            <h2>{{ ui.icon('expand') }} Adaptateur HDMI</h2>
-            <p>Avec un câble : adaptateur Lightning ou USB-C vers HDMI.</p>
-            <p class="small">Le téléphone lit la vidéo et l’affiche en plein écran sur le téléviseur ; suivante, précédente et le carrousel passent d’une photo à l’autre.</p>
+            <h2>{{ ui.icon('expand') }} {{ 'Adaptateur HDMI'|trans }}</h2>
+            <p>{{ 'Avec un câble : adaptateur Lightning ou USB-C vers HDMI.'|trans }}</p>
+            <p class="small">{{ 'Le téléphone lit la vidéo et l’affiche en plein écran sur le téléviseur ; suivante, précédente et le carrousel passent d’une photo à l’autre.'|trans }}</p>
         </a>
     </div>
-    <p class="small">La vidéo est supprimée au bout de quelques heures.</p>
+    <p class="small">{{ 'La vidéo est supprimée au bout de quelques heures.'|trans }}</p>
 </div>
 {% endblock %}

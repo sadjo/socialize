@@ -5,4 +5,4 @@
         data-controller="share-to-instagram"
         data-share-to-instagram-files-value="{{ files|json_encode }}"
         data-share-to-instagram-caption-value="{{ caption }}"
-        data-action="share-to-instagram#share">{{ ui.icon('image', 'sm') }}Partager {{ manual|default(false) ? 'manuellement ' }}vers Instagram</button>
+        data-action="share-to-instagram#share">{{ ui.icon('image', 'sm') }}{{ (manual|default(false) ? 'Partager manuellement vers Instagram' : 'Partager vers Instagram')|trans }}</button>

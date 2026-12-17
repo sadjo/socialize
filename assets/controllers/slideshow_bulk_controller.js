@@ -1,5 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
+import { t } from '../lib/i18n.js';
 
 /*
  * Écran Diaporamas : diaporamas cochés dans la liste, partagés d'un coup depuis la carte « Partager la sélection ».
@@ -18,8 +19,8 @@ export default class extends Controller {
         const checked = this.boxTargets.filter((box) => box.checked).length;
         if (this.hasCountTarget) {
             this.countTarget.textContent = checked === 0
-                ? 'Aucun diaporama coché : cochez ceux à partager dans la liste.'
-                : `${checked} diaporama${checked > 1 ? 's' : ''} coché${checked > 1 ? 's' : ''}`;
+                ? t('Aucun diaporama coché : cochez ceux à partager dans la liste.')
+                : (checked > 1 ? t('%n% diaporamas cochés', { '%n%': checked }) : t('%n% diaporama coché', { '%n%': checked }));
         }
         if (this.hasSubmitTarget) this.submitTarget.disabled = checked === 0;
         if (!this.hasPanelTarget) return;

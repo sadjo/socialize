@@ -40,55 +40,55 @@
         {screen: 'home-android', alt: 'Écran d’accueil d’Android : l’icône Socialize est entourée.', text: 'Ouvrez Socialize depuis son icône, sur l’écran d’accueil ou dans la liste des applications.'},
     ]},
 ] %}
-    <p class="note ok" data-install-target="installed" hidden>{{ ui.icon('check', 'sm') }}<span>Vous utilisez déjà l’application installée. La procédure ci-dessous sert à l’installer sur un autre appareil.</span></p>
+    <p class="note ok" data-install-target="installed" hidden>{{ ui.icon('check', 'sm') }}<span>{{ 'Vous utilisez déjà l’application installée. La procédure ci-dessous sert à l’installer sur un autre appareil.'|trans }}</span></p>
 
     <section class="card install-direct" data-install-target="direct" hidden>
         <div class="row wrap">
-            <span class="grow"><b>{{ ui.icon('download', 'sm') }} Votre navigateur peut installer Socialize</b><br><small>Un toucher suffit : confirmez ensuite dans la fenêtre du navigateur.</small></span>
-            <button type="button" class="btn pri" data-action="install#install">Installer maintenant</button>
+            <span class="grow"><b>{{ ui.icon('download', 'sm') }} {{ 'Votre navigateur peut installer Socialize'|trans }}</b><br><small>{{ 'Un toucher suffit : confirmez ensuite dans la fenêtre du navigateur.'|trans }}</small></span>
+            <button type="button" class="btn pri" data-action="install#install">{{ 'Installer maintenant'|trans }}</button>
         </div>
     </section>
-    <p class="note ok" data-install-target="done" hidden>{{ ui.icon('check', 'sm') }}<span>Socialize est installée : retrouvez son icône sur l’écran d’accueil ou dans la liste des applications.</span></p>
-    <p class="note" data-install-target="dismissed" hidden>{{ ui.icon('flag', 'sm') }}<span>Installation annulée. Vous pouvez recommencer depuis le menu du navigateur, en suivant la procédure ci-dessous.</span></p>
+    <p class="note ok" data-install-target="done" hidden>{{ ui.icon('check', 'sm') }}<span>{{ 'Socialize est installée : retrouvez son icône sur l’écran d’accueil ou dans la liste des applications.'|trans }}</span></p>
+    <p class="note" data-install-target="dismissed" hidden>{{ ui.icon('flag', 'sm') }}<span>{{ 'Installation annulée. Vous pouvez recommencer depuis le menu du navigateur, en suivant la procédure ci-dessous.'|trans }}</span></p>
 
-    <p class="note" data-install-target="advice" data-for="ios-other" hidden>{{ ui.icon('flag', 'sm') }}<span>Ce navigateur ne permet pas d’installer l’application sur iPhone ou iPad : ouvrez cette page dans <b>Safari</b> (ou Chrome), puis suivez la procédure.</span></p>
-    <p class="note" data-install-target="advice" data-for="android-other" hidden>{{ ui.icon('flag', 'sm') }}<span>Pour installer l’application, ouvrez de préférence cette page dans <b>Chrome</b> ou <b>Brave</b>. Samsung Internet, Firefox et Edge proposent aussi, dans leur menu, d’ajouter la page à l’écran d’accueil.</span></p>
-    <p class="note" data-install-target="advice" data-for="other" hidden>{{ ui.icon('flag', 'sm') }}<span>Sur ordinateur, Chrome, Edge et Brave installent l’application depuis l’icône d’installation de la barre d’adresse (ou leur menu › <b>Installer</b>). Pour votre téléphone, ouvrez cette page sur celui-ci, ou suivez la procédure ci-dessous.</span></p>
+    <p class="note" data-install-target="advice" data-for="ios-other" hidden>{{ ui.icon('flag', 'sm') }}<span>{{ 'Ce navigateur ne permet pas d’installer l’application sur iPhone ou iPad : ouvrez cette page dans <b>Safari</b> (ou Chrome), puis suivez la procédure.'|trans|raw }}</span></p>
+    <p class="note" data-install-target="advice" data-for="android-other" hidden>{{ ui.icon('flag', 'sm') }}<span>{{ 'Pour installer l’application, ouvrez de préférence cette page dans <b>Chrome</b> ou <b>Brave</b>. Samsung Internet, Firefox et Edge proposent aussi, dans leur menu, d’ajouter la page à l’écran d’accueil.'|trans|raw }}</span></p>
+    <p class="note" data-install-target="advice" data-for="other" hidden>{{ ui.icon('flag', 'sm') }}<span>{{ 'Sur ordinateur, Chrome, Edge et Brave installent l’application depuis l’icône d’installation de la barre d’adresse (ou leur menu › <b>Installer</b>). Pour votre téléphone, ouvrez cette page sur celui-ci, ou suivez la procédure ci-dessous.'|trans|raw }}</span></p>
 
     <section class="stack">
-        <h2>Procédure pas à pas</h2>
+        <h2>{{ 'Procédure pas à pas'|trans }}</h2>
         <p class="small" data-install-target="detected" hidden></p>
         {# Choix en deux temps : le téléphone, puis le navigateur (Safari seulement sur iPhone et iPad). Sans JavaScript,
            la procédure de Safari sur iPhone reste affichée. #}
         <div class="install-pick-step">
-            <h3><span class="install-n num">1</span>Votre téléphone</h3>
-            <div class="install-picks" role="group" aria-label="Votre téléphone">
+            <h3><span class="install-n num">1</span>{{ 'Votre téléphone'|trans }}</h3>
+            <div class="install-picks" role="group" aria-label="{{ 'Votre téléphone'|trans }}">
                 {% for platform in [{key: 'ios', label: 'iPhone ou iPad'}, {key: 'android', label: 'Android'}] %}
-                    <button type="button" class="install-pick{{ loop.first ? ' on' }}" data-install-target="platform" data-action="install#choosePlatform" data-install-platform-param="{{ platform.key }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">{{ logos.logo(platform.key) }}<span>{{ platform.label }}</span></button>
+                    <button type="button" class="install-pick{{ loop.first ? ' on' }}" data-install-target="platform" data-action="install#choosePlatform" data-install-platform-param="{{ platform.key }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">{{ logos.logo(platform.key) }}<span>{{ platform.label|trans }}</span></button>
                 {% endfor %}
             </div>
         </div>
         <div class="install-pick-step" data-install-target="browserStep">
-            <h3><span class="install-n num">2</span>Votre navigateur</h3>
-            <div class="install-picks" role="group" aria-label="Votre navigateur">
+            <h3><span class="install-n num">2</span>{{ 'Votre navigateur'|trans }}</h3>
+            <div class="install-picks" role="group" aria-label="{{ 'Votre navigateur'|trans }}">
                 {% for browser in [{key: 'safari', label: 'Safari', platforms: 'ios'}, {key: 'chrome', label: 'Chrome', platforms: 'ios android'}, {key: 'brave', label: 'Brave', platforms: 'ios android'}] %}
                     <button type="button" class="install-pick{{ loop.first ? ' on' }}" data-install-target="browser" data-action="install#chooseBrowser" data-install-browser-param="{{ browser.key }}" data-platforms="{{ browser.platforms }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">{{ logos.logo(browser.key) }}<span>{{ browser.label }}</span></button>
                 {% endfor %}
             </div>
         </div>
-        <h3 class="install-guide-h" data-install-target="guideTitle"><span class="install-n num">3</span>Suivez les étapes</h3>
+        <h3 class="install-guide-h" data-install-target="guideTitle"><span class="install-n num">3</span>{{ 'Suivez les étapes'|trans }}</h3>
 
         {% for guide in guides %}
             <section class="install-guide" id="installer-{{ guide.key }}" data-install-target="guide" data-key="{{ guide.key }}" data-install-platform="{{ guide.platform }}" data-install-browser="{{ guide.browser }}" aria-label="{{ guide.label }}"{% if not loop.first %} hidden{% endif %}>
-                <p class="muted">{{ guide.intro }}</p>
+                <p class="muted">{{ guide.intro|trans }}</p>
                 <ol class="install-steps">
                     {% for step in guide.steps %}
                         <li class="install-step">
-                            <figure>{% include 'install/screens/' ~ step.screen ~ '.svg.twig' with {label: step.alt} only %}</figure>
-                            <p><span class="install-n num">{{ loop.index }}</span>{{ step.text|raw }}</p>
+                            <figure>{% include 'install/screens/' ~ step.screen ~ '.svg.twig' with {label: step.alt|trans} only %}</figure>
+                            <p><span class="install-n num">{{ loop.index }}</span>{{ step.text|trans|raw }}</p>
                             {%- if step.copy ?? false %}
                                 {# Adresse de l'application, à ouvrir dans un autre navigateur (Brave sur iPhone ne l'installe pas). #}
-                                <button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ url('app_home') }}" data-copy-toast-value="Adresse copiée : collez-la dans Safari." data-action="copy#copy">{{ ui.icon('copy', 'xs') }}Copier l’adresse</button>
+                                <button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ url('app_home') }}" data-copy-toast-value="{{ 'Adresse copiée : collez-la dans Safari.'|trans }}" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}{{ 'Copier l’adresse'|trans }}</button>
                             {%- endif %}
                         </li>
                     {% endfor %}
@@ -96,10 +96,10 @@
                 {% if guide.fallback ?? false %}
                     {# Navigateur qui ne propose pas toujours « Sur l'écran d'accueil » (Chrome sur iPhone) : passage par Safari. #}
                     <div class="note install-fallback">{{ ui.icon('flag', 'sm') }}<div class="stack">
-                        <span>« Sur l’écran d’accueil » n’apparaît pas, même après <b>Modifier les actions</b> ? Mettez Chrome et iOS à jour, ou installez l’application depuis <b>Safari</b> : copiez l’adresse, ouvrez Safari, touchez longuement la barre d’adresse, puis <b>Coller et aller</b>.</span>
+                        <span>{{ '« Sur l’écran d’accueil » n’apparaît pas, même après <b>Modifier les actions</b> ? Mettez Chrome et iOS à jour, ou installez l’application depuis <b>Safari</b> : copiez l’adresse, ouvrez Safari, touchez longuement la barre d’adresse, puis <b>Coller et aller</b>.'|trans|raw }}</span>
                         <div class="row wrap">
-                            <button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ url('app_home') }}" data-copy-toast-value="Adresse copiée : collez-la dans Safari." data-action="copy#copy">{{ ui.icon('copy', 'xs') }}Copier l’adresse</button>
-                            <button type="button" class="btn sm ghost" data-action="install#chooseBrowser" data-install-browser-param="safari">Voir la procédure Safari</button>
+                            <button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ url('app_home') }}" data-copy-toast-value="{{ 'Adresse copiée : collez-la dans Safari.'|trans }}" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}{{ 'Copier l’adresse'|trans }}</button>
+                            <button type="button" class="btn sm ghost" data-action="install#chooseBrowser" data-install-browser-param="safari">{{ 'Voir la procédure Safari'|trans }}</button>
                         </div>
                     </div></div>
                 {% endif %}

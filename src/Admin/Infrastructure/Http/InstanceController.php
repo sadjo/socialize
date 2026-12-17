@@ -19,6 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Espace Administration : bloc « Instance » affiché à côté des fils (titre et texte en Markdown).
@@ -50,14 +51,14 @@ final class InstanceController extends AbstractController
      * Image envoyée depuis la barre d'édition ; renvoie son adresse, à insérer dans le Markdown.
      */
     #[Route('/admin/instance/image', name: 'admin_instance_image', methods: ['POST'])]
-    public function image(Request $request, InstanceImages $images, ValidatorInterface $validator): JsonResponse
+    public function image(Request $request, InstanceImages $images, ValidatorInterface $validator, TranslatorInterface $translator): JsonResponse
     {
         if (!$this->isCsrfTokenValid(self::CSRF, $request->request->getString('_token'))) {
-            return $this->json(['error' => 'Jeton de sécurité invalide. Rechargez la page.'], Response::HTTP_FORBIDDEN);
+            return $this->json(['error' => $translator->trans('Jeton de sécurité invalide. Rechargez la page.')], Response::HTTP_FORBIDDEN);
         }
         $file = $request->files->get('image');
         if (!$file instanceof UploadedFile) {
-            return $this->json(['error' => 'Choisissez une image.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->json(['error' => $translator->trans('Choisissez une image.')], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
         $violations = $validator->validate($file, new Assert\File(maxSize: MediaRules::MAX_IMAGE_SIZE, mimeTypes: MediaRules::IMAGE_MIME_TYPES, mimeTypesMessage: 'Choisissez une photo (JPEG, PNG, WebP, HEIC…).'));
         if (\count($violations) > 0) {
@@ -66,7 +67,7 @@ final class InstanceController extends AbstractController
         try {
             return $this->json(['url' => $images->store($file)]);
         } catch (MediaProcessingException $e) {
-            return $this->json(['error' => $e->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->json(['error' => $translator->trans($e->getMessage())], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
     }
 

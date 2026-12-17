@@ -28,6 +28,10 @@ class Account
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $bio = null;
 
+    /** Langue de l'interface choisie par la personne ; null : celle de son navigateur (voir Language). */
+    #[ORM\Column(length: 5, nullable: true, enumType: Language::class)]
+    private ?Language $language = null;
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $avatarPath = null;
 
@@ -160,6 +164,16 @@ class Account
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getLanguage(): ?Language
+    {
+        return $this->language;
+    }
+
+    public function chooseLanguage(?Language $language): void
+    {
+        $this->language = $language;
     }
 
     public function updateProfile(string $displayName, ?string $bio): void

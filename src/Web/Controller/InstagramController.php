@@ -30,6 +30,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Crosspost Instagram : connexion du compte professionnel (OAuth), règles par défaut, nouvel essai d'un envoi.
@@ -222,7 +223,7 @@ final class InstagramController extends AbstractController
      */
     #[IsGranted(User::ROLE_PUBLISHER, message: 'Votre compte n’a pas le droit de publier.')]
     #[Route('/instagram/envois/{id}/reessayer', name: 'app_instagram_retry', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
-    public function retry(string $id, Request $request, InstagramCrosspostRepository $crossposts, InstagramPublishing $publishing): RedirectResponse
+    public function retry(string $id, Request $request, InstagramCrosspostRepository $crossposts, InstagramPublishing $publishing, TranslatorInterface $translator): RedirectResponse
     {
         $crosspost = $crossposts->find(Uuid::fromString($id));
         if (!$crosspost instanceof InstagramCrosspost || !$crosspost->getAccount()->getId()->equals($this->currentAccount->require()->getId())) {
@@ -235,7 +236,8 @@ final class InstagramController extends AbstractController
             $this->addFlash('error', 'L’envoi vers Instagram est en cours : il pourra être relancé s’il n’a pas abouti dans un quart d’heure.');
         } else {
             $notice = $publishing->retry($crosspost);
-            $this->addFlash('success', 'Nouvel envoi vers Instagram en cours.'.(null !== $notice ? ' '.$notice : ''));
+            // Complément traduit ici ; le reste du message l'est à l'affichage (modèle).
+            $this->addFlash('success', null !== $notice ? \sprintf('Nouvel envoi vers Instagram en cours. %s', $translator->trans($notice)) : 'Nouvel envoi vers Instagram en cours.');
         }
         $post = $crosspost->getPost();
 

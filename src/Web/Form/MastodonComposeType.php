@@ -16,6 +16,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Publication sur un compte Mastodon : médias de l'appareil, texte, visibilité et avertissement, dans les limites de
@@ -27,6 +28,7 @@ final class MastodonComposeType extends AbstractType
 {
     public function __construct(
         private readonly UrlGeneratorInterface $urls,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -62,7 +64,7 @@ final class MastodonComposeType extends AbstractType
                 'label' => ComposeKind::captionLabel($kind, 'Texte'),
                 'required' => false,
                 'attr' => ['maxlength' => $limits->maxCharacters, 'data-compose-target' => 'caption', 'data-controller' => 'mention', 'data-mention-url-value' => $this->urls->generate('app_mention_suggestions', ['full' => 1])]
-                    + ComposeKind::captionAttr($kind, 'Texte', 'Écrivez un texte… #hashtags, @mentions et ig:@comptes Instagram acceptés'),
+                    + ComposeKind::captionAttr($kind, 'Texte', 'Écrivez un texte… #hashtags, @mentions et ig:@comptes Instagram acceptés', $this->translator),
                 'constraints' => [new Assert\Length(max: $limits->maxCharacters)],
             ])
             ->add('visibility', ChoiceType::class, [

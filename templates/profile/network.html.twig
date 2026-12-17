@@ -1,33 +1,33 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}{{ list == 'followers' ? 'Abonnés' : 'Abonnements' }} de {{ account.displayName }} · Socialize{% endblock %}
+{% block title %}{{ (list == 'followers' ? 'Abonnés de %name%' : 'Abonnements de %name%')|trans({'%name%': account.displayName}) }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="page-narrow">
     <div class="page-h">
-        <a href="{{ path('app_profile', {username: account.acct}) }}" aria-label="Retour au profil de {{ account.displayName }}">{{ ui.avatar(account, 48) }}</a>
+        <a href="{{ path('app_profile', {username: account.acct}) }}" aria-label="{{ 'Retour au profil de %name%'|trans({'%name%': account.displayName}) }}">{{ ui.avatar(account, 48) }}</a>
         <div class="grow"><h1>{{ account.displayName }}</h1><p>{{ handle(account, local_domain) }}</p></div>
     </div>
-    <nav class="ptabs" aria-label="Listes du compte">
-        <a href="{{ path('app_profile_followers', {username: account.acct}) }}" class="{{ list == 'followers' ? 'on' }}"{{ list == 'followers' ? ' aria-current="page"' }}><span class="num">{{ stats.followers|format_number(locale: 'fr') }}</span> abonné{{ stats.followers > 1 ? 's' }}</a>
-        <a href="{{ path('app_profile_following', {username: account.acct}) }}" class="{{ list == 'following' ? 'on' }}"{{ list == 'following' ? ' aria-current="page"' }}><span class="num">{{ stats.following|format_number(locale: 'fr') }}</span> abonnement{{ stats.following > 1 ? 's' }}</a>
-        {% if is_owner and stats.requests %}<a href="{{ path('app_follow_requests') }}"><span class="num">{{ stats.requests|format_number(locale: 'fr') }}</span> demande{{ stats.requests > 1 ? 's' }}</a>{% endif %}
+    <nav class="ptabs" aria-label="{{ 'Listes du compte'|trans }}">
+        <a href="{{ path('app_profile_followers', {username: account.acct}) }}" class="{{ list == 'followers' ? 'on' }}"{{ list == 'followers' ? ' aria-current="page"' }}><span class="num">{{ stats.followers|format_number() }}</span> {{ (stats.followers > 1 ? 'abonnés' : 'abonné')|trans }}</a>
+        <a href="{{ path('app_profile_following', {username: account.acct}) }}" class="{{ list == 'following' ? 'on' }}"{{ list == 'following' ? ' aria-current="page"' }}><span class="num">{{ stats.following|format_number() }}</span> {{ (stats.following > 1 ? 'abonnements' : 'abonnement')|trans }}</a>
+        {% if is_owner and stats.requests %}<a href="{{ path('app_follow_requests') }}"><span class="num">{{ stats.requests|format_number() }}</span> {{ (stats.requests > 1 ? 'demandes' : 'demande')|trans }}</a>{% endif %}
     </nav>
     {% if not account.local %}
-        <p class="small">Compte de <b>{{ account.domain }}</b> : seuls les comptes connus de cette instance sont listés.</p>
+        <p class="small">{{ 'Compte de <b>%domain%</b> : seuls les comptes connus de cette instance sont listés.'|trans({'%domain%': account.domain|e})|raw }}</p>
     {% endif %}
 
     {% if not allowed %}
         <div class="empty">
             {{ ui.icon('lock') }}
-            <b>Liste masquée</b>
-            <span>{{ account.displayName }} réserve ses abonnés et abonnements à ses propres abonnés.</span>
+            <b>{{ 'Liste masquée'|trans }}</b>
+            <span>{{ '%name% réserve ses abonnés et abonnements à ses propres abonnés.'|trans({'%name%': account.displayName}) }}</span>
         </div>
     {% elseif page.empty %}
         <div class="empty">
             {{ ui.icon('user') }}
-            <b>{{ list == 'followers' ? 'Aucun abonné pour l’instant' : 'Aucun abonnement pour l’instant' }}</b>
+            <b>{{ (list == 'followers' ? 'Aucun abonné pour l’instant' : 'Aucun abonnement pour l’instant')|trans }}</b>
         </div>
     {% else %}
         <div class="netlist">{{ include('profile/_network_page.html.twig') }}</div>

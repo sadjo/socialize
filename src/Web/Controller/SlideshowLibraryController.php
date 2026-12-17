@@ -70,12 +70,10 @@ final class SlideshowLibraryController extends AbstractController
                 try {
                     $recipients = $this->recipients->resolve($data['account']);
                     $this->slideshows->shareAll($data['slideshows'], $recipients);
-                    $this->addFlash('success', \sprintf(
-                        '%s partagé%s avec %s.',
-                        1 === \count($data['slideshows']) ? \sprintf('Diaporama « %s »', $data['slideshows'][0]->getTitle()) : \sprintf('%d diaporamas', \count($data['slideshows'])),
-                        \count($data['slideshows']) > 1 ? 's' : '',
-                        implode(', ', array_map(static fn (Account $recipient): string => $recipient->getDisplayName(), $recipients)),
-                    ));
+                    $names = implode(', ', array_map(static fn (Account $recipient): string => $recipient->getDisplayName(), $recipients));
+                    $this->addFlash('success', 1 === \count($data['slideshows'])
+                        ? \sprintf('Diaporama « %s » partagé avec %s.', $data['slideshows'][0]->getTitle(), $names)
+                        : \sprintf('%d diaporamas partagés avec %s.', \count($data['slideshows']), $names));
 
                     return $this->redirectToRoute('app_slideshows', status: Response::HTTP_SEE_OTHER);
                 } catch (\DomainException $e) {

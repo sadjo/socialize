@@ -28,7 +28,8 @@ abstract class AppWebTestCase extends WebTestCase
     protected function setUp(): void
     {
         new Filesystem()->remove(TestStorage::dir());
-        $this->client = static::createClient(server: ['HTTP_ORIGIN' => 'http://localhost']);
+        // Request::create() annonce un navigateur anglais (Accept-Language: en-us) : les tests parlent français.
+        $this->client = static::createClient(server: ['HTTP_ORIGIN' => 'http://localhost', 'HTTP_ACCEPT_LANGUAGE' => 'fr-FR,fr;q=0.9']);
     }
 
     /**

@@ -2,6 +2,6 @@
    lui) ; sans JavaScript, le lien ouvre la page suivante. Variables : list_id, next_url (null en fin de liste). #}
 {% if next_url %}
     <div class="more" id="{{ list_id }}-more" data-infinite-list-target="more">
-        <a class="btn" href="{{ next_url }}" data-turbo="false" data-action="infinite-list#load">Charger la suite</a>
+        <a class="btn" href="{{ next_url }}" data-turbo="false" data-action="infinite-list#load">{{ 'Charger la suite'|trans }}</a>
     </div>
 {% endif %}

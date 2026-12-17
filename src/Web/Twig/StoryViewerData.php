@@ -18,6 +18,7 @@ use App\Media\Application\MediaUrls;
 use App\Media\Application\Story\StoryRenderer;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Données JSON de la visionneuse : stories regroupées par compte, prêtes à être lues par Stimulus.
@@ -33,6 +34,7 @@ final readonly class StoryViewerData
         private CsrfTokenManagerInterface $csrf,
         private SocializeExtension $twig,
         private InstagramCrosspostRepository $crossposts,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -71,7 +73,7 @@ final readonly class StoryViewerData
                         'src' => $this->urls->path($music->getPath()),
                         'start' => $story->getMusicStart(),
                         'excerpt' => MusicChoice::EXCERPT,
-                        'credit' => \sprintf('%s · %s · %s', $music->getTitle(), $music->getArtist(), $music->getLicenseLabel()),
+                        'credit' => \sprintf('%s · %s · %s', $music->getTitle(), $music->getArtist(), $this->translator->trans($music->getLicenseLabel())),
                     ] : null,
                     'text' => $story->getText(),
                     // Textes posés dans l'éditeur, placés dans le cadre 9:16 (assets/lib/story_layers.js).

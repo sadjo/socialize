@@ -1,42 +1,42 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Apparence · Réglages · Socialize{% endblock %}
+{% block title %}{{ 'Apparence'|trans }} · {{ 'Réglages'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="page-narrow">
-    <div class="page-h"><div class="grow"><h1>Réglages{{ ui.help('compte-et-reglages', 'apparence', 'l’apparence') }}</h1><p>Compte {{ handle(account, local_domain) }}</p></div></div>
+    <div class="page-h"><div class="grow"><h1>{{ 'Réglages'|trans }}{{ ui.help('compte-et-reglages', 'apparence', 'l’apparence'|trans) }}</h1><p>{{ 'Compte %handle%'|trans({'%handle%': handle(account, local_domain)}) }}</p></div></div>
     {{ include('settings/_tabs.html.twig', {current: 'appearance'}) }}
 
     <section class="card stack">
-        <h2>Apparence</h2>
-        <p class="small">Vos choix s’affichent tout de suite pour voir le rendu ; enregistrez-les pour les garder. Ils suivent votre compte sur tous vos appareils.</p>
+        <h2>{{ 'Apparence'|trans }}</h2>
+        <p class="small">{{ 'Vos choix s’affichent tout de suite pour voir le rendu ; enregistrez-les pour les garder. Ils suivent votre compte sur tous vos appareils.'|trans }}</p>
 
         {# Aperçu immédiat du thème et du filtre cochés (assets/controllers/appearance_preview_controller.js). #}
         {{ form_start(form, {attr: {class: 'form', 'data-controller': 'appearance-preview', 'data-action': 'submit->appearance-preview#submit'}}) }}
             {{ form_errors(form) }}
             <fieldset class="field">
-                <legend class="lab">{{ form.theme.vars.label }}</legend>
+                <legend class="lab">{{ form.theme.vars.label|trans }}</legend>
                 <div class="choices themes">
                     {% for choice in form.theme %}
                         {% set theme = (form.theme.vars.choices|filter(c => c.value == choice.vars.value)|first).data %}
                         {# Bouton radio puis étiquette : la pastille cochée est surlignée (.choices input:checked + label). #}
-                        {{ form_widget(choice, {attr: {'data-action': 'change->appearance-preview#preview', 'data-appearance-preview-attr-param': 'theme'}}) }}<label for="{{ choice.vars.id }}"><span class="theme-swatch" data-swatch="{{ theme.value }}" aria-hidden="true"></span>{{ choice.vars.label }}<small>{{ theme.description }}</small></label>
+                        {{ form_widget(choice, {attr: {'data-action': 'change->appearance-preview#preview', 'data-appearance-preview-attr-param': 'theme'}}) }}<label for="{{ choice.vars.id }}"><span class="theme-swatch" data-swatch="{{ theme.value }}" aria-hidden="true"></span>{{ choice.vars.label|trans }}<small>{{ theme.description|trans }}</small></label>
                     {% endfor %}
                 </div>
             </fieldset>
             <fieldset class="field">
-                <legend class="lab">{{ form.mediaFilter.vars.label }}</legend>
-                <p class="help">Adoucit, rapproche et assombrit légèrement les couleurs des photos et vidéos dans les fils et les grilles. La page d’une publication et l’affichage en plein écran gardent les couleurs d’origine.</p>
+                <legend class="lab">{{ form.mediaFilter.vars.label|trans }}</legend>
+                <p class="help">{{ 'Adoucit, rapproche et assombrit légèrement les couleurs des photos et vidéos dans les fils et les grilles. La page d’une publication et l’affichage en plein écran gardent les couleurs d’origine.'|trans }}</p>
                 <div class="choices">
                     {% for choice in form.mediaFilter %}
                         {% set filter = (form.mediaFilter.vars.choices|filter(c => c.value == choice.vars.value)|first).data %}
-                        {{ form_widget(choice, {attr: {'data-action': 'change->appearance-preview#preview', 'data-appearance-preview-attr-param': 'mediaFilter'}}) }}<label for="{{ choice.vars.id }}">{{ choice.vars.label }}<small>{{ filter.description }}</small></label>
+                        {{ form_widget(choice, {attr: {'data-action': 'change->appearance-preview#preview', 'data-appearance-preview-attr-param': 'mediaFilter'}}) }}<label for="{{ choice.vars.id }}">{{ choice.vars.label|trans }}<small>{{ filter.description|trans }}</small></label>
                     {% endfor %}
                 </div>
                 {% if samples is not empty %}
                     {# Vos dernières publications, filtrées comme dans une grille (.gt). #}
-                    <div class="grid3 filter-samples" aria-label="Aperçu sur vos dernières publications">
+                    <div class="grid3 filter-samples" aria-label="{{ 'Aperçu sur vos dernières publications'|trans }}">
                         {% for post in samples %}
                             {% set cover = post.cover %}
                             {% set thumb = cover and cover.ready ? media_url(cover, 'thumb') : null %}
@@ -46,8 +46,14 @@
                     </div>
                 {% endif %}
             </fieldset>
-            <div class="navbtns"><span></span><button class="btn pri">Enregistrer</button></div>
+            <div class="navbtns"><span></span><button class="btn pri">{{ 'Enregistrer'|trans }}</button></div>
         {{ form_end(form) }}
+    </section>
+
+    <section class="card stack" id="langue">
+        <h2>{{ 'Langue'|trans }}</h2>
+        <p class="small">{{ 'Langue de l’interface, des e-mails et des notifications.'|trans }}</p>
+        {{ include('_language.html.twig') }}
     </section>
 </div>
 {% endblock %}

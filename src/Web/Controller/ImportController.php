@@ -42,6 +42,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Import d'une archive Instagram : envoi par morceaux, analyse, options, choix publication par publication, import.
@@ -83,13 +84,13 @@ final class ImportController extends AbstractController
     }
 
     #[Route('/import/envoi', name: 'app_import_begin', methods: ['POST'])]
-    public function begin(#[MapRequestPayload] StartImport $payload, Request $request, ArchiveUploads $uploads): JsonResponse
+    public function begin(#[MapRequestPayload] StartImport $payload, Request $request, ArchiveUploads $uploads, TranslatorInterface $translator): JsonResponse
     {
         $this->checkUploadToken($request);
         try {
             $import = $uploads->begin($this->currentAccount->require(), array_map(static fn (Payload\ArchivePart $p): array => ['name' => $p->name, 'size' => $p->size], $payload->parts));
         } catch (ImportException $e) {
-            return $this->json(['error' => $e->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->json(['error' => $translator->trans($e->getMessage())], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         return $this->json($this->uploadState($import));
@@ -101,6 +102,7 @@ final class ImportController extends AbstractController
         int $index,
         Request $request,
         ArchiveUploads $uploads,
+        TranslatorInterface $translator,
         #[Autowire(service: 'profiler')] ?Profiler $profiler = null,
     ): JsonResponse {
         // Le profileur (développement) garderait en mémoire chaque morceau de 50 Mo.
@@ -111,9 +113,9 @@ final class ImportController extends AbstractController
         try {
             $received = $uploads->append($import, $index, $request->query->getInt('debut'), $chunk);
         } catch (ChunkRejected $e) {
-            return $this->json(['received' => $e->expectedOffset, 'error' => $e->getMessage()], Response::HTTP_CONFLICT);
+            return $this->json(['received' => $e->expectedOffset, 'error' => $translator->trans($e->getMessage())], Response::HTTP_CONFLICT);
         } catch (ImportException $e) {
-            return $this->json(['error' => $e->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->json(['error' => $translator->trans($e->getMessage())], Response::HTTP_UNPROCESSABLE_ENTITY);
         } finally {
             if (\is_resource($chunk)) {
                 fclose($chunk);

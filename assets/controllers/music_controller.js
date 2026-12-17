@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { SOUND_EVENT, playAlone, setSound, soundOn } from '../lib/sound.js';
+import { t } from '../lib/i18n.js';
 
 /*
  * Musique d'une publication, comme sur Instagram : elle se joue quand la publication est bien
@@ -107,6 +108,6 @@ export default class extends Controller {
         const playing = !this.audioTarget.paused;
         this.element.classList.toggle('music-on', playing);
         this.soundTarget.setAttribute('aria-pressed', String(playing));
-        this.soundTarget.setAttribute('aria-label', playing ? 'Couper la musique' : 'Écouter la musique');
+        this.soundTarget.setAttribute('aria-label', playing ? t('Couper la musique') : t('Écouter la musique'));
     }
 }

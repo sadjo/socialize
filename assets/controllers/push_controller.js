@@ -1,5 +1,6 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
+import { t } from '../lib/i18n.js';
 
 /*
  * Notifications sur cet appareil (Web Push) : demande l'accord de la personne, abonne l'appareil (service worker
@@ -15,8 +16,8 @@ export default class extends Controller {
         if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
             const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             this.show(ios && !this.standalone()
-                ? 'Sur iPhone et iPad : touchez Partager › « Sur l’écran d’accueil », ouvrez Socialize depuis son icône, puis revenez sur cette page.'
-                : 'Ce navigateur ne permet pas les notifications.', null);
+                ? t('Sur iPhone et iPad : touchez Partager › « Sur l’écran d’accueil », ouvrez Socialize depuis son icône, puis revenez sur cette page.')
+                : t('Ce navigateur ne permet pas les notifications.'), null);
             return;
         }
         try {
@@ -30,7 +31,7 @@ export default class extends Controller {
             }
             this.render(subscription);
         } catch {
-            this.show('Les notifications ne sont pas disponibles pour le moment.', null);
+            this.show(t('Les notifications ne sont pas disponibles pour le moment.'), null);
         }
     }
 
@@ -48,8 +49,8 @@ export default class extends Controller {
             this.render(subscription);
         } catch {
             this.show(await this.brave()
-                ? 'L’activation a échoué : dans Brave, ouvrez brave://settings/privacy, activez « Utiliser les services Google pour la messagerie push », redémarrez Brave puis réessayez.'
-                : 'L’activation a échoué. Réessayez.', false);
+                ? t('L’activation a échoué : dans Brave, ouvrez brave://settings/privacy, activez « Utiliser les services Google pour la messagerie push », redémarrez Brave puis réessayez.')
+                : t('L’activation a échoué. Réessayez.'), false);
         } finally {
             this.busy(false);
         }
@@ -79,11 +80,11 @@ export default class extends Controller {
 
     render(subscription) {
         if (subscription) {
-            this.show('Activées sur cet appareil.', true);
+            this.show(t('Activées sur cet appareil.'), true);
         } else if (Notification.permission === 'denied') {
-            this.show('Notifications refusées sur cet appareil : autorisez-les pour Socialize dans les réglages du téléphone ou du navigateur.', null);
+            this.show(t('Notifications refusées sur cet appareil : autorisez-les pour Socialize dans les réglages du téléphone ou du navigateur.'), null);
         } else {
-            this.show('Désactivées sur cet appareil.', false);
+            this.show(t('Désactivées sur cet appareil.'), false);
         }
     }
 

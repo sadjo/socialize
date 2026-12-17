@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { INSTALL_EVENT, canPrompt, detect, isInstalled, prompt, registerServiceWorker } from '../lib/install.js';
+import { t } from '../lib/i18n.js';
 
 /*
  * Page « Installer l'app » : bouton d'installation directe quand le navigateur sait la lancer (invite gardée par
@@ -31,7 +32,7 @@ export default class extends Controller {
         }
         this.adviceTargets.forEach((note) => { note.hidden = note.dataset.for !== advice; });
         if (platform) {
-            this.detectedTarget.textContent = `Détecté : ${PLATFORMS[platform]}, ${NAMES[detected.browser]}.`;
+            this.detectedTarget.textContent = t('Détecté : %platform%, %browser%.', { '%platform%': t(PLATFORMS[platform]), '%browser%': t(NAMES[detected.browser]) });
             this.detectedTarget.hidden = false;
         }
         this.show(platform, browser);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Application\Notification;
 
+use App\Core\Application\Account\Languages;
 use App\Core\Application\Account\PilotedAccounts;
 use App\Core\Application\Post\PostAccess;
 use App\Core\Application\Story\StoryAccess;
@@ -23,6 +24,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Notifications sur les appareils (Web Push, application ajoutée à l'écran d'accueil) : nouvelles publications et
@@ -45,7 +47,19 @@ final readonly class PushNotifications
         private EntityManagerInterface $em,
         private ClockInterface $clock,
         private PilotedAccounts $piloted,
+        private TranslatorInterface $translator,
+        private Languages $languages,
     ) {
+    }
+
+    /**
+     * Texte dans la langue du destinataire.
+     *
+     * @param array<string, string> $parameters
+     */
+    private function trans(Account $recipient, string $message, array $parameters = []): string
+    {
+        return $this->translator->trans($message, $parameters, null, $this->languages->of($recipient)->value);
     }
 
     /**
@@ -94,13 +108,13 @@ final readonly class PushNotifications
 
     public function liked(Account $recipient, Account $actor, Post $post): void
     {
-        $this->push($recipient, PushKind::Like, $actor->getDisplayName().' a aimé votre publication', $this->excerpt($post->getCaption()), '/p/'.$post->getPublicId(), 'like-'.$post->getPublicId());
+        $this->push($recipient, PushKind::Like, ['%name% a aimé votre publication', ['%name%' => $actor->getDisplayName()]], $this->excerpt($post->getCaption()), '/p/'.$post->getPublicId(), 'like-'.$post->getPublicId());
     }
 
     public function commented(Account $recipient, Comment $comment): void
     {
         $post = $comment->getPost();
-        $this->push($recipient, PushKind::Comment, $comment->getAccount()->getDisplayName().' a commenté votre publication', $this->excerpt($comment->getContent()), '/p/'.$post->getPublicId().'#comment-'.$comment->getPublicId(), 'comment-'.$comment->getPublicId());
+        $this->push($recipient, PushKind::Comment, ['%name% a commenté votre publication', ['%name%' => $comment->getAccount()->getDisplayName()]], $this->excerpt($comment->getContent()), '/p/'.$post->getPublicId().'#comment-'.$comment->getPublicId(), 'comment-'.$comment->getPublicId());
     }
 
     /**
@@ -109,22 +123,22 @@ final readonly class PushNotifications
     public function mentioned(Account $recipient, Account $actor, Post $post, ?Comment $comment = null): void
     {
         if ($comment instanceof Comment) {
-            $this->push($recipient, PushKind::Mention, $actor->getDisplayName().' vous a mentionné dans un commentaire', $this->excerpt($comment->getContent()), '/p/'.$post->getPublicId().'#comment-'.$comment->getPublicId(), 'mention-comment-'.$comment->getPublicId());
+            $this->push($recipient, PushKind::Mention, ['%name% vous a mentionné dans un commentaire', ['%name%' => $actor->getDisplayName()]], $this->excerpt($comment->getContent()), '/p/'.$post->getPublicId().'#comment-'.$comment->getPublicId(), 'mention-comment-'.$comment->getPublicId());
 
             return;
         }
-        $this->push($recipient, PushKind::Mention, $actor->getDisplayName().' vous a mentionné', $this->excerpt($post->getCaption()), '/p/'.$post->getPublicId(), 'mention-'.$post->getPublicId());
+        $this->push($recipient, PushKind::Mention, ['%name% vous a mentionné', ['%name%' => $actor->getDisplayName()]], $this->excerpt($post->getCaption()), '/p/'.$post->getPublicId(), 'mention-'.$post->getPublicId());
     }
 
     /** Diaporama partagé : son lecteur s'ouvre depuis la notification. */
     public function slideshowShared(Account $recipient, Slideshow $slideshow): void
     {
-        $this->push($recipient, PushKind::SlideshowShared, $slideshow->getOwner()->getDisplayName().' vous a partagé un diaporama', $this->excerpt($slideshow->getTitle()), '/diaporamas/'.$slideshow->getPublicId().'/lecture', 'slideshow-'.$slideshow->getPublicId());
+        $this->push($recipient, PushKind::SlideshowShared, ['%name% vous a partagé un diaporama', ['%name%' => $slideshow->getOwner()->getDisplayName()]], $this->excerpt($slideshow->getTitle()), '/diaporamas/'.$slideshow->getPublicId().'/lecture', 'slideshow-'.$slideshow->getPublicId());
     }
 
     public function followRequested(Account $recipient, Account $follower): void
     {
-        $this->push($recipient, PushKind::FollowRequest, $follower->getDisplayName().' demande à vous suivre', '@'.$follower->getAcct(), '/abonnes/demandes', 'follow-request-'.$follower->getAcct());
+        $this->push($recipient, PushKind::FollowRequest, ['%name% demande à vous suivre', ['%name%' => $follower->getDisplayName()]], '@'.$follower->getAcct(), '/abonnes/demandes', 'follow-request-'.$follower->getAcct());
     }
 
     /**
@@ -141,7 +155,7 @@ final readonly class PushNotifications
         $body = $this->excerpt($post->getCaption());
         foreach ($this->reachable($this->follows->followersOf($author)) as $follower) {
             if ($this->posts->canView($post, $follower)) {
-                $this->push($follower, PushKind::Post, 'Nouvelle publication de '.$author->getDisplayName(), '' !== $body ? $body : ($post->hasVideo() ? 'Nouvelle vidéo' : 'Nouvelle photo'), '/p/'.$post->getPublicId(), 'post-'.$post->getPublicId());
+                $this->push($follower, PushKind::Post, ['Nouvelle publication de %name%', ['%name%' => $author->getDisplayName()]], '' !== $body ? $body : $this->trans($follower, $post->hasVideo() ? 'Nouvelle vidéo' : 'Nouvelle photo'), '/p/'.$post->getPublicId(), 'post-'.$post->getPublicId());
             }
         }
     }
@@ -157,7 +171,7 @@ final readonly class PushNotifications
         $now = $this->clock->now();
         foreach ($this->reachable($this->follows->followersOf($author)) as $follower) {
             if ($this->stories->canView($story, $follower, $now)) {
-                $this->push($follower, PushKind::Story, $author->getDisplayName().' a publié une story', $this->excerpt($story->getText() ?? ''), '/@'.$author->getUsername().'/stories', 'story-'.$author->getUsername());
+                $this->push($follower, PushKind::Story, ['%name% a publié une story', ['%name%' => $author->getDisplayName()]], $this->excerpt($story->getText() ?? ''), '/@'.$author->getUsername().'/stories', 'story-'.$author->getUsername());
             }
         }
     }
@@ -192,8 +206,13 @@ final readonly class PushNotifications
         return $account->isLocal() || $this->piloted->isPiloted($account);
     }
 
-    private function push(Account $recipient, PushKind $kind, string $title, string $body, string $url, string $tag): void
+    /**
+     * @param array{0: string, 1: array<string, string>} $title titre en français et ses valeurs, traduit dans la langue du
+     *                                                          destinataire
+     */
+    private function push(Account $recipient, PushKind $kind, array $title, string $body, string $url, string $tag): void
     {
+        $title = $this->trans($recipient, $title[0], $title[1]);
         if ([] === $this->subscriptions->of($recipient) || !$this->managedHere($recipient) || !$this->preferences($recipient)->wants($kind)) {
             return;
         }

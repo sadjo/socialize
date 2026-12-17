@@ -7,13 +7,13 @@
 <div class="prof">
     {% set cover = cover_url(account) %}
     {% if cover %}
-        <div class="prof-cover"><img src="{{ cover }}" alt="Image de couverture de {{ account.displayName }}"></div>
+        <div class="prof-cover"><img src="{{ cover }}" alt="{{ 'Image de couverture de %name%'|trans({'%name%': account.displayName}) }}"></div>
     {% elseif is_owner and account.local %}
-        <a class="prof-cover empty" href="{{ path('app_settings') }}">{{ ui.icon('image') }}Ajouter une image de couverture</a>
+        <a class="prof-cover empty" href="{{ path('app_settings') }}">{{ ui.icon('image') }}{{ 'Ajouter une image de couverture'|trans }}</a>
     {% endif %}
     <section class="prof-h">
         {% if story_group %}
-            <a class="ring has-story{{ story_group.fullySeen ? ' seen' }}" href="{{ path('app_account_stories', {username: account.username}) }}" aria-label="Voir les stories de {{ account.displayName }}">{{ ui.avatar(account, 150) }}</a>
+            <a class="ring has-story{{ story_group.fullySeen ? ' seen' }}" href="{{ path('app_account_stories', {username: account.username}) }}" aria-label="{{ 'Voir les stories de %name%'|trans({'%name%': account.displayName}) }}">{{ ui.avatar(account, 150) }}</a>
         {% else %}
             <span class="ring seen">{{ ui.avatar(account, 150) }}</span>
         {% endif %}
@@ -28,48 +28,48 @@
                 <p class="uname">{{ account.local ? account.username : account.acct }}</p>
             </div>
             {# Identifiant dans le fédivers, avec sa copie dans le champ, à droite. #}
-            <span class="handle" title="Identifiant dans le fédivers (Mastodon, Pixelfed…)">{{ ui.icon('globe', 'xs') }}<span class="handle-t">{{ handle(account, local_domain) }}</span><button type="button" class="handle-copy" data-controller="copy" data-copy-text-value="{{ handle(account, local_domain) }}" data-copy-toast-value="Identifiant copié !" data-action="copy#copy" aria-label="Copier l’identifiant" title="Copier l’identifiant">{{ ui.icon('copy', 'xs') }}</button></span>
+            <span class="handle" title="{{ 'Identifiant dans le fédivers (Mastodon, Pixelfed…)'|trans }}">{{ ui.icon('globe', 'xs') }}<span class="handle-t">{{ handle(account, local_domain) }}</span><button type="button" class="handle-copy" data-controller="copy" data-copy-text-value="{{ handle(account, local_domain) }}" data-copy-toast-value="{{ 'Identifiant copié !'|trans }}" data-action="copy#copy" aria-label="{{ 'Copier l’identifiant'|trans }}" title="{{ 'Copier l’identifiant'|trans }}">{{ ui.icon('copy', 'xs') }}</button></span>
         </div>
         <div class="prof-more">
             {{ block('stats') }}
             {% if not app.user %}
                 {# Visiteur : copie de l'adresse web du profil, à la place des boutons d'un compte connecté. #}
-                <div class="prof-acts"><button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ profile_url }}" data-copy-toast-value="Adresse copiée !" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}<span>Copier l’adresse</span></button></div>
+                <div class="prof-acts"><button type="button" class="btn sm" data-controller="copy" data-copy-text-value="{{ profile_url }}" data-copy-toast-value="{{ 'Adresse copiée !'|trans }}" data-action="copy#copy">{{ ui.icon('copy', 'xs') }}<span>{{ 'Copier l’adresse'|trans }}</span></button></div>
             {% else %}
                 <div class="prof-acts">
                     {% if is_owner and is_granted('ROLE_MASTODON') %}
                         {# Compte Mastodon : son profil se modifie sur son serveur. #}
-                        {% if account.profileUrl %}<a class="btn sm" href="{{ account.profileUrl }}" target="_blank" rel="noopener" >{{ ui.icon('user', 'xs') }}<span>Modifier sur {{ account.domain }}</span></a>{% endif %}
+                        {% if account.profileUrl %}<a class="btn sm" href="{{ account.profileUrl }}" target="_blank" rel="noopener" >{{ ui.icon('user', 'xs') }}<span>{{ 'Modifier sur %domain%'|trans({'%domain%': account.domain}) }}</span></a>{% endif %}
                     {% elseif is_owner %}
-                        <a class="btn sm" href="{{ path('app_settings') }}">{{ ui.icon('user', 'xs') }}<span>Modifier le profil</span></a>
+                        <a class="btn sm" href="{{ path('app_settings') }}">{{ ui.icon('user', 'xs') }}<span>{{ 'Modifier le profil'|trans }}</span></a>
                     {% elseif follow_pending %}
                         <form method="post" action="{{ path('app_profile_unfollow', {username: account.acct}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('follow-' ~ account.acct) }}">
-                            <button class="btn sm done" title="En attente de l’accord de ce compte"><span>Demande envoyée · Annuler</span></button>
+                            <button class="btn sm done" title="{{ 'En attente de l’accord de ce compte'|trans }}"><span>{{ 'Demande envoyée · Annuler'|trans }}</span></button>
                         </form>
                     {% elseif is_following %}
                         <form method="post" action="{{ path('app_profile_unfollow', {username: account.acct}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('follow-' ~ account.acct) }}">
-                            <button class="btn sm done"><span>Abonné · Ne plus suivre</span></button>
+                            <button class="btn sm done"><span>{{ 'Abonné · Ne plus suivre'|trans }}</span></button>
                         </form>
                     {% else %}
                         <form method="post" action="{{ path('app_profile_follow', {username: account.acct}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('follow-' ~ account.acct) }}">
-                            <button class="btn sm pri"><span>Suivre</span></button>
+                            <button class="btn sm pri"><span>{{ 'Suivre'|trans }}</span></button>
                         </form>
                     {% endif %}
                 </div>
             {% endif %}
             {% if account.bio %}<div class="bio">{{ account.bio|rich_text }}</div>{% endif %}
             {% if app.user and not account.local %}
-                <p class="small prof-note">Compte de <b>{{ account.domain }}</b>. Ses publications récentes sont récupérées ici ; l’historique complet reste sur son instance{% if account.profileUrl %} · <a class="lnk" href="{{ account.profileUrl }}" target="_blank" rel="noopener nofollow">voir le profil sur son instance</a>{% endif %}.</p>
+                <p class="small prof-note">{{ 'Compte de <b>%domain%</b>. Ses publications récentes sont récupérées ici ; l’historique complet reste sur son instance'|trans({'%domain%': account.domain|e})|raw }}{% if account.profileUrl %} · <a class="lnk" href="{{ account.profileUrl }}" target="_blank" rel="noopener nofollow">{{ 'voir le profil sur son instance'|trans }}</a>{% endif %}.</p>
             {% endif %}
         </div>
     </section>
 
     {% set mastodon_owner = is_owner and is_granted('ROLE_MASTODON') %}
     {% if highlights is not empty or (is_owner and not mastodon_owner) %}
-        <div class="hls" aria-label="Stories à la une">
+        <div class="hls" aria-label="{{ 'Stories à la une'|trans }}">
             {% for highlight in highlights %}
                 {% set cover = highlight_cover_url(highlight) %}
                 <a class="hl" href="{{ path('app_highlight', {username: account.username, id: highlight.publicId}) }}">
@@ -77,7 +77,7 @@
                 </a>
             {% endfor %}
             {% if is_owner and not mastodon_owner %}
-                <a class="hl" href="{{ path('app_story_manage') }}"><span class="c" style="display:grid;place-items:center">{{ ui.icon('plus') }}</span>Mes stories</a>
+                <a class="hl" href="{{ path('app_story_manage') }}"><span class="c" style="display:grid;place-items:center">{{ ui.icon('plus') }}</span>{{ 'Mes stories'|trans }}</a>
             {% endif %}
         </div>
     {% endif %}
@@ -91,10 +91,10 @@
             <div class="empty">
                 {{ ui.icon(tab == 'texts' ? 'list' : 'image') }}
                 {% if is_owner %}
-                    <b>{{ tab == 'texts' ? 'Aucune publication texte pour l’instant' : 'Aucune photo ni vidéo pour l’instant' }}</b>
-                    {% if is_granted('ROLE_PUBLISHER') %}<a class="btn pri" href="{{ path('app_compose', tab == 'texts' ? {type: 'texte'} : {}) }}">{{ tab == 'texts' ? 'Écrire une première publication' : 'Publier une première photo' }}</a>{% endif %}
+                    <b>{{ (tab == 'texts' ? 'Aucune publication texte pour l’instant' : 'Aucune photo ni vidéo pour l’instant')|trans }}</b>
+                    {% if is_granted('ROLE_PUBLISHER') %}<a class="btn pri" href="{{ path('app_compose', tab == 'texts' ? {type: 'texte'} : {}) }}">{{ (tab == 'texts' ? 'Écrire une première publication' : 'Publier une première photo')|trans }}</a>{% endif %}
                 {% else %}
-                    <b>{{ tab == 'texts' ? 'Aucune publication texte visible' : 'Aucune photo ni vidéo visible' }}</b>
+                    <b>{{ (tab == 'texts' ? 'Aucune publication texte visible' : 'Aucune photo ni vidéo visible')|trans }}</b>
                 {% endif %}
             </div>
         {% elseif tab == 'texts' %}
@@ -109,19 +109,19 @@
 {# Compteurs (liens vers les listes quand elles sont visibles), partagés par les deux en-têtes. #}
 {% block stats %}
 <div class="stats num">
-    <span><b>{{ stats.posts|format_number(locale: 'fr') }}</b> publication{{ stats.posts > 1 ? 's' }}</span>
+    <span><b>{{ stats.posts|format_number() }}</b> {{ (stats.posts > 1 ? 'publications' : 'publication')|trans }}</span>
     {% if stats.remote|default(false) %}
         {# Compte du fédivers : nombres donnés par son instance (les listes d'ici ne connaissent que ses liens avec cette instance). #}
-        <span><b>{{ stats.followers|format_number(locale: 'fr') }}</b> abonné{{ stats.followers > 1 ? 's' }}</span>
-        <span><b>{{ stats.following|format_number(locale: 'fr') }}</b> abonnement{{ stats.following > 1 ? 's' }}</span>
-        <span class="stats-src">{{ ui.icon('globe', 'xs') }}chiffres de {{ account.domain }}</span>
+        <span><b>{{ stats.followers|format_number() }}</b> {{ (stats.followers > 1 ? 'abonnés' : 'abonné')|trans }}</span>
+        <span><b>{{ stats.following|format_number() }}</b> {{ (stats.following > 1 ? 'abonnements' : 'abonnement')|trans }}</span>
+        <span class="stats-src">{{ ui.icon('globe', 'xs') }}{{ 'chiffres de %domain%'|trans({'%domain%': account.domain}) }}</span>
     {% elseif can_view_network %}
-        <a href="{{ path('app_profile_followers', {username: account.acct}) }}"><b>{{ stats.followers|format_number(locale: 'fr') }}</b> abonné{{ stats.followers > 1 ? 's' }}</a>
-        <a href="{{ path('app_profile_following', {username: account.acct}) }}"><b>{{ stats.following|format_number(locale: 'fr') }}</b> abonnement{{ stats.following > 1 ? 's' }}</a>
+        <a href="{{ path('app_profile_followers', {username: account.acct}) }}"><b>{{ stats.followers|format_number() }}</b> {{ (stats.followers > 1 ? 'abonnés' : 'abonné')|trans }}</a>
+        <a href="{{ path('app_profile_following', {username: account.acct}) }}"><b>{{ stats.following|format_number() }}</b> {{ (stats.following > 1 ? 'abonnements' : 'abonnement')|trans }}</a>
     {% else %}
-        <span title="Liste réservée aux abonnés"><b>{{ stats.followers|format_number(locale: 'fr') }}</b> abonné{{ stats.followers > 1 ? 's' }}</span>
-        <span title="Liste réservée aux abonnés"><b>{{ stats.following|format_number(locale: 'fr') }}</b> abonnement{{ stats.following > 1 ? 's' }}</span>
+        <span title="{{ 'Liste réservée aux abonnés'|trans }}"><b>{{ stats.followers|format_number() }}</b> {{ (stats.followers > 1 ? 'abonnés' : 'abonné')|trans }}</span>
+        <span title="{{ 'Liste réservée aux abonnés'|trans }}"><b>{{ stats.following|format_number() }}</b> {{ (stats.following > 1 ? 'abonnements' : 'abonnement')|trans }}</span>
     {% endif %}
-    {% if pending_requests|default(0) %}<a href="{{ path('app_follow_requests') }}"><b>{{ pending_requests|format_number(locale: 'fr') }}</b> demande{{ pending_requests > 1 ? 's' }}</a>{% endif %}
+    {% if pending_requests|default(0) %}<a href="{{ path('app_follow_requests') }}"><b>{{ pending_requests|format_number() }}</b> {{ (pending_requests > 1 ? 'demandes' : 'demande')|trans }}</a>{% endif %}
 </div>
 {% endblock %}

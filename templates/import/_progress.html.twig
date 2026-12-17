@@ -15,26 +15,26 @@
     {% if running %}
         <div class="stack">
             {% if status == 'analyzing' %}
-                <p><b>Analyse de l’archive…</b> Rien n’est encore importé.</p>
-                <div class="prog" role="progressbar" aria-label="Analyse de l’archive"><span class="skel" style="width:100%"></span></div>
+                <p><b>{{ 'Analyse de l’archive…'|trans }}</b> {{ 'Rien n’est encore importé.'|trans }}</p>
+                <div class="prog" role="progressbar" aria-label="{{ 'Analyse de l’archive'|trans }}"><span class="skel" style="width:100%"></span></div>
             {% else %}
-                <div class="row"><b>Publications et stories</b><span class="grow"></span><b class="num">{{ percent }} %</b></div>
-                <div class="prog" role="progressbar" aria-label="Import des publications et des stories" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ percent }}%"></span></div>
-                <p class="small num">{{ done|format_number(locale: 'fr') }} élément{{ done > 1 ? 's' }} importé{{ done > 1 ? 's' }} sur {{ total|format_number(locale: 'fr') }}{{ status == 'completed' ? ' · terminé' }}</p>
+                <div class="row"><b>{{ 'Publications et stories'|trans }}</b><span class="grow"></span><b class="num">{{ percent }} %</b></div>
+                <div class="prog" role="progressbar" aria-label="{{ 'Import des publications et des stories'|trans }}" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ percent }}%"></span></div>
+                <p class="small num">{{ done > 1 ? '%done% éléments importés sur %total%'|trans({'%done%': done|format_number(), '%total%': total|format_number()}) : '%done% élément importé sur %total%'|trans({'%done%': done|format_number(), '%total%': total|format_number()}) }}{{ status == 'completed' ? ' · ' ~ 'terminé'|trans }}</p>
                 {% if videos.total > 0 %}
-                    <div class="row"><b>Vidéos</b><span class="grow"></span><b class="num">{{ videos_percent }} %</b></div>
-                    <div class="prog" role="progressbar" aria-label="Traitement des vidéos" aria-valuenow="{{ videos_percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ videos_percent }}%"></span></div>
-                    <p class="small num">{{ videos_done|format_number(locale: 'fr') }} vidéo{{ videos_done > 1 ? 's' }} prête{{ videos_done > 1 ? 's' }} sur {{ videos.total|format_number(locale: 'fr') }} (conversion pour la lecture sur le web)</p>
+                    <div class="row"><b>{{ 'Vidéos'|trans }}</b><span class="grow"></span><b class="num">{{ videos_percent }} %</b></div>
+                    <div class="prog" role="progressbar" aria-label="{{ 'Traitement des vidéos'|trans }}" aria-valuenow="{{ videos_percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ videos_percent }}%"></span></div>
+                    <p class="small num">{{ videos_done > 1 ? '%done% vidéos prêtes sur %total% (conversion pour la lecture sur le web)'|trans({'%done%': videos_done|format_number(), '%total%': videos.total|format_number()}) : '%done% vidéo prête sur %total% (conversion pour la lecture sur le web)'|trans({'%done%': videos_done|format_number(), '%total%': videos.total|format_number()}) }}</p>
                 {% endif %}
             {% endif %}
-            <p class="small">Vous pouvez quitter cette page ou la recharger : l’import continue en arrière-plan et sa progression est conservée.</p>
+            <p class="small">{{ 'Vous pouvez quitter cette page ou la recharger : l’import continue en arrière-plan et sa progression est conservée.'|trans }}</p>
         </div>
     {% else %}
         <div data-poll-done></div>
     {% endif %}
     {% if import.log is not empty %}
         <div class="log" aria-live="polite" data-controller="scroll-end">
-            {% for line in import.log|slice(-30) %}<div class="{{ line starts with '✓' ? 'ok' : (line starts with '!' ? 'w') }}">{{ line }}</div>{% endfor %}
+            {% for line in import.log|slice(-30) %}<div class="{{ line starts with '✓' ? 'ok' : (line starts with '!' ? 'w') }}">{{ line|trans }}</div>{% endfor %}
         </div>
     {% endif %}
 </turbo-frame>

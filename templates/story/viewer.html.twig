@@ -5,7 +5,7 @@
 {% block body %}
 {# Le fond reste en place pendant toute la lecture : seule la story affichée change. #}
 <div class="ov story-viewer" data-controller="story-viewer" data-story-viewer-data-value="{{ data|json_encode|e('html_attr') }}" data-action="keydown@window->story-viewer#key" role="dialog" aria-modal="true" aria-label="{{ title }}">
-    <a class="ib x" href="{{ data.closeUrl }}" data-story-viewer-target="close" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></a>
+    <a class="ib x" href="{{ data.closeUrl }}" data-story-viewer-target="close" aria-label="{{ 'Fermer'|trans }}"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></a>
     <div class="sv" data-story-viewer-target="frame">
         {# Cadre 9:16 de la story (en entier à l'écran) : le média et les textes posés dans l'éditeur. #}
         <div class="st-stage sv-stage">
@@ -18,14 +18,14 @@
             <div class="grow"><b data-story-viewer-target="name"></b> <span class="sv-meta" data-story-viewer-target="meta"></span>
                 <div class="sv-music" data-story-viewer-target="music" hidden><svg class="i xs" aria-hidden="true"><use href="#i-music"/></svg> <span></span></div>
                 <div class="sv-credits" data-story-viewer-target="credits" hidden></div></div>
-            <button type="button" class="ib sv-btn" data-action="story-viewer#togglePause" data-story-viewer-target="pause" aria-label="Mettre en pause"><svg class="i sm" aria-hidden="true"><use href="#i-pause"/></svg></button>
-            <button type="button" class="ib sv-btn" data-action="story-viewer#toggleMute" data-story-viewer-target="mute" hidden aria-label="Activer le son"><svg class="i sm" aria-hidden="true"><use href="#i-mute"/></svg></button>
+            <button type="button" class="ib sv-btn" data-action="story-viewer#togglePause" data-story-viewer-target="pause" aria-label="{{ 'Mettre en pause'|trans }}"><svg class="i sm" aria-hidden="true"><use href="#i-pause"/></svg></button>
+            <button type="button" class="ib sv-btn" data-action="story-viewer#toggleMute" data-story-viewer-target="mute" hidden aria-label="{{ 'Activer le son'|trans }}"><svg class="i sm" aria-hidden="true"><use href="#i-mute"/></svg></button>
         </div>
         <div class="stxt" data-story-viewer-target="text" hidden></div>
-        <button type="button" class="tapl" data-action="story-viewer#prev" aria-label="Story précédente"></button>
-        <button type="button" class="tapr" data-action="pointerdown->story-viewer#hold pointerup->story-viewer#release pointerleave->story-viewer#release" aria-label="Story suivante"></button>
+        <button type="button" class="tapl" data-action="story-viewer#prev" aria-label="{{ 'Story précédente'|trans }}"></button>
+        <button type="button" class="tapr" data-action="pointerdown->story-viewer#hold pointerup->story-viewer#release pointerleave->story-viewer#release" aria-label="{{ 'Story suivante'|trans }}"></button>
         <div class="sv-own" data-story-viewer-target="own" hidden></div>
     </div>
-    <noscript><p class="small" style="color:#fff">La visionneuse de stories a besoin de JavaScript.</p></noscript>
+    <noscript><p class="small" style="color:#fff">{{ 'La visionneuse de stories a besoin de JavaScript.'|trans }}</p></noscript>
 </div>
 {% endblock %}

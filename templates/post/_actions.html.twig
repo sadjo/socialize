@@ -7,16 +7,16 @@
             <form method="post" action="{{ path('app_post_like', {id: post.publicId}) }}" data-like-target="form">
                 <input type="hidden" name="_token" value="{{ csrf_token('like-' ~ post.publicId) }}">
                 <input type="hidden" name="source" value="" data-like-target="source">
-                <button class="act{{ is_liked ? ' liked' }}" aria-pressed="{{ is_liked ? 'true' : 'false' }}" aria-label="{{ is_liked ? 'Je n’aime plus' : 'J’aime' }}">{{ ui.icon('heart') }}</button>
+                <button class="act{{ is_liked ? ' liked' }}" aria-pressed="{{ is_liked ? 'true' : 'false' }}" aria-label="{{ (is_liked ? 'Je n’aime plus' : 'J’aime')|trans }}">{{ ui.icon('heart') }}</button>
             </form>
         {% else %}
-            <a class="act" href="{{ login_url ?? path('app_login') }}" aria-label="Connectez-vous pour aimer">{{ ui.icon('heart') }}</a>
+            <a class="act" href="{{ login_url ?? path('app_login') }}" aria-label="{{ 'Connectez-vous pour aimer'|trans }}">{{ ui.icon('heart') }}</a>
         {% endif %}
         {% if app.user %}
             {# L'étiquette du champ de commentaire : un clic place le curseur dans le champ. #}
-            <label class="act" for="post-{{ post.publicId }}-comment" aria-label="Commenter">{{ ui.icon('comment') }}</label>
+            <label class="act" for="post-{{ post.publicId }}-comment" aria-label="{{ 'Commenter'|trans }}">{{ ui.icon('comment') }}</label>
         {% else %}
-            <a class="act" href="{{ path('app_post_show', {id: post.publicId, _fragment: 'commentaires'}) }}" aria-label="Voir les commentaires">{{ ui.icon('comment') }}</a>
+            <a class="act" href="{{ path('app_post_show', {id: post.publicId, _fragment: 'commentaires'}) }}" aria-label="{{ 'Voir les commentaires'|trans }}">{{ ui.icon('comment') }}</a>
         {% endif %}
         {{ include('post/_share_button.html.twig', {class: 'act', label: false}) }}
         <span class="sp"></span>
@@ -25,15 +25,15 @@
         <div class="num">
             {%- if post.likesCount > 0 -%}
                 {# Compteur cliquable : la liste des personnes est chargée à l'ouverture (turbo-frame paresseux). #}
-                <button type="button" class="likes-count" popovertarget="likers-{{ post.publicId }}" aria-haspopup="dialog"><b>{{ post.likesCount|format_number(locale: 'fr') }} J’aime</b></button>
-                <div id="likers-{{ post.publicId }}" class="likers" popover role="dialog" aria-label="Personnes qui aiment cette publication">
+                <button type="button" class="likes-count" popovertarget="likers-{{ post.publicId }}" aria-haspopup="dialog"><b>{{ post.likesCount == 1 ? '1 J’aime'|trans : '%count% J’aime'|trans({'%count%': post.likesCount|format_number()}) }}</b></button>
+                <div id="likers-{{ post.publicId }}" class="likers" popover role="dialog" aria-label="{{ 'Personnes qui aiment cette publication'|trans }}">
                     <div class="sheet">
-                        <header><b>J’aime</b><button type="button" class="ib" popovertarget="likers-{{ post.publicId }}" popovertargetaction="hide" aria-label="Fermer">{{ ui.icon('x') }}</button></header>
-                        <turbo-frame id="likers-frame-{{ post.publicId }}" src="{{ path('app_post_likers', {id: post.publicId}) }}" loading="lazy"><p class="meta">Chargement…</p></turbo-frame>
+                        <header><b>{{ 'J’aime'|trans }}</b><button type="button" class="ib" popovertarget="likers-{{ post.publicId }}" popovertargetaction="hide" aria-label="{{ 'Fermer'|trans }}">{{ ui.icon('x') }}</button></header>
+                        <turbo-frame id="likers-frame-{{ post.publicId }}" src="{{ path('app_post_likers', {id: post.publicId}) }}" loading="lazy"><p class="meta">{{ 'Chargement…'|trans }}</p></turbo-frame>
                     </div>
                 </div>
             {%- else -%}
-                <b>0 J’aime</b>
-            {%- endif -%}{% if post.commentsCount %} <span class="meta">· {{ post.commentsCount }} commentaire{{ post.commentsCount > 1 ? 's' }}</span>{% endif %}</div>
+                <b>{{ '0 J’aime'|trans }}</b>
+            {%- endif -%}{% if post.commentsCount %} <span class="meta">· {{ (post.commentsCount > 1 ? '%count% commentaires' : '%count% commentaire')|trans({'%count%': post.commentsCount}) }}</span>{% endif %}</div>
     </div>
 </div>

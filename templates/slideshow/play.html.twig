@@ -9,7 +9,7 @@
    règle pas, les musiques passent par Web Audio pour leurs fondus ; les vidéos jamais (elles y saccadent). #}
 <div class="slideshow" data-controller="slideshow" data-slideshow-data-value="{{ data|json_encode|e('html_attr') }}"
      data-action="keydown@window->slideshow#key pointermove->slideshow#wake pointerdown->slideshow#pointerDown pointerup->slideshow#pointerUp pointercancel->slideshow#pointerCancel resize@window->slideshow#relayout orientationchange@window->slideshow#relayout visibilitychange@document->slideshow#visibility fullscreenchange@document->slideshow#fullscreenChanged webkitfullscreenchange@document->slideshow#fullscreenChanged pageshow@window->slideshow#pageShown"
-     role="region" aria-roledescription="diaporama" aria-label="{{ data.title }}">
+     role="region" aria-roledescription="{{ 'diaporama'|trans }}" aria-label="{{ data.title }}">
     <div class="ss-stage" data-slideshow-target="stage" aria-hidden="true"></div>
 
     <div class="ss-caption" data-slideshow-target="caption" hidden>
@@ -23,23 +23,22 @@
     <div class="ss-controls" data-slideshow-target="controls">
         <div class="ss-progress"><span data-slideshow-target="progress"></span></div>
         <div class="ss-bar">
-            <button type="button" class="ss-btn" data-action="slideshow#prev" aria-label="Précédente">{{ ui.icon('left') }}</button>
-            <button type="button" class="ss-btn" data-action="slideshow#togglePause" data-slideshow-target="pause" aria-label="Mettre en pause">{{ ui.icon('pause') }}</button>
-            <button type="button" class="ss-btn" data-action="slideshow#next" aria-label="Suivante">{{ ui.icon('right') }}</button>
-            <button type="button" class="ss-btn" data-action="slideshow#toggleStrip" data-slideshow-target="stripButton" aria-label="Choisir une photo ou une vidéo" title="Choisir une photo ou une vidéo" aria-expanded="false" aria-controls="ss-strip">{{ ui.icon('grid') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#prev" aria-label="{{ 'Précédente'|trans }}">{{ ui.icon('left') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#togglePause" data-slideshow-target="pause" aria-label="{{ 'Mettre en pause'|trans }}">{{ ui.icon('pause') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#next" aria-label="{{ 'Suivante'|trans }}">{{ ui.icon('right') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#toggleStrip" data-slideshow-target="stripButton" aria-label="{{ 'Choisir une photo ou une vidéo'|trans }}" title="{{ 'Choisir une photo ou une vidéo'|trans }}" aria-expanded="false" aria-controls="ss-strip">{{ ui.icon('grid') }}</button>
             <span class="grow"></span>
-            <button type="button" class="ss-btn" data-action="slideshow#toggleFill" data-slideshow-target="fill" aria-label="Remplir l’écran">{{ ui.icon('fill') }}</button>
-            <button type="button" class="ss-btn" data-action="slideshow#toggleMute" data-slideshow-target="mute" aria-label="Couper le son">{{ ui.icon('volume') }}</button>
-            <button type="button" class="ss-btn" data-action="slideshow#toggleFullscreen" data-slideshow-target="fullscreen" aria-label="Plein écran">{{ ui.icon('expand') }}</button>
-            <button type="button" class="ss-btn" data-action="slideshow#quit" aria-label="Quitter le diaporama">{{ ui.icon('x') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#toggleFill" data-slideshow-target="fill" aria-label="{{ 'Remplir l’écran'|trans }}">{{ ui.icon('fill') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#toggleMute" data-slideshow-target="mute" aria-label="{{ 'Couper le son'|trans }}">{{ ui.icon('volume') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#toggleFullscreen" data-slideshow-target="fullscreen" aria-label="{{ 'Plein écran'|trans }}">{{ ui.icon('expand') }}</button>
+            <button type="button" class="ss-btn" data-action="slideshow#quit" aria-label="{{ 'Quitter le diaporama'|trans }}">{{ ui.icon('x') }}</button>
         </div>
         <p class="ss-sub"><span class="ss-count num" data-slideshow-target="count"></span><span class="ss-credit" data-slideshow-target="credit"></span></p>
         {# Toutes les photos et vidéos : le diaporama s'arrête le temps de choisir, puis reprend à celle touchée. Les
            miniatures ne se chargent qu'à l'ouverture (bande cachée, images différées). #}
-        <div class="ss-strip" id="ss-strip" data-slideshow-target="strip" role="group" aria-label="Photos et vidéos du diaporama" hidden>
+        <div class="ss-strip" id="ss-strip" data-slideshow-target="strip" role="group" aria-label="{{ 'Photos et vidéos du diaporama'|trans }}" hidden>
             {% for slide in data.slides %}
-                {% set kind = slide.type == 'video' ? 'la vidéo' : 'la photo' %}
-                <button type="button" class="ss-thumb" data-slideshow-target="thumb" data-action="slideshow#pick" data-slideshow-index-param="{{ loop.index0 }}" aria-label="Reprendre à {{ kind }} {{ loop.index }}">
+                <button type="button" class="ss-thumb" data-slideshow-target="thumb" data-action="slideshow#pick" data-slideshow-index-param="{{ loop.index0 }}" aria-label="{{ (slide.type == 'video' ? 'Reprendre à la vidéo %n%' : 'Reprendre à la photo %n%')|trans({'%n%': loop.index}) }}">
                     {% if slide.thumb %}<img src="{{ slide.thumb }}" alt="" loading="lazy" decoding="async">{% endif %}
                     {% if slide.type == 'video' %}<span class="ss-thumb-kind">{{ ui.icon('reel', 'xs') }}</span>{% endif %}
                     <span class="num">{{ loop.index }}</span>
@@ -50,12 +49,12 @@
 
     {# iPhone : pas de plein écran dans le navigateur (Safari, Brave, Chrome…) ; seule l'app installée cache ses barres. #}
     <div class="ss-sheet" data-slideshow-target="fullscreenHelp" hidden>
-        <h2>Plein écran sur iPhone</h2>
-        <p>Sur iPhone, les navigateurs ne permettent pas à un site de passer en plein écran. Ouvrez le diaporama depuis <b>l’app installée</b> sur l’écran d’accueil : ses barres disparaissent.</p>
-        <p class="small">En attendant, tournez le téléphone en paysage : la page occupe tout l’espace disponible.</p>
+        <h2>{{ 'Plein écran sur iPhone'|trans }}</h2>
+        <p>{{ 'Sur iPhone, les navigateurs ne permettent pas à un site de passer en plein écran. Ouvrez le diaporama depuis <b>l’app installée</b> sur l’écran d’accueil : ses barres disparaissent.'|trans|raw }}</p>
+        <p class="small">{{ 'En attendant, tournez le téléphone en paysage : la page occupe tout l’espace disponible.'|trans }}</p>
         <div class="row wrap">
-            <a class="btn pri" href="{{ path('app_install') }}" target="_blank" rel="noopener">Installer l’app</a>
-            <button type="button" class="btn" data-action="slideshow#closeFullscreenHelp">Continuer</button>
+            <a class="btn pri" href="{{ path('app_install') }}" target="_blank" rel="noopener">{{ 'Installer l’app'|trans }}</a>
+            <button type="button" class="btn" data-action="slideshow#closeFullscreenHelp">{{ 'Continuer'|trans }}</button>
         </div>
     </div>
 
@@ -71,34 +70,34 @@
             </div>
         {% endif %}
         <h1 class="ss-title">{{ data.title }}</h1>
-        <p class="ss-summary">{{ data.slides|length }} diapositive{{ data.slides|length > 1 ? 's' }}{% if data.music %} · {{ ui.icon('music', 'xs') }} {{ data.music.credit }}{% endif %}</p>
+        <p class="ss-summary">{{ (data.slides|length > 1 ? '%count% diapositives' : '%count% diapositive')|trans({'%count%': data.slides|length}) }}{% if data.music %} · {{ ui.icon('music', 'xs') }} {{ data.music.credit }}{% endif %}</p>
         <div class="ss-actions">
-            <button type="button" class="btn pri ss-action" data-action="slideshow#start" data-slideshow-target="go">{{ ui.icon('play') }}Lancer</button>
-            <button type="button" class="btn ss-action" data-action="slideshow#toggleTips" data-slideshow-target="tipsButton" aria-expanded="false" aria-controls="ss-tips" title="Projeter sur un téléviseur">{{ ui.icon('tv') }}Projeter</button>
+            <button type="button" class="btn pri ss-action" data-action="slideshow#start" data-slideshow-target="go">{{ ui.icon('play') }}{{ 'Lancer'|trans }}</button>
+            <button type="button" class="btn ss-action" data-action="slideshow#toggleTips" data-slideshow-target="tipsButton" aria-expanded="false" aria-controls="ss-tips" title="{{ 'Projeter sur un téléviseur'|trans }}">{{ ui.icon('tv') }}{{ 'Projeter'|trans }}</button>
         </div>
         {# Diaporama enregistré : ses publications en liste, comme dans un fil (pas pour un diaporama lancé sans être
            enregistré). #}
-        {% if listUrl|default(null) %}<a class="btn ss-edit ss-list" href="{{ listUrl }}">{{ ui.icon('list', 'xs') }}Voir les publications</a>{% endif %}
-        {% if editUrl %}<a class="btn ss-edit" href="{{ editUrl }}">{{ ui.icon('sliders', 'xs') }}Modifier les réglages</a>{% endif %}
-        <p class="small ss-ios" data-slideshow-target="iosHint" hidden>Sur iPhone, le plein écran passe par l’app installée sur l’écran d’accueil : <a class="lnk" href="{{ path('app_install') }}" target="_blank" rel="noopener">installer l’app</a>.</p>
+        {% if listUrl|default(null) %}<a class="btn ss-edit ss-list" href="{{ listUrl }}">{{ ui.icon('list', 'xs') }}{{ 'Voir les publications'|trans }}</a>{% endif %}
+        {% if editUrl %}<a class="btn ss-edit" href="{{ editUrl }}">{{ ui.icon('sliders', 'xs') }}{{ 'Modifier les réglages'|trans }}</a>{% endif %}
+        <p class="small ss-ios" data-slideshow-target="iosHint" hidden>{{ 'Sur iPhone, le plein écran passe par l’app installée sur l’écran d’accueil :'|trans }} <a class="lnk" href="{{ path('app_install') }}" target="_blank" rel="noopener">{{ 'installer l’app'|trans }}</a>.</p>
         <div class="ss-tips" id="ss-tips" data-slideshow-target="tips" hidden>
             <ul>
-                <li><b>iPhone, iPad :</b> ouvrez le centre de contrôle, touchez « Recopie de l’écran » et choisissez l’Apple TV ou le téléviseur AirPlay ; ou branchez un adaptateur HDMI. Tournez le téléphone en paysage. Depuis l’app installée sur l’écran d’accueil, les barres de Safari disparaissent.</li>
-                <li><b>Android :</b> dans les réglages rapides, touchez « Caster l’écran » (ou « Smart View ») ; ou branchez un câble USB-C vers HDMI.</li>
-                <li><b>Ordinateur :</b> branchez le téléviseur en HDMI, puis touchez le bouton plein écran (ou la touche F).</li>
+                <li><b>{{ 'iPhone, iPad :'|trans }}</b> {{ 'ouvrez le centre de contrôle, touchez « Recopie de l’écran » et choisissez l’Apple TV ou le téléviseur AirPlay ; ou branchez un adaptateur HDMI. Tournez le téléphone en paysage. Depuis l’app installée sur l’écran d’accueil, les barres de Safari disparaissent.'|trans }}</li>
+                <li><b>{{ 'Android :'|trans }}</b> {{ 'dans les réglages rapides, touchez « Caster l’écran » (ou « Smart View ») ; ou branchez un câble USB-C vers HDMI.'|trans }}</li>
+                <li><b>{{ 'Ordinateur :'|trans }}</b> {{ 'branchez le téléviseur en HDMI, puis touchez le bouton plein écran (ou la touche F).'|trans }}</li>
             </ul>
-            <p class="small">L’écran reste allumé pendant le diaporama. Touchez l’écran pour afficher les commandes ; balayez pour passer d’une diapositive à l’autre.</p>
+            <p class="small">{{ 'L’écran reste allumé pendant le diaporama. Touchez l’écran pour afficher les commandes ; balayez pour passer d’une diapositive à l’autre.'|trans }}</p>
         </div>
     </div>
 
     <div class="ss-panel" data-slideshow-target="end" hidden>
-        <h1>Fin du diaporama</h1>
-        <button type="button" class="btn pri ss-go" data-action="slideshow#replay">{{ ui.icon('play') }}Revoir</button>
+        <h1>{{ 'Fin du diaporama'|trans }}</h1>
+        <button type="button" class="btn pri ss-go" data-action="slideshow#replay">{{ ui.icon('play') }}{{ 'Revoir'|trans }}</button>
         {# Les réglages reviennent tels qu'au lancement (période, filtres, publications cochées, musique) ; pas de réglages
            pour un diaporama partagé. #}
-        {% if editUrl %}<a class="btn" href="{{ editUrl }}">{{ ui.icon('sliders', 'xs') }}Modifier les réglages</a>{% endif %}
-        <a class="btn ghost" href="{{ backUrl }}">{{ backLabel }}</a>
+        {% if editUrl %}<a class="btn" href="{{ editUrl }}">{{ ui.icon('sliders', 'xs') }}{{ 'Modifier les réglages'|trans }}</a>{% endif %}
+        <a class="btn ghost" href="{{ backUrl }}">{{ backLabel|trans }}</a>
     </div>
-    <noscript><p class="ss-panel">Le diaporama a besoin de JavaScript.</p></noscript>
+    <noscript><p class="ss-panel">{{ 'Le diaporama a besoin de JavaScript.'|trans }}</p></noscript>
 </div>
 {% endblock %}

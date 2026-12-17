@@ -1,6 +1,7 @@
 /* stimulusFetch: 'lazy' */
 import { Controller } from '@hotwired/stimulus';
 import { MediaViewer, tileEntry } from '../lib/media_viewer.js';
+import { t } from '../lib/i18n.js';
 
 /*
  * Sélection des médias d'une publication ou d'une story, depuis l'appareil ou une photothèque (Immich, Synology Photos).
@@ -34,7 +35,7 @@ export default class extends Controller {
         this.element.addEventListener('submit', () => {
             if (!this.hasSubmitTarget) return;
             this.submitTarget.disabled = true;
-            this.submitTarget.textContent = 'Envoi en cours…';
+            this.submitTarget.textContent = t('Envoi en cours…');
         });
         this.count();
         // Modification d'une publication texte : ni médias ni aperçus, seulement le texte et son compteur.
@@ -142,7 +143,7 @@ export default class extends Controller {
         if (index >= 0) {
             this.items.splice(index, 1);
         } else if (this.items.length >= this.maxValue) {
-            this.warn(`Vous pouvez ajouter ${this.maxValue} médias au plus.`);
+            this.warn(t('Vous pouvez ajouter %max% médias au plus.', { '%max%': this.maxValue }));
             return;
         } else {
             // Aperçu en grand de la vignette (image, vidéo, date), repris par la loupe des médias choisis.
@@ -187,7 +188,7 @@ export default class extends Controller {
     }
 
     entry(item, index) {
-        const position = `Média ${index + 1} sur ${this.items.length}`;
+        const position = t('Média %i% sur %n%', { '%i%': index + 1, '%n%': this.items.length });
         if (item.kind === 'library' && item.preview) return { ...item.preview, label: item.preview.label || position, details: [item.label, item.preview.details].filter(Boolean).join(' · ') };
         if (item.kind === 'new') {
             return { thumb: item.video ? '' : item.url, image: item.video ? '' : item.url, video: item.video ? item.url : '', label: position, details: item.file.name, note: '' };
@@ -200,7 +201,7 @@ export default class extends Controller {
         const accepted = files.filter((file) => file.type.startsWith('image/') || file.type.startsWith('video/'));
         for (const file of accepted) {
             if (this.items.length >= this.maxValue) {
-                this.warn(`Vous pouvez ajouter ${this.maxValue} médias au plus.`);
+                this.warn(t('Vous pouvez ajouter %max% médias au plus.', { '%max%': this.maxValue }));
                 break;
             }
             const url = URL.createObjectURL(file);
@@ -311,13 +312,13 @@ export default class extends Controller {
         zoom.draggable = false;
         zoom.dataset.action = 'compose#zoom';
         zoom.dataset.index = index;
-        zoom.setAttribute('aria-label', `Voir en grand le média ${index + 1}`);
+        zoom.setAttribute('aria-label', t('Voir en grand le média %n%', { '%n%': index + 1 }));
         zoom.innerHTML = '<svg class="i xs" aria-hidden="true"><use href="#i-zoom"/></svg>';
         frame.append(media, badge, zoom);
         if (item.kind === 'library') {
             const source = document.createElement('span');
             source.className = 'src-badge';
-            source.textContent = item.video ? `${item.label} · vidéo` : item.label;
+            source.textContent = item.video ? `${item.label} · ${t('vidéo')}` : item.label;
             frame.appendChild(source);
         }
         node.appendChild(frame);
@@ -329,8 +330,8 @@ export default class extends Controller {
             alt.name = this.altFieldName(item, index);
             alt.value = item.alt;
             alt.maxLength = 1500;
-            alt.placeholder = item.video ? 'Décrire la vidéo' : 'Décrire la photo';
-            alt.setAttribute('aria-label', `Texte alternatif du média ${index + 1}`);
+            alt.placeholder = item.video ? t('Décrire la vidéo') : t('Décrire la photo');
+            alt.setAttribute('aria-label', t('Texte alternatif du média %n%', { '%n%': index + 1 }));
             alt.addEventListener('input', () => { item.alt = alt.value; });
             node.appendChild(alt);
         }
@@ -338,9 +339,9 @@ export default class extends Controller {
         const tools = document.createElement('div');
         tools.className = 'preview-tools';
         tools.append(
-            this.button('◀', `Placer le média ${index + 1} avant`, 'left', index, index === 0),
-            this.button('▶', `Placer le média ${index + 1} après`, 'right', index, index === count - 1),
-            this.button('✕', `Retirer le média ${index + 1}`, 'remove', index, false, 'danger'),
+            this.button('◀', t('Placer le média %n% avant', { '%n%': index + 1 }), 'left', index, index === 0),
+            this.button('▶', t('Placer le média %n% après', { '%n%': index + 1 }), 'right', index, index === count - 1),
+            this.button('✕', t('Retirer le média %n%', { '%n%': index + 1 }), 'remove', index, false, 'danger'),
         );
         node.appendChild(tools);
 
@@ -370,6 +371,6 @@ export default class extends Controller {
 
     count() {
         if (!this.hasCaptionTarget || !this.hasCounterTarget) return;
-        this.counterTarget.textContent = `${this.captionTarget.value.length.toLocaleString('fr-FR')} / ${this.captionMaxValue.toLocaleString('fr-FR')}`;
+        this.counterTarget.textContent = `${this.captionTarget.value.length.toLocaleString(document.documentElement.lang || undefined)} / ${this.captionMaxValue.toLocaleString(document.documentElement.lang || undefined)}`;
     }
 }

@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { renderStreamMessage } from '@hotwired/turbo';
+import { t } from '../lib/i18n.js';
 
 /*
  * Liste chargée au défilement (fils, grilles) : une seule liste plate, suivie d'un repère de fin (list/_more.html.twig).
@@ -55,7 +56,7 @@ export default class extends Controller {
             renderStreamMessage(await response.text());
         } catch {
             this.failed = true;
-            if (more.isConnected) link.textContent = RETRY;
+            if (more.isConnected) link.textContent = t(RETRY);
         } finally {
             this.busy = false;
             more.removeAttribute('aria-busy');

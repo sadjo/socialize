@@ -1,15 +1,15 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}Archives · Socialize{% endblock %}
+{% block title %}{{ 'Archives'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="prof">
     <div class="page-h">
-        <a href="{{ path('app_profile', {username: account.acct}) }}" aria-label="Retour à mon profil">{{ ui.avatar(account, 48) }}</a>
+        <a href="{{ path('app_profile', {username: account.acct}) }}" aria-label="{{ 'Retour à mon profil'|trans }}">{{ ui.avatar(account, 48) }}</a>
         <div class="grow">
-            <h1>Archives</h1>
-            <p>{{ archived_count|format_number(locale: 'fr') }} publication{{ archived_count > 1 ? 's' }} archivée{{ archived_count > 1 ? 's' }}, visibles uniquement par vous. Désarchivez-en une depuis son menu « … » : elle retrouve sa visibilité d’origine. Les stories expirées sont dans <a class="lnk" href="{{ path('app_story_manage') }}">Mes stories</a>.</p>
+            <h1>{{ 'Archives'|trans }}</h1>
+            <p>{{ (archived_count > 1 ? '%count% publications archivées, visibles uniquement par vous.' : '%count% publication archivée, visibles uniquement par vous.')|trans({'%count%': archived_count|format_number()}) }} {{ 'Désarchivez-en une depuis son menu « … » : elle retrouve sa visibilité d’origine. Les stories expirées sont dans <a class="lnk" href="%url%">Mes stories</a>.'|trans({'%url%': path('app_story_manage')})|raw }}</p>
         </div>
     </div>
     <div>
@@ -17,8 +17,8 @@
         {% if page.empty %}
             <div class="empty">
                 {{ ui.icon('album') }}
-                <b>Aucune publication archivée</b>
-                <span>Archivez une publication depuis son menu « … » pour la retirer de votre profil sans la supprimer.</span>
+                <b>{{ 'Aucune publication archivée'|trans }}</b>
+                <span>{{ 'Archivez une publication depuis son menu « … » pour la retirer de votre profil sans la supprimer.'|trans }}</span>
             </div>
         {% else %}
             <div class="grid3" data-controller="infinite-list">{{ include('profile/_grid_page.html.twig') }}</div>

@@ -11,6 +11,7 @@ use App\Core\Domain\Media\MediaAttachment;
 use App\Core\Domain\Post\LinkPreview;
 use App\Media\Application\ImageSizes;
 use App\Media\Application\MediaUrls;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
 
@@ -25,6 +26,7 @@ final readonly class SocializeExtension
 
     public function __construct(
         private MediaUrls $urls,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -117,11 +119,11 @@ final readonly class SocializeExtension
         $seconds = ($now ?? new \DateTimeImmutable())->getTimestamp() - $date->getTimestamp();
 
         return match (true) {
-            $seconds < 60 => 'à l’instant',
-            $seconds < 3600 => \sprintf('il y a %d min', intdiv($seconds, 60)),
-            $seconds < 86400 => \sprintf('il y a %d h', intdiv($seconds, 3600)),
-            $seconds < 7 * 86400 => \sprintf('il y a %d j', intdiv($seconds, 86400)),
-            default => $this->frenchDate($date),
+            $seconds < 60 => $this->translator->trans('à l’instant'),
+            $seconds < 3600 => $this->translator->trans('il y a %n% min', ['%n%' => intdiv($seconds, 60)]),
+            $seconds < 86400 => $this->translator->trans('il y a %n% h', ['%n%' => intdiv($seconds, 3600)]),
+            $seconds < 7 * 86400 => $this->translator->trans('il y a %n% j', ['%n%' => intdiv($seconds, 86400)]),
+            default => $this->shortDate($date),
         };
     }
 
@@ -161,12 +163,13 @@ final readonly class SocializeExtension
     {
         $html = htmlspecialchars($text, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
         $html = (string) preg_replace('/(?<![\w&])#([\p{L}\p{N}_]{1,100})/u', '<span class="tag">#$1</span>', $html);
+        $instagramTitle = htmlspecialchars($this->translator->trans('Compte Instagram'), \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
 
         return (string) preg_replace_callback(
             Mentions::PATTERN,
             static fn (array $m): string => match (true) {
                 // « ig:@nom » : compte Instagram.
-                null !== $m[1] => \sprintf('<a class="tag ig" href="%s" target="_blank" rel="noopener nofollow" title="Compte Instagram">%s@%s</a>', htmlspecialchars(Mentions::instagramUrl($m[2])), self::MENTION_ICONS['ig'], $m[2]).(null !== $m[3] ? '@'.$m[3] : ''),
+                null !== $m[1] => \sprintf('<a class="tag ig" href="%s" target="_blank" rel="noopener nofollow" title="%s">%s@%s</a>', htmlspecialchars(Mentions::instagramUrl($m[2])), $instagramTitle, self::MENTION_ICONS['ig'], $m[2]).(null !== $m[3] ? '@'.$m[3] : ''),
                 // Texte importé d'Instagram : « @nom » y désigne un compte Instagram.
                 $instagram && null === $m[3] => \sprintf('<a class="tag" href="%s" target="_blank" rel="noopener nofollow">%s@%s</a>', self::instagramProfile($m[2]), self::MENTION_ICONS['ig'], $m[2]),
                 // Compte du fédivers (icône Mastodon) ou d'ici (icône Socialize).
@@ -185,10 +188,16 @@ final readonly class SocializeExtension
         return 'https://www.instagram.com/'.rawurlencode(rtrim($username, '.')).'/';
     }
 
-    private function frenchDate(\DateTimeInterface $date): string
+    /**
+     * Date courte dans la langue de l'interface : « 12 déc. » / « Dec 12 », avec l'année si ce n'est pas l'année en cours.
+     */
+    private function shortDate(\DateTimeInterface $date): string
     {
-        $months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
         $sameYear = $date->format('Y') === date('Y');
+        if ('en' === $this->translator->getLocale()) {
+            return $date->format('M j').($sameYear ? '' : ', '.$date->format('Y'));
+        }
+        $months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
         return \sprintf('%d %s%s', (int) $date->format('j'), $months[(int) $date->format('n') - 1], $sameYear ? '' : ' '.$date->format('Y'));
     }
