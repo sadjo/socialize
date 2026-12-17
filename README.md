@@ -78,11 +78,16 @@ friends who live on Mastodon or Pixelfed.
     <td><img src="docs/assets/screenshots/dark.png" alt="Dark theme"><br><sub>Dark theme</sub></td>
     <td><img src="docs/assets/screenshots/admin.png" alt="Administration"><br><sub>Administration</sub></td>
   </tr>
+  <tr>
+    <td><img src="docs/assets/screenshots/slideshow.png" alt="Slideshow playing full screen"><br><sub>Slideshow for the TV</sub></td>
+    <td><img src="docs/assets/screenshots/slideshows.png" alt="Saved slideshows"><br><sub>Saved and shared slideshows</sub></td>
+  </tr>
 </table>
 
 <p align="center">
   <img src="docs/assets/screenshots/mobile-feed.png" width="240" alt="Mobile feed">
   <img src="docs/assets/screenshots/mobile-story.png" width="240" alt="Story viewer on mobile">
+  <img src="docs/assets/screenshots/mobile-story-editor.png" width="240" alt="Full-screen story editor with text, stickers and filters">
   <img src="docs/assets/screenshots/mobile-profile.png" width="240" alt="Profile on mobile">
 </p>
 
