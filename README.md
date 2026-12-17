@@ -48,18 +48,20 @@ friends who live on Mastodon or Pixelfed.
 
 | | |
 | --- | --- |
-| 📸 **Posts** | Carousels of up to 20 photos and videos, alt text, captions and comments with hashtags and mentions (suggested as you type), location, content warnings, 4:5 frame, full-screen viewer |
-| ⏱️ **Stories** | 24-hour stories with text overlay, highlights on the profile (several stories at once, chosen cover), archives, viewers list |
+| 📸 **Posts** | Carousels of up to 20 photos and videos, or text posts with a link preview; alt text, captions and comments with hashtags and mentions (suggested as you type), location, content warnings, 4:5 frame, full-screen viewer with pinch to zoom |
+| ⏱️ **Stories** | 24-hour stories decorated in a full-screen editor as on Instagram: styled texts typed on the story (six free fonts, backgrounds, colours), stickers (emojis, mentions, hashtags, place, time, free images and animated GIFs from OpenMoji and Openverse), eight colour filters and music. Highlights on the profile, archives, viewers list |
+| 🎞️ **Slideshows** | Full-screen slideshows of your posts for the TV (HDMI, AirPlay, Cast), with crossfades, Ken Burns and free music, or as a video rendered by the server; saved, chosen post by post and shared with other accounts |
+| 🔗 **Share by link** | A secret link to a post, valid for 1 to 30 days, for people without an account, with a preview in WhatsApp, iMessage, Telegram and other messaging apps |
 | 🌐 **Fediverse** | ActivityPub (WebFinger, NodeInfo, HTTP Signatures): follow and be followed from Mastodon, Pixelfed and others |
-| 🐘 **Mastodon sign-in** | People can use Socialize with their existing Mastodon account — no local account needed |
+| 🐘 **Mastodon sign-in** | People can use Socialize with their existing Mastodon account — no local account needed. Several accounts can be signed in at once and switched without a password |
 | 👥 **Audience groups** | Share a post or story with selected groups of followers only |
 | 📦 **Instagram import** | Resumable upload of a complete archive (up to 20 GB) with original dates, carousels, EXIF and archived stories |
 | 🖼️ **Photo libraries** | Publish from [Immich](https://immich.app) or Synology Photos, Live Photos included |
 | 🎵 **Free music** | Add Creative Commons music from [Openverse](https://openverse.org) to posts and stories, with credits |
-| 📤 **Crossposting** | Publish to an Instagram professional account automatically, or share to Instagram from any device |
+| 📤 **Crossposting** | Publish to an Instagram professional account automatically, or share to Instagram from any device; stories are sent as you see them, texts, stickers and filter burnt in and music mixed into the sound |
 | 🔔 **Notifications** | Likes, comments, mentions and new posts, in the app and as Web Push notifications on phones and desktops |
 | 🛡️ **Administration** | Invitations, account creation, publishing permissions, editable instance block in Markdown |
-| 🎨 **Themes** | Light, dark and automatic themes chosen by each user; installable as a home screen app |
+| 🎨 **Themes** | Light, dark and automatic themes chosen by each user; installable as a home screen app, with a step-by-step install page and a built-in user guide |
 
 ## Screenshots
 

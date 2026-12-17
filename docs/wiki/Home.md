@@ -17,7 +17,7 @@ through ActivityPub. This wiki explains how to install, configure, run and use i
 
 | Page | What you will find |
 | --- | --- |
-| [User Guide](User-Guide) | Posts, stories, audience groups, mentions, music, notifications, themes |
+| [User Guide](User-Guide) | Posts, stories and their editor (texts, stickers, filters), slideshows, share links, audience groups, several accounts, mentions, music, notifications, themes |
 | [Administration](Administration) | Accounts, invitations, permissions, instance block |
 | [Federation](Federation) | How Socialize talks to Mastodon, Pixelfed and the fediverse |
 | [Mastodon Sign-In](Mastodon-Sign-In) | Letting people use Socialize with their Mastodon account |
@@ -35,6 +35,7 @@ through ActivityPub. This wiki explains how to install, configure, run and use i
 
 - One Docker image (FrankenPHP: Caddy + PHP 8.5) with automatic HTTPS, two volumes: `/data` and `/media`.
 - SQLite by default, MariaDB or MySQL for larger instances.
-- Photos converted to WebP with libvips, videos to H.264 MP4 with ffmpeg, in the background.
+- Photos converted to WebP with libvips, videos to H.264 MP4 with ffmpeg, in the background; the same workers render
+  stories for sharing (texts, stickers, filter and music burnt in) and slideshow videos for the TV.
 - Originals keep their metadata privately; public copies never contain EXIF or GPS data.
 - Licensed under the [AGPL-3.0](https://github.com/sadjo/socialize/blob/main/LICENSE).

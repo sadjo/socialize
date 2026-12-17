@@ -7,6 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.102] - 2026-12-17
+
+### Documentation
+
+- README and website: features brought up to date — story editor (styled texts, stickers, free GIFs, filters,
+  stories shared to Instagram as you see them), slideshows for the TV, share by link, text posts with link preview,
+  pinch to zoom, several accounts signed in at once, install page and built-in guide (README, website)
+- Wiki: home pages, dedicated `media` worker (videos, story rendering, slideshow videos), `app:media:detect-audio`
+  command, FAQ on shared stories without texts or music and on slideshow videos (wiki)
+
 ## [0.9.101] - 2026-12-17
 
 ### Added

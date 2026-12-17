@@ -48,18 +48,20 @@ vos publications atteignent quand même vos proches sur Mastodon ou Pixelfed.
 
 | | |
 | --- | --- |
-| 📸 **Publications** | Carrousels jusqu'à 20 photos et vidéos, texte alternatif, légendes et commentaires avec hashtags et mentions (suggérées pendant la saisie), lieu, avertissement de contenu, cadre 4:5, visionneuse plein écran |
-| ⏱️ **Stories** | Stories de 24 h avec texte superposé, stories à la une sur le profil (plusieurs stories d’un coup, couverture au choix), archives, liste des vues |
+| 📸 **Publications** | Carrousels jusqu'à 20 photos et vidéos, ou publications texte avec aperçu du lien ; texte alternatif, légendes et commentaires avec hashtags et mentions (suggérées pendant la saisie), lieu, avertissement de contenu, cadre 4:5, visionneuse plein écran avec zoom par pincement |
+| ⏱️ **Stories** | Stories de 24 h décorées dans un éditeur plein écran comme sur Instagram : textes stylés écrits sur la story (six polices libres, fonds, couleurs), stickers (emojis, mentions, hashtags, lieu, heure, images et GIF animés libres d'OpenMoji et d'Openverse), huit filtres de couleur et musique. Stories à la une sur le profil, archives, liste des vues |
+| 🎞️ **Diaporamas** | Diaporamas plein écran de vos publications pour le téléviseur (HDMI, AirPlay, Cast), avec fondus, effet Ken Burns et musique libre, ou en vidéo fabriquée par le serveur ; enregistrés, choisis publication par publication et partagés avec d'autres comptes |
+| 🔗 **Partage par lien** | Un lien secret vers une publication, valable de 1 à 30 jours, pour les personnes sans compte, avec aperçu dans WhatsApp, iMessage, Telegram et les autres messageries |
 | 🌐 **Fédivers** | ActivityPub (WebFinger, NodeInfo, signatures HTTP) : suivre et être suivi depuis Mastodon, Pixelfed et les autres |
-| 🐘 **Connexion Mastodon** | Utiliser Socialize avec son compte Mastodon existant, sans compte local |
+| 🐘 **Connexion Mastodon** | Utiliser Socialize avec son compte Mastodon existant, sans compte local. Plusieurs comptes connectés à la fois, et bascule de l'un à l'autre sans mot de passe |
 | 👥 **Groupes d'abonnés** | Réserver une publication ou une story à certains groupes d'abonnés |
 | 📦 **Import Instagram** | Envoi avec reprise d'une archive complète (jusqu'à 20 Go) : dates d'origine, carrousels, EXIF, stories archivées |
 | 🖼️ **Photothèques** | Publication depuis [Immich](https://immich.app) ou Synology Photos, photos live comprises |
 | 🎵 **Musique libre** | Musique Creative Commons d'[Openverse](https://openverse.org) sur les publications et les stories, avec crédits |
-| 📤 **Crosspost** | Publication automatique sur un compte Instagram professionnel, ou partage vers Instagram depuis n'importe quel appareil |
+| 📤 **Crosspost** | Publication automatique sur un compte Instagram professionnel, ou partage vers Instagram depuis n'importe quel appareil ; les stories partent telles qu'on les voit, textes, stickers et filtre incrustés, musique mêlée au son |
 | 🔔 **Notifications** | « J'aime », commentaires, mentions et nouvelles publications, dans l'application et en notifications Web Push |
 | 🛡️ **Administration** | Invitations, création de comptes, droits de publication, bloc d'instance en Markdown |
-| 🎨 **Thèmes** | Thèmes clair, sombre et automatique au choix de chacun ; installable sur l'écran d'accueil |
+| 🎨 **Thèmes** | Thèmes clair, sombre et automatique au choix de chacun ; installable sur l'écran d'accueil, avec une page d'installation pas à pas et un guide d'utilisation intégré |
 
 ## Captures d'écran
 

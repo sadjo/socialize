@@ -21,6 +21,15 @@ New accounts have no publishing permission: grant *Publication* in *Administrati
 Videos are converted by the background workers. Check that `WORKERS` is not `0` (or that worker containers run) and
 look at the logs: `docker compose logs app`. `messenger:stats` shows the pending messages.
 
+### A shared story has no texts or music
+The file sent to Instagram (share sheet or automatic posting) is rendered by the background workers on the `media`
+queue, right after publishing. Until it is ready, or if the workers do not run, the story is shared as it was
+uploaded. Check the workers as above; `messenger:failed:show` lists renderings that failed.
+
+### The slideshow video for the TV does not start
+It is also made by the workers on the `media` queue, with ffmpeg, while it plays. Check that a worker consumes
+`media` (`MESSENGER_TRANSPORTS`) and that the `/media` volume has free space.
+
 ### Invitation e-mails are not sent
 Configure `MAILER_DSN` and `MAILER_FROM` ([Configuration](Configuration#e-mail)). Special characters in the SMTP
 user name or password must be URL-encoded. Invitation links can always be copied and shared manually.
