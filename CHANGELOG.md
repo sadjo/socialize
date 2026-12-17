@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.103] - 2026-12-17
+
+### Documentation
+
+- New screenshots and demo video: decorated stories, the full-screen story editor (text, stickers, filters),
+  slideshows playing for the TV and the slideshows screen, text post with link preview; shown in the README and on
+  the website (README, website)
+
 ## [0.9.102] - 2026-12-17
 
 ### Documentation

@@ -78,11 +78,16 @@ vos publications atteignent quand même vos proches sur Mastodon ou Pixelfed.
     <td><img src="docs/assets/screenshots/dark.png" alt="Thème sombre"><br><sub>Thème sombre</sub></td>
     <td><img src="docs/assets/screenshots/admin.png" alt="Administration"><br><sub>Administration</sub></td>
   </tr>
+  <tr>
+    <td><img src="docs/assets/screenshots/slideshow.png" alt="Diaporama en plein écran"><br><sub>Diaporama pour la télé</sub></td>
+    <td><img src="docs/assets/screenshots/slideshows.png" alt="Diaporamas enregistrés"><br><sub>Diaporamas enregistrés et partagés</sub></td>
+  </tr>
 </table>
 
 <p align="center">
   <img src="docs/assets/screenshots/mobile-feed.png" width="240" alt="Fil sur mobile">
   <img src="docs/assets/screenshots/mobile-story.png" width="240" alt="Story sur mobile">
+  <img src="docs/assets/screenshots/mobile-story-editor.png" width="240" alt="Éditeur de story plein écran avec texte, stickers et filtres">
   <img src="docs/assets/screenshots/mobile-profile.png" width="240" alt="Profil sur mobile">
 </p>
 
