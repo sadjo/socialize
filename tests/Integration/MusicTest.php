@@ -252,6 +252,16 @@ final class MusicTest extends AppWebTestCase
         $story = $data['groups'][0]['stories'][0];
         self::assertSame(['src' => '/m/'.$track->getPath(), 'start' => 4, 'excerpt' => 30, 'credit' => 'Route 66 · The Testers · CC BY-SA 3.0'], $story['music']);
         self::assertEqualsWithDelta(15.0, $story['duration'], 0.01, 'Une photo avec musique reste affichée plus longtemps.');
+
+        // À partager : une vidéo de la photo avec la musique incrustée, le temps de l'extrait.
+        $story = self::getContainer()->get(StoryRepository::class)->findAll()[0];
+        $rendered = $story->getMedia()?->getDerivative(\App\Core\Domain\Media\MediaAttachment::DERIVATIVE_STORY);
+        self::assertNotNull($rendered);
+        self::assertStringEndsWith('-story.mp4', $rendered);
+        $this->client->request('GET', '/stories/'.$story->getPublicId().'/partage');
+        self::assertResponseHeaderSame('Content-Type', 'video/mp4');
+        $crawler = $this->client->request('GET', '/stories/mes-stories');
+        self::assertStringContainsString('"type":"video\\/mp4"', (string) $crawler->filter('[data-controller~="share-to-instagram"]')->attr('data-share-to-instagram-files-value'));
     }
 
     private function publish(string $openverseId, string $start, string $caption = ''): void

@@ -8,7 +8,7 @@
     <div class="page-h"><div class="grow"><h1>Nouvelle story{{ ui.help('stories', 'publier-une-story', 'les stories') }}</h1><p>Visible 24 h, puis rangée dans vos archives. Vous pouvez la mettre à la une pour la garder sur votre profil.</p></div></div>
     {# La page publiée remplace le formulaire dans l'historique : « Retour » ramène à la page d'avant, pas au formulaire
        déjà envoyé (data-turbo-action). #}
-    {{ form_start(form, {attr: {class: 'form', 'data-turbo-action': 'replace', 'data-controller': 'compose story-editor', 'data-compose-max-value': 10, 'data-action': 'compose:changed->story-editor#media'}}) }}
+    {{ form_start(form, {attr: {class: 'form', 'data-turbo-action': 'replace', 'data-controller': 'compose story-editor', 'data-compose-max-value': 10, 'data-action': 'compose:changed->story-editor#media submit->story-editor#submit'}}) }}
         {{ form_errors(form) }}
         <div class="compose-grid">
             <section class="card picker">
@@ -25,6 +25,7 @@
                 {{ form_row(form.highlight) }}
                 {{ form_row(form.highlightTitle) }}
                 {{ include('compose/_music.html.twig', {field: form.music}) }}
+                {{ form_row(form.videoVolume) }}
                 {{ include('compose/_crosspost.html.twig', {visibility_field: 'audience'}) }}
                 <button class="btn pri" data-compose-target="submit">Partager la story</button>
             </section>

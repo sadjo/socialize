@@ -25,6 +25,12 @@ pour choisir la story à décorer : chacune a ses propres textes (10 au plus).
 
 Les textes s'affichent à la même place dans la visionneuse, quel que soit l'écran.
 
+### Musique et son des vidéos
+
+Avec une musique, *Son des vidéos sous la musique* règle le son d'origine d'une story vidéo : **Coupé** (la musique
+seule), **En fond** ou **Plein**. Pour partager la story sur Instagram, textes et musique sont incrustés dans le
+fichier (voir [Instagram](instagram.md)).
+
 ## Regarder les stories
 
 La barre des stories, en haut du fil, montre d'abord les vôtres, puis les stories non vues des comptes suivis. Un

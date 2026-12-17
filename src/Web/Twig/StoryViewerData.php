@@ -13,6 +13,7 @@ use App\Core\Domain\Story\Highlight;
 use App\Crosspost\Meta\Domain\InstagramCrosspost;
 use App\Crosspost\Meta\Infrastructure\Doctrine\InstagramCrosspostRepository;
 use App\Media\Application\MediaUrls;
+use App\Media\Application\Story\StoryRenderer;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
@@ -22,7 +23,7 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 final readonly class StoryViewerData
 {
     /** Durée d'affichage d'une story photo avec musique, en secondes. */
-    public const float PHOTO_WITH_MUSIC = 15.0;
+    public const float PHOTO_WITH_MUSIC = StoryRenderer::PHOTO_WITH_MUSIC;
 
     public function __construct(
         private MediaUrls $urls,
@@ -62,6 +63,8 @@ final readonly class StoryViewerData
                     'poster' => $media->isVideo() ? $this->urls->derivative($media, MediaAttachment::DERIVATIVE_POSTER) : null,
                     // Une photo avec musique reste affichée le temps d'un court extrait, comme sur Instagram.
                     'duration' => $media->isVideo() ? ($media->getDuration() ?? 15.0) : ($music instanceof MusicTrack ? self::PHOTO_WITH_MUSIC : 5.0),
+                    // Vidéo avec musique : volume de son propre son sous la musique (0 à 100).
+                    'videoVolume' => $story->getVideoVolume(),
                     'music' => $music instanceof MusicTrack ? [
                         'src' => $this->urls->path($music->getPath()),
                         'start' => $story->getMusicStart(),

@@ -60,8 +60,9 @@ export default class extends Controller {
         if (story.type === 'video') {
             const video = document.createElement('video');
             video.playsInline = true;
-            // Avec une musique, la vidéo reste muette : la musique remplace son son.
-            video.muted = this.muted || !!story.music;
+            // Avec une musique, le son de la vidéo passe dessous, au volume choisi (coupé par défaut).
+            video.muted = this.muted || this.videoSilent(story);
+            if (story.music) video.volume = (story.videoVolume || 0) / 100;
             video.preload = 'auto';
             video.poster = story.poster || '';
             video.src = story.src;
@@ -227,12 +228,17 @@ export default class extends Controller {
 
     toggleMute() {
         this.muted = !this.muted;
-        if (this.video && !this.story.music) this.video.muted = this.muted;
+        if (this.video && !this.videoSilent(this.story)) this.video.muted = this.muted;
         if (this.audio) {
             if (this.muted) this.audio.pause();
             else if (!this.paused) this.audio.play().catch(() => {});
         }
         this.updateButtons();
+    }
+
+    /* Vidéo avec musique dont le son d'origine est coupé. */
+    videoSilent(story) {
+        return !!story.music && !story.videoVolume;
     }
 
     updateButtons() {

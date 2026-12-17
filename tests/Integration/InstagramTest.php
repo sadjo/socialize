@@ -8,6 +8,7 @@ use App\Core\Domain\Account\User;
 use App\Core\Domain\Post\CrosspostTarget;
 use App\Core\Domain\Post\Post;
 use App\Core\Domain\Post\Visibility;
+use App\Core\Domain\Story\StoryLayers;
 use App\Core\Infrastructure\Doctrine\PostRepository;
 use App\Crosspost\Meta\Application\InstagramConnections;
 use App\Crosspost\Meta\Application\InstagramException;
@@ -576,6 +577,28 @@ final class InstagramTest extends AppWebTestCase
         self::assertSame(CrosspostStatus::Failed, $crosspost->getStatus());
         self::assertStringContainsString('Un Reel Instagram dure de 3 secondes à 15 minutes. Celle-ci dure 2 s.', (string) $crosspost->getError());
         self::assertCount(1, FakeInstagram::publishedContainers());
+    }
+
+    public function testAStoryWithTextsIsSentAsRendered(): void
+    {
+        $camille = $this->connected('camille');
+        $overlay = sys_get_temp_dir().'/'.uniqid('overlay-', true).'.png';
+        \Jcupitt\Vips\Image::black(1080, 1920, ['bands' => 4])->cast('uchar')->draw_rect([255, 255, 255, 255], 340, 900, 400, 120, ['fill' => true])->writeToFile($overlay);
+        [$story] = self::getContainer()->get(StoryComposer::class)->publish(
+            $camille->getAccount(),
+            [new File($this->jpeg(1000, 1000)->getPathname())],
+            crosspost: [CrosspostTarget::Instagram],
+            layers: [StoryLayers::fromArray([['type' => 'text', 'content' => 'Chamonix']])],
+            overlays: [0 => new File($overlay)],
+        );
+
+        // Envoyée une fois son rendu fait : la photo recadrée en 9:16 avec ses textes, sans bandes.
+        self::assertNotNull($story->getMedia()?->getDerivative(\App\Core\Domain\Media\MediaAttachment::DERIVATIVE_STORY));
+        $published = FakeInstagram::publishedContainers();
+        self::assertCount(1, $published);
+        self::assertSame('STORIES', $published[0]['params']['media_type'] ?? null);
+        self::assertSame(['width' => 1080, 'height' => 1920], $published[0]['image']);
+        self::assertSame(CrosspostStatus::Published, self::getContainer()->get(InstagramCrosspostRepository::class)->forStory($story)?->getStatus());
     }
 
     public function testAFailureIsExplainedAndCanBeRetried(): void

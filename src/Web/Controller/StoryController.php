@@ -69,14 +69,14 @@ final class StoryController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{media: list<UploadedFile>, order: ?string, layers: list<\App\Core\Domain\Story\StoryLayers>, audience: string, highlight: ?string, highlightTitle: ?string, music: array{track: ?string, start: ?string}, audienceGroups: list<\App\Core\Domain\Social\AudienceGroup>, crosspostInstagram?: bool} $data */
+            /** @var array{media: list<UploadedFile>, order: ?string, layers: list<\App\Core\Domain\Story\StoryLayers>, overlays: list<UploadedFile>, videoVolume: int, audience: string, highlight: ?string, highlightTitle: ?string, music: array{track: ?string, start: ?string}, audienceGroups: list<\App\Core\Domain\Social\AudienceGroup>, crosspostInstagram?: bool} $data */
             $data = $form->getData();
             $highlightTitle = trim((string) $data['highlightTitle']);
             if ('__new__' === $data['highlight'] && '' === $highlightTitle) {
                 $form->get('highlightTitle')->addError(new FormError('Donnez un titre à la nouvelle story à la une.'));
             } else {
                 try {
-                    $created = $publisher->publishStories($account, ComposeSources::order($data['order']), $data['media'], null, Visibility::from($data['audience']), $music->choice($data['music']['track'], (int) $data['music']['start']), Visibility::Groups->value === $data['audience'] ? $data['audienceGroups'] : [], true === ($data[CrosspostField::NAME] ?? false) ? [CrosspostTarget::Instagram] : [], $data['layers']);
+                    $created = $publisher->publishStories($account, ComposeSources::order($data['order']), $data['media'], null, Visibility::from($data['audience']), $music->choice($data['music']['track'], (int) $data['music']['start']), Visibility::Groups->value === $data['audience'] ? $data['audienceGroups'] : [], true === ($data[CrosspostField::NAME] ?? false) ? [CrosspostTarget::Instagram] : [], $data['layers'], $this->overlays($data['overlays']), $data['videoVolume']);
                     $this->pinAll($created, $account, $data['highlight'], $highlightTitle);
                     $this->addFlash('success', 1 === \count($created) ? 'Story publiée, visible pendant 24 h.' : \sprintf('%d stories publiées, visibles pendant 24 h.', \count($created)));
 
@@ -90,6 +90,25 @@ final class StoryController extends AbstractController
         }
 
         return $this->render('story/new.html.twig', ['form' => $form, 'instagram' => $instagramConnection, 'crosspost_defaults' => CrosspostField::defaults($instagramConnection, true)] + $sources->forCurrentAccount());
+    }
+
+    /**
+     * Textes rastérisés par l'éditeur, rangés par position de la story (nom « overlay-<position>.png »).
+     *
+     * @param list<UploadedFile> $files
+     *
+     * @return array<int, UploadedFile>
+     */
+    private function overlays(array $files): array
+    {
+        $overlays = [];
+        foreach ($files as $file) {
+            if (preg_match('/^overlay-(\d{1,2})\.png$/', $file->getClientOriginalName(), $m)) {
+                $overlays[(int) $m[1]] = $file;
+            }
+        }
+
+        return $overlays;
     }
 
     /**

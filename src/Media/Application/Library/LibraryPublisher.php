@@ -83,14 +83,16 @@ final readonly class LibraryPublisher
      * @param list<AudienceGroup>   $audienceGroups groupes d'abonnés (public « Groupes »)
      * @param list<CrosspostTarget> $crosspost      réseaux où envoyer aussi chaque story (Instagram…)
      * @param list<StoryLayers>     $layers         textes posés sur chaque story, dans l'ordre choisi
+     * @param array<int, File>      $overlays       ces textes rastérisés (PNG), par position dans l'ordre choisi
+     * @param int                   $videoVolume    son d'une vidéo sous la musique, en %
      *
      * @return list<Story>
      */
-    public function publishStories(Account $author, array $order, array $files, ?string $text, Visibility $audience, ?MusicChoice $music = null, array $audienceGroups = [], array $crosspost = [], array $layers = []): array
+    public function publishStories(Account $author, array $order, array $files, ?string $text, Visibility $audience, ?MusicChoice $music = null, array $audienceGroups = [], array $crosspost = [], array $layers = [], array $overlays = [], int $videoVolume = 0): array
     {
         $items = $this->resolve($author, $order, $files, Story::MAX_PER_UPLOAD);
         try {
-            $stories = $this->stories->publish($author, array_column($items, 'file'), $text, $audience, $music, $audienceGroups, $crosspost, $layers);
+            $stories = $this->stories->publish($author, array_column($items, 'file'), $text, $audience, $music, $audienceGroups, $crosspost, $layers, $overlays, $videoVolume);
             $this->complete($author, array_map(static fn (Story $s): ?MediaAttachment => $s->getMedia(), $stories), $items);
 
             return $stories;

@@ -10,11 +10,14 @@ use App\Core\Domain\Event\StoryPublished;
 use App\Core\Domain\Media\MediaAttachment;
 use App\Core\Domain\Media\MediaStatus;
 use App\Core\Infrastructure\Doctrine\MediaAttachmentRepository;
+use App\Media\Application\Story\RenderStory;
+use App\Media\Application\Story\StoryRenderer;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
 
 #[AsMessageHandler]
@@ -27,6 +30,8 @@ final readonly class ProcessVideoHandler
         private LoggerInterface $logger,
         private EventDispatcherInterface $events,
         private ClockInterface $clock,
+        private StoryRenderer $renderer,
+        private MessageBusInterface $bus,
     ) {
     }
 
@@ -67,10 +72,14 @@ final readonly class ProcessVideoHandler
                 $this->events->dispatch(new PostPublished($post));
             }
         }
-        // Story vidéo : annoncée une fois la vidéo prête.
+        // Story vidéo : annoncée une fois la vidéo prête, et son rendu pour le partage fait s'il en faut un.
         $story = $media->getStory();
         if (null !== $story && $media->isReady()) {
-            $this->events->dispatch(new StoryPublished($story));
+            if ($this->renderer->needed($story)) {
+                $this->bus->dispatch(new RenderStory($story->getId()->toRfc4122()));
+            } else {
+                $this->events->dispatch(new StoryPublished($story));
+            }
         }
     }
 }

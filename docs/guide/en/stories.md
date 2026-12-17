@@ -23,6 +23,12 @@ story to decorate: each one has its own texts (10 at most).
 
 Texts appear at the same place in the viewer, whatever the screen.
 
+### Music and video sound
+
+With music, *Son des vidéos sous la musique* sets the original sound of a video story: **Coupé** (music only),
+**En fond** (in the background) or **Plein** (full). To share the story on Instagram, texts and music are burnt into the
+file (see [Instagram](instagram.md)).
+
 ## Watching stories
 
 The stories bar at the top of the feed shows yours first, then the unseen stories of the accounts you follow. Tap on
