@@ -151,4 +151,5 @@ Failles de sécurité : voir [SECURITY.md](SECURITY.md).
 
 Socialize est un logiciel libre publié sous la [licence publique générale GNU Affero v3.0](LICENSE).
 Si vous faites tourner une version modifiée de Socialize sur un serveur, vous devez en fournir le code source à ses
-utilisateurs.
+utilisateurs. Les polices des stories, dans `assets/fonts/story/`, sont distribuées sous la licence SIL Open Font
+License 1.1 (voir le `README.md` et le `OFL.txt` de ce dossier).

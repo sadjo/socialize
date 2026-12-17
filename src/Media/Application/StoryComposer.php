@@ -11,6 +11,7 @@ use App\Core\Domain\Post\CrosspostTarget;
 use App\Core\Domain\Post\Visibility;
 use App\Core\Domain\Social\AudienceGroup;
 use App\Core\Domain\Story\Story;
+use App\Core\Domain\Story\StoryLayers;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -36,10 +37,11 @@ final readonly class StoryComposer
      * @param MusicChoice|null      $music          musique de chaque story publiée
      * @param list<AudienceGroup>   $audienceGroups groupes d'abonnés (public « Groupes »)
      * @param list<CrosspostTarget> $crosspost      réseaux où envoyer aussi chaque story (Instagram…)
+     * @param list<StoryLayers>     $layers         textes posés sur chaque story, dans l'ordre des fichiers
      *
      * @return list<Story>
      */
-    public function publish(Account $author, array $files, ?string $text = null, Visibility $audience = Visibility::Public, ?MusicChoice $music = null, array $audienceGroups = [], array $crosspost = []): array
+    public function publish(Account $author, array $files, ?string $text = null, Visibility $audience = Visibility::Public, ?MusicChoice $music = null, array $audienceGroups = [], array $crosspost = [], array $layers = []): array
     {
         if ([] === $files) {
             throw new MediaProcessingException('Ajoutez au moins une photo ou une vidéo.');
@@ -54,6 +56,9 @@ final readonly class StoryComposer
             foreach ($files as $i => $file) {
                 // Le texte va sur la première story ; chaque story suivante a une seconde de plus pour garder l'ordre.
                 $story = new Story($author, $now->modify(\sprintf('+%d seconds', $i)), 0 === $i ? $text : null, $audience);
+                if (isset($layers[$i]) && !$layers[$i]->isEmpty()) {
+                    $story->decorate($layers[$i]);
+                }
                 $story->chooseMusic($music);
                 $story->restrictTo($audienceGroups);
                 $story->requestCrosspost($crosspost);

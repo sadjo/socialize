@@ -11,6 +11,8 @@ import { MediaViewer, tileEntry } from '../lib/media_viewer.js';
  *   un média d'une photothèque).
  * Le champ fichier est reconstruit à chaque changement, dans l'ordre choisi.
  * La loupe d'un aperçu ouvre les médias choisis en grand, dans leur ordre (MediaViewer).
+ * Chaque changement est annoncé par l'événement « compose:changed » (médias dans l'ordre, avec un identifiant stable
+ * uid), suivi par l'éditeur de stories.
  * Onglets « Photos et vidéos » / « Texte » (publication) : l'onglet Texte masque les médias, la musique et la
  * publication sur Instagram, et met le texte en avant ; le choix part dans un champ caché (kind).
  */
@@ -24,7 +26,8 @@ export default class extends Controller {
     };
 
     connect() {
-        this.items = this.existingValue.map((m) => ({ kind: 'existing', token: m.token, src: m.src, large: m.large || '', videoSrc: m.videoSrc || '', video: m.video, alt: m.alt || '' }));
+        this.uid = 0;
+        this.items = this.existingValue.map((m) => ({ uid: ++this.uid, kind: 'existing', token: m.token, src: m.src, large: m.large || '', videoSrc: m.videoSrc || '', video: m.video, alt: m.alt || '' }));
         this.dragIndex = null;
 
         if (this.hasCaptionTarget) this.captionTarget.addEventListener('input', () => this.count());
@@ -144,7 +147,7 @@ export default class extends Controller {
         } else {
             // Aperçu en grand de la vignette (image, vidéo, date), repris par la loupe des médias choisis.
             const tile = currentTarget.closest('[data-library-preview-target="tile"]');
-            this.items.push({ kind: 'library', token, src, video: Boolean(video), label: label || '', alt: '', preview: tile ? tileEntry(tile, { live: token.endsWith('-live') }) : null });
+            this.items.push({ uid: ++this.uid, kind: 'library', token, src, video: Boolean(video), label: label || '', alt: '', preview: tile ? tileEntry(tile, { live: token.endsWith('-live') }) : null });
             // Légende et lieu préremplis depuis la photothèque, seulement s'ils sont encore vides.
             if (description && this.hasCaptionTarget && this.captionTarget.value.trim() === '') {
                 this.captionTarget.value = description;
@@ -201,7 +204,7 @@ export default class extends Controller {
                 break;
             }
             const url = URL.createObjectURL(file);
-            this.items.push({ kind: 'new', file, url, src: url, video: file.type.startsWith('video/'), alt: '' });
+            this.items.push({ uid: ++this.uid, kind: 'new', file, url, src: url, video: file.type.startsWith('video/'), alt: '' });
         }
         this.render();
     }
@@ -280,6 +283,8 @@ export default class extends Controller {
         this.previewsTarget.replaceChildren(...this.items.map((item, index) => this.preview(item, index, count)));
         if (this.hasEmptyTarget) this.emptyTarget.hidden = count > 0;
         this.markTiles();
+        // Nouveau fichier vidéo : sa vidéo locale ; sinon une image (vignette d'une photothèque ou d'un média publié).
+        this.dispatch('changed', { detail: { items: this.items.map((item) => ({ uid: item.uid, src: (item.kind === 'library' && item.preview?.image) || item.src || '', video: item.video && item.kind === 'new' })) } });
     }
 
     preview(item, index, count) {

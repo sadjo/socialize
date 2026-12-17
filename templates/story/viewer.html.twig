@@ -7,7 +7,11 @@
 <div class="ov story-viewer" data-controller="story-viewer" data-story-viewer-data-value="{{ data|json_encode|e('html_attr') }}" data-action="keydown@window->story-viewer#key" role="dialog" aria-modal="true" aria-label="{{ title }}">
     <a class="ib x" href="{{ data.closeUrl }}" data-story-viewer-target="close" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></a>
     <div class="sv" data-story-viewer-target="frame">
-        <div class="sv-media" data-story-viewer-target="media"></div>
+        {# Cadre 9:16 de la story (en entier à l'écran) : le média et les textes posés dans l'éditeur. #}
+        <div class="st-stage sv-stage">
+            <div class="sv-media st-media" data-story-viewer-target="media"></div>
+            <div class="st-layers" data-story-viewer-target="layers"></div>
+        </div>
         <div class="bars" data-story-viewer-target="bars"></div>
         <div class="sh">
             <a class="sv-author" data-story-viewer-target="author" href="#"></a>

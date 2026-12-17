@@ -154,3 +154,5 @@ Security issues: see [SECURITY.md](SECURITY.md).
 
 Socialize is free software released under the [GNU Affero General Public License v3.0](LICENSE).
 If you run a modified version of Socialize on a server, you must make its source code available to its users.
+The story fonts in `assets/fonts/story/` are distributed under the SIL Open Font License 1.1 (see the `README.md` and
+`OFL.txt` there).

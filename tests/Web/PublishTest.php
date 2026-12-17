@@ -73,12 +73,21 @@ final class PublishTest extends AppWebTestCase
 
         foreach (['/publier' => 'compose_post_media', '/stories/nouvelle' => 'compose_story_media'] as $url => $id) {
             $this->client->request('GET', $url);
-            self::assertSelectorExists('form[data-controller="compose"]');
+            self::assertSelectorExists('form[data-controller~="compose"]');
             self::assertSelectorExists('form[data-turbo-action="replace"]', 'La page publiée remplace le formulaire : « Retour » ne ramène pas au formulaire envoyé.');
             self::assertSelectorExists(\sprintf('input#%s[type="file"][multiple][data-compose-target="input"][accept*="image/jpeg"]', $id), 'Sans cette cible, l’aperçu des médias ne s’affiche pas.');
-            foreach (['previews', 'drop', 'submit', 'caption', 'counter'] as $target) {
+            foreach (['previews', 'drop', 'submit'] as $target) {
                 self::assertSelectorExists(\sprintf('[data-compose-target="%s"]', $target));
             }
+        }
+        // Publication : légende et compteur ; story : l'éditeur de textes suit les médias choisis.
+        $this->client->request('GET', '/publier');
+        self::assertSelectorExists('[data-compose-target="caption"]');
+        self::assertSelectorExists('[data-compose-target="counter"]');
+        $this->client->request('GET', '/stories/nouvelle');
+        self::assertSelectorExists('form[data-controller="compose story-editor"][data-action~="compose:changed->story-editor#media"]');
+        foreach (['field', 'editor', 'stage', 'layers', 'panel', 'input'] as $target) {
+            self::assertSelectorExists(\sprintf('[data-story-editor-target="%s"]', $target));
         }
     }
 

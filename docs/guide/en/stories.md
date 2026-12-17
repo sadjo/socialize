@@ -4,8 +4,24 @@ A story is a photo or a video visible for **24 hours**.
 
 ## Posting a story
 
-*Créer › Story*: up to 10 photos or videos at once, each one becoming a story. Overlay text and music are optional.
+*Créer › Story*: up to 10 photos or videos at once, each one becoming a story. Texts and music are optional.
 Visibility is chosen as for a post: everyone, your followers or [groups](groupes.md).
+
+### Writing on a story
+
+Below the chosen media, the story is shown large, in portrait format. With several media, tap a thumbnail to choose the
+story to decorate: each one has its own texts (10 at most).
+
+- **Add a text**: *Aa Ajouter un texte* button, or tap the story where you want it, then type. A text can span several
+  lines.
+- **Style**: choose the font (*Classique*, *Élégante*, *Machine à écrire*, *Manuscrite*, *Affiche*, *Néon*), the
+  background (none, solid, translucent or outline), the alignment and the colour.
+- **Place**: drag the text; pinch it with two fingers to enlarge or rotate it (on a computer: *Taille* and *Rotation*
+  sliders, or the mouse wheel over the text).
+- **Edit**: tap the text. **Remove**: drag it onto the bin that appears at the bottom, or *Supprimer ce texte*.
+- With the keyboard: Tab moves from one text to the next, Enter edits it, the arrow keys move it, Delete removes it.
+
+Texts appear at the same place in the viewer, whatever the screen.
 
 ## Watching stories
 

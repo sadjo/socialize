@@ -254,7 +254,15 @@ final class StoryTest extends AppWebTestCase
         $crawler = $this->client->request('GET', '/stories/nouvelle');
         /** @var array{compose_story: array<string, mixed>} $values */
         $values = $crawler->selectButton('Partager la story')->form()->getPhpValues();
-        $values['compose_story']['text'] = 'Week-end à Chamonix';
+        // Deux textes stylés sur la première story, aucun sur la seconde (éditeur : une liste par story).
+        $values['compose_story']['layers'] = json_encode([
+            [
+                ['type' => 'text', 'content' => 'Week-end', 'font' => 'neon', 'color' => '#FF9500', 'background' => 'solid', 'align' => 'left', 'x' => 0.3, 'y' => 0.2, 'size' => 0.1, 'rotation' => -12],
+                ['type' => 'text', 'content' => " à  Chamonix \n", 'font' => 'inconnue', 'x' => 4, 'y' => -1, 'size' => 9, 'rotation' => 370],
+                ['type' => 'text', 'content' => '   '],
+            ],
+            [],
+        ], \JSON_THROW_ON_ERROR);
         $values['compose_story']['audience'] = 'public';
         $values['compose_story']['highlight'] = '__new__';
         $values['compose_story']['highlightTitle'] = 'Chamonix';
@@ -263,13 +271,46 @@ final class StoryTest extends AppWebTestCase
         self::assertResponseRedirects('/');
         $stories = self::getContainer()->get(StoryRepository::class)->findBy([], ['createdAt' => 'ASC']);
         self::assertCount(2, $stories);
-        self::assertSame('Week-end à Chamonix', $stories[0]->getText());
+        self::assertSame("Week-end\nà Chamonix", $stories[0]->getText(), 'Le texte brut reprend les textes posés (légende, notifications).');
+        self::assertSame([
+            ['type' => 'text', 'content' => 'Week-end', 'font' => 'neon', 'color' => '#ff9500', 'background' => 'solid', 'align' => 'left', 'x' => 0.3, 'y' => 0.2, 'size' => 0.1, 'rotation' => -12.0],
+            // Valeurs hors bornes ramenées dans le cadre, police inconnue remplacée, texte vide ignoré.
+            ['type' => 'text', 'content' => 'à Chamonix', 'font' => 'classic', 'color' => '#ffffff', 'background' => 'none', 'align' => 'center', 'x' => 1.0, 'y' => 0.0, 'size' => 0.25, 'rotation' => 10.0],
+        ], $stories[0]->getLayers()->toArray());
         self::assertNull($stories[1]->getText());
+        self::assertTrue($stories[1]->getLayers()->isEmpty());
         self::assertSame('Chamonix', $stories[0]->getHighlight()?->getTitle());
         self::assertSame($stories[0]->getHighlight(), $stories[1]->getHighlight());
 
         $this->client->followRedirect();
         self::assertSelectorExists('.stories a[href="/stories?depuis=camille"]');
+
+        // La visionneuse reçoit les textes à placer dans le cadre 9:16.
+        $crawler = $this->client->request('GET', '/stories?depuis=camille');
+        $data = $this->viewerData($crawler->filter('[data-controller="story-viewer"]')->attr('data-story-viewer-data-value'));
+        self::assertSame(['Week-end', 'à Chamonix'], array_column($data['groups'][0]['stories'][0]['layers'], 'content'));
+        self::assertSame([], $data['groups'][0]['stories'][1]['layers']);
+    }
+
+    public function testUnreadableStoryTextsAreRefused(): void
+    {
+        $this->login($this->register('camille'));
+
+        $crawler = $this->client->request('GET', '/stories/nouvelle');
+        self::assertSelectorExists('[data-controller~="story-editor"] input[type="hidden"][name="compose_story[layers]"]');
+        /** @var array{compose_story: array<string, mixed>} $values */
+        $values = $crawler->selectButton('Partager la story')->form()->getPhpValues();
+        $values['compose_story']['layers'] = '[[{"type":"text"';
+        $this->client->request('POST', '/stories/nouvelle', $values, ['compose_story' => ['media' => [$this->jpeg(1080, 1920)]]]);
+        self::assertResponseIsUnprocessable();
+        self::assertSelectorTextContains('.compose', 'illisibles');
+
+        // Trop de textes sur une story.
+        $values['compose_story']['layers'] = json_encode([array_fill(0, 11, ['type' => 'text', 'content' => 'Trop'])], \JSON_THROW_ON_ERROR);
+        $this->client->request('POST', '/stories/nouvelle', $values, ['compose_story' => ['media' => [$this->jpeg(1080, 1920)]]]);
+        self::assertResponseIsUnprocessable();
+        self::assertSelectorTextContains('.compose', '10 textes au plus');
+        self::assertSame([], self::getContainer()->get(StoryRepository::class)->findAll());
     }
 
     public function testDeletingAStoryRemovesItsFiles(): void
@@ -324,13 +365,13 @@ final class StoryTest extends AppWebTestCase
     }
 
     /**
-     * @return array{groups: list<array{username: string, start: int, stories: list<array{id: string, text: ?string, src: string, seenUrl: string}>}>, viewToken: string, highlight: ?string, closeUrl: string}
+     * @return array{groups: list<array{username: string, start: int, stories: list<array{id: string, text: ?string, layers: list<array{content: string}>, src: string, seenUrl: string}>}>, viewToken: string, highlight: ?string, closeUrl: string}
      */
     private function viewerData(?string $json): array
     {
         self::assertNotNull($json);
 
-        /** @var array{groups: list<array{username: string, start: int, stories: list<array{id: string, text: ?string, src: string, seenUrl: string}>}>, viewToken: string, highlight: ?string, closeUrl: string} $data */
+        /** @var array{groups: list<array{username: string, start: int, stories: list<array{id: string, text: ?string, layers: list<array{content: string}>, src: string, seenUrl: string}>}>, viewToken: string, highlight: ?string, closeUrl: string} $data */
         $data = json_decode($json, true, flags: \JSON_THROW_ON_ERROR);
 
         return $data;

@@ -50,13 +50,8 @@ final class ComposeStoryType extends AbstractType
                     new Assert\All([new Assert\File(maxSize: MediaRules::MAX_VIDEO_SIZE, mimeTypes: MediaRules::acceptedMimeTypes(), mimeTypesMessage: 'Ce format n’est pas accepté.')]),
                 ],
             ])
-            ->add('text', TextType::class, [
-                'label' => 'Texte sur la story',
-                'required' => false,
-                'help' => 'Affiché par-dessus la première story.',
-                'attr' => ['maxlength' => Story::MAX_TEXT_LENGTH, 'placeholder' => 'Café et brume'],
-                'constraints' => [new Assert\Length(max: Story::MAX_TEXT_LENGTH)],
-            ])
+            // Textes posés sur chaque story par l'éditeur (story-editor), en JSON.
+            ->add('layers', StoryLayersType::class, ['attr' => ['data-story-editor-target' => 'field']])
             ->add('audience', ChoiceType::class, [
                 'label' => 'Visible par',
                 'expanded' => true,

@@ -77,6 +77,15 @@ class Story
     #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $crosspostTargets = null;
 
+    /**
+     * Textes posés sur la story dans l'éditeur (StoryLayers::toArray) ; null : aucun. Le texte brut (text) en garde
+     * le contenu pour la légende, les notifications et les anciennes stories.
+     *
+     * @var list<array<string, mixed>>|null
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $layers = null;
+
     public function __construct(
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
@@ -116,6 +125,21 @@ class Story
     public function getText(): ?string
     {
         return $this->text;
+    }
+
+    public function getLayers(): StoryLayers
+    {
+        return StoryLayers::fromArray($this->layers ?? []);
+    }
+
+    /**
+     * Textes posés dans l'éditeur ; ils remplacent le texte brut.
+     */
+    public function decorate(StoryLayers $layers): void
+    {
+        $this->layers = $layers->isEmpty() ? null : $layers->toArray();
+        $text = trim($layers->plainText());
+        $this->text = '' === $text ? null : mb_substr($text, 0, self::MAX_TEXT_LENGTH);
     }
 
     public function getAudience(): Visibility
