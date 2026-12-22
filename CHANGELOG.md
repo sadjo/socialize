@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Pinned posts: *⋯ › Pin to profile* puts up to three of your posts at the top of your profile grid (or of the Texts
+  tab), marked with a pushpin, the last one pinned first. Pinning keeps the post's visibility; archiving unpins it
+
+### Fixed
+
+- Public profile: the “Powered by” footer is centred and stays at the bottom of the window, with room above it
+
 ## [0.9.105] - 2026-12-18
 
 ### Added

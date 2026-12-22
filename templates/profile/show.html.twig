@@ -87,7 +87,7 @@
 
     <div>
         {{ include('profile/_tabs.html.twig', {current: tab}) }}
-        {% if page.empty %}
+        {% if page.empty and pinned is empty %}
             <div class="empty">
                 {{ ui.icon(tab == 'texts' ? 'list' : 'image') }}
                 {% if is_owner %}
@@ -98,9 +98,10 @@
                 {% endif %}
             </div>
         {% elseif tab == 'texts' %}
-            <div class="ptexts" data-controller="infinite-list">{{ include('profile/_texts_page.html.twig') }}</div>
+            <div class="ptexts" data-controller="infinite-list">{% if pinned is not empty %}{{ include('profile/_texts_items.html.twig', {grid_posts: pinned, pin_mark: true}) }}{% endif %}{{ include('profile/_texts_page.html.twig') }}</div>
         {% else %}
-            <div class="grid3" data-controller="infinite-list">{{ include('profile/_grid_page.html.twig') }}</div>
+            {# Publications épinglées d'abord (marquées d'une punaise), puis les autres. #}
+            <div class="grid3" data-controller="infinite-list">{% if pinned is not empty %}{{ include('profile/_grid_items.html.twig', {grid_posts: pinned, pin_mark: true}) }}{% endif %}{{ include('profile/_grid_page.html.twig') }}</div>
         {% endif %}
     </div>
 </div>

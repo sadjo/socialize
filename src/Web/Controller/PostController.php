@@ -6,6 +6,7 @@ namespace App\Web\Controller;
 
 use App\Core\Application\Post\PostAccess;
 use App\Core\Application\Post\PostArchiver;
+use App\Core\Application\Post\PostPinner;
 use App\Core\Application\Social\AudienceGroups;
 use App\Core\Application\Social\PilotedActionFailed;
 use App\Core\Application\Social\PilotedActions;
@@ -297,6 +298,36 @@ final class PostController extends AbstractController
         return $this->redirect($request->headers->get('referer') ?? $this->generateUrl('app_post_show', ['id' => $id]), Response::HTTP_SEE_OTHER);
     }
 
+    /**
+     * Épingle la publication en tête du profil de son auteur (trois au plus).
+     */
+    #[Route('/p/{id}/pin', name: 'app_post_pin', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
+    public function pin(string $id, Request $request, PostPinner $pinner): \Symfony\Component\HttpFoundation\RedirectResponse
+    {
+        $post = $this->ownPost($id, $request, 'pin-'.$id);
+        if (!$post->isPinnable()) {
+            throw $this->createAccessDeniedException('Cette publication ne peut pas être épinglée.');
+        }
+        try {
+            $pinner->pin($post);
+            $this->addFlash('success', 'Publication épinglée en tête de votre profil.');
+        } catch (\DomainException $e) {
+            $this->addFlash('error', $e->getMessage());
+        }
+
+        return $this->redirect($request->headers->get('referer') ?? $this->generateUrl('app_post_show', ['id' => $id]), Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/p/{id}/unpin', name: 'app_post_unpin', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
+    public function unpin(string $id, Request $request, PostPinner $pinner): \Symfony\Component\HttpFoundation\RedirectResponse
+    {
+        $post = $this->ownPost($id, $request, 'pin-'.$id);
+        $pinner->unpin($post);
+        $this->addFlash('success', 'Publication désépinglée : elle reprend sa place sur votre profil.');
+
+        return $this->redirect($request->headers->get('referer') ?? $this->generateUrl('app_post_show', ['id' => $id]), Response::HTTP_SEE_OTHER);
+    }
+
     #[Route('/p/{id}/delete', name: 'app_post_delete', requirements: ['id' => \Symfony\Component\Routing\Requirement\Requirement::UID_BASE58], methods: ['POST'])]
     public function delete(string $id, Request $request, PostComposer $composer, InstagramPublishing $instagramNotice, PilotedActions $piloted, TranslatorInterface $translator): \Symfony\Component\HttpFoundation\RedirectResponse
     {
@@ -353,7 +384,7 @@ final class PostController extends AbstractController
         $this->denyAccessUnlessGranted('ROLE_USER');
         $post = $this->visiblePost($id);
         if (!$post->isOwnedBy($this->currentAccount->get())) {
-            throw $this->createAccessDeniedException('Seule l’autrice ou l’auteur peut archiver cette publication.');
+            throw $this->createAccessDeniedException('Seule l’autrice ou l’auteur peut archiver ou épingler cette publication.');
         }
         $this->checkToken($request, $tokenId);
 

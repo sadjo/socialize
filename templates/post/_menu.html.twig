@@ -26,6 +26,13 @@
             {% if not post.isFederated() and not post.archived and not post.pending %}
                 <a role="menuitem" href="{{ path('app_post_links', {id: post.publicId}) }}">{{ ui.icon('link', 'sm') }}{{ 'Partager par lien…'|trans }}</a>
             {% endif %}
+            {% if post.pinned or post.pinnable %}
+                {# Épingler en tête du profil (trois publications au plus), comme sur Instagram. #}
+                <form method="post" action="{{ path(post.pinned ? 'app_post_unpin' : 'app_post_pin', {id: post.publicId}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('pin-' ~ post.publicId) }}">
+                    <button role="menuitem">{{ ui.icon('pushpin', 'sm') }}{{ (post.pinned ? 'Désépingler du profil' : 'Épingler sur le profil')|trans }}</button>
+                </form>
+            {% endif %}
             {% if not post.isFederated() %}
                 <a role="menuitem" href="{{ path('app_post_edit', {id: post.publicId}) }}">{{ ui.icon('sliders', 'sm') }}{{ 'Modifier'|trans }}</a>
                 <form method="post" action="{{ path(post.archived ? 'app_post_unarchive' : 'app_post_archive', {id: post.publicId}) }}">

@@ -63,6 +63,10 @@ class Post
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $archivedAt = null;
 
+    /** Date d'épinglage : une publication épinglée s'affiche en tête du profil de son auteur (comme sur Instagram). */
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $pinnedAt = null;
+
     /**
      * Annoncer la publication au fédivers quand elle est prête. Faux pour un import discret :
      * elle reste consultable par ActivityPub, mais n'est pas envoyée aux abonnés.
@@ -565,11 +569,48 @@ class Post
             throw new \DomainException('Une publication reçue du fédivers ne s’archive pas ici.');
         }
         $this->archivedAt ??= $now;
+        // Rangée dans les archives, elle quitte la tête du profil (et n'y revient pas en sortant des archives).
+        $this->pinnedAt = null;
     }
 
     public function unarchive(): void
     {
         $this->archivedAt = null;
+    }
+
+    public function isPinned(): bool
+    {
+        return $this->pinnedAt instanceof \DateTimeImmutable;
+    }
+
+    public function getPinnedAt(): ?\DateTimeImmutable
+    {
+        return $this->pinnedAt;
+    }
+
+    /**
+     * Peut-elle être épinglée en tête du profil ? Rédigée ici par un compte de l'instance, ni archivée, ni en
+     * préparation.
+     */
+    public function isPinnable(): bool
+    {
+        return $this->account->isLocal() && !$this->isFederated() && !$this->isArchived() && !$this->pending;
+    }
+
+    /**
+     * Épingle la publication en tête du profil de son auteur ; la plus récemment épinglée passe devant.
+     */
+    public function pin(\DateTimeImmutable $now): void
+    {
+        if (!$this->isPinnable()) {
+            throw new \DomainException('Seule une publication de votre profil, ni archivée ni en préparation, peut être épinglée.');
+        }
+        $this->pinnedAt ??= $now;
+    }
+
+    public function unpin(): void
+    {
+        $this->pinnedAt = null;
     }
 
     /**
