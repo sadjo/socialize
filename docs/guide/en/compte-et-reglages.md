@@ -36,6 +36,8 @@ Forgot your password: ask an administrator to choose a new one for you.
 - **Theme**: light, dark, night violet or automatic (follows the device setting), previewed instantly;
 - **Media filter**: off, light, medium or strong. It softens the colors of photos and videos in feeds and grids; post
   pages, the viewer and stories keep the original colors. Your files are never modified.
+- **Your public profile theme**: the one signed-out visitors see on your profile (`/@you`, its followers and
+  following lists); *Automatic* follows the visitor's device. Signed-in people keep their own theme.
 
 ## Language
 

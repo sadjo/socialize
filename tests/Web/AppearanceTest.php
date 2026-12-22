@@ -74,4 +74,33 @@ final class AppearanceTest extends AppWebTestCase
         $this->client->request('GET', '/');
         self::assertSelectorExists('html[data-media-filter="off"]');
     }
+
+    public function testThePublicProfileThemeAppliesToSignedOutVisitorsOnly(): void
+    {
+        $this->login($this->register('alice'));
+        $this->client->request('GET', '/settings/appearance');
+        self::assertCheckboxChecked('appearance_settings[publicTheme]', 'auto');
+        $this->client->submitForm('Enregistrer', ['appearance_settings[publicTheme]' => 'violet']);
+        self::assertResponseRedirects('/settings/appearance');
+        $user = self::getContainer()->get(UserRepository::class)->findOneByEmail('alice@exemple.test');
+        self::assertSame(Theme::Violet, $user?->getAccount()->getPublicTheme());
+        self::assertSame(Theme::Auto, $user->getTheme(), 'Son propre thème ne change pas.');
+
+        $this->client->request('GET', '/@alice');
+        self::assertSelectorExists('html[data-theme="auto"]', 'Connecté, on garde son propre thème, même sur son profil.');
+
+        $this->client->getCookieJar()->clear();
+        $this->client->request('GET', '/@alice');
+        self::assertSelectorExists('html[data-theme="violet"]');
+        self::assertSelectorExists('body[data-page-theme="violet"]', 'Reporté sur <html> après une navigation Turbo.');
+        $this->client->request('GET', '/@alice/followers');
+        self::assertSelectorExists('html[data-theme="violet"]', 'Toutes les pages du profil.');
+        $this->client->request('GET', '/help');
+        self::assertSelectorExists('html[data-theme="auto"]', 'Le reste du site garde le thème par défaut.');
+        self::assertSelectorExists('body[data-page-theme="auto"]');
+
+        $this->login($this->register('hugo'));
+        $this->client->request('GET', '/@alice');
+        self::assertSelectorExists('html[data-theme="auto"]', 'Une personne connectée voit le profil avec son propre thème.');
+    }
 }

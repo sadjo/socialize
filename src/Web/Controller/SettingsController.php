@@ -98,21 +98,30 @@ final class SettingsController extends AbstractController
         if (!$user instanceof AccountUser) {
             throw $this->createAccessDeniedException('Connectez-vous pour choisir l’apparence.');
         }
-        $form = $this->createForm(AppearanceSettingsType::class, ['theme' => $user->getTheme(), 'mediaFilter' => $user->getMediaFilter()]);
+        $account = $user->getAccount();
+        // Thème du profil public : comptes de cette instance (le profil d'un compte Mastodon est sur son serveur).
+        $publicTheme = $account->isLocal();
+        $form = $this->createForm(
+            AppearanceSettingsType::class,
+            ['theme' => $user->getTheme(), 'mediaFilter' => $user->getMediaFilter()] + ($publicTheme ? ['publicTheme' => $account->getPublicTheme()] : []),
+            ['public_theme' => $publicTheme],
+        );
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{theme: Theme, mediaFilter: MediaFilter} $data */
+            /** @var array{theme: Theme, mediaFilter: MediaFilter, publicTheme?: Theme} $data */
             $data = $form->getData();
             $user->chooseTheme($data['theme']);
             $user->chooseMediaFilter($data['mediaFilter']);
+            if (isset($data['publicTheme'])) {
+                $account->choosePublicTheme($data['publicTheme']);
+            }
             $em->flush();
             $this->addFlash('success', 'Apparence enregistrée.');
 
             return $this->redirectToRoute('app_settings_appearance', status: Response::HTTP_SEE_OTHER);
         }
 
-        $account = $user->getAccount();
         // Échantillons du filtre des médias : publications avec photo ou vidéo.
         $samples = $posts->profileTimeline($account, Visibility::cases(), null, self::FILTER_SAMPLES, $account, withMedia: true)->posts;
 

@@ -39,6 +39,9 @@ Mot de passe oublié : demandez à un administrateur de vous en choisir un nouve
 - **Filtre des médias** : désactivé, léger, moyen ou marqué. Il adoucit les couleurs des photos et vidéos dans les
   fils et les grilles ; la page d'une publication, la visionneuse et les stories gardent les couleurs d'origine. Vos
   fichiers ne sont jamais modifiés.
+- **Thème de votre profil public** : celui que voient les visiteurs non connectés sur votre profil (`/@vous`, ses
+  abonnés et abonnements) ; *Automatique* suit l'appareil du visiteur. Les personnes connectées gardent leur propre
+  thème.
 
 ## Langue
 
