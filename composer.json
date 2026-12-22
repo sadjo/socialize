@@ -12,7 +12,7 @@
         "doctrine/orm": "^3.7.6",
         "jcupitt/vips": "^2.6",
         "kornrunner/blurhash": "^1.2",
-        "league/commonmark": "^2.10.12",
+        "league/commonmark": "^2.11.1",
         "league/flysystem-bundle": "^3.7",
         "minishlink/web-push": "^11.0",
         "nyholm/psr7": "^1.8",
@@ -48,8 +48,8 @@
         "symfony/ux-turbo": "^3.9.1",
         "symfony/validator": "8.1.*",
         "symfony/yaml": "8.1.*",
-        "twig/extra-bundle": "^3.29",
-        "twig/intl-extra": "^3.30"
+        "twig/extra-bundle": "^3.32",
+        "twig/intl-extra": "^3.32"
     },
     "require-dev": {
         "brianium/paratest": "^7.28",

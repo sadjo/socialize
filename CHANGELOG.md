@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.107] - 2026-12-22
+
+### Security
+
+- Dependencies: Twig updated to 3.32.1 and league/commonmark to 2.11.1, fixing the advisories reported by
+  `composer audit` (autoescape strategy of embed blocks, Markdown memory exhaustion)
+
 ## [0.9.106] - 2026-12-22
 
 ### Added
