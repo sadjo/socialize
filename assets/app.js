@@ -4,6 +4,13 @@ import './styles/app.css';
 // Invite d'installation du navigateur, gardée pour la page « Installer l'app » (voir lib/install.js).
 import './lib/install.js';
 
+// Thème de la page (data-page-theme de <body>) : Turbo garde <html> d'une page à l'autre et n'y reporte que la langue ;
+// le profil public d'un compte peut avoir un autre thème que le reste du site (choix de son titulaire).
+document.addEventListener('turbo:render', () => {
+    const theme = document.body.dataset.pageTheme;
+    if (theme) document.documentElement.dataset.theme = theme;
+});
+
 // Zoom fixe sur iPhone : Safari ignore « user-scalable=no » pour le pincement, on l'empêche donc ici.
 for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
     document.addEventListener(type, (event) => event.preventDefault(), { passive: false });

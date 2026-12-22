@@ -113,6 +113,13 @@ class Account
     #[ORM\Column(options: ['default' => false])]
     private bool $manuallyApprovesFollowers = false;
 
+    /**
+     * Thème du profil public, vu par les visiteurs non connectés (« auto » : celui de leur appareil). Les personnes
+     * connectées gardent leur propre thème.
+     */
+    #[ORM\Column(length: 16, enumType: Theme::class, options: ['default' => 'auto'])]
+    private Theme $publicTheme = Theme::Auto;
+
     public function __construct(
         #[ORM\Column(length: 100)]
         private string $username,
@@ -191,6 +198,16 @@ class Account
     public function hideNetwork(bool $hidden): void
     {
         $this->networkHidden = $hidden;
+    }
+
+    public function getPublicTheme(): Theme
+    {
+        return $this->publicTheme;
+    }
+
+    public function choosePublicTheme(Theme $theme): void
+    {
+        $this->publicTheme = $theme;
     }
 
     public function manuallyApprovesFollowers(): bool

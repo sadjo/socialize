@@ -7,10 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.106] - 2026-12-22
+
 ### Added
 
 - Pinned posts: *⋯ › Pin to profile* puts up to three of your posts at the top of your profile grid (or of the Texts
   tab), marked with a pushpin, the last one pinned first. Pinning keeps the post's visibility; archiving unpins it
+- Public profile theme: *Settings › Appearance › Your public profile theme* chooses the theme signed-out visitors see
+  on your profile (light, dark, night violet, or automatic to follow their device); signed-in people keep their own
 
 ### Fixed
 

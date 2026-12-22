@@ -1,8 +1,12 @@
 <!DOCTYPE html>
 {# Thème et filtre des médias choisis dans Réglages › Apparence ; valeurs par défaut (automatique, léger) pour les
    visiteurs et les comptes Mastodon. #}
+{# Profil public d'un compte de l'instance vu par un visiteur non connecté : le thème choisi par son titulaire
+   (Réglages › Apparence). Recopié sur <body> (data-page-theme) : une navigation Turbo garde <html>, assets/app.js
+   y reporte le thème de la nouvelle page. #}
+{% set page_theme = not app.user and (app.request.attributes.get('_route') ?? '') starts with 'app_profile' and account is defined and account.local|default(false) ? account.publicTheme.value : (app.user.theme.value ?? 'auto') %}
 {# Menu de gauche réduit ou large (bouton « Réduire le menu », mémorisé par l'appareil dans le cookie « menu »). #}
-<html lang="{{ app.request.locale }}" data-theme="{{ app.user.theme.value ?? 'auto' }}" data-media-filter="{{ app.user.mediaFilter.value ?? 'light' }}" data-menu="{{ app.request.cookies.get('menu') == 'reduit' ? 'reduit' : 'large' }}">
+<html lang="{{ app.request.locale }}" data-theme="{{ page_theme }}" data-media-filter="{{ app.user.mediaFilter.value ?? 'light' }}" data-menu="{{ app.request.cookies.get('menu') == 'reduit' ? 'reduit' : 'large' }}">
     <head>
         <meta charset="UTF-8">
         {# Zoom fixe sur mobile : pas de zoom au toucher d'un champ ni au pincement (Android). Voir aussi assets/app.js (iOS). #}
@@ -29,7 +33,7 @@
         <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
         {% endif %}
     </head>
-    <body>
+    <body data-page-theme="{{ page_theme }}">
         {{ include('_icons.svg.twig') }}
         {% block body %}{% endblock %}
     </body>

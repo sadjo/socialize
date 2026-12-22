@@ -46,6 +46,19 @@
                     </div>
                 {% endif %}
             </fieldset>
+            {% if form.publicTheme is defined %}
+                {# Thème de son profil public pour les visiteurs non connectés ; pas d'aperçu sur cette page. #}
+                <fieldset class="field">
+                    <legend class="lab">{{ form.publicTheme.vars.label|trans }}</legend>
+                    <p class="help">{{ 'Celui que voient les visiteurs non connectés de votre profil. « Automatique » suit l’appareil du visiteur ; les personnes connectées gardent leur propre thème.'|trans }}</p>
+                    <div class="choices themes">
+                        {% for choice in form.publicTheme %}
+                            {% set theme = (form.publicTheme.vars.choices|filter(c => c.value == choice.vars.value)|first).data %}
+                            {{ form_widget(choice) }}<label for="{{ choice.vars.id }}"><span class="theme-swatch" data-swatch="{{ theme.value }}" aria-hidden="true"></span>{{ choice.vars.label|trans }}<small>{{ (theme.value == 'auto' ? 'Clair ou Violet nuit, comme l’appareil du visiteur' : theme.description)|trans }}</small></label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            {% endif %}
             <div class="navbtns"><span></span><button class="btn pri">{{ 'Enregistrer'|trans }}</button></div>
         {{ form_end(form) }}
     </section>
