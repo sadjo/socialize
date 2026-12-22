@@ -504,6 +504,7 @@ tr:last-child td{border-bottom:0}
 .tcard-cw{margin:0;display:flex;gap:6px;align-items:center;color:var(--muted);font-weight:600}
 .tcard-foot{display:flex;gap:14px;align-items:center;color:var(--faint);font-size:.8rem}
 .tcard-foot span{display:inline-flex;gap:4px;align-items:center}
+.tcard-foot .tcard-pin{color:var(--muted);font-weight:600}
 /* Pages de la grille : vignettes ajoutées à la même grille (infinite_list_controller), sans cadres ni sous-grilles
    imbriqués ; le repère de fin occupe une ligne entière. */
 .grid3 > .more{grid-column:1/-1}
@@ -511,7 +512,9 @@ tr:last-child td{border-bottom:0}
 .gt img,.gt video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
 .gt:hover img{transform:scale(1.04)}
 .gt-text{position:absolute;inset:0;padding:10px;font-size:.78rem;line-height:1.35;color:var(--fg);overflow:hidden;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;white-space:pre-line;overflow-wrap:anywhere}
-.gt .gi{position:absolute;z-index:1;top:8px;right:8px;color:var(--on-media);filter:drop-shadow(0 1px 3px oklch(0 0 0 / .6))}
+.gt .gi{position:absolute;z-index:1;top:8px;right:8px;color:var(--on-media);display:flex;gap:4px;filter:drop-shadow(0 1px 3px oklch(0 0 0 / .6))}
+/* Publication épinglée en tête du profil : punaise devant l'icône du type (carrousel, vidéo). */
+.gt .gpin{display:flex}
 .gt .gh{position:absolute;z-index:1;inset:0;display:flex;align-items:center;justify-content:center;gap:18px;background:var(--media-shade);color:var(--on-media);font-weight:700;opacity:0;transition:opacity .2s}
 .gt:hover .gh{opacity:1}
 .gt .gh span{display:flex;gap:6px;align-items:center}
@@ -1145,8 +1148,10 @@ label.act{cursor:pointer}
   .prof-h:has(.prof-names) .bio{grid-row:4}
   .prof-h:has(.prof-names) .prof-note{grid-row:5}
 }
-}
-.powered{text-align:center;color:var(--muted);font-size:.8rem;padding:32px 16px 24px}
+/* Profil public : le pied de page « Propulsé par » se tient en bas de la fenêtre, centré, même quand le profil est
+   court, et garde de l'air au-dessus quand il est long. */
+main:has(>.powered){display:flex;flex-direction:column;min-height:100dvh;padding-bottom:0}
+.powered{margin-top:auto;padding:56px 16px max(24px,env(safe-area-inset-bottom,0px));text-align:center;color:var(--muted);font-size:.8rem}
 .powered a{color:inherit;text-decoration:underline}
 .push-card{margin-top:16px;gap:10px}
 .push-head{align-items:center}

@@ -1,6 +1,7 @@
 {% import '_macros.html.twig' as ui %}
-{# Vignettes d'une page de la grille. Variables : account, page ; open_post en option. #}
-{% for post in page.posts %}
+{# Vignettes d'une page de la grille. Variables : account, page ; open_post en option ; grid_posts (à la place de
+   page.posts) et pin_mark (vignettes marquées « Épinglée ») pour les publications épinglées en tête du profil. #}
+{% for post in grid_posts|default(page.posts) %}
     {% set cover = post.cover %}
     <a class="gt" href="{{ open_post|default(false) ? path('app_post_show', {id: post.publicId}) : path('app_profile_feed', {username: account.acct, depuis: post.publicId, _fragment: 'post-' ~ post.publicId}) }}" aria-label="{{ post.caption ? 'Ouvrir la publication : %caption%'|trans({'%caption%': post.caption|slice(0, 80)}) : 'Ouvrir la publication'|trans }}">
         {% set thumb = cover and cover.ready ? media_url(cover, 'thumb') : null %}
@@ -17,7 +18,10 @@
         {% else %}
             <span class="processing skel">{{ ui.icon('reel') }}</span>
         {% endif %}
-        {% if post.media|length > 1 %}<span class="gi">{{ ui.icon('stack', 'sm') }}</span>{% elseif post.hasVideo %}<span class="gi">{{ ui.icon('reel', 'sm') }}</span>{% endif %}
+        {% set type_icon = post.media|length > 1 ? 'stack' : (post.hasVideo ? 'reel' : null) %}
+        {% if pin_mark|default(false) or type_icon %}
+            <span class="gi">{% if pin_mark|default(false) %}<span class="gpin" title="{{ 'Publication épinglée'|trans }}">{{ ui.icon('pushpin', 'sm') }}<span class="sr-only">{{ 'Publication épinglée'|trans }}</span></span>{% endif %}{% if type_icon %}{{ ui.icon(type_icon, 'sm') }}{% endif %}</span>
+        {% endif %}
         <span class="gh"><span>{{ ui.icon('heart') }}{{ post.likesCount }}</span><span>{{ ui.icon('comment') }}{{ post.commentsCount }}</span></span>
     </a>
 {% endfor %}

@@ -64,7 +64,7 @@ final class ProfileController extends AbstractController
         // Page suivante d'un onglet, chargée au défilement : seulement ses éléments, sans le reste du profil.
         if (NextPage::requested($request)) {
             $texts = 'texts' === $tab;
-            $page = $posts->profileTimeline($account, $visible, $cursor, self::PAGE_SIZE, $viewer, withMedia: !$texts);
+            $page = $posts->profileTimeline($account, $visible, $cursor, self::PAGE_SIZE, $viewer, withMedia: !$texts, withoutPinned: true);
 
             return $this->render($texts ? 'profile/_texts_page.stream.html.twig' : 'profile/_grid_page.stream.html.twig', ['account' => $account, 'page' => $page, 'grid_route' => 'app_profile_photos']);
         }
@@ -77,7 +77,10 @@ final class ProfileController extends AbstractController
             'texts' => $posts->countForProfile($account, $visible, $viewer, withMedia: false),
         ];
         $tab ??= $tabCounts['texts'] > $tabCounts['photos'] ? 'texts' : 'photos';
-        $page = $posts->profileTimeline($account, $visible, $cursor, self::PAGE_SIZE, $viewer, withMedia: 'photos' === $tab);
+        // Publications épinglées en tête de l'onglet (première page seulement), puis les autres, des plus récentes aux
+        // plus anciennes.
+        $page = $posts->profileTimeline($account, $visible, $cursor, self::PAGE_SIZE, $viewer, withMedia: 'photos' === $tab, withoutPinned: true);
+        $pinned = $cursor instanceof Cursor ? [] : $posts->pinnedOf($account, $visible, $viewer, withMedia: 'photos' === $tab);
 
         $isOwner = $viewer instanceof Account && $viewer->getId()->equals($account->getId());
         // Compte du fédivers dont l'instance a donné ses nombres : ceux-là, plus justes que ce que l'on connaît ici.
@@ -85,6 +88,7 @@ final class ProfileController extends AbstractController
         $parameters = [
             'account' => $account,
             'page' => $page,
+            'pinned' => $pinned,
             'tab' => $tab,
             'tab_counts' => $tabCounts,
             'grid_route' => 'app_profile_photos',

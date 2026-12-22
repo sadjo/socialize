@@ -33,7 +33,15 @@ nombres d'abonnés, d'abonnements et de publications donnés par son instance.
 
 Le menu **⋯** permet d'ouvrir la publication, de la partager (lien, e-mail, Facebook, Instagram, partage du système),
 de la voir sur son instance d'origine, et pour vos publications de la partager par lien avec expiration (voir
-[Partager par lien](publier.md#partager-par-lien)), de la modifier, l'archiver ou la supprimer.
+[Partager par lien](publier.md#partager-par-lien)), de l'épingler sur votre profil, de la modifier, l'archiver ou la
+supprimer.
+
+## Épingler sur le profil
+
+*⋯ › Épingler sur le profil* place une de vos publications en tête de votre profil, avant les plus récentes, marquée
+d'une punaise ; trois au plus, la dernière épinglée devant les autres. Une publication texte s'épingle en tête de
+l'onglet *Textes*. L'épinglage ne change pas sa visibilité : une publication réservée aux abonnés reste invisible des
+autres. *⋯ › Désépingler du profil* lui rend sa place ; l'archiver la désépingle aussi.
 
 ## Photos et vidéos
 

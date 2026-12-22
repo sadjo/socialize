@@ -118,18 +118,65 @@ final class PostRepository extends ServiceEntityRepository
      * Publications d'un profil, filtrées selon ce que le visiteur a le droit de voir.
      *
      * @param list<Visibility> $visible
-     * @param bool|null        $withMedia true : avec photos ou vidéos (onglet Photos) ; false : publications texte
-     *                                    (onglet Textes) ; null : toutes
+     * @param bool|null        $withMedia     true : avec photos ou vidéos (onglet Photos) ; false : publications
+     *                                        texte (onglet Textes) ; null : toutes
+     * @param bool             $withoutPinned sans les publications épinglées (montrées à part, en tête du profil)
      */
-    public function profileTimeline(Account $account, array $visible, ?Cursor $cursor, int $limit, ?Account $viewer = null, ?bool $withMedia = null): TimelinePage
+    public function profileTimeline(Account $account, array $visible, ?Cursor $cursor, int $limit, ?Account $viewer = null, ?bool $withMedia = null, bool $withoutPinned = false): TimelinePage
     {
         $qb = $this->base()
             ->where('p.account = :account')
             ->setParameter('account', $account->getId(), UuidType::NAME);
         $this->visibleTo($qb, $account, $visible, $viewer);
         $this->withMedia($qb, $withMedia);
+        if ($withoutPinned) {
+            $qb->andWhere('p.pinnedAt IS NULL');
+        }
 
         return $this->page($qb, $cursor, $limit);
+    }
+
+    /**
+     * Publications épinglées en tête d'un profil, la dernière épinglée d'abord, filtrées selon ce que le visiteur a
+     * le droit de voir.
+     *
+     * @param list<Visibility> $visible
+     * @param bool|null        $withMedia comme pour profileTimeline() : onglet Photos, onglet Textes ou toutes
+     *
+     * @return list<Post>
+     */
+    public function pinnedOf(Account $account, array $visible, ?Account $viewer = null, ?bool $withMedia = null): array
+    {
+        $qb = $this->createQueryBuilder('p')
+            ->addSelect('a')
+            ->join('p.account', 'a')
+            ->where('p.account = :account')
+            ->andWhere('p.pinnedAt IS NOT NULL')
+            ->andWhere('p.archivedAt IS NULL')
+            ->andWhere('p.pending = false')
+            ->setParameter('account', $account->getId(), UuidType::NAME)
+            ->orderBy('p.pinnedAt', \SortDirection::Descending)
+            ->addOrderBy('p.id', \SortDirection::Descending);
+        $this->visibleTo($qb, $account, $visible, $viewer);
+        $this->withMedia($qb, $withMedia);
+
+        /* @var list<Post> */
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Nombre de publications épinglées par le compte (toutes visibilités), pour la limite de trois.
+     */
+    public function countPinned(Account $account): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->where('p.account = :account')
+            ->andWhere('p.pinnedAt IS NOT NULL')
+            ->andWhere('p.archivedAt IS NULL')
+            ->setParameter('account', $account->getId(), UuidType::NAME)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**
