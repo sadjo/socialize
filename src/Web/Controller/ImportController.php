@@ -167,6 +167,10 @@ final class ImportController extends AbstractController
 
                 return $this->redirectToRoute('app_import_show', ['id' => $id], Response::HTTP_SEE_OTHER);
             }
+            if ($form->isSubmitted() && \count($request->request->all(), \COUNT_RECURSIVE) >= (int) \ini_get('max_input_vars')) {
+                // Formulaire tronqué par PHP (max_input_vars) : le jeton de sécurité, envoyé en dernier, est perdu.
+                $this->addFlash('error', 'Le formulaire est arrivé incomplet (trop de choix envoyés à la fois). Rechargez la page et relancez l’import : seules les publications dont vous changez la visibilité sont envoyées.');
+            }
         }
 
         return $this->render('import/show.html.twig', $this->report($import, $items) + [

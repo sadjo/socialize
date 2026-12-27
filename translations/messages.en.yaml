@@ -1607,3 +1607,4 @@
 "Étapes de l’import": "Import steps"
 "État": "Status"
 "Étretat, Normandie": "Étretat, Normandy"
+"Le formulaire est arrivé incomplet (trop de choix envoyés à la fois). Rechargez la page et relancez l’import : seules les publications dont vous changez la visibilité sont envoyées.": "The form arrived incomplete (too many choices sent at once). Reload the page and start the import again: only the posts whose visibility you change are sent."
