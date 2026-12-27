@@ -31,7 +31,7 @@ use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
- * Import des éléments analysés : publications (dates d'origine, carrousels, EXIF), publications
+ * Import des éléments analysés (archive Instagram ou Facebook) : publications (dates d'origine, carrousels, EXIF), publications
  * archivées et stories (rangées dans les archives, puisqu'elles ont expiré depuis longtemps).
  */
 final readonly class ArchiveImporter
@@ -148,6 +148,12 @@ final readonly class ArchiveImporter
 
         $placement = $item->placement();
         if (Placement::Skip === $placement) {
+            if ($item->isProbableDuplicate()) {
+                $item->skip(ItemStatus::Skipped, (string) $item->getMessage());
+                $import->addLog(\sprintf('– %s · déjà présente : non importée', $date));
+
+                return;
+            }
             $item->skip(ItemStatus::Skipped, 'Non importée (choix fait avant l’import).');
             $import->addLog(\sprintf('– %s · publication non importée (votre choix)', $date));
 
@@ -192,7 +198,7 @@ final readonly class ArchiveImporter
     {
         $whole = $import->getPlacement();
         $publishedAt = $import->keepsOriginalDates() ? $item->getTakenAt() : $this->clock->now();
-        $post = Post::imported($import->getAccount(), $item->getCaption(), $placement->visibility($whole), $item->getTakenAt(), $publishedAt, $placement->announces());
+        $post = Post::imported($import->getAccount(), $item->getCaption(), $placement->visibility($whole), $item->getTakenAt(), $publishedAt, $placement->announces(), $import->getSource()->postSource());
         $this->applyGroup($post, $import, $item);
 
         $stored = [];
@@ -270,7 +276,7 @@ final readonly class ArchiveImporter
         if (!$archive->has($uri)) {
             return null;
         }
-        $tmp = $this->filesystem->tempnam(sys_get_temp_dir(), 'socialize-ig-', '.'.pathinfo($uri, \PATHINFO_EXTENSION));
+        $tmp = $this->filesystem->tempnam(sys_get_temp_dir(), 'socialize-import-', '.'.pathinfo($uri, \PATHINFO_EXTENSION));
         try {
             $archive->extractTo($uri, $tmp);
             $file = new File($tmp);

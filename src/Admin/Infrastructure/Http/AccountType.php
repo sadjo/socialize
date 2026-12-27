@@ -64,7 +64,7 @@ final class AccountType extends AbstractType
             ])
             ->add('instagramImport', CheckboxType::class, [
                 'label' => 'Autoriser l’import Instagram',
-                'help' => 'Import de son archive Instagram. Possible seulement avec le droit de publier.',
+                'help' => 'Import de son archive Instagram ou Facebook. Possible seulement avec le droit de publier.',
                 'required' => false,
                 'constraints' => [new Assert\Callback(static function (bool $import, ExecutionContextInterface $context): void {
                     $form = $context->getRoot();

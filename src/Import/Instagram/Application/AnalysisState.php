@@ -13,8 +13,12 @@ use App\Import\Instagram\Infrastructure\ArchiveReader;
  */
 final class AnalysisState
 {
-    /** @var array{posts: int, archived: int, stories: int, media: int, duplicates: int} */
-    public array $counts = ['posts' => 0, 'archived' => 0, 'stories' => 0, 'media' => 0, 'duplicates' => 0];
+    /**
+     * « probable » : publications qui semblent déjà présentes sous une autre forme (voir CrosspostDuplicates).
+     *
+     * @var array{posts: int, archived: int, stories: int, media: int, duplicates: int, probable: int}
+     */
+    public array $counts = ['posts' => 0, 'archived' => 0, 'stories' => 0, 'media' => 0, 'duplicates' => 0, 'probable' => 0];
 
     /** @var array<string, true> empreintes déjà vues dans cette archive */
     public array $seen = [];
@@ -28,6 +32,7 @@ final class AnalysisState
     public function __construct(
         public readonly InstagramImport $import,
         public readonly ArchiveReader $archive,
+        public readonly CrosspostMatcher $matcher,
     ) {
     }
 }

@@ -57,6 +57,30 @@ final class ImportItemRepository extends ServiceEntityRepository
     }
 
     /**
+     * Publications importées par le compte vers un autre serveur (compte Mastodon piloté d'ici) : elles n'ont pas
+     * de publication ici, seule leur trace dans l'import permet de les reconnaître.
+     *
+     * @return list<array{caption: string, at: \DateTimeImmutable, media: int}>
+     */
+    public function importedElsewhereFootprints(Account $account): array
+    {
+        /** @var list<array{caption: string, takenAt: \DateTimeImmutable, mediaUris: list<string>}> $rows */
+        $rows = $this->createQueryBuilder('i')
+            ->select('i.caption', 'i.takenAt', 'i.mediaUris')
+            ->where('i.account = :account')
+            ->andWhere('i.status = :imported')
+            ->andWhere('i.targetId IS NULL')
+            ->andWhere('i.kind IN (:posts)')
+            ->setParameter('account', $account->getId(), UuidType::NAME)
+            ->setParameter('imported', ItemStatus::Imported)
+            ->setParameter('posts', [ItemKind::Post->value, ItemKind::ArchivedPost->value])
+            ->getQuery()
+            ->getResult();
+
+        return array_map(static fn (array $row): array => ['caption' => $row['caption'], 'at' => $row['takenAt'], 'media' => \count($row['mediaUris'])], $rows);
+    }
+
+    /**
      * Prochains éléments à importer, du plus ancien au plus récent.
      *
      * @return list<ImportItem>

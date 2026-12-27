@@ -1,6 +1,6 @@
 # Importer son archive Instagram
 
-Avec le droit *Import Instagram*, accordé par un administrateur, vous rapatriez tout votre historique Instagram
+Avec le droit *Import d'archives*, accordé par un administrateur, vous rapatriez tout votre historique Instagram
 (*Réglages › Instagram › Importer mon archive*) : publications, carrousels, vidéos, publications archivées et stories,
 avec leurs dates d'origine. Un import en cours y est signalé, avec un bouton pour le reprendre.
 
@@ -27,3 +27,6 @@ vos archives et les stories vos archives de stories. Relancer un import ne crée
 
 Les publications publiques importées ne sont pas annoncées à vos abonnés du fédivers, pour ne pas les inonder. Dans les
 légendes importées, `@nom` mène au profil Instagram de ce compte.
+
+Une publication partagée sur Instagram et sur Facebook n'est importée qu'une fois : si vous importez aussi votre
+[archive Facebook](import-facebook.md), ses reposts sont signalés comme déjà présents.

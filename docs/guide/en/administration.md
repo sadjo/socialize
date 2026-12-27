@@ -13,7 +13,7 @@ accounts.
 | Permission | Allows |
 | --- | --- |
 | *Post* | Posting, creating stories, posting from Immich and Synology Photos |
-| *Instagram import* | Importing an Instagram archive (with *Post*) |
+| *Archive import* | Importing an Instagram or Facebook archive (with *Post*) |
 
 A new account has no permission until an administrator grants it; an administrator has both. You are notified of each
 new account.

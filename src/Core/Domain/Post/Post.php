@@ -184,7 +184,7 @@ class Post
     }
 
     /**
-     * Publication importée (archive Instagram) : date d'origine conservée, publiée à cette date
+     * Publication importée (archive Instagram ou Facebook) : date d'origine conservée, publiée à cette date
      * ou maintenant, et annoncée au fédivers seulement si demandé.
      */
     public static function imported(
@@ -194,9 +194,13 @@ class Post
         \DateTimeImmutable $originalCreatedAt,
         \DateTimeImmutable $publishedAt,
         bool $announce,
+        PostSource $source = PostSource::InstagramImport,
     ): self {
+        if (!$source->isImport()) {
+            throw new \InvalidArgumentException('Une publication importée vient d’une archive.');
+        }
         $post = new self($author, mb_substr(trim($caption), 0, self::MAX_CAPTION_LENGTH), $visibility);
-        $post->source = PostSource::InstagramImport;
+        $post->source = $source;
         $post->originalCreatedAt = $originalCreatedAt;
         $post->publishedAt = $publishedAt;
         $post->announce = $announce;
@@ -206,7 +210,7 @@ class Post
 
     public function isImported(): bool
     {
-        return PostSource::InstagramImport === $this->source;
+        return $this->source->isImport();
     }
 
     public function shouldAnnounce(): bool

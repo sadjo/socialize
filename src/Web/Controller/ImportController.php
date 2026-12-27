@@ -45,11 +45,11 @@ use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Import d'une archive Instagram : envoi par morceaux, analyse, options, choix publication par publication, import.
+ * Import d'une archive Instagram ou Facebook : envoi par morceaux, analyse, options, choix publication par publication, import.
  */
 // Un compte Mastodon connecté publie sur son serveur : il n'a pas besoin du droit de publier ici.
 #[IsGranted(new Expression("is_granted('".User::ROLE_PUBLISHER."') or is_granted('".MastodonUser::ROLE."')"), message: 'Votre compte n’a pas le droit de publier.')]
-#[IsGranted(User::ROLE_INSTAGRAM_IMPORTER, message: 'Votre compte n’a pas le droit d’importer une archive Instagram.')]
+#[IsGranted(User::ROLE_INSTAGRAM_IMPORTER, message: 'Votre compte n’a pas le droit d’importer une archive Instagram ou Facebook.')]
 final class ImportController extends AbstractController
 {
     /** Jeton des envois (JavaScript) : en-tête X-CSRF-Token. */

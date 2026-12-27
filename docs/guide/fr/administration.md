@@ -14,7 +14,7 @@ connectés.
 | Droit | Permet |
 | --- | --- |
 | *Publication* | Publier, créer des stories, publier depuis Immich et Synology Photos |
-| *Import Instagram* | Importer une archive Instagram (avec *Publication*) |
+| *Import d'archives* | Importer une archive Instagram ou Facebook (avec *Publication*) |
 
 Un nouveau compte n'a aucun droit tant qu'un administrateur ne l'accorde pas ; un administrateur a les deux. Vous êtes
 prévenu de chaque nouveau compte dans les notifications.

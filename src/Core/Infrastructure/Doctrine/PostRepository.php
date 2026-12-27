@@ -58,6 +58,31 @@ final class PostRepository extends ServiceEntityRepository
         return $posts;
     }
 
+    /**
+     * Empreinte légère des publications du compte (archivées comprises) : légende, date d'origine (sinon de
+     * publication) et nombre de médias, pour reconnaître une publication déjà présente lors d'un import.
+     *
+     * @return list<array{id: Uuid, caption: string, at: \DateTimeImmutable, media: int}>
+     */
+    public function footprintsOf(Account $account): array
+    {
+        /** @var list<array{id: Uuid, caption: string, original: ?\DateTimeImmutable, published: \DateTimeImmutable, media: int|string}> $rows */
+        $rows = $this->createQueryBuilder('p')
+            ->select('p.id AS id', 'p.caption AS caption', 'p.originalCreatedAt AS original', 'p.publishedAt AS published')
+            ->addSelect(\sprintf('(SELECT COUNT(m.id) FROM %s m WHERE m.post = p) AS media', MediaAttachment::class))
+            ->where('p.account = :account')
+            ->setParameter('account', $account->getId(), UuidType::NAME)
+            ->getQuery()
+            ->getResult();
+
+        return array_map(static fn (array $row): array => [
+            'id' => $row['id'],
+            'caption' => $row['caption'],
+            'at' => $row['original'] ?? $row['published'],
+            'media' => (int) $row['media'],
+        ], $rows);
+    }
+
     public function findByPublicId(string $publicId): ?Post
     {
         $id = PublicId::decode($publicId);
@@ -353,13 +378,13 @@ final class PostRepository extends ServiceEntityRepository
         /* @var list<Post> */
         return $this->createQueryBuilder('p')
             ->where('p.account = :account')
-            ->andWhere('p.source = :source')
+            ->andWhere('p.source IN (:sources)')
             ->andWhere('p.announce = false')
             ->andWhere('p.archivedAt IS NULL')
             ->andWhere('p.pending = false')
             ->andWhere('p.visibility != :private')
             ->setParameter('account', $account->getId(), UuidType::NAME)
-            ->setParameter('source', PostSource::InstagramImport)
+            ->setParameter('sources', array_map(static fn (PostSource $s): string => $s->value, PostSource::imports()))
             ->setParameter('private', Visibility::Private)
             ->orderBy('p.publishedAt', \SortDirection::Ascending)
             ->addOrderBy('p.id', \SortDirection::Ascending)

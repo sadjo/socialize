@@ -45,6 +45,17 @@ class ImportItem
     #[ORM\Column(length: 500, nullable: true)]
     private ?string $message = null;
 
+    /**
+     * Publication déjà présente sur le compte qui semble être la même (repost entre Instagram et Facebook,
+     * envoi depuis Socialize) : l'élément est proposé « Ne pas importer », sauf choix contraire.
+     */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $probableDuplicate = false;
+
+    /** La publication existante en question (null si elle a été publiée ailleurs, sur un compte Mastodon). */
+    #[ORM\Column(type: UuidType::NAME, nullable: true)]
+    private ?Uuid $duplicateOf = null;
+
     /** Publication ou story créée. */
     #[ORM\Column(type: UuidType::NAME, nullable: true)]
     private ?Uuid $targetId = null;
@@ -194,6 +205,32 @@ class ImportItem
     public function getTargetId(): ?Uuid
     {
         return $this->targetId;
+    }
+
+    /**
+     * Semble déjà présente : proposée « Ne pas importer » (le choix reste modifiable avant l'import).
+     *
+     * @param Uuid|null $post publication existante, null si elle a été publiée ailleurs (compte Mastodon)
+     */
+    public function markProbableDuplicate(?Uuid $post, string $message): void
+    {
+        if (ItemStatus::Pending !== $this->status) {
+            return;
+        }
+        $this->probableDuplicate = true;
+        $this->duplicateOf = $post;
+        $this->choice = Placement::Skip;
+        $this->message = mb_substr($message, 0, 500);
+    }
+
+    public function isProbableDuplicate(): bool
+    {
+        return $this->probableDuplicate;
+    }
+
+    public function getDuplicateOf(): ?Uuid
+    {
+        return $this->duplicateOf;
     }
 
     public function imported(Uuid $targetId, ?string $message = null): void

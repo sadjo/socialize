@@ -12,7 +12,7 @@ use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Import d'une archive Instagram : envoi (une ou plusieurs parties), analyse, choix des options, import.
+ * Import d'une archive Instagram ou Facebook (la source est reconnue à l'analyse) : envoi (une ou plusieurs parties), analyse, choix des options, import.
  */
 #[ORM\Entity(repositoryClass: InstagramImportRepository::class)]
 #[ORM\Table(name: 'instagram_imports')]
@@ -28,6 +28,10 @@ class InstagramImport
 
     #[ORM\Column(length: 20, enumType: ImportStatus::class)]
     private ImportStatus $status = ImportStatus::Uploading;
+
+    /** Réseau d'origine de l'archive, reconnu à l'analyse (Instagram jusque-là). */
+    #[ORM\Column(length: 20, enumType: ArchiveSource::class, options: ['default' => 'instagram'])]
+    private ArchiveSource $source = ArchiveSource::Instagram;
 
     /**
      * Parties de l'archive. « owned » : fichier reçu par l'envoi, supprimé à la fin de l'import.
@@ -106,6 +110,11 @@ class InstagramImport
         return $this->status;
     }
 
+    public function getSource(): ArchiveSource
+    {
+        return $this->source;
+    }
+
     public function addPart(string $name, int $size, string $path, bool $owned): void
     {
         if (ImportStatus::Uploading !== $this->status || \count($this->parts) >= self::MAX_PARTS) {
@@ -154,8 +163,9 @@ class InstagramImport
      * @param array<string, int> $counts
      * @param list<string>       $warnings
      */
-    public function analyzed(array $counts, array $warnings): void
+    public function analyzed(ArchiveSource $source, array $counts, array $warnings): void
     {
+        $this->source = $source;
         $this->counts = $counts;
         $this->warnings = $warnings;
         $this->status = ImportStatus::Ready;

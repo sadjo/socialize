@@ -45,6 +45,9 @@ chapters:
   - slug: import-instagram
     audience: all
     title: {fr: "Importer son archive Instagram", en: "Importing your Instagram archive"}
+  - slug: import-facebook
+    audience: all
+    title: {fr: "Importer son archive Facebook", en: "Importing your Facebook archive"}
   - slug: mastodon
     audience: all
     title: {fr: "Avec un compte Mastodon", en: "With a Mastodon account"}

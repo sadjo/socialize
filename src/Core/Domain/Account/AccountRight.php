@@ -12,7 +12,7 @@ enum AccountRight: string
 {
     /** Publications, stories et photothèque Immich. */
     case Publish = 'publication';
-    /** Import d'une archive Instagram ; suppose aussi le droit de publier. */
+    /** Import d'une archive Instagram ou Facebook ; suppose aussi le droit de publier. */
     case InstagramImport = 'import-instagram';
 
     public function role(): string
@@ -27,7 +27,7 @@ enum AccountRight: string
     {
         return match ($this) {
             self::Publish => 'Publication',
-            self::InstagramImport => 'Import Instagram',
+            self::InstagramImport => 'Import d’archives',
         };
     }
 
@@ -41,8 +41,8 @@ enum AccountRight: string
                 ? \sprintf('@%s peut désormais publier.', $username)
                 : \sprintf('@%s ne peut plus publier. Ses publications existantes restent en ligne.', $username),
             self::InstagramImport => $granted
-                ? \sprintf('@%s peut désormais importer son archive Instagram.', $username)
-                : \sprintf('@%s ne peut plus importer d’archive Instagram. Ses publications déjà importées restent en ligne.', $username),
+                ? \sprintf('@%s peut désormais importer son archive Instagram ou Facebook.', $username)
+                : \sprintf('@%s ne peut plus importer d’archive Instagram ou Facebook. Ses publications déjà importées restent en ligne.', $username),
         };
     }
 }

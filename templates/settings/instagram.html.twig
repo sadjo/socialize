@@ -68,8 +68,8 @@
 
     {% if import is not null %}
     <section class="card stack" id="import">
-        <h2>{{ 'Importer mon archive Instagram'|trans }}</h2>
-        <p class="small">{{ is_granted('ROLE_MASTODON') ? 'Récupérez votre historique Instagram : publications, carrousels, vidéos, publications archivées et stories, avec leurs dates d’origine, publiés sur votre compte Mastodon.'|trans : 'Récupérez votre historique Instagram : publications, carrousels, vidéos, publications archivées et stories, avec leurs dates d’origine.'|trans }}</p>
+        <h2>{{ 'Importer mon archive Instagram ou Facebook'|trans }}</h2>
+        <p class="small">{{ is_granted('ROLE_MASTODON') ? 'Récupérez votre historique Instagram ou Facebook : publications, carrousels, vidéos et stories, avec leurs dates d’origine, publiés sur votre compte Mastodon.'|trans : 'Récupérez votre historique Instagram ou Facebook : publications, carrousels, vidéos et stories, avec leurs dates d’origine.'|trans }}</p>
         {% if import.active %}
             <div class="note">{{ ui.icon('download', 'sm') }}<span>{{ 'Un import est en cours.'|trans }}</span></div>
             <div class="navbtns"><span></span><a class="btn pri" href="{{ path('app_import') }}">{{ 'Reprendre l’import'|trans }}{{ ui.icon('right', 'sm') }}</a></div>
