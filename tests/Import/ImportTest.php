@@ -15,6 +15,7 @@ use App\Import\Instagram\Domain\ImportStatus;
 use App\Import\Instagram\Domain\InstagramImport;
 use App\Import\Instagram\Infrastructure\ArchiveReader;
 use App\Import\Instagram\Infrastructure\Doctrine\ImportItemRepository;
+use App\Import\Instagram\Infrastructure\Doctrine\InstagramImportRepository;
 use App\Tests\AppWebTestCase;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
