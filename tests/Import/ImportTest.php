@@ -217,6 +217,25 @@ final class ImportTest extends AppWebTestCase
         self::assertCount(3, $posts->findBy(['source' => PostSource::InstagramImport]), 'La publication écartée n’est pas créée.');
     }
 
+    public function testAFormTruncatedByPhpExplainsWhyTheImportDidNotStart(): void
+    {
+        $this->login($this->register('camille'));
+        $import = $this->uploaded();
+
+        // Ce que reçoit Symfony quand PHP a coupé le formulaire à max_input_vars : les options, des milliers de
+        // listes, mais plus le jeton de sécurité envoyé en dernier.
+        $choices = [];
+        for ($i = 0; $i < (int) \ini_get('max_input_vars'); ++$i) {
+            $choices['publication-'.$i] = '';
+        }
+        $this->client->request('POST', '/import/'.$import->getPublicId(), ['import_options' => ['placement' => 'public_quiet'], 'choix' => $choices]);
+        self::assertResponseStatusCodeSame(422, 'Formulaire invalide : la page se réaffiche, avec l’explication.');
+        self::assertSelectorTextContains('.flash.error', 'Le formulaire est arrivé incomplet');
+        self::assertSelectorExists('form[data-controller="import-choices"]', 'Le navigateur n’envoie que les listes modifiées.');
+        self::getContainer()->get('doctrine')->getManager()->clear();
+        self::assertSame(ImportStatus::Ready, self::getContainer()->get(InstagramImportRepository::class)->find($import->getId())?->getStatus());
+    }
+
     public function testFollowersOnlyPublicationsCanBeReservedToAGroup(): void
     {
         $camille = $this->login($this->register('camille'));
