@@ -88,6 +88,9 @@
         {% elseif instance_app %}
             <p class="small">{{ 'Aucune application à vous : celle de l’instance est utilisée.'|trans }}</p>
         {% endif %}
+        {% if own_app_unreadable|default(false) %}
+            <p class="field-errors">{{ 'La clé secrète enregistrée ne peut plus être lue (la clé APP_SECRET du serveur a changé) : indiquez-la de nouveau ci-dessous, puis reconnectez Instagram.'|trans }}</p>
+        {% endif %}
         {{ form_start(app_form, {attr: {class: 'form'}}) }}
             {{ form_row(app_form.appId) }}
             {{ form_row(app_form.secret) }}

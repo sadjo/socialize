@@ -12,6 +12,7 @@ use App\Crosspost\Meta\Infrastructure\Doctrine\InstagramAppSettingsRepository;
 use App\Crosspost\Meta\Infrastructure\Doctrine\InstagramConnectionRepository;
 use App\Crosspost\Meta\Infrastructure\InstagramClient;
 use App\Crosspost\Meta\Infrastructure\InstagramVault;
+use App\Crosspost\Meta\Infrastructure\UnreadableSecret;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 
@@ -48,16 +49,32 @@ final readonly class InstagramConnections
     }
 
     /**
-     * Application Meta utilisée pour connecter le compte : la sienne si elle est réglée, sinon celle de l'instance.
+     * Application Meta utilisée pour connecter le compte : la sienne si elle est réglée (et sa clé secrète lisible),
+     * sinon celle de l'instance.
      */
     public function appFor(?Account $account): ?InstagramApp
     {
         $own = $this->apps->forAccount($account);
-        if ($own instanceof InstagramAppSettings) {
+        if ($own instanceof InstagramAppSettings && $this->isReadable($own)) {
             return new InstagramApp($own->getAppId(), $this->vault->decrypt($own->getSecretEncrypted()), $own->getConfigId());
         }
 
         return $this->app->isConfigured() ? $this->app : null;
+    }
+
+    /**
+     * La clé secrète enregistrée se déchiffre-t-elle encore ? Non si APP_SECRET a changé depuis : il faut la saisir
+     * de nouveau.
+     */
+    public function isReadable(InstagramAppSettings $own): bool
+    {
+        try {
+            $this->vault->decrypt($own->getSecretEncrypted());
+
+            return true;
+        } catch (UnreadableSecret) {
+            return false;
+        }
     }
 
     public function ownApp(?Account $account): ?InstagramAppSettings
@@ -83,6 +100,9 @@ final readonly class InstagramConnections
             $own->change($appId, null, $this->clock->now(), $configId);
             $this->em->persist($own);
         } else {
+            if (null === $secret && !$this->isReadable($own)) {
+                throw new InstagramException('La clé secrète enregistrée ne peut plus être lue : indiquez-la de nouveau.');
+            }
             $own->change($appId, null === $secret ? null : $this->vault->encrypt($secret), $this->clock->now(), $configId);
         }
         $this->em->flush();
