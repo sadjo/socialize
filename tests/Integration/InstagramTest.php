@@ -162,6 +162,37 @@ final class InstagramTest extends AppWebTestCase
      * Applications Meta récentes : « connexion unifiée » (Facebook Login for Business avec une configuration), API
      * jointe sur graph.facebook.com.
      */
+    public function testAMetaAppSecretSavedWithAnotherAppSecretAsksToBeEnteredAgain(): void
+    {
+        $camille = $this->login($this->register('camille'));
+        // Clé chiffrée avec un autre APP_SECRET (secret changé, ou base copiée depuis une autre instance).
+        $em = self::getContainer()->get('doctrine')->getManager();
+        $em->persist(new InstagramAppSettings($camille->getAccount(), '555000111', new InstagramVault('autre-secret')->encrypt('secret-ancien'), new \DateTimeImmutable()));
+        $em->flush();
+
+        $crawler = $this->client->request('GET', '/settings/instagram');
+        self::assertResponseIsSuccessful('La page s’affiche au lieu d’une erreur 500.');
+        self::assertSelectorTextContains('#application-meta', 'ne peut plus être lue');
+
+        // Connexion : l'application de l'instance prend le relais tant que la clé n'est pas ressaisie.
+        $this->client->submit($crawler->selectButton('Se connecter à Instagram')->form());
+        parse_str((string) parse_url((string) $this->client->getResponse()->headers->get('Location'), \PHP_URL_QUERY), $query);
+        self::assertSame('1234567890', $query['client_id'] ?? null);
+
+        // Enregistrer sans la clé est refusé ; avec, elle redevient lisible.
+        $form = $this->client->request('GET', '/settings/instagram')->selectButton('Enregistrer l’application')->form();
+        $this->client->submit($form);
+        self::assertSelectorTextContains('#application-meta', 'indiquez-la de nouveau');
+        $form['instagram_app[secret]'] = 'secret-nouveau';
+        $this->client->submit($form);
+        self::assertResponseRedirects('/settings/instagram');
+        $own = $this->ownApp();
+        self::assertInstanceOf(InstagramAppSettings::class, $own);
+        self::assertSame('secret-nouveau', self::getContainer()->get(InstagramVault::class)->decrypt($own->getSecretEncrypted()));
+        $this->client->followRedirect();
+        self::assertSelectorTextNotContains('#application-meta', 'ne peut plus être lue');
+    }
+
     public function testTheUnifiedLoginOfRecentMetaApps(): void
     {
         $camille = $this->register('camille');
