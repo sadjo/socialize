@@ -2,7 +2,6 @@
 # format anglais, mêmes spécificateurs (%s, %d, ou numérotés %1$s pour changer l'ordre). Du plus précis au plus
 # général : le premier modèle qui correspond l'emporte.
 "%d publications du %s regroupées : elles formeront un seul carrousel.": "%d posts of %s merged: they will form a single carousel."
-"Regroupement de %d jours lancé : les carrousels apparaissent au fil de l’eau sur votre profil.": "Merging of %d days started: the carousels appear on your profile as they’re ready."
 "%d jours regroupés en carrousels. Ouvrez un jour pour en changer les publications ou la légende.": "%d days merged into carousels. Open a day to change its posts or caption."
 "Une publication contient au plus %d médias : retirez des publications du regroupement.": "A post holds at most %d media items: remove posts from the merge."
 "%d publications regroupées en un carrousel.": "%d posts merged into a carousel."

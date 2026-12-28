@@ -42,7 +42,6 @@
                 <span class="row wrap">
                     {% if not is_granted('ROLE_MASTODON') %}<a class="btn" href="{{ path('app_profile_archives', {username: import.account.acct}) }}">{{ ui.icon('album', 'sm') }}{{ 'Mes archives'|trans }}</a>{% endif %}
                     <a class="btn" href="{{ path('app_profile', {username: import.account.acct}) }}">{{ 'Voir mon profil'|trans }}</a>
-                    {% if is_granted('ROLE_PUBLISHER') and import.account.local %}<a class="btn" href="{{ path('app_merge') }}">{{ ui.icon('album', 'sm') }}{{ 'Regrouper les publications du même jour'|trans }}</a>{% endif %}
                 </span>
                 {% if videos.processing == 0 %}
                     <a class="btn pri" href="{{ path('app_import') }}">{{ 'Fermer l’import'|trans }}{{ ui.icon('check', 'sm') }}</a>

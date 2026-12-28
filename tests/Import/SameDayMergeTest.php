@@ -9,17 +9,13 @@ use App\Core\Domain\Post\PostSource;
 use App\Core\Domain\Post\Visibility;
 use App\Core\Infrastructure\Doctrine\PostRepository;
 use App\Import\Instagram\Domain\ItemStatus;
-use App\Media\Application\MergePosts;
-use App\Media\Application\MergePostsHandler;
 use App\Tests\AppWebTestCase;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 /**
- * Publications du même jour regroupées en un carrousel : déjà parues (outil « Regrouper »), ou à l'étape 3 d'un import.
+ * Publications du même jour regroupées en un carrousel : déjà parues (menu « … » d'une publication), ou à l'étape 3 d'un import.
  * L'archive Facebook de test compte deux publications le 14 juin 2019 : un carrousel de deux photos et une photo.
  */
 final class SameDayMergeTest extends AppWebTestCase
@@ -40,20 +36,17 @@ final class SameDayMergeTest extends AppWebTestCase
         parent::tearDown();
     }
 
-    public function testPublishedPostsOfTheSameDayBecomeOneCarouselWithTheChosenCaption(): void
+    public function testAPostMenuOffersToMergeItWithTheSameDayPostsAndTheChosenCaption(): void
     {
         $this->login($this->register('camille'));
         $import = $this->importByCommand();
         $first = $this->postAt(FacebookArchive::CROSSPOST);
         $second = $this->postAt(FacebookArchive::SAME_DAY);
 
-        $crawler = $this->client->request('GET', '/regrouper');
-        self::assertSelectorTextContains('#jours h2', '1 jour à regrouper');
-        self::assertSelectorTextContains('#jours', '14 juin 2019');
-        self::assertSelectorTextContains('#jours', '2 publications · 3 médias');
-
-        $crawler = $this->client->click($crawler->filter('#jours')->selectLink('Regrouper')->link());
+        $crawler = $this->client->request('GET', '/p/'.$second->getPublicId());
+        $crawler = $this->client->click($crawler->filter('.pmenu')->selectLink('Regrouper avec les publications du même jour')->link());
         self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', '14 juin 2019');
         self::assertSelectorCount(2, 'input[name="merge_posts[posts][]"][checked]');
         self::assertSelectorCount(2, 'input[data-merge-captions-target="choice"]', 'Une case par légende.');
         self::assertSame("Été à Biarritz #surf 🌊\n\nLe soir, au phare", $crawler->filter('textarea[name="merge_posts[caption]"]')->text(normalizeWhitespace: false), 'Légendes mises bout à bout, séparées par une ligne vide.');
@@ -71,56 +64,38 @@ final class SameDayMergeTest extends AppWebTestCase
         self::assertNull($posts->find($second->getId()), 'L’autre publication est supprimée.');
         $this->client->request('GET', '/p/'.$merged->getPublicId());
         self::assertSelectorCount(3, '.media [data-lightbox-src]', 'Les trois médias s’affichent, leurs fichiers n’ont pas bougé.');
+        self::assertSelectorNotExists('.pmenu a[href$="/regrouper"]', 'Plus rien à regrouper ce jour-là.');
         self::assertTrue($merged->getId()->equals($this->item($import, FacebookArchive::SAME_DAY)->getTargetId()), 'Le détail de l’import mène au carrousel.');
-
-        $this->client->request('GET', '/regrouper');
-        self::assertSelectorTextContains('#jours', 'Aucun jour ne compte plusieurs publications');
     }
 
     public function testPostsThatWouldLoseSomethingAreNotProposed(): void
     {
-        $this->login($this->register('camille'));
+        $camille = $this->login($this->register('camille'));
         $this->importByCommand();
         $em = self::getContainer()->get('doctrine')->getManager();
 
         $liked = $this->postAt(FacebookArchive::CROSSPOST);
+        $other = $this->postAt(FacebookArchive::SAME_DAY);
+        $this->client->request('GET', '/@'.$camille->getAccount()->getUsername().'/posts', ['depuis' => $other->getPublicId()]);
+        self::assertSelectorCount(2, '.pmenu a[href$="/regrouper"]', 'Dans le flux, l’entrée n’apparaît que sur les deux publications du même jour.');
+
         $liked->incrementLikes();
         $em->flush();
-        $this->client->request('GET', '/regrouper');
-        self::assertSelectorTextContains('#jours', 'Aucun jour', 'Un J’aime serait perdu.');
+        $this->client->request('GET', '/p/'.$other->getPublicId());
+        self::assertSelectorNotExists('.pmenu a[href$="/regrouper"]', 'Un J’aime serait perdu.');
+        $this->client->request('GET', '/p/'.$other->getPublicId().'/regrouper');
+        self::assertResponseRedirects('/p/'.$other->getPublicId());
 
         $liked->decrementLikes();
-        $other = $this->postAt(FacebookArchive::SAME_DAY);
-        $other->edit($other->getCaption(), Visibility::Public, null, null, new \DateTimeImmutable());
+        $other->edit($other->getCaption(), Visibility::Private, null, null, new \DateTimeImmutable());
         $em->flush();
-        $this->client->request('GET', '/regrouper');
-        self::assertSelectorTextContains('#jours', 'Aucun jour', 'Une photo privée ne rejoint jamais une publication publique.');
+        $this->client->request('GET', '/p/'.$liked->getPublicId());
+        self::assertSelectorNotExists('.pmenu a[href$="/regrouper"]', 'Une photo privée ne rejoint jamais une publication publique.');
 
-        // Adresse forgée : refusée aussi.
-        $this->client->request('GET', '/regrouper/jour', ['p' => $liked->getPublicId().','.$other->getPublicId()]);
+        // Publication d'un autre compte : introuvable.
+        $this->login($this->register('dominique'));
+        $this->client->request('GET', '/p/'.$liked->getPublicId().'/regrouper');
         self::assertResponseStatusCodeSame(404);
-    }
-
-    public function testEveryDayCanBeMergedAtOnceInTheBackground(): void
-    {
-        $camille = $this->login($this->register('camille'));
-        $this->importByCommand();
-        $crawler = $this->client->request('GET', '/regrouper');
-        $this->client->submit($crawler->selectButton('Tout regrouper')->form());
-        // Lue avant la redirection : le noyau (et la file en mémoire) repart de zéro à la requête suivante.
-        /** @var InMemoryTransport $queue */
-        $queue = self::getContainer()->get('messenger.transport.async');
-        $messages = array_values(array_filter(array_map(static fn (Envelope $e): object => $e->getMessage(), $queue->getSent()), static fn (object $m): bool => $m instanceof MergePosts));
-        self::assertCount(1, $messages);
-        $this->client->followRedirect();
-        self::assertSelectorTextContains('.flash.success', 'Regroupement de 1 jours lancé');
-        self::getContainer()->get(MergePostsHandler::class)($messages[0]);
-
-        $posts = self::getContainer()->get(PostRepository::class)->findBy(['account' => $camille->getAccount()->getId(), 'source' => PostSource::FacebookImport]);
-        self::assertCount(2, $posts, 'Trois publications, dont deux du même jour : il en reste deux.');
-        $merged = array_find($posts, static fn (Post $p): bool => 3 === $p->getMedia()->count());
-        self::assertInstanceOf(Post::class, $merged);
-        self::assertSame("Été à Biarritz #surf 🌊\n\nLe soir, au phare", $merged->getCaption());
     }
 
     public function testPostsOfTheSameDayCanBeGroupedBeforeTheImport(): void

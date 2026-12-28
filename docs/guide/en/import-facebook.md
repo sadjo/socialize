@@ -42,9 +42,9 @@ Facebook often splits the photos of a single outing into several posts. You can 
   day becomes a single post, with the date and visibility of the oldest one. *Merge all* handles every day at once,
   captions joined; posts already present stay apart. Merge before setting each post's visibility: opening a day leaves
   the page.
-- **after the import**, for all your posts: *Settings › Instagram › Merge same-day posts*. The day's oldest post
-  receives the others' media and the chosen caption; the others are deleted. Only posts with the same visibility and
-  state (archived or not), without comments or likes and never sent to Instagram are suggested, so nothing is lost.
-  *Merge all* works in the background.
+- **after the import**, on any of your posts: *…* menu › *Merge with same-day posts*. The same screen suggests the
+  day's other posts; the oldest receives the others' media and the chosen caption, the others are deleted. The entry
+  only appears when other posts can join: same visibility and state (archived or not), without comments or likes and
+  never sent to Instagram, so nothing is lost.
 
 A post holds at most 20 media items: a busier day is merged by unchecking some posts.

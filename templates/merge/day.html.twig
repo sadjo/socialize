@@ -6,8 +6,7 @@
 {% block content %}
 <div class="page-narrow">
     <div class="page-h"><div class="grow"><h1>{{ 'Regrouper les publications du %date%'|trans({'%date%': ((posts|first).originalCreatedAt ?? (posts|first).publishedAt)|format_date('long')}) }}{{ ui.help('import-facebook', 'regrouper-les-publications-du-même-jour', 'le regroupement'|trans) }}</h1>
-        <p>{{ 'La plus ancienne reçoit les médias des autres et la légende choisie ; les autres sont supprimées.'|trans }}</p></div>
-        <a class="btn" href="{{ path('app_merge') }}">{{ 'Tous les jours à regrouper'|trans }}</a></div>
+        <p>{{ 'La plus ancienne reçoit les médias des autres et la légende choisie ; les autres sont supprimées.'|trans }}</p></div></div>
     {{ include('merge/_form.html.twig', {
         entries: posts|map(p => {
             id: p.publicId,
@@ -17,7 +16,7 @@
             caption: p.caption,
             note: null,
         }),
-        back: path('app_merge'),
+        back: path('app_post_show', {id: post.publicId}),
     }) }}
 </div>
 {% endblock %}

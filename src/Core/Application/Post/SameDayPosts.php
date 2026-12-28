@@ -53,6 +53,26 @@ final readonly class SameDayPosts
     }
 
     /**
+     * Jour à regrouper auquel appartient une publication (null si aucune autre ne peut la rejoindre).
+     */
+    public function groupWith(Post $post): ?SameDayGroup
+    {
+        if (!self::isMergeable($post)) {
+            return null;
+        }
+
+        return self::findIn($this->groupsOf($post->getAccount()), $post);
+    }
+
+    /**
+     * @param list<SameDayGroup> $groups
+     */
+    public static function findIn(array $groups, Post $post): ?SameDayGroup
+    {
+        return array_find($groups, static fn (SameDayGroup $g): bool => array_any($g->posts, static fn (\Symfony\Component\Uid\Uuid $id): bool => $id->equals($post->getId())));
+    }
+
+    /**
      * Une publication peut-elle être fusionnée avec d'autres (ou en recevoir) sans rien perdre ?
      */
     public static function isMergeable(Post $post): bool
