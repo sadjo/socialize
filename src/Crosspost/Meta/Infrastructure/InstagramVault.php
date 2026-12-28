@@ -34,7 +34,7 @@ final readonly class InstagramVault
             ? sodium_crypto_secretbox_open(substr($raw, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), substr($raw, 0, \SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), $this->key)
             : false;
         if (false === $plain) {
-            throw new \RuntimeException('Jeton Instagram illisible : APP_SECRET a-t-il changé ? Reconnectez Instagram dans les réglages.');
+            throw new UnreadableSecret('Jeton Instagram illisible : APP_SECRET a-t-il changé ? Reconnectez Instagram dans les réglages.');
         }
 
         return $plain;

@@ -1607,3 +1607,5 @@
 "Étapes de l’import": "Import steps"
 "État": "Status"
 "Étretat, Normandie": "Étretat, Normandy"
+"La clé secrète enregistrée ne peut plus être lue (la clé APP_SECRET du serveur a changé) : indiquez-la de nouveau ci-dessous, puis reconnectez Instagram.": "The saved secret key can no longer be read (the server’s APP_SECRET has changed): enter it again below, then reconnect Instagram."
+"La clé secrète enregistrée ne peut plus être lue : indiquez-la de nouveau.": "The saved secret key can no longer be read: enter it again."

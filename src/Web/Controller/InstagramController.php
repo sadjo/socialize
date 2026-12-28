@@ -99,6 +99,7 @@ final class InstagramController extends AbstractController
             'expired' => $connection?->isExpired($this->clock->now()) ?? false,
             'available' => $this->connections->isAvailable($account),
             'own_app' => $own,
+            'own_app_unreadable' => $own instanceof InstagramAppSettings && !$this->connections->isReadable($own),
             'instance_app' => $this->connections->hasInstanceApp(),
             'app_form' => $appForm,
             'redirect_uri' => $this->redirectUri(),
