@@ -63,7 +63,8 @@ final class MigrationSafetyTest extends TestCase
      */
     private function console(array $arguments): void
     {
-        $process = new Process(['php', \dirname(__DIR__, 2).'/bin/console', ...$arguments, '--env=test'], env: [
+        // Même limite mémoire que l'entrypoint du conteneur.
+        $process = new Process(['php', '-d', 'memory_limit=512M', \dirname(__DIR__, 2).'/bin/console', ...$arguments, '--env=test'], env: [
             'DATABASE_URL' => 'sqlite:///'.$this->database,
             'SQLITE_FOREIGN_KEYS' => '0',
         ]);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Web\Controller;
 
+use App\Core\Application\Post\SameDayPosts;
 use App\Core\Application\Social\AudienceGroups;
 use App\Core\Domain\Account\User;
 use App\Core\Domain\Post\Post;
@@ -19,14 +20,18 @@ use App\Import\Instagram\Application\ImportPreviews;
 use App\Import\Instagram\Domain\ImportItem;
 use App\Import\Instagram\Domain\ImportStatus;
 use App\Import\Instagram\Domain\InstagramImport;
+use App\Import\Instagram\Domain\ItemKind;
+use App\Import\Instagram\Domain\ItemStatus;
 use App\Import\Instagram\Domain\Placement;
 use App\Import\Instagram\Infrastructure\Doctrine\ImportItemRepository;
 use App\Import\Instagram\Infrastructure\Doctrine\InstagramImportRepository;
 use App\Integration\Mastodon\Domain\MastodonUser;
 use App\Web\Controller\Payload\StartImport;
 use App\Web\Form\ImportOptionsType;
+use App\Web\Form\MergePostsType;
 use App\Web\Security\CurrentAccount;
 use App\Web\Security\ImportVoter;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -177,11 +182,159 @@ final class ImportController extends AbstractController
             'import' => $import,
             'form' => $form,
             'posts' => $posts,
+            'day_groups' => $form instanceof \Symfony\Component\Form\FormInterface && $import->getAccount()->isLocal() ? $this->dayGroups($posts) : [],
             'placements' => Placement::cases(),
             'groups' => $form instanceof \Symfony\Component\Form\FormInterface ? $groups->of($import->getAccount()) : [],
             'progress' => $items->countByStatus($import),
             'videos' => $items->videoProgress($import),
         ]);
+    }
+
+    /**
+     * Étape 3 : les publications d'un même jour regroupées en un carrousel (une seule publication sera créée).
+     */
+    #[Route('/import/{id}/regrouper/{day}/{kind}', name: 'app_import_group', requirements: ['id' => Requirement::UID_BASE58, 'day' => '\\d{4}-\\d{2}-\\d{2}', 'kind' => 'post|archived_post'], methods: ['GET', 'POST'])]
+    public function group(string $id, string $day, string $kind, Request $request, ImportItemRepository $items, EntityManagerInterface $em): Response
+    {
+        [$import, $candidates] = $this->dayCandidates($id, $day, $kind, $items);
+        $members = array_filter($candidates, static fn (ImportItem $i): bool => $i->isGroupLead() || $i->isGroupMember());
+        $lead = array_find($candidates, static fn (ImportItem $i): bool => $i->isGroupLead());
+        // Proposé par défaut : le regroupement déjà fait, sinon tout le jour sauf les publications déjà présentes.
+        $selected = [] !== $members ? $members : array_filter($candidates, static fn (ImportItem $i): bool => !$i->isProbableDuplicate());
+        $ids = array_map(static fn (ImportItem $i): string => $i->getPublicId(), $candidates);
+        $form = $this->createForm(MergePostsType::class, [
+            'posts' => array_values(array_map(static fn (ImportItem $i): string => $i->getPublicId(), $selected)),
+            'caption' => $lead?->getGroupCaption() ?? SameDayPosts::joinCaptions(array_values(array_map(static fn (ImportItem $i): string => $i->getCaption(), $selected))),
+        ], ['ids' => $ids]);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var array{posts: list<string>, caption: ?string} $data */
+            $data = $form->getData();
+            $chosen = array_values(array_filter($candidates, static fn (ImportItem $i): bool => \in_array($i->getPublicId(), $data['posts'], true)));
+            $media = array_sum(array_map(static fn (ImportItem $i): int => \count($i->getMediaUris()), $chosen));
+            if ($media > Post::MAX_MEDIA) {
+                $form->addError(new \Symfony\Component\Form\FormError(\sprintf('Une publication contient au plus %d médias : retirez des publications du regroupement.', Post::MAX_MEDIA)));
+            } else {
+                array_walk($candidates, static fn (ImportItem $i) => $i->leaveGroup());
+                $head = $chosen[0];
+                $head->leadGroup((string) $data['caption']);
+                // Regrouper une publication réglée sur « Ne pas importer », c'est vouloir l'importer.
+                if (Placement::Skip === $head->getChoice()) {
+                    $head->choose(null);
+                }
+                foreach (\array_slice($chosen, 1) as $member) {
+                    $member->joinGroup($head);
+                }
+                $em->flush();
+                $this->addFlash('success', \sprintf('%d publications du %s regroupées : elles formeront un seul carrousel.', \count($chosen), $head->getTakenAt()->format('d/m/Y')));
+
+                return $this->redirectToRoute('app_import_show', ['id' => $id, '_fragment' => 'regroupements'], Response::HTTP_SEE_OTHER);
+            }
+        }
+
+        return $this->render('import/group.html.twig', [
+            'import' => $import,
+            'items' => $candidates,
+            'form' => $form,
+            'day' => $day,
+            'kind' => $kind,
+            'grouped' => $lead instanceof ImportItem,
+            'selected' => array_values(array_map(static fn (ImportItem $i): string => $i->getPublicId(), $selected)),
+            'max_media' => Post::MAX_MEDIA,
+        ]);
+    }
+
+    /**
+     * Étape 3 : tous les jours pas encore regroupés, d'un coup (légendes mises bout à bout, publications déjà présentes
+     * laissées à part, jours de plus de 20 médias laissés au choix).
+     */
+    #[Route('/import/{id}/regrouper-tout', name: 'app_import_group_all', requirements: ['id' => Requirement::UID_BASE58], methods: ['POST'])]
+    public function groupAll(string $id, Request $request, ImportItemRepository $items, EntityManagerInterface $em): RedirectResponse
+    {
+        if (!$this->isCsrfTokenValid('import-group-all-'.$id, $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide. Rechargez la page et réessayez.');
+        }
+        $import = $this->import($id);
+        if (ImportStatus::Ready !== $import->getStatus() || !$import->getAccount()->isLocal()) {
+            throw new NotFoundHttpException('Ce regroupement n’est plus possible.');
+        }
+        $grouped = 0;
+        foreach ($this->dayGroups($items->posts($import)) as $day) {
+            if ($day['grouped'] > 0) {
+                continue;
+            }
+            $chosen = array_values(array_filter($items->pendingOfDay($import, $day['date'], ItemKind::from($day['kind'])), static fn (ImportItem $i): bool => !$i->isProbableDuplicate()));
+            if (\count($chosen) < 2 || array_sum(array_map(static fn (ImportItem $i): int => \count($i->getMediaUris()), $chosen)) > Post::MAX_MEDIA) {
+                continue;
+            }
+            $chosen[0]->leadGroup(SameDayPosts::joinCaptions(array_map(static fn (ImportItem $i): string => $i->getCaption(), $chosen)));
+            foreach (\array_slice($chosen, 1) as $member) {
+                $member->joinGroup($chosen[0]);
+            }
+            ++$grouped;
+        }
+        $em->flush();
+        $this->addFlash('success', \sprintf('%d jours regroupés en carrousels. Ouvrez un jour pour en changer les publications ou la légende.', $grouped));
+
+        return $this->redirectToRoute('app_import_show', ['id' => $id, '_fragment' => 'regroupements'], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/import/{id}/regrouper/{day}/{kind}/annuler', name: 'app_import_ungroup', requirements: ['id' => Requirement::UID_BASE58, 'day' => '\\d{4}-\\d{2}-\\d{2}', 'kind' => 'post|archived_post'], methods: ['POST'])]
+    public function ungroup(string $id, string $day, string $kind, Request $request, ImportItemRepository $items, EntityManagerInterface $em): RedirectResponse
+    {
+        if (!$this->isCsrfTokenValid('import-ungroup-'.$id.'-'.$day, $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide. Rechargez la page et réessayez.');
+        }
+        [, $candidates] = $this->dayCandidates($id, $day, $kind, $items);
+        array_walk($candidates, static fn (ImportItem $i) => $i->leaveGroup());
+        $em->flush();
+        $this->addFlash('success', 'Regroupement annulé : chaque publication sera importée à part.');
+
+        return $this->redirectToRoute('app_import_show', ['id' => $id, '_fragment' => 'regroupements'], Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * Jours qui comptent plusieurs publications en attente (de même sorte), des plus récents aux plus anciens.
+     *
+     * @param list<ImportItem> $posts
+     *
+     * @return list<array{day: string, kind: string, date: \DateTimeImmutable, count: int, media: int, grouped: int}>
+     */
+    private function dayGroups(array $posts): array
+    {
+        $days = [];
+        foreach ($posts as $item) {
+            if (ItemStatus::Pending !== $item->getStatus()) {
+                continue;
+            }
+            $key = $item->getTakenAt()->format('Y-m-d').'|'.$item->getKind()->value;
+            $days[$key] ??= ['day' => $item->getTakenAt()->format('Y-m-d'), 'kind' => $item->getKind()->value, 'date' => $item->getTakenAt(), 'count' => 0, 'media' => 0, 'grouped' => 0];
+            ++$days[$key]['count'];
+            $days[$key]['media'] += \count($item->getMediaUris());
+            $days[$key]['grouped'] += $item->isGroupLead() || $item->isGroupMember() ? 1 : 0;
+        }
+
+        return array_values(array_filter($days, static fn (array $d): bool => $d['count'] > 1));
+    }
+
+    /**
+     * Publications en attente d'un jour, dans un import prêt d'un compte d'ici (vers Mastodon, pas de regroupement).
+     *
+     * @return array{0: InstagramImport, 1: list<ImportItem>}
+     */
+    private function dayCandidates(string $id, string $day, string $kind, ImportItemRepository $items): array
+    {
+        $import = $this->import($id);
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $day, new \DateTimeZone('UTC'));
+        if (ImportStatus::Ready !== $import->getStatus() || !$import->getAccount()->isLocal() || !$date instanceof \DateTimeImmutable) {
+            throw new NotFoundHttpException('Ce regroupement n’est plus possible.');
+        }
+        $candidates = $items->pendingOfDay($import, $date, ItemKind::from($kind));
+        if (\count($candidates) < 2) {
+            throw new NotFoundHttpException('Ce jour ne compte pas plusieurs publications.');
+        }
+
+        return [$import, $candidates];
     }
 
     #[Route('/import/{id}/progress', name: 'app_import_progress', requirements: ['id' => Requirement::UID_BASE58], methods: ['GET'])]

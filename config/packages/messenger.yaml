@@ -42,6 +42,7 @@ framework:
             App\Federation\Application\BackfillAccount: async
             App\Import\Instagram\Application\AnalyzeInstagramArchive: async
             App\Import\Instagram\Application\ImportInstagramBatch: async
+            App\Media\Application\MergePosts: async
             App\Integration\Immich\Application\AddToImmichAlbum: async
             App\Crosspost\Meta\Application\PublishToInstagram: async
             App\Crosspost\Meta\Application\DeleteFromInstagram: async

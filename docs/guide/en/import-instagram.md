@@ -28,4 +28,5 @@ Imported public posts are not announced to your fediverse followers, so as not t
 `@name` leads to that account's Instagram profile.
 
 A post shared on both Instagram and Facebook is imported only once: if you also import your
-[Facebook archive](import-facebook.md), its reposts are flagged as already present.
+[Facebook archive](import-facebook.md), its reposts are flagged as already present. Same-day posts can also become a
+single carousel ([merging](import-facebook.md#merging-same-day-posts)).

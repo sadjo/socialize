@@ -42,6 +42,7 @@
                 <span class="row wrap">
                     {% if not is_granted('ROLE_MASTODON') %}<a class="btn" href="{{ path('app_profile_archives', {username: import.account.acct}) }}">{{ ui.icon('album', 'sm') }}{{ 'Mes archives'|trans }}</a>{% endif %}
                     <a class="btn" href="{{ path('app_profile', {username: import.account.acct}) }}">{{ 'Voir mon profil'|trans }}</a>
+                    {% if is_granted('ROLE_PUBLISHER') and import.account.local %}<a class="btn" href="{{ path('app_merge') }}">{{ ui.icon('album', 'sm') }}{{ 'Regrouper les publications du même jour'|trans }}</a>{% endif %}
                 </span>
                 {% if videos.processing == 0 %}
                     <a class="btn pri" href="{{ path('app_import') }}">{{ 'Fermer l’import'|trans }}{{ ui.icon('check', 'sm') }}</a>
@@ -117,6 +118,33 @@
                 {% endif %}
             </section>
 
+            {% if day_groups is not empty %}
+                <section class="card stack" id="regroupements">
+                    <div class="card-h">
+                        <h2 class="grow">{{ 'Publications du même jour'|trans }}</h2>
+                        <p>{{ 'Ces jours comptent plusieurs publications : regroupez-les pour n’en faire qu’un carrousel, avec la légende de votre choix. Faites-le avant de régler la visibilité ci-dessous : ouvrir un jour quitte cette page.'|trans }}</p>
+                    </div>
+                    <details{{ day_groups|filter(d => d.grouped > 0) is not empty ? ' open' }}>
+                        <summary class="lnk">{{ day_groups|length > 1 ? '%count% jours'|trans({'%count%': day_groups|length|format_number()}) : '%count% jour'|trans({'%count%': 1}) }}</summary>
+                        <div class="stack" style="margin-top:12px">
+                            {% for group in day_groups %}
+                                <div class="found import-item">
+                                    <div class="t">
+                                        <b>{{ group.date|format_date('long') }}</b>
+                                        {% if group.grouped > 0 %}<span class="chip imp">{{ ui.icon('album', 'xs') }}{{ 'Carrousel de %count% publications'|trans({'%count%': group.grouped}) }}</span>{% endif %}
+                                        <br><small>{{ '%posts% publications · %media% médias'|trans({'%posts%': group.count, '%media%': group.media}) }}</small>
+                                    </div>
+                                    <a class="btn sm" href="{{ path('app_import_group', {id: import.publicId, day: group.day, kind: group.kind}) }}">{{ group.grouped > 0 ? 'Modifier'|trans : 'Regrouper'|trans }}</a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </details>
+                    {% if day_groups|filter(d => d.grouped == 0) is not empty %}
+                        <div class="navbtns"><span class="small">{{ 'Ou regroupez tous les jours d’un coup, légendes mises bout à bout (les publications déjà présentes restent à part).'|trans }}</span><button class="btn" form="regrouper-tout">{{ 'Tout regrouper'|trans }}</button></div>
+                    {% endif %}
+                </section>
+            {% endif %}
+
             {% if posts is not empty %}
                 <section class="card stack" id="publications">
                     <div class="card-h">
@@ -142,7 +170,10 @@
                                     <br><small>{{ item.message|trans }}{% if item.duplicateOf %} <a class="lnk" href="{{ path('app_post_show', {id: item.duplicateOf.toBase58}) }}" target="_blank">{{ 'Voir la publication existante'|trans }}</a>{% endif %}</small>
                                 {% endif %}
                             </div>
-                            {% if item.status.value == 'pending' %}
+                            {% if item.isGroupMember() %}
+                                <small>{{ 'Dans le carrousel de la première publication du jour'|trans }}</small>
+                            {% elseif item.status.value == 'pending' %}
+                                {% if item.isGroupLead() %}<span class="chip imp">{{ ui.icon('album', 'xs') }}{{ 'Carrousel'|trans }}</span>{% endif %}
                                 <select class="inp sm" name="choix[{{ item.publicId }}]" aria-label="{{ 'Visibilité de la publication du %date%'|trans({'%date%': label}) }}">
                                     <option value=""{{ item.choice is null ? ' selected' }}>{{ 'Visibilité de l’import'|trans }}</option>
                                     {% for placement in placements %}<option value="{{ placement.value }}"{{ item.choice is same as(placement) ? ' selected' }}>{{ placement.label|trans }}</option>{% endfor %}
@@ -183,6 +214,13 @@
             <h2>{{ 'Envoi interrompu'|trans }}</h2>
             <p class="small">{{ 'Reprenez l’envoi depuis la page <a class="lnk" href="%url%">Import d’archive</a>.'|trans({'%url%': path('app_import')|e})|raw }}</p>
         </section>
+    {% endif %}
+
+    {% if day_groups|default([]) is not empty %}
+        {# Hors du formulaire des choix (un formulaire ne s'imbrique pas dans un autre) : relié au bouton par form="…". #}
+        <form method="post" id="regrouper-tout" action="{{ path('app_import_group_all', {id: import.publicId}) }}" hidden>
+            <input type="hidden" name="_token" value="{{ csrf_token('import-group-all-' ~ import.publicId) }}">
+        </form>
     {% endif %}
 
     {% if status in ['uploading', 'ready', 'analyzing'] %}

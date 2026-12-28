@@ -32,3 +32,19 @@ recognises its reposts.
 
 Posts keep their date and show "originally posted on Facebook"; stories go to your story archive. Running an import
 again with the same archive creates no duplicates.
+
+## Merging same-day posts
+
+Facebook often splits the photos of a single outing into several posts. You can turn them into a single carousel:
+
+- **before the import**, at step 3: the *Same-day posts* card lists the days concerned. *Merge* opens a screen where
+  you check the posts to gather and the captions to keep (joined, separated by a blank line), then edit the text. The
+  day becomes a single post, with the date and visibility of the oldest one. *Merge all* handles every day at once,
+  captions joined; posts already present stay apart. Merge before setting each post's visibility: opening a day leaves
+  the page.
+- **after the import**, for all your posts: *Settings › Instagram › Merge same-day posts*. The day's oldest post
+  receives the others' media and the chosen caption; the others are deleted. Only posts with the same visibility and
+  state (archived or not), without comments or likes and never sent to Instagram are suggested, so nothing is lost.
+  *Merge all* works in the background.
+
+A post holds at most 20 media items: a busier day is merged by unchecking some posts.

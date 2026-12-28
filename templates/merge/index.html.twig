@@ -1,0 +1,38 @@
+{% extends 'layout.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ 'Regrouper les publications du même jour'|trans }} · Socialize{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+    <div class="page-h"><div class="grow"><h1>{{ 'Regrouper les publications du même jour'|trans }}{{ ui.help('import-facebook', 'regrouper-les-publications-du-même-jour', 'le regroupement'|trans) }}</h1>
+        <p>{{ 'Les publications d’un même jour, de même visibilité, peuvent devenir un seul carrousel. Ne sont proposées que celles sans commentaire ni J’aime, et jamais envoyées sur Instagram.'|trans }}</p></div>
+        <a class="btn" href="{{ path('app_settings_instagram') }}">{{ 'Retour aux réglages'|trans }}</a></div>
+
+    <section class="card stack" id="jours">
+        <h2>{{ groups|length > 1 ? '%count% jours à regrouper'|trans({'%count%': groups|length|format_number()}) : '%count% jour à regrouper'|trans({'%count%': groups|length}) }}</h2>
+        {% for row in groups %}
+            {% set group = row.group %}
+            <div class="found import-item">
+                <span class="row">
+                    {% for post in row.posts|slice(0, 4) %}{% set cover = post.cover %}{% if cover and cover.ready %}<img src="{{ media_url(cover, 'thumb') }}" alt="" loading="lazy" width="48" height="48" class="thumb">{% endif %}{% endfor %}
+                </span>
+                <div class="t">
+                    <b>{{ group.day|format_date('long') }}</b>
+                    <br><small>{{ '%posts% publications · %media% médias'|trans({'%posts%': group.posts|length, '%media%': group.media}) }} · {{ group.archived ? 'Archivées'|trans : group.visibility.label|trans }}{% if not group.fits %} · {{ 'plus de %max% médias : décochez-en'|trans({'%max%': constant('App\\Core\\Domain\\Post\\Post::MAX_MEDIA')}) }}{% endif %}</small>
+                </div>
+                <a class="btn sm" href="{{ path('app_merge_day', {p: group.key}) }}">{{ 'Regrouper'|trans }}</a>
+            </div>
+        {% else %}
+            <p class="small">{{ 'Aucun jour ne compte plusieurs publications à regrouper.'|trans }}</p>
+        {% endfor %}
+        {% if groups is not empty %}
+            <form method="post" action="{{ path('app_merge_all') }}" class="navbtns" data-turbo-confirm="{{ 'Regrouper tous ces jours, avec leurs légendes mises bout à bout ? Les publications regroupées sont supprimées, leurs médias rejoignent la plus ancienne du jour.'|trans }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('merge-all') }}">
+                <span class="small">{{ 'Ou ouvrez chaque jour pour choisir les publications et la légende.'|trans }}</span>
+                <button class="btn pri">{{ 'Tout regrouper'|trans }}</button>
+            </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

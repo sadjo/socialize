@@ -74,7 +74,7 @@
             <div class="note">{{ ui.icon('download', 'sm') }}<span>{{ 'Un import est en cours.'|trans }}</span></div>
             <div class="navbtns"><span></span><a class="btn pri" href="{{ path('app_import') }}">{{ 'Reprendre l’import'|trans }}{{ ui.icon('right', 'sm') }}</a></div>
         {% else %}
-            <div class="navbtns"><span></span><a class="btn pri" href="{{ path('app_import') }}">{{ ui.icon('download', 'sm') }}{{ 'Importer mon archive'|trans }}</a></div>
+            <div class="navbtns">{% if is_granted('ROLE_PUBLISHER') %}<a class="btn" href="{{ path('app_merge') }}">{{ ui.icon('album', 'sm') }}{{ 'Regrouper les publications du même jour'|trans }}</a>{% else %}<span></span>{% endif %}<a class="btn pri" href="{{ path('app_import') }}">{{ ui.icon('download', 'sm') }}{{ 'Importer mon archive'|trans }}</a></div>
         {% endif %}
     </section>
     {% endif %}

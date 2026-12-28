@@ -83,6 +83,62 @@ final class PostRepository extends ServiceEntityRepository
         ], $rows);
     }
 
+    /**
+     * Publications du compte qu'on peut regrouper sans rien perdre (avec médias, parues, rédigées ici, sans
+     * commentaire ni J'aime, jamais envoyées sur Instagram) : date d'origine, visibilité, groupes, état, médias.
+     *
+     * @return list<array{id: Uuid, at: \DateTimeImmutable, visibility: Visibility, archived: bool, groups: list<string>, media: int}>
+     */
+    public function mergeFootprintsOf(Account $account): array
+    {
+        /** @var list<array{id: Uuid, original: ?\DateTimeImmutable, published: \DateTimeImmutable, visibility: Visibility, archivedAt: ?\DateTimeImmutable, media: int|string}> $rows */
+        $rows = $this->createQueryBuilder('p')
+            ->select('p.id AS id', 'p.originalCreatedAt AS original', 'p.publishedAt AS published', 'p.visibility AS visibility', 'p.archivedAt AS archivedAt')
+            ->addSelect(\sprintf('(SELECT COUNT(m.id) FROM %s m WHERE m.post = p) AS media', MediaAttachment::class))
+            ->where('p.account = :account')
+            ->andWhere('p.source != :federated')
+            ->andWhere('p.pending = false')
+            ->andWhere('p.likesCount = 0')
+            ->andWhere('p.commentsCount = 0')
+            ->andWhere('p.crosspostTargets IS NULL')
+            ->setParameter('account', $account->getId(), UuidType::NAME)
+            ->setParameter('federated', PostSource::Federated)
+            ->getQuery()
+            ->getResult();
+
+        /** @var list<array{post: Uuid, group: Uuid}> $memberships */
+        $memberships = $this->createQueryBuilder('p')
+            ->select('p.id AS post', 'g.id AS group')
+            ->join('p.audienceGroups', 'g')
+            ->where('p.account = :account')
+            ->setParameter('account', $account->getId(), UuidType::NAME)
+            ->getQuery()
+            ->getResult();
+        $groups = [];
+        foreach ($memberships as $membership) {
+            $groups[$membership['post']->toRfc4122()][] = $membership['group']->toRfc4122();
+        }
+
+        $footprints = [];
+        foreach ($rows as $row) {
+            if ((int) $row['media'] < 1) {
+                continue;
+            }
+            $ids = $groups[$row['id']->toRfc4122()] ?? [];
+            sort($ids);
+            $footprints[] = [
+                'id' => $row['id'],
+                'at' => $row['original'] ?? $row['published'],
+                'visibility' => $row['visibility'],
+                'archived' => null !== $row['archivedAt'],
+                'groups' => $ids,
+                'media' => (int) $row['media'],
+            ];
+        }
+
+        return $footprints;
+    }
+
     public function findByPublicId(string $publicId): ?Post
     {
         $id = PublicId::decode($publicId);

@@ -1,0 +1,40 @@
+{# Regroupement en un carrousel. Variables : form (MergePostsType), entries (id, date, thumbs, media, caption, note, checked : légende cochée), max_media, back #}
+{% import '_macros.html.twig' as ui %}
+{{ form_start(form, {attr: {class: 'stack', 'data-controller': 'merge-captions'}}) }}
+    {{ form_errors(form) }}
+    <section class="card stack">
+        <h2>{{ form.posts.vars.label|trans }}</h2>
+        <p class="small">{{ 'Les médias sont réunis dans l’ordre, de la plus ancienne à la plus récente, dans une seule publication (au plus %max% médias). Décochez celles à laisser à part.'|trans({'%max%': max_media}) }}</p>
+        {% for entry in entries %}
+            {% set choice = form.posts[loop.index0] %}
+            <label class="found import-item">
+                {{ form_widget(choice) }}
+                <span class="row wrap">
+                    {% for thumb in entry.thumbs %}<img src="{{ thumb }}" alt="" loading="lazy" width="56" height="56" class="thumb">{% else %}<span class="thumb">{{ ui.icon('reel') }}</span>{% endfor %}
+                </span>
+                <span class="t">
+                    <b>{{ entry.date|format_datetime('long', 'short') }}</b>
+                    <br><small>{{ entry.media > 1 ? '%count% médias'|trans({'%count%': entry.media}) : '%count% média'|trans({'%count%': entry.media}) }}{% if entry.note %} · {{ entry.note|trans }}{% endif %}</small>
+                </span>
+            </label>
+        {% endfor %}
+        {% do form.posts.setRendered %}
+    </section>
+
+    <section class="card stack">
+        <h2>{{ form.caption.vars.label|trans }}</h2>
+        {% set captions = entries|filter(e => e.caption|trim is not empty) %}
+        {% if captions is not empty %}
+            <fieldset class="field">
+                <legend class="small">{{ 'Légendes à garder'|trans }}</legend>
+                {% for entry in captions %}
+                    <label class="chk"><input type="checkbox"{{ (entry.checked ?? true) ? ' checked' }} data-merge-captions-target="choice" data-caption="{{ entry.caption }}" data-action="merge-captions#compose"><span>{{ entry.caption|length > 160 ? entry.caption|slice(0, 159) ~ '…' : entry.caption }}</span></label>
+                {% endfor %}
+            </fieldset>
+        {% else %}
+            <p class="small">{{ 'Aucune de ces publications n’a de légende.'|trans }}</p>
+        {% endif %}
+        {{ form_row(form.caption) }}
+        <div class="navbtns"><a class="btn" href="{{ back }}">{{ 'Annuler'|trans }}</a><button class="btn pri">{{ 'Regrouper en un carrousel'|trans }}{{ ui.icon('check', 'sm') }}</button></div>
+    </section>
+{{ form_end(form) }}

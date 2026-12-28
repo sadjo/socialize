@@ -128,9 +128,16 @@ final readonly class ArchiveImporter
 
     private function importItem(InstagramImport $import, ImportItem $item, ArchiveReader $archive): void
     {
+        // Membre d'un regroupement : déjà traité avec la publication de tête (la plus ancienne du jour).
+        if (ItemStatus::Pending !== $item->getStatus()) {
+            return;
+        }
         $date = $item->getTakenAt()->format('Y-m-d');
+        $members = $item->isGroupLead() ? $this->items->membersOf($item) : [];
         if ($this->items->alreadyImported($import->getAccount(), $item->getFingerprint())) {
             $item->skip(ItemStatus::Duplicate, 'Déjà importé lors d’un import précédent.');
+            // La tête existe déjà : les autres publications du jour sont importées chacune de son côté.
+            array_walk($members, static fn (ImportItem $m) => $m->leaveGroup());
 
             return;
         }
@@ -155,18 +162,26 @@ final readonly class ArchiveImporter
                 return;
             }
             $item->skip(ItemStatus::Skipped, 'Non importée (choix fait avant l’import).');
+            foreach ($members as $member) {
+                $member->skip(ItemStatus::Skipped, 'Non importée (regroupée avec une publication non importée).');
+            }
             $import->addLog(\sprintf('– %s · publication non importée (votre choix)', $date));
 
             return;
         }
-        [$post, $missing] = $this->importPost($import, $item, $placement, $archive);
+        [$post, $missing] = $this->importPost($import, $item, $placement, $archive, $members);
         if (!$post instanceof Post) {
+            array_walk($members, static fn (ImportItem $m) => $m->leaveGroup());
+
             return;
+        }
+        foreach ($members as $member) {
+            $member->imported($post->getId(), \sprintf('Regroupée avec la publication du %s.', $item->getTakenAt()->format('d/m/Y')));
         }
         $import->addLog(\sprintf(
             '✓ %s · « %s » · %d média%s%s%s',
             $date,
-            mb_strimwidth('' !== $item->getCaption() ? $item->getCaption() : 'sans légende', 0, 40, '…'),
+            mb_strimwidth('' !== $post->getCaption() ? $post->getCaption() : 'sans légende', 0, 40, '…'),
             $post->getMedia()->count(),
             $post->getMedia()->count() > 1 ? 's' : '',
             $post->isArchived() ? ' · archivée' : '',
@@ -192,19 +207,22 @@ final readonly class ArchiveImporter
     }
 
     /**
+     * @param list<ImportItem> $members publications regroupées avec celle-ci (leurs médias suivent les siens)
+     *
      * @return array{0: ?Post, 1: int} publication créée et nombre de médias absents
      */
-    private function importPost(InstagramImport $import, ImportItem $item, Placement $placement, ArchiveReader $archive): array
+    private function importPost(InstagramImport $import, ImportItem $item, Placement $placement, ArchiveReader $archive, array $members = []): array
     {
         $whole = $import->getPlacement();
         $publishedAt = $import->keepsOriginalDates() ? $item->getTakenAt() : $this->clock->now();
-        $post = Post::imported($import->getAccount(), $item->getCaption(), $placement->visibility($whole), $item->getTakenAt(), $publishedAt, $placement->announces(), $import->getSource()->postSource());
+        $post = Post::imported($import->getAccount(), $item->getGroupCaption() ?? $item->getCaption(), $placement->visibility($whole), $item->getTakenAt(), $publishedAt, $placement->announces(), $import->getSource()->postSource());
         $this->applyGroup($post, $import, $item);
 
         $stored = [];
         $missing = 0;
         try {
-            foreach ($item->getMediaUris() as $uri) {
+            $uris = [...$item->getMediaUris(), ...array_merge(...array_map(static fn (ImportItem $m): array => $m->getMediaUris(), $members))];
+            foreach ($uris as $uri) {
                 if (\count($stored) >= Post::MAX_MEDIA) {
                     break;
                 }

@@ -81,6 +81,59 @@ final class ImportItemRepository extends ServiceEntityRepository
     }
 
     /**
+     * Éléments qui menaient à des publications regroupées depuis : ils mènent à celle qui les réunit.
+     *
+     * @param list<Uuid> $from
+     */
+    public function retarget(array $from, Uuid $to): void
+    {
+        foreach ($from as $id) {
+            $this->getEntityManager()->createQueryBuilder()
+                ->update(ImportItem::class, 'i')
+                ->set('i.targetId', ':to')
+                ->where('i.targetId = :from')
+                ->setParameter('to', $to, UuidType::NAME)
+                ->setParameter('from', $id, UuidType::NAME)
+                ->getQuery()
+                ->execute();
+        }
+    }
+
+    /**
+     * Publications en attente d'un même jour (et de même sorte), de la plus ancienne à la plus récente.
+     *
+     * @return list<ImportItem>
+     */
+    public function pendingOfDay(InstagramImport $import, \DateTimeImmutable $day, ItemKind $kind): array
+    {
+        /* @var list<ImportItem> */
+        return $this->createQueryBuilder('i')
+            ->where('i.import = :import')
+            ->andWhere('i.kind = :kind')
+            ->andWhere('i.status = :pending')
+            ->andWhere('i.takenAt >= :from AND i.takenAt < :to')
+            ->setParameter('import', $import->getId(), UuidType::NAME)
+            ->setParameter('kind', $kind)
+            ->setParameter('pending', ItemStatus::Pending)
+            ->setParameter('from', $day->setTime(0, 0))
+            ->setParameter('to', $day->setTime(0, 0)->modify('+1 day'))
+            ->orderBy('i.takenAt', \SortDirection::Ascending)
+            ->addOrderBy('i.id', \SortDirection::Ascending)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Publications regroupées avec celle-ci (sa tête), de la plus ancienne à la plus récente.
+     *
+     * @return list<ImportItem>
+     */
+    public function membersOf(ImportItem $lead): array
+    {
+        return $this->findBy(['import' => $lead->getImport(), 'groupLead' => $lead->getId()], ['takenAt' => 'ASC', 'id' => 'ASC']);
+    }
+
+    /**
      * Prochains éléments à importer, du plus ancien au plus récent.
      *
      * @return list<ImportItem>
