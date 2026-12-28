@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.109] - 2026-12-28
+
+### Security
+
+- Dependencies: league/commonmark updated to 2.12.0 and spomky-labs/pki-framework to 1.7.0, fixing the advisories
+  reported by `composer audit` (unlimited fetching in the Embed extension, name constraint cost)
+
+### Fixed
+
+- CI: the test schema migrations run with 512 MB, like the container entrypoint
+
 ## [0.9.108] - 2026-12-28
 
 ### Added
