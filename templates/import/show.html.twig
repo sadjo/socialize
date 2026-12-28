@@ -81,7 +81,7 @@
             <div class="note">{{ ui.icon('comment', 'sm') }}<span>{{ 'Instagram n’exporte pas les commentaires reçus ni les J’aime : ils ne peuvent pas être importés.'|trans }}</span></div>
         </section>
 
-        {{ form_start(form, {attr: {class: 'stack'}}) }}
+        {{ form_start(form, {attr: {class: 'stack', 'data-controller': 'import-choices', 'data-action': 'submit->import-choices#prune'}}) }}
             {{ form_errors(form) }}
             <section class="card stack">
                 <h2>{{ form.placement.vars.label|trans }}</h2>
