@@ -1,0 +1,31 @@
+{% extends 'layout.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ 'Regrouper les publications du jour'|trans }} · Socialize{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+    <div class="page-h"><div class="grow"><h1>{{ 'Regrouper les publications du %date%'|trans({'%date%': (items|first).takenAt|format_date('long')}) }}{{ ui.help('import-facebook', 'regrouper-les-publications-du-même-jour', 'le regroupement'|trans) }}</h1>
+        <p>{{ 'Elles seront importées en une seule publication, à la date de la plus ancienne et avec sa visibilité.'|trans }}</p></div>
+        <a class="btn" href="{{ path('app_import_show', {id: import.publicId, _fragment: 'regroupements'}) }}">{{ 'Retour à l’import'|trans }}</a></div>
+    {{ include('import/_steps.html.twig', {step: 3}) }}
+    {{ include('merge/_form.html.twig', {
+        entries: items|map(i => {
+            id: i.publicId,
+            date: i.takenAt,
+            thumbs: i.mediaUris|filter(u => u matches '/\\.(jpe?g|png|webp|heic|gif)$/i') is empty ? [] : [path('app_import_preview', {id: import.publicId, item: i.publicId})],
+            media: i.mediaUris|length,
+            caption: i.caption,
+            note: i.probableDuplicate ? 'Déjà présente' : null,
+            checked: i.publicId in selected,
+        }),
+        back: path('app_import_show', {id: import.publicId, _fragment: 'regroupements'}),
+    }) }}
+    {% if grouped %}
+        <form method="post" action="{{ path('app_import_ungroup', {id: import.publicId, day: day, kind: kind}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('import-ungroup-' ~ import.publicId ~ '-' ~ day) }}">
+            <button class="btn sm">{{ 'Annuler ce regroupement'|trans }}</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

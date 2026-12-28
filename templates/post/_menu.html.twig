@@ -33,6 +33,9 @@
                     <button role="menuitem">{{ ui.icon('pushpin', 'sm') }}{{ (post.pinned ? 'Désépingler du profil' : 'Épingler sur le profil')|trans }}</button>
                 </form>
             {% endif %}
+            {% if is_granted('ROLE_PUBLISHER') and can_merge_same_day(post) %}
+                <a role="menuitem" href="{{ path('app_merge_post', {id: post.publicId}) }}">{{ ui.icon('album', 'sm') }}{{ 'Regrouper avec les publications du même jour'|trans }}</a>
+            {% endif %}
             {% if not post.isFederated() %}
                 <a role="menuitem" href="{{ path('app_post_edit', {id: post.publicId}) }}">{{ ui.icon('sliders', 'sm') }}{{ 'Modifier'|trans }}</a>
                 <form method="post" action="{{ path(post.archived ? 'app_post_unarchive' : 'app_post_archive', {id: post.publicId}) }}">

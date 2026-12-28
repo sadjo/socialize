@@ -29,4 +29,5 @@ Les publications publiques importées ne sont pas annoncées à vos abonnés du 
 légendes importées, `@nom` mène au profil Instagram de ce compte.
 
 Une publication partagée sur Instagram et sur Facebook n'est importée qu'une fois : si vous importez aussi votre
-[archive Facebook](import-facebook.md), ses reposts sont signalés comme déjà présents.
+[archive Facebook](import-facebook.md), ses reposts sont signalés comme déjà présents. Les publications d'un même jour
+peuvent aussi devenir un seul carrousel ([regroupement](import-facebook.md#regrouper-les-publications-du-même-jour)).

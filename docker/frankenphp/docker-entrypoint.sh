@@ -78,7 +78,9 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 
 	# Clés étrangères SQLite désactivées pendant les migrations : Doctrine reconstruit certaines tables,
 	# et la suppression de l'ancienne table déclencherait sinon ON DELETE CASCADE sur les tables liées.
-	SQLITE_FOREIGN_KEYS=0 php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration --all-or-nothing
+	# Mémoire relevée : sur une base neuve, la chaîne complète des migrations dépasse les 128 Mo par défaut
+	# (chaque migration relit le schéma).
+	SQLITE_FOREIGN_KEYS=0 php -d memory_limit=512M bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration --all-or-nothing
 	php bin/console messenger:setup-transports --no-interaction
 
 	if [ "$1" = 'frankenphp' ] && [ "${WORKERS:-1}" -gt 0 ]; then

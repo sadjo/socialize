@@ -40,3 +40,6 @@
 "Utilisez seulement des lettres minuscules, des chiffres, des points et des tirets bas (30 caractères au plus).": "Use only lowercase letters, digits, dots and underscores (30 characters at most)."
 "Votre serveur accepte {{ limit }} médias au plus par publication.": "Your server accepts at most {{ limit }} media items per post."
 "Vous pouvez publier {{ limit }} stories à la fois au plus.": "You can post up to {{ limit }} stories at once."
+
+# Regroupement des publications du même jour.
+"Choisissez au moins deux publications à regrouper.": "Choose at least two posts to merge."

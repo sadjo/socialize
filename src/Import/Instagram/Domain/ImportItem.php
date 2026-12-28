@@ -56,6 +56,16 @@ class ImportItem
     #[ORM\Column(type: UuidType::NAME, nullable: true)]
     private ?Uuid $duplicateOf = null;
 
+    /**
+     * Regroupement des publications d'un même jour en un carrousel : chaque membre désigne la plus ancienne (la
+     * « tête »), qui porte la légende choisie et devient la seule publication créée.
+     */
+    #[ORM\Column(type: UuidType::NAME, nullable: true)]
+    private ?Uuid $groupLead = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $groupCaption = null;
+
     /** Publication ou story créée. */
     #[ORM\Column(type: UuidType::NAME, nullable: true)]
     private ?Uuid $targetId = null;
@@ -231,6 +241,50 @@ class ImportItem
     public function getDuplicateOf(): ?Uuid
     {
         return $this->duplicateOf;
+    }
+
+    /**
+     * Tête d'un regroupement : ses médias puis ceux des membres forment une seule publication, avec cette légende.
+     */
+    public function leadGroup(string $caption): void
+    {
+        $this->groupLead = null;
+        $this->groupCaption = trim($caption);
+    }
+
+    /**
+     * Membre d'un regroupement : importé avec la tête, dans la même publication.
+     */
+    public function joinGroup(self $lead): void
+    {
+        $this->groupLead = $lead->getId();
+        $this->groupCaption = null;
+    }
+
+    public function leaveGroup(): void
+    {
+        $this->groupLead = null;
+        $this->groupCaption = null;
+    }
+
+    public function isGroupLead(): bool
+    {
+        return null !== $this->groupCaption;
+    }
+
+    public function isGroupMember(): bool
+    {
+        return $this->groupLead instanceof Uuid;
+    }
+
+    public function getGroupLead(): ?Uuid
+    {
+        return $this->groupLead;
+    }
+
+    public function getGroupCaption(): ?string
+    {
+        return $this->groupCaption;
     }
 
     public function imported(Uuid $targetId, ?string $message = null): void

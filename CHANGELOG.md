@@ -7,6 +7,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.108] - 2026-12-28
+
+### Added
+
+- Facebook import: the JSON export of Facebook (*Download your information*) is imported like an Instagram archive
+  (posts with photos or videos, carousels, stories, original dates, EXIF without the upload IP). The archive type is
+  detected automatically; `app:import:archive` is the new name of the import command (`app:import:instagram` remains)
+- Cross-post detection: a post that seems to already be on the account (repost between Instagram and Facebook, or sent
+  from Socialize) is set to *Don't import*, with a link to the existing post; the choice stays editable
+- Same-day merge: at step 3 of an import, the posts of a same day can become a single carousel, with the captions of
+  your choice (joined, separated by a blank line, then editable); *Merge all* handles every day at once. Published
+  posts: *⋯ › Merge with same-day posts*, offered only when nothing would be lost (same visibility and state, no likes
+  or comments, never sent to Instagram)
+
+### Fixed
+
+- Instagram settings: a Meta app secret saved with another `APP_SECRET` no longer causes an error 500; the page asks
+  for it again
+- Import: launching an import with thousands of posts no longer comes back to step 3 (PHP `max_input_vars` limit)
+- Fresh installs: the full migration chain no longer exceeds PHP's default memory limit
+
 ## [0.9.107] - 2026-12-22
 
 ### Security

@@ -41,7 +41,7 @@ friends who live on Mastodon or Pixelfed.
 - **Own your memories.** Originals and their metadata are kept privately; public copies are stripped of EXIF and GPS.
 - **Choose your audience.** Public, unlisted, followers-only, private, or custom *audience groups* (family, friends…).
 - **Stay connected.** Full ActivityPub federation, sign-in with a Mastodon account, and optional crossposting to Instagram.
-- **Bring your library.** Import your whole Instagram archive and publish straight from Immich or Synology Photos.
+- **Bring your library.** Import your whole Instagram or Facebook archive and publish straight from Immich or Synology Photos.
 - **Easy to run.** One Docker image, SQLite or MariaDB, automatic HTTPS. Installed with a single command.
 
 ## Features
@@ -55,7 +55,7 @@ friends who live on Mastodon or Pixelfed.
 | 🌐 **Fediverse** | ActivityPub (WebFinger, NodeInfo, HTTP Signatures): follow and be followed from Mastodon, Pixelfed and others |
 | 🐘 **Mastodon sign-in** | People can use Socialize with their existing Mastodon account — no local account needed. Several accounts can be signed in at once and switched without a password |
 | 👥 **Audience groups** | Share a post or story with selected groups of followers only |
-| 📦 **Instagram import** | Resumable upload of a complete archive (up to 20 GB) with original dates, carousels, EXIF and archived stories |
+| 📦 **Instagram and Facebook import** | Resumable upload of a complete archive (up to 20 GB) with original dates, carousels, EXIF and archived stories; posts already present (cross-posted) are spotted, same-day posts can become one carousel |
 | 🖼️ **Photo libraries** | Publish from [Immich](https://immich.app) or Synology Photos, Live Photos included |
 | 🎵 **Free music** | Add Creative Commons music from [Openverse](https://openverse.org) to posts and stories, with credits |
 | 📤 **Crossposting** | Publish to an Instagram professional account automatically, or share to Instagram from any device; stories are sent as you see them, texts, stickers and filter burnt in and music mixed into the sound |

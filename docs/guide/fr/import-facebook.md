@@ -33,3 +33,21 @@ deux sens : une archive Instagram importée après Facebook reconnaît aussi ses
 
 Les publications gardent leur date et portent la mention « publié à l'origine sur Facebook » ; les stories rejoignent
 vos archives de stories. Relancer un import avec la même archive ne crée aucun doublon.
+
+## Regrouper les publications du même jour
+
+Facebook range souvent les photos d'une même sortie en plusieurs publications. Vous pouvez en faire un seul carrousel :
+
+- **avant l'import**, à l'étape 3 : la carte *Publications du même jour* liste les jours concernés. *Regrouper* ouvre
+  un écran où vous cochez les publications à réunir et les légendes à garder (mises bout à bout, séparées par une ligne
+  vide), puis modifiez le texte. Le jour devient une seule publication, à la date et avec la visibilité de la plus
+  ancienne. *Tout regrouper* traite tous les jours d'un coup, légendes mises bout à bout ; les publications déjà
+  présentes restent à part. Regroupez avant de régler la visibilité de chaque publication : ouvrir un jour quitte la
+  page.
+- **après l'import**, sur n'importe laquelle de vos publications : menu *…* › *Regrouper avec les publications du même
+  jour*. Le même écran propose les autres publications de ce jour ; la plus ancienne reçoit les médias des autres et la
+  légende choisie, les autres sont supprimées. L'entrée n'apparaît que si d'autres publications peuvent la rejoindre :
+  même visibilité et même état (archivée ou non), sans commentaire ni J'aime et jamais envoyées sur Instagram, pour ne
+  rien perdre.
+
+Une publication contient au plus 20 médias : un jour plus fourni se regroupe en décochant des publications.
