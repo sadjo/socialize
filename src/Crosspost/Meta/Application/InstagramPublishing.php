@@ -13,6 +13,7 @@ use App\Core\Domain\Event\StoryPublished;
 use App\Core\Domain\Media\MediaAttachment;
 use App\Core\Domain\Post\CrosspostTarget;
 use App\Core\Domain\Post\Post;
+use App\Core\Domain\Post\PostSource;
 use App\Crosspost\Meta\Domain\CrosspostStatus;
 use App\Crosspost\Meta\Domain\InstagramConnection;
 use App\Crosspost\Meta\Domain\InstagramCrosspost;
@@ -140,7 +141,7 @@ final readonly class InstagramPublishing
         }
         if (!$this->canSendExisting($post)) {
             throw new InstagramException(match (true) {
-                $post->isImported() => 'Cette publication vient de votre archive Instagram : elle y est déjà.', $post->getMedia()->isEmpty() => 'Instagram n’accepte que des photos et des vidéos : une publication texte n’y part pas.', default => 'Cette publication ne peut pas être envoyée sur Instagram (en préparation, archivée, ou Instagram non connecté).',
+                PostSource::InstagramImport === $post->getSource() => 'Cette publication vient de votre archive Instagram : elle y est déjà.', $post->isImported() => 'Cette publication vient de votre archive Facebook : les publications importées ne sont pas renvoyées sur Instagram.', $post->getMedia()->isEmpty() => 'Instagram n’accepte que des photos et des vidéos : une publication texte n’y part pas.', default => 'Cette publication ne peut pas être envoyée sur Instagram (en préparation, archivée, ou Instagram non connecté).',
             });
         }
         $post->addCrosspost(CrosspostTarget::Instagram);

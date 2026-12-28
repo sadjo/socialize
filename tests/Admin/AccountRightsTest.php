@@ -148,20 +148,20 @@ final class AccountRightsTest extends AppWebTestCase
         self::assertResponseIsSuccessful('L’onglet Instagram reste ouvert au publieur (publier aussi sur Instagram).');
         self::assertSelectorNotExists('#import', 'Sans le droit, pas de section d’import.');
 
-        // L'administrateur l'accorde dans la colonne « Import Instagram ».
+        // L'administrateur l'accorde dans la colonne « Import d’archives ».
         $this->login($admin);
         $crawler = $this->client->request('GET', '/admin/accounts');
-        self::assertSelectorTextContains('table.accounts .rights', 'Import Instagram');
+        self::assertSelectorTextContains('table.accounts .rights', 'Import d’archives');
         $importForm = $crawler->filter(\sprintf('form[action="/admin/accounts/%s/rights/import-instagram"]', $hugo->getId()->toRfc4122()));
         self::assertCount(1, $importForm);
         $this->client->submit($importForm->selectButton('Autoriser')->form());
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.flash.success', '@hugo peut désormais importer son archive Instagram.');
+        self::assertSelectorTextContains('.flash.success', '@hugo peut désormais importer son archive Instagram ou Facebook.');
         self::assertTrue($this->reload($hugo)->can(AccountRight::InstagramImport));
 
         $this->login($this->reload($hugo));
         $this->client->request('GET', '/settings/instagram');
-        self::assertSelectorTextContains('#import h2', 'Importer mon archive Instagram');
+        self::assertSelectorTextContains('#import h2', 'Importer mon archive Instagram ou Facebook');
         $this->client->click($this->client->getCrawler()->filter('#import a[href="/import"]')->link());
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('nav.side a.nav.on[href="/settings"]', 'Pendant l’import, Réglages reste allumé dans le menu.');

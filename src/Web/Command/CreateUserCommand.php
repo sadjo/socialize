@@ -33,7 +33,7 @@ final readonly class CreateUserCommand
         #[Argument(description: 'Nom d’utilisateur (adresse dans le fédivers)')] string $username,
         #[Option(description: 'Donner les droits d’administration')] bool $admin = false,
         #[Option(description: 'Autoriser à publier (toujours permis à un administrateur)')] bool $publisher = false,
-        #[Option(description: 'Autoriser l’import d’une archive Instagram (avec --publisher)')] bool $instagramImport = false,
+        #[Option(description: 'Autoriser l’import d’une archive Instagram ou Facebook (avec --publisher)')] bool $instagramImport = false,
         #[Option(description: 'Nom affiché')] ?string $name = null,
         #[Option(description: 'Lire le mot de passe sur l’entrée standard (echo -n … | … --password-stdin)')] bool $passwordStdin = false,
     ): int {

@@ -17,6 +17,8 @@
                     {{ is_post ? (target.archived ? 'Archivée'|trans : target.visibility.label|trans) : 'Archives des stories'|trans }}
                 {%- elseif item.status.value == 'imported' -%}
                     {{ 'Supprimée depuis l’import'|trans }}
+                {%- elseif item.status.value == 'skipped' and item.probableDuplicate -%}
+                    {{ 'Déjà présente : non importée'|trans }}
                 {%- elseif item.status.value == 'skipped' -%}
                     {{ 'Non importée'|trans }}
                 {%- elseif item.status.value == 'duplicate' -%}
@@ -29,6 +31,9 @@
         </div>
         {% if item.status.value == 'imported' and target %}
             <a class="btn sm" href="{{ is_post ? path('app_post_show', {id: target.publicId}) : path('app_story_archive', {id: target.publicId}) }}">{{ is_post ? 'Voir la publication'|trans : 'Voir la story'|trans }}</a>
+        {% endif %}
+        {% if item.status.value == 'skipped' and item.duplicateOf %}
+            <a class="btn sm" href="{{ path('app_post_show', {id: item.duplicateOf.toBase58}) }}">{{ 'Voir la publication existante'|trans }}</a>
         {% endif %}
     </div>
 {% endmacro %}

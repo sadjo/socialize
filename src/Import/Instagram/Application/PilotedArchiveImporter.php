@@ -22,10 +22,10 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 
 /**
- * Import d'une archive Instagram vers un compte Mastodon piloté d'ici : chaque publication part sur son serveur
+ * Import d'une archive Instagram ou Facebook vers un compte Mastodon piloté d'ici : chaque publication part sur son serveur
  * (PilotedPublishing), sans copie ici, une à la fois et à une cadence qui respecte les limites de Mastodon (30 médias
  * par 30 minutes, 300 messages par 3 heures). Un carrousel plus long que la limite du serveur part en fil de messages.
- * La date Instagram est ajoutée au texte : son serveur date chaque message de son envoi.
+ * La date d'origine est ajoutée au texte : son serveur date chaque message de son envoi.
  */
 final readonly class PilotedArchiveImporter
 {
@@ -113,6 +113,12 @@ final readonly class PilotedArchiveImporter
             return 0;
         }
         $placement = $item->placement();
+        if (Placement::Skip === $placement && $item->isProbableDuplicate()) {
+            $item->skip(ItemStatus::Skipped, (string) $item->getMessage());
+            $import->addLog(\sprintf('– %s · déjà présente : non importée', $date));
+
+            return 0;
+        }
         if (Placement::Skip === $placement) {
             $item->skip(ItemStatus::Skipped, 'Non importée (choix fait avant l’import).');
             $import->addLog(\sprintf('– %s · publication non importée (votre choix)', $date));
@@ -187,11 +193,11 @@ final readonly class PilotedArchiveImporter
     }
 
     /**
-     * Légende Instagram et sa date d'origine, dans la longueur permise par le serveur.
+     * Légende et date d'origine (sur Instagram ou Facebook), dans la longueur permise par le serveur.
      */
     private function text(ImportItem $item, int $max): string
     {
-        $suffix = 'Publiée sur Instagram le '.$item->getTakenAt()->format('d/m/Y');
+        $suffix = \sprintf('Publiée sur %s le %s', $item->getImport()->getSource()->label(), $item->getTakenAt()->format('d/m/Y'));
         $caption = trim($item->getCaption());
         if ('' === $caption) {
             return $suffix;

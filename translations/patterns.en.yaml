@@ -1,6 +1,17 @@
 # Modèles des messages composés en français avec sprintf (App\Web\I18n\PatternTranslator) : format français →
 # format anglais, mêmes spécificateurs (%s, %d, ou numérotés %1$s pour changer l'ordre). Du plus précis au plus
 # général : le premier modèle qui correspond l'emporte.
+"%d publications semblent déjà présentes sur votre compte (repost entre Instagram et Facebook, ou envoi depuis Socialize) : elles sont réglées sur « Ne pas importer », vous pouvez changer ce choix.": "%d posts seem to already be on your account (repost between Instagram and Facebook, or sent from Socialize): they’re set to “Don't import”, you can change this choice."
+"%d médias absents de l’archive (supprimés par %s) : les éléments concernés seront importés sans.": "%d media items missing from the archive (deleted by %s): the affected items will be imported without them."
+"1 média absent de l’archive (supprimé par %s) : l’élément concerné sera importé sans.": "1 media item missing from the archive (deleted by %s): the affected item will be imported without it."
+"@%s ne peut plus importer d’archive Instagram ou Facebook. Ses publications déjà envoyées restent sur son compte.": "@%s can no longer import an Instagram or Facebook archive. Posts already sent stay on their account."
+"@%s ne peut plus importer d’archive Instagram ou Facebook. Ses publications déjà importées restent en ligne.": "@%s can no longer import an Instagram or Facebook archive. Their already imported posts stay online."
+"@%s peut désormais importer son archive Instagram ou Facebook sur son compte Mastodon.": "@%s can now import their Instagram or Facebook archive to their Mastodon account."
+"@%s peut désormais importer son archive Instagram ou Facebook.": "@%s can now import their Instagram or Facebook archive."
+"Semble déjà présente : votre publication du %s a la même légende.": "Seems already present: your post of %s has the same caption."
+"Aucun de ses médias n’est dans l’archive (supprimés par %s).": "None of its media are in the archive (deleted by %s)."
+"Archive %s · analyse : %d publications, %d archivées, %d stories, %d médias.": "%s archive · analysis: %d posts, %d archived, %d stories, %d media items."
+"– %s · déjà présente : non importée": "– %s · already present: not imported"
 "La publication ne paraîtra pas dans %s : diaporama plein (%d publications), ou réglé pour n’en montrer que les photos, les vidéos ou certaines visibilités.": "The post won't appear in %s: the slideshow is full (%d posts), or set to show only photos, only videos or certain visibilities."
 "La publication Instagram précédente n’a pas été supprimée (%s) : supprimez-la dans l’application Instagram si elle y est encore.": "The previous Instagram post wasn’t deleted (%s): delete it in the Instagram app if it’s still there."
 "Le compte @%s n’existe pas sur cette instance. Pour un compte du fédivers, indiquez son adresse complète (@nom@serveur).": "The account @%s doesn't exist on this instance. For a fediverse account, enter its full address (@name@server)."

@@ -174,7 +174,7 @@ final class AccountController extends AbstractController
     }
 
     /**
-     * Permet ou retire l'import d'une archive Instagram vers un compte Mastodon connecté.
+     * Permet ou retire l'import d'une archive Instagram ou Facebook vers un compte Mastodon connecté.
      */
     #[Route('/admin/mastodon-accounts/{id}/instagram-import', name: 'admin_mastodon_import', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
     public function mastodonImport(string $id, Request $request, MastodonUserRepository $mastodonUsers, EntityManagerInterface $em): \Symfony\Component\HttpFoundation\RedirectResponse
@@ -191,8 +191,8 @@ final class AccountController extends AbstractController
         $em->flush();
         $acct = $user->getAccount()->getAcct();
         $this->addFlash('success', $allow
-            ? \sprintf('@%s peut désormais importer son archive Instagram sur son compte Mastodon.', $acct)
-            : \sprintf('@%s ne peut plus importer d’archive Instagram. Ses publications déjà envoyées restent sur son compte.', $acct));
+            ? \sprintf('@%s peut désormais importer son archive Instagram ou Facebook sur son compte Mastodon.', $acct)
+            : \sprintf('@%s ne peut plus importer d’archive Instagram ou Facebook. Ses publications déjà envoyées restent sur son compte.', $acct));
 
         return $this->redirectToRoute('admin_accounts', status: Response::HTTP_SEE_OTHER);
     }

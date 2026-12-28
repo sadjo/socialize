@@ -1,14 +1,17 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}{{ 'Import Instagram'|trans }} · Socialize{% endblock %}
-
 {% set status = import.status.value %}
 {% set counts = import.counts %}
+{# Le réseau d'origine n'est connu qu'une fois l'archive analysée. #}
+{% set facebook = counts is not empty and import.source.value == 'facebook' %}
+{% set heading = counts is empty ? 'Import d’archive' : (facebook ? 'Import Facebook' : 'Import Instagram') %}
+
+{% block title %}{{ heading|trans }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="page-narrow">
-    <div class="page-h"><div class="grow"><h1>{{ 'Import Instagram'|trans }}{{ ui.help('import-instagram', 'choisir-ce-qui-est-importé', 'l’import Instagram'|trans) }}</h1><p>{{ import.parts|map(p => p.name)|join(', ') }} · {{ '%size% Mo'|trans({'%size%': (import.size / 1048576)|round|format_number()}) }}</p></div>
+    <div class="page-h"><div class="grow"><h1>{{ heading|trans }}{{ facebook ? ui.help('import-facebook', 'choisir-et-repérer-les-doublons', 'l’import Facebook'|trans) : ui.help('import-instagram', 'choisir-ce-qui-est-importé', 'l’import Instagram'|trans) }}</h1><p>{{ import.parts|map(p => p.name)|join(', ') }} · {{ '%size% Mo'|trans({'%size%': (import.size / 1048576)|round|format_number()}) }}</p></div>
         <a class="btn" href="{{ path('app_settings_instagram') }}">{{ 'Retour aux réglages'|trans }}</a></div>
     {{ include('import/_steps.html.twig', {step: {uploading: 1, analyzing: 2, ready: 3, importing: 4, completed: 4, failed: 4}[status]}) }}
 
@@ -54,14 +57,21 @@
             <p class="small">{{ 'Analyse de l’archive terminée. Rien n’est encore importé.'|trans }}</p>
             <div class="kpis">
                 <div class="kpi"><b class="num">{{ counts.posts|default(0)|format_number() }}</b><small>{{ 'publications'|trans }}</small></div>
-                <div class="kpi"><b class="num">{{ counts.archived|default(0)|format_number() }}</b><small>{{ 'archivées'|trans }}</small></div>
+                {% if not facebook %}<div class="kpi"><b class="num">{{ counts.archived|default(0)|format_number() }}</b><small>{{ 'archivées'|trans }}</small></div>{% endif %}
                 <div class="kpi"><b class="num">{{ counts.stories|default(0)|format_number() }}</b><small>{{ 'stories'|trans }}</small></div>
                 <div class="kpi"><b class="num">{{ counts.media|default(0)|format_number() }}</b><small>{{ 'photos et vidéos'|trans }}</small></div>
             </div>
             <details>
                 <summary class="lnk">{{ 'Correspondance des champs'|trans }}</summary>
                 <table class="map">
-                    {% for field, target in {
+                    {% for field, target in facebook ? {
+                        'timestamp': 'Date d’origine de la publication',
+                        'data[].post': 'Texte de la publication, hashtags et mentions',
+                        'attachments[].data[].media.uri': 'Photos et vidéos, dans l’ordre de la publication',
+                        'exif_data': 'EXIF de l’original : appareil, objectif, exposition (sans l’adresse IP d’envoi)',
+                        'archived_stories.json': 'Stories, rangées dans vos archives',
+                        '(élément complet)': 'JSON d’origine conservé'
+                    } : {
                         'creation_timestamp': 'Date d’origine de la publication',
                         'title': 'Légende, hashtags et mentions',
                         'media[].uri': 'Photos et vidéos, dans l’ordre du carrousel',
@@ -78,7 +88,11 @@
             {% for warning in import.warnings %}
                 <div class="note">{{ ui.icon('sparkle', 'sm') }}<span>{{ warning|trans }}</span></div>
             {% endfor %}
-            <div class="note">{{ ui.icon('comment', 'sm') }}<span>{{ 'Instagram n’exporte pas les commentaires reçus ni les J’aime : ils ne peuvent pas être importés.'|trans }}</span></div>
+            {% if facebook %}
+                <div class="note">{{ ui.icon('comment', 'sm') }}<span>{{ 'Seules vos publications avec des photos ou des vidéos sont importées : les statuts texte, les liens partagés, les albums et les photos où l’on vous a identifié restent de côté. Facebook n’exporte pas les commentaires reçus ni les réactions.'|trans }}</span></div>
+            {% else %}
+                <div class="note">{{ ui.icon('comment', 'sm') }}<span>{{ 'Instagram n’exporte pas les commentaires reçus ni les J’aime : ils ne peuvent pas être importés.'|trans }}</span></div>
+            {% endif %}
         </section>
 
         {{ form_start(form, {attr: {class: 'stack', 'data-controller': 'import-choices', 'data-action': 'submit->import-choices#prune'}}) }}
@@ -107,7 +121,7 @@
                 <section class="card stack" id="publications">
                     <div class="card-h">
                         <h2 class="grow">{{ 'Visibilité de chaque publication'|trans }}</h2>
-                        <p>{{ 'Laissez « Visibilité de l’import » ou choisissez une visibilité propre à la publication ; pour une publication « Abonnés seulement », le second choix la réserve à un groupe. Les publications archivées sur Instagram sont proposées dans vos archives.'|trans }}</p>
+                        <p>{{ 'Laissez « Visibilité de l’import » ou choisissez une visibilité propre à la publication ; pour une publication « Abonnés seulement », le second choix la réserve à un groupe. Les publications archivées sur Instagram sont proposées dans vos archives.'|trans }}{% if counts.probable|default(0) > 0 %} {{ 'Celles qui semblent déjà présentes sur votre compte sont réglées sur « Ne pas importer ».'|trans }}{% endif %}</p>
                     </div>
                     {% for item in posts %}
                         {% set label = item.takenAt|format_date('long') %}
@@ -122,7 +136,11 @@
                             <div class="t">
                                 <b>{{ label }}</b>
                                 {% if item.kind.value == 'archived_post' %}<span class="chip imp">{{ ui.icon('album', 'xs') }}{{ item.kind.label|trans }}</span>{% endif %}
+                                {% if item.probableDuplicate %}<span class="chip imp">{{ ui.icon('check', 'xs') }}{{ 'Déjà présente'|trans }}</span>{% endif %}
                                 <br><small>{{ item.mediaUris|length > 1 ? '%count% médias'|trans({'%count%': item.mediaUris|length}) : '%count% média'|trans({'%count%': item.mediaUris|length}) }}{{ item.caption ? ' · ' ~ (item.caption|length > 90 ? item.caption|slice(0, 89) ~ '…' : item.caption) }}</small>
+                                {% if item.probableDuplicate and item.status.value == 'pending' %}
+                                    <br><small>{{ item.message|trans }}{% if item.duplicateOf %} <a class="lnk" href="{{ path('app_post_show', {id: item.duplicateOf.toBase58}) }}" target="_blank">{{ 'Voir la publication existante'|trans }}</a>{% endif %}</small>
+                                {% endif %}
                             </div>
                             {% if item.status.value == 'pending' %}
                                 <select class="inp sm" name="choix[{{ item.publicId }}]" aria-label="{{ 'Visibilité de la publication du %date%'|trans({'%date%': label}) }}">
@@ -150,10 +168,10 @@
                     {# Vers un compte Mastodon : ni dates d'origine ni stories, et un envoi cadencé. #}
                     {% do form.keepOriginalDates.setRendered %}
                     {% do form.importStories.setRendered %}
-                    <div class="note">{{ ui.icon('send', 'sm') }}<span>{{ 'Les publications partent sur votre compte %domain%, sans copie ici. Mastodon date chaque message de son envoi : la date Instagram est ajoutée au texte. Les stories ne sont pas envoyées, et un carrousel plus long que la limite de votre serveur part en fil de messages.'|trans({'%domain%': import.account.domain}) }}</span></div>
+                    <div class="note">{{ ui.icon('send', 'sm') }}<span>{{ 'Les publications partent sur votre compte %domain%, sans copie ici. Mastodon date chaque message de son envoi : la date d’origine est ajoutée au texte. Les stories ne sont pas envoyées, et un carrousel plus long que la limite de votre serveur part en fil de messages.'|trans({'%domain%': import.account.domain}) }}</span></div>
                     <div class="note">{{ ui.icon('reel', 'sm') }}<span>{{ 'Pour respecter les limites de Mastodon (30 médias par demi-heure), l’envoi est cadencé : environ une publication par minute, davantage pour un carrousel. Vous pouvez fermer cette page, l’envoi continue. Relancer un import ne crée jamais de doublon.'|trans }}</span></div>
                 {% else %}
-                    <label class="chk">{{ form_widget(form.keepOriginalDates) }}<span>{{ form.keepOriginalDates.vars.label|trans }}<br><small>{{ 'Les publications apparaissent à leur date Instagram sur votre profil.'|trans }}</small></span></label>
+                    <label class="chk">{{ form_widget(form.keepOriginalDates) }}<span>{{ form.keepOriginalDates.vars.label|trans }}<br><small>{{ facebook ? 'Les publications apparaissent à leur date Facebook sur votre profil.'|trans : 'Les publications apparaissent à leur date Instagram sur votre profil.'|trans }}</small></span></label>
                     <label class="chk">{{ form_widget(form.importStories) }}<span>{{ form.importStories.vars.label|trans }}<br><small>{{ 'Elles ont expiré depuis longtemps : elles restent visibles par vous seul.'|trans }}</small></span></label>
                     <div class="note">{{ ui.icon('shield', 'sm') }}<span>{{ 'Les copies publiques des photos ne contiennent ni EXIF ni position ; l’original garde tout. Relancer un import ne crée jamais de doublon.'|trans }}</span></div>
                 {% endif %}
@@ -163,7 +181,7 @@
     {% else %}
         <section class="card stack">
             <h2>{{ 'Envoi interrompu'|trans }}</h2>
-            <p class="small">{{ 'Reprenez l’envoi depuis la page <a class="lnk" href="%url%">Import Instagram</a>.'|trans({'%url%': path('app_import')|e})|raw }}</p>
+            <p class="small">{{ 'Reprenez l’envoi depuis la page <a class="lnk" href="%url%">Import d’archive</a>.'|trans({'%url%': path('app_import')|e})|raw }}</p>
         </section>
     {% endif %}
 

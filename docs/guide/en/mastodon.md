@@ -28,8 +28,8 @@ The links below the form lead to the chosen server: *Create a Mastodon account* 
   Mastodon server.
 - **Posting**: photos, videos and texts posted from Socialize go to your Mastodon account; the *Text* tab posts a
   message without media.
-- **Instagram import**: possible if an administrator allows it, from *Appearance › Instagram*; the archive is posted
-  to your Mastodon account.
+- **Instagram or Facebook import**: possible if an administrator allows it, from *Appearance › Instagram*; the
+  archive is posted to your Mastodon account.
 
 Socialize acts with the authorization granted when signing in, never knowing your Mastodon password.
 

@@ -1,17 +1,19 @@
 {% extends 'layout.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}{{ 'Import Instagram'|trans }} · Socialize{% endblock %}
+{% block title %}{{ 'Import d’archive'|trans }} · Socialize{% endblock %}
 
 {% block content %}
 <div class="page-narrow">
-    <div class="page-h"><div class="grow"><h1>{{ 'Import Instagram'|trans }}{{ ui.help('import-instagram', null, 'l’import Instagram'|trans) }}</h1><p>{{ 'Récupérez votre historique : publications, carrousels, vidéos, publications archivées et stories, avec leurs dates et leurs métadonnées.'|trans }}</p></div>
+    <div class="page-h"><div class="grow"><h1>{{ 'Import d’archive'|trans }}{{ ui.help('import-instagram', null, 'l’import Instagram'|trans) }}</h1><p>{{ 'Récupérez votre historique Instagram ou Facebook : publications, carrousels, vidéos et stories, avec leurs dates et leurs métadonnées.'|trans }}</p></div>
         <a class="btn" href="{{ path('app_settings_instagram') }}">{{ 'Retour aux réglages'|trans }}</a></div>
     {{ include('import/_steps.html.twig', {step: 1}) }}
 
     <section class="card stack">
-        <h2>{{ 'Déposez votre archive Instagram'|trans }}</h2>
+        <h2>{{ 'Déposez votre archive Instagram ou Facebook'|trans }}</h2>
         <p class="small">{{ 'Dans Instagram : <b>Paramètres › Espace comptes › Vos informations et autorisations › Exporter vos informations</b>. Choisissez le format <b>JSON</b> et la qualité <b>élevée</b> pour récupérer les fichiers d’origine.'|trans|raw }}</p>
+        <p class="small">{{ 'Dans Facebook : <b>Paramètres et confidentialité › Paramètres › Espace comptes › Vos informations et autorisations › Télécharger vos informations</b>. Choisissez au moins <b>Publications</b> (et <b>Stories</b> si vous le souhaitez), le format <b>JSON</b> et la qualité <b>élevée</b>.'|trans|raw }} {{ ui.help('import-facebook', null, 'l’import Facebook'|trans) }}</p>
+        <p class="small">{{ 'Le réseau d’origine est reconnu automatiquement. Une publication partagée sur les deux réseaux n’est importée qu’une fois : la seconde archive la signale comme déjà présente.'|trans }}</p>
         {% if resume %}
             <div class="note">{{ ui.icon('upload', 'sm') }}<span>{{ 'Envoi interrompu de <b>%files%</b> : %received% Mo reçus sur %size% Mo.'|trans({'%files%': resume.parts|map(p => p.name)|join(', ')|e, '%received%': (resume.received / 1048576)|round|format_number(), '%size%': (resume.size / 1048576)|round|format_number()})|raw }} {{ resume.parts|length > 1 ? 'Choisissez à nouveau les mêmes fichiers pour reprendre là où il s’est arrêté.'|trans : 'Choisissez à nouveau le même fichier pour reprendre là où il s’est arrêté.'|trans }}</span></div>
         {% endif %}
@@ -33,7 +35,7 @@
                 <a class="zip" href="{{ path('app_import_show', {id: past.publicId}) }}">
                     <span class="ico">{{ ui.icon(past.status.value == 'completed' ? 'check' : 'flag') }}</span>
                     <span class="grow">
-                        <b>{{ past.status.value == 'completed' ? 'Import du %date%'|trans({'%date%': (past.finishedAt ?? past.createdAt)|format_datetime('long', 'short')}) : 'Import en échec du %date%'|trans({'%date%': (past.finishedAt ?? past.createdAt)|format_datetime('long', 'short')}) }}</b><br>
+                        <b>{% if past.counts is not empty %}{{ past.source.label }} · {% endif %}{{ past.status.value == 'completed' ? 'Import du %date%'|trans({'%date%': (past.finishedAt ?? past.createdAt)|format_datetime('long', 'short')}) : 'Import en échec du %date%'|trans({'%date%': (past.finishedAt ?? past.createdAt)|format_datetime('long', 'short')}) }}</b><br>
                         <small>{{ past.parts|map(p => p.name)|join(', ') }}{% if c.imported is defined %} · {{ c.imported > 1 ? '%count% importés'|trans({'%count%': c.imported|format_number()}) : '%count% importé'|trans({'%count%': c.imported|format_number()}) }}{% if c.skipped %}, {{ c.skipped > 1 ? '%count% non importés'|trans({'%count%': c.skipped}) : '%count% non importé'|trans({'%count%': c.skipped}) }}{% endif %}{% if c.duplicate %}, {{ c.duplicate > 1 ? '%count% déjà présents'|trans({'%count%': c.duplicate}) : '%count% déjà présent'|trans({'%count%': c.duplicate}) }}{% endif %}{% if c.failed %}, {{ '%count% en échec'|trans({'%count%': c.failed}) }}{% endif %}{% endif %}</small>
                     </span>
                     <span class="btn sm">{{ 'Détails'|trans }}</span>

@@ -22,10 +22,10 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Importe une archive Instagram déjà présente sur le serveur (utile pour les très grosses archives).
+ * Importe une archive Instagram ou Facebook (reconnue à ses fichiers) déjà présente sur le serveur (utile pour les très grosses archives).
  * Les fichiers donnés ne sont jamais supprimés.
  */
-#[AsCommand(name: 'app:import:instagram', description: 'Importe une archive Instagram (.zip, une ou plusieurs parties) dans un compte')]
+#[AsCommand(name: 'app:import:archive', description: 'Importe une archive Instagram ou Facebook (.zip, une ou plusieurs parties) dans un compte', aliases: ['app:import:instagram'])]
 final readonly class ImportInstagramCommand
 {
     public function __construct(
@@ -73,7 +73,7 @@ final readonly class ImportInstagramCommand
                 $archive->close();
             }
             $counts = $import->getCounts();
-            $io->text(\sprintf('Analyse : %d publications, %d archivées, %d stories, %d médias.', $counts['posts'] ?? 0, $counts['archived'] ?? 0, $counts['stories'] ?? 0, $counts['media'] ?? 0));
+            $io->text(\sprintf('Archive %s · analyse : %d publications, %d archivées, %d stories, %d médias.', $import->getSource()->label(), $counts['posts'] ?? 0, $counts['archived'] ?? 0, $counts['stories'] ?? 0, $counts['media'] ?? 0));
             foreach ($import->getWarnings() as $warning) {
                 $io->warning($warning);
             }

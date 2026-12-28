@@ -1,6 +1,6 @@
 # Importing your Instagram archive
 
-With the *Instagram import* permission, granted by an administrator, you bring back your whole Instagram history
+With the *Archive import* permission, granted by an administrator, you bring back your whole Instagram history
 (*Settings › Instagram › Import my archive*): posts, carousels, videos, archived posts and stories,
 with their original dates. An import in progress is shown there, with a button to resume it.
 
@@ -26,3 +26,6 @@ archive. Running an import again creates no duplicates.
 
 Imported public posts are not announced to your fediverse followers, so as not to flood them. In imported captions,
 `@name` leads to that account's Instagram profile.
+
+A post shared on both Instagram and Facebook is imported only once: if you also import your
+[Facebook archive](import-facebook.md), its reposts are flagged as already present.
